@@ -1,0 +1,35 @@
+using System;
+using UnityEngine;
+[ExecuteInEditMode]
+public class RobotModel : RobotComponent
+{
+    [Configurable]
+    public Mesh mesh;
+    [Configurable]
+    public bool selectable;
+
+    public override void Initialize() {
+        base.Initialize();
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        var meshFilter = GetComponent<MeshFilter>();
+        if (meshFilter == null) {
+            meshFilter = gameObject.AddComponent<MeshFilter>();
+        }
+        meshFilter.mesh = mesh;
+
+        var meshRenderer = GetComponent<MeshRenderer>();
+        if (meshRenderer == null) {
+            meshRenderer = gameObject.AddComponent<MeshRenderer>();
+        }
+        meshRenderer.material = EnvironmentPrefabs.main.defaultMaterial;
+
+
+        var meshCollider = GetComponent<MeshCollider>();
+        if (meshCollider == null) {
+            meshCollider = gameObject.AddComponent<MeshCollider>();
+        }
+        meshCollider.sharedMesh = mesh;
+    }
+
+}

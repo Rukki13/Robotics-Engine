@@ -1,0 +1,241 @@
+using Newtonsoft.Json;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data.Common;
+using System.Linq;
+using System.Reflection;
+using Unity.IO.LowLevel.Unsafe;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class UIProgramBlock : MonoBehaviour {
+    public BlockType blockType;
+    public enum BlockType {
+        ComponentFunction,
+        Variable,
+
+    }
+
+    public string componentId;
+    public string methodName;
+    public MethodInfo method;
+    public Type returnType;
+
+    public TMPro.TMP_Text title;
+    public string tooltip;
+    public List<UIProgramParameter> uiParameters = new List<UIProgramParameter>();
+
+
+    public RectTransform parameterHolder;
+    public RectTransform functionsHolder;
+    public RectTransform deltailHolder;
+
+    public virtual void Initialize(string componentId, MethodInfo method) {
+        this.componentId = componentId;
+        this.method = method;
+        methodName = method.Name;
+        var function = method.GetCustomAttribute<ExportFunction>();
+
+        returnType = function.returnType;
+        title.text = componentId + "." + function.name;//(returnType != null ? $"({returnType.FullName}) " : "") +
+        tooltip = function.tooltip;
+        var parameters = method.GetParameters();
+
+        var depreceatedAttr = method.GetCustomAttribute<Depreceated>();
+        if (depreceatedAttr != null) {
+            GetComponent<Image>().color = Color.red;
+            if (!title.text.StartsWith("[Depreceated]")) {
+                title.text = "[Depreceated]" + title.text;
+            }
+        }
+        uiParameters.Clear();
+
+        for (int i = 0; i < parameters.Length; i++) {
+            var parameter = parameters[i];
+            var attr = parameter.GetCustomAttribute<ExportParameter>();
+
+            bool isFunction = parameter.ParameterType == typeof(List<ProgramFunction>);
+            UIProgramParameter uiParameter;
+            if (attr != null && attr.detail) {
+                uiParameter = Instantiate(ProgramEditor.main.parameterPrefab, deltailHolder);
+            } else {
+                uiParameter = Instantiate(ProgramEditor.main.parameterPrefab, isFunction ? functionsHolder : parameterHolder);
+            }
+            uiParameters.Add(uiParameter);
+
+            uiParameter.Initialize(parameter);
+        }
+    }
+    public void ShowDetails() {
+        ProgramEditor.main.detailView.Show(this);
+    }
+    public void StartDrag() {
+        ProgramEditor.main.StartDrag(this);
+    }
+
+    public bool VerifyDrop(UIProgramParameter target) {
+        switch (blockType) {
+            case BlockType.ComponentFunction:
+                if (target.isOutParameter) {
+                    return false;
+                }
+                if (target.type != typeof(List<ProgramFunction>)) {
+                    if (!target.type.IsAssignableFrom(returnType)) {
+                        return false;
+                    }
+                }
+                break;
+            case BlockType.Variable:
+
+                break;
+            default:
+                break;
+        }
+        return true;
+    }
+
+
+    public virtual object Pack() {
+        var result = new ProgramFunction();
+        result.name = title.text;
+        result.componentId = componentId;
+        result.methodName = methodName;
+        result.method = method;
+
+        for (int i = 0; i < uiParameters.Count; i++) {
+            result.parameters.Add(uiParameters[i].Pack());
+        }
+
+        return result;
+    }
+
+    public virtual void Unpack(ProgramFunction programFunction) {
+
+        title.text = programFunction.name;
+        methodName = programFunction.methodName;
+        returnType = programFunction.returnType;
+        var component = ProgramEditor.main.components.First(val => val.id == programFunction.componentId);
+        method = programFunction.method;
+        componentId = programFunction.componentId;
+        var programParameters = programFunction.parameters;
+        var parameters = method.GetParameters();
+
+        for (int i = 0; i < parameters.Length; i++) {
+            var parameter = parameters[i];
+            var attr = parameter.GetCustomAttribute<ExportParameter>();
+
+            var programParameter = programParameters.FirstOrDefault(val => val.parameterInfo != null && val.parameterInfo.Name == parameter.Name);
+
+
+            bool isFunctionParameter = programParameter.type == typeof(List<ProgramFunction>);
+            UIProgramParameter uiParameter;
+            if (attr != null && attr.detail) {
+                uiParameter = Instantiate(ProgramEditor.main.parameterPrefab, deltailHolder);
+            } else {
+                uiParameter = Instantiate(ProgramEditor.main.parameterPrefab, isFunctionParameter ? functionsHolder : parameterHolder);
+            }
+
+            uiParameters.Add(uiParameter);
+
+            if (programParameter == null) {
+                uiParameter.Initialize(parameter);
+            } else {
+                programParameter.parameterInfo = parameter;
+                uiParameter.Unpack(programParameter);
+            }
+
+        }
+
+    }
+}
+
+[Serializable]
+public class ProgramFunction {
+    public RobotProgram program;
+    public string name;
+    public List<ProgramParameter> parameters = new List<ProgramParameter>();
+    public string componentId;
+    public string methodName;
+    public Type returnType;
+    public MethodInfo method;
+
+
+    public IEnumerator Execute() {
+
+        //find component
+        var components = program.configuration.GetComponentsInChildren<RobotComponent>();
+        RobotComponent component = components.FirstOrDefault(val => val.id == componentId);
+
+        //find method
+        method = component.GetType().GetMethod(methodName);
+
+        //Evaluate parameters
+        object[] parameterValues = new object[parameters.Count];
+        for (int i = 0; i < parameters.Count; i++) {
+            object parameterValue = null;
+            var parameter = parameters[i];
+
+            var parameterValueHandle = new ReturnValueHandle();
+            yield return RobotProgram.EvaluateCustomCoroutine(parameter.Evaluate(), parameterValueHandle);
+
+            parameterValues[i] = parameterValueHandle.value;
+        }
+
+        //Get enumerator
+        IEnumerator itterator = method.Invoke(component, parameterValues) as IEnumerator;
+
+        //Execute
+        var returnValueHandle = new ReturnValueHandle();
+        yield return RobotProgram.EvaluateCustomCoroutine(itterator, returnValueHandle);
+
+
+        //Set return value
+        yield return returnValueHandle.value;
+    }
+  
+
+    public static ProgramFunction Deserialize(JsonTextReader reader, RobotProgram program) {
+        var result = new ProgramFunction();
+        result.program = program;
+
+        if (reader.TokenType != JsonToken.StartObject) { throw new Exception("Expected StartObject"); }
+        reader.Read();
+
+        result.name = SerializationUtility.ReadProperty<string>("name", reader);
+        result.componentId = SerializationUtility.ReadProperty<string>("componentId", reader);
+        var declaringType = SerializationUtility.FindType(SerializationUtility.ReadProperty<string>("declaringType", reader));
+        result.methodName = SerializationUtility.ReadProperty<string>("methodName", reader);
+        result.method = declaringType.GetMethod(result.methodName);
+        result.returnType = result.method.GetCustomAttribute<ExportFunction>().returnType;
+        SerializationUtility.ReadArray("parameters", reader, () => {
+            result.parameters.Add(ProgramParameter.Deserialize(reader, result.method, program));
+        });
+
+        if (reader.TokenType != JsonToken.EndObject) { throw new Exception("Expected EndObject"); }
+        reader.Read();
+        return result;
+    }
+
+    public void Serialize(JsonTextWriter writer) {
+        writer.WriteStartObject();
+        writer.WritePropertyName("name");
+        writer.WriteValue(name);
+        writer.WritePropertyName("componentId");
+        writer.WriteValue(componentId);
+        writer.WritePropertyName("declaringType");
+        writer.WriteValue(method.DeclaringType.FullName);
+        writer.WritePropertyName("methodName");
+        writer.WriteValue(method.Name);
+
+        writer.WritePropertyName("parameters");
+        writer.WriteStartArray();
+        for (int i = 0; i < parameters.Count; i++) {
+            parameters[i].Serialize(writer);
+        }
+        writer.WriteEndArray();
+        writer.WriteEndObject();
+
+    }
+}

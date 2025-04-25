@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>PclSharp</id>
+    <version>1.8.1.20180820-beta07</version>
+    <title>PclSharp</title>
+    <authors>Justin Bruening</authors>
+    <owners>Justin Bruening</owners>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <licenseUrl>https://github.com/PointCloudLibrary/pcl/blob/master/LICENSE.txt</licenseUrl>
+    <projectUrl>https://github.com/jbruening/PclSharp</projectUrl>
+    <description>.NET Bindings for the Point Cloud Library https://github.com/PointCloudLibrary/pcl</description>
+    <tags>pcl point cloud binding pinvoke</tags>
+    <repository type="git" url="https://github.com/jbruening/PclSharp" />
+    <dependencies>
+      <group targetFramework=".NETFramework4.5.2">
+        <dependency id="System.Numerics.Vectors" version="4.4.0" exclude="Build,Analyzers" />
+        <dependency id="System.Runtime.CompilerServices.Unsafe" version="4.4.0" exclude="Build,Analyzers" />
+        <dependency id="System.ValueTuple" version="4.4.0" exclude="Build,Analyzers" />
+      </group>
+    </dependencies>
+  </metadata>
+</package>

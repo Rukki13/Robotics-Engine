@@ -1,0 +1,29 @@
+using System.Collections;
+using System.Linq;
+using UnityEngine;
+
+public class SimMotor : Driver, IMotorDriver
+{
+
+    [Configurable]
+    public string hingeId;
+    public HingeJoint hingeJoint;
+    public MotorDevice motor;
+    public override void Initialize() {
+        base.Initialize();
+        hingeJoint = FindObjectsOfType<HingeJoint>().FirstOrDefault(val => val.gameObject.name == hingeId);
+    }
+
+
+
+    public void SetRPM(float rpm) {
+        var motor = hingeJoint.motor;
+        motor.targetVelocity = rpm * Mathf.PI * 2;
+        hingeJoint.motor = motor;
+    }
+
+    public float GetRPM() {
+        var motor = hingeJoint.motor;
+        return motor.targetVelocity / (Mathf.PI * 2);
+    }
+}

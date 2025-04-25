@@ -1,0 +1,58 @@
+using NUnit.Framework;
+using RosMessageTypes.InnokBackend;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+[ExecuteInEditMode]
+public class ModelGenerator : MonoBehaviour
+{
+    public bool generate;
+
+    public Mesh resultMesh;
+
+    public RobotModel target;
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        var meshes = GetComponentsInChildren<MeshFilter>().ToList();
+        meshes.Remove(GetComponent<MeshFilter>());
+
+        for (int i = 0; i < meshes.Count; i++) {
+            if (meshes[i].GetComponent<ModelMeshColor>() == null) {
+                meshes[i].gameObject.AddComponent<ModelMeshColor>();
+            }
+        }
+        if (generate) {
+            generate = false;
+            resultMesh = new Mesh();
+
+            List<Vector3> verts = new List<Vector3>();
+            List<Color> cols = new List<Color>();
+            List<int> tris = new List<int>();
+
+            for (int i = 0; i < meshes.Count; i++) {
+                var mesh = meshes[i].mesh;
+                var trans = meshes[i].transform;
+                Color col = meshes[i].GetComponent<ModelMeshColor>().col;
+                tris.AddRange(mesh.triangles.Select(val => val + verts.Count));
+                verts.AddRange(mesh.vertices.Select(val => trans.TransformPoint(val)));
+                cols.AddRange(mesh.vertices.Select(val => col));
+            }
+
+            resultMesh.vertices = verts.ToArray();
+            resultMesh.colors = cols.ToArray();
+            resultMesh.triangles = tris.ToArray();
+            GetComponent<MeshFilter>().mesh = resultMesh;
+            target.mesh = resultMesh;
+
+        }
+
+    }
+}

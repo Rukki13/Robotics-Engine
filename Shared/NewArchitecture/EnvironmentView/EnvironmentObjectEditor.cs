@@ -1,0 +1,54 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using UnityEngine;
+using static RobotDevice;
+using static UnityEngine.GraphicsBuffer;
+
+public class EnvironmentObjectEditor : MonoBehaviour
+{
+    public static EnvironmentObjectEditor main;
+    public RectTransform editMenu;
+
+    public UIComponentConfiguration componentConfigurationPrefab;
+    private void Awake() {
+        main = this;
+    }
+    // Start is called before the first frame update
+    void Start()
+    {
+        
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        if (EnvironmentView.main.selectedComponent != null) {
+            editMenu.gameObject.SetActive(true);
+        } else {
+            editMenu.gameObject.SetActive(false);
+        }
+    }
+    
+
+    public void OnClickEdit() {
+        var popup = PopupManager.main.GetDefaultPopup();
+        var configUI = Instantiate(componentConfigurationPrefab, popup.container);
+        configUI.Initalize(EnvironmentView.main.selectedComponent);
+        popup.Show(EnvironmentView.main.selectedComponent.name, "", new List<DefaultPopup.PopupOption>() {
+            new DefaultPopup.PopupOption("Discard", delegate () {
+
+                return true;
+            }),
+            new DefaultPopup.PopupOption("Save", delegate () {
+
+                return true;
+            })
+        });
+    }
+
+
+
+}
