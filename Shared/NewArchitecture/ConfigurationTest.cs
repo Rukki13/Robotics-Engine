@@ -70,7 +70,10 @@ public class ConfigurationTest : MonoBehaviour
 
 #if UNITY_EDITOR
         SetExpandedRecursive(instance.gameObject.GetInstanceID(), true);
-
+        var components = instance.GetComponentsInChildren<RobotComponent>();
+        for (int i = 0; i < components.Length; i++) {
+            components[i].ownerId = OwnerShipManager.OwnershipId;
+        }
         if (Application.isPlaying) {
             ConfigurationUtillity.InitializeComponents(instance);
         }

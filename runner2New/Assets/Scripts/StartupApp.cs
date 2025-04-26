@@ -4,9 +4,9 @@ using System.IO;
 using Unity.RuntimeSceneSerialization;
 using UnityEngine;
 [ExecuteInEditMode]
-public class AppStartup : MonoBehaviour
+public class StartupApp : MonoBehaviour
 {
-    public static AppStartup main;
+    public static StartupApp main;
     public string dataPath;
 
 
@@ -33,7 +33,7 @@ public class AppStartup : MonoBehaviour
     IEnumerator StartupRoutine() {
 
 
-        AgvServer.main.Initialize();
+        yield return AgvServer.main.Initialize();
         //ConfigurationManager.main.Initialize();
         ModuleManager.main.Initialize();
 

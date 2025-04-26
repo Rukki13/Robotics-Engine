@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using static UnityEngine.GraphicsBuffer;
 
 public class UIFieldConfiguration : MonoBehaviour, IUIFieldLabel {
     public TMP_Text fieldLabel;
@@ -10,7 +11,11 @@ public class UIFieldConfiguration : MonoBehaviour, IUIFieldLabel {
     public UIFieldConfiguration childPrefab;
 
     public List<UIFieldConfiguration> children = new List<UIFieldConfiguration>();
+    public VarInfo varInfo;
+
+    public UIInput input;
     public void Initialize(VarInfo varInfo = null) {
+        this.varInfo = varInfo;
         string name = varInfo.varName;
         if (varInfo != null) {
             var nameAttr = varInfo.GetCustomAttribute<DisplayAs>();
@@ -24,16 +29,17 @@ public class UIFieldConfiguration : MonoBehaviour, IUIFieldLabel {
         }
         fieldLabel.text = name;
 
-        UIInputs.main.InstantiateInput(varInfo.varType, container, this);
+        input = UIInputs.main.InstantiateInput(varInfo.varType, container, this);
     }
 
     public void ApplyValueToTarget(object target) {
-        throw new System.NotImplementedException();
+        input.ApplyValueTo(varInfo, target);
     }
     public void ReadValueFromSource(object source) {
-        throw new System.NotImplementedException();
+        input.ReadValueFrom(varInfo, source);
     }
 
+  
 
     public IUIFieldLabel InstantiateChild(VarInfo varInfo, Transform parent) {
         var child = Instantiate(childPrefab, parent);

@@ -1,7 +1,9 @@
+using Newtonsoft.Json.Linq;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using UnityEditor.VersionControl;
 using UnityEngine;
 
 public class UIEnvironmentObjectCreateMenu : MonoBehaviour
@@ -38,12 +40,21 @@ public class UIEnvironmentObjectCreateMenu : MonoBehaviour
             var unityEvent =  new UnityEngine.Events.UnityEvent() ;
             unityEvent.AddListener(delegate () {
                 var createType = type;
-                GeneralPopup.main.Show("Create new " + path[1], "", "Name", delegate (string name) {
-                    StartCoroutine(AgvClient.CreateEnvironmentObject(name, type, FindObjectOfType<EnvironmentMap>(), EnvironmentView.main.mapCamera.transform.position, Quaternion.identity, delegate (bool success, EnvironmentObject result) {
-                        EnvironmentView.main.Select(result);
-                    }));
-                }, delegate () {
-
+                var popup = PopupManager.main.GetDefaultPopup();
+                var configNameField =  Instantiate(UIPrefabs.main.configField, popup.container);
+                configNameField.Initialize(VarInfo.Create(typeof(RobotComponent).GetField(nameof(RobotComponent.name))));
+                popup.Show("Create new " + path[1], "", new List<DefaultPopup.PopupOption>{
+                    new DefaultPopup.PopupOption("Cancel",
+                    delegate () {
+                        return true;
+                    }),
+                    new DefaultPopup.PopupOption("Ok",
+                        delegate () {
+                        EnvironmentView.main.StartCoroutine(AgvClient.CreateEnvironmentObject(configNameField.input.GetValue() as string, type, FindObjectOfType<EnvironmentMap>(), EnvironmentView.main.mapCamera.transform.position, Quaternion.identity, delegate (bool success, EnvironmentObject result) {
+                            EnvironmentView.main.Select(result);
+                        }));
+                        return true;
+                    })
                 });
             });
             contextMenu.AddOption(new ContextMenuData() {

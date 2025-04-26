@@ -7,6 +7,8 @@ public class RobotModel : RobotComponent
     public Mesh mesh;
     [Configurable]
     public bool selectable;
+    [Configurable]
+    public RobotComponent componentPointer;
 
     public override void Initialize() {
         base.Initialize();

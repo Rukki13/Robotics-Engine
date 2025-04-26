@@ -17212,6 +17212,7 @@ MonoBehaviour:
   componentName: {fileID: 303229380}
   component:
     id: LedsFront
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -36783,6 +36784,7 @@ MonoBehaviour:
   componentName: {fileID: 307751190}
   component:
     id: DifferentialDrive
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -39715,6 +39717,7 @@ MonoBehaviour:
   componentName: {fileID: 2138254207}
   component:
     id: VartaEasybladeDriver7ddea323-cec8-48a3-900e-103a2bf96871
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -48534,6 +48537,7 @@ MonoBehaviour:
   componentName: {fileID: 1068420140}
   component:
     id: WheelLeft
+    ownerId: 
     controllable: 1
     configurable: 1
     fields: []
@@ -65519,6 +65523,7 @@ MonoBehaviour:
   componentName: {fileID: 1169891285}
   component:
     id: LedsBack
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -65766,13 +65771,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 590458962}
-  m_LocalRotation: {x: 0, y: 0, z: 0.38268343, w: 0.92387956}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2127875943}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 45}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
@@ -72967,10 +72972,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2127875943}
-  - {fileID: 1230184137}
+  - {fileID: 871866131}
   - {fileID: 1446398226}
   - {fileID: 654312115}
-  - {fileID: 871866131}
+  - {fileID: 1230184137}
+  - {fileID: 1344618232}
   m_Father: {fileID: 699237679}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -94914,7 +94920,7 @@ GameObject:
   - component: {fileID: 871866133}
   - component: {fileID: 871866132}
   m_Layer: 0
-  m_Name: Button (2)
+  m_Name: Button Save
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -94937,7 +94943,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 5, y: -145}
+  m_AnchoredPosition: {x: 5, y: -40}
   m_SizeDelta: {x: 30, y: 30}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &871866132
@@ -94956,7 +94962,7 @@ MonoBehaviour:
   size: {x: 30, y: 30}
   innerSize: {x: 30, y: 30}
   outerSize: {x: 35, y: 35}
-  localPos: {x: 0, y: 140}
+  localPos: {x: 0, y: 35}
   sizeHorizontal: 0
   sizeVertical: 0
   padding:
@@ -105071,6 +105077,50 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   styles:
   - secondary
+--- !u!1 &962157559
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 962157560}
+  - component: {fileID: 962157561}
+  m_Layer: 0
+  m_Name: AppStartup
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &962157560
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 962157559}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 212.15501, y: 650.82495, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &962157561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 962157559}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dcba258f12899e541a0a7def173e5da7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &963194225
 GameObject:
   m_ObjectHideFlags: 0
@@ -112267,6 +112317,7 @@ MonoBehaviour:
     localRotation: {x: 0, y: 0, z: 0, w: 1}
     components:
     - id: AMR
+      ownerId: 
       controllable: 1
       configurable: 0
       fields:
@@ -112317,6 +112368,7 @@ MonoBehaviour:
       localRotation: {x: 0, y: 0, z: 0, w: 1}
       components:
       - id: LidarFront
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112326,6 +112378,7 @@ MonoBehaviour:
           childFields: []
         instance: {fileID: 0}
       - id: LidarFrontModel
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112341,6 +112394,7 @@ MonoBehaviour:
       localRotation: {x: 0, y: 1, z: 0, w: 0}
       components:
       - id: LidarBack
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112350,6 +112404,7 @@ MonoBehaviour:
           childFields: []
         instance: {fileID: 0}
       - id: LidarBackModel
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112365,6 +112420,7 @@ MonoBehaviour:
       localRotation: {x: 0, y: 0, z: 0, w: 1}
       components:
       - id: TruIO
+        ownerId: 
         controllable: 1
         configurable: 0
         fields: []
@@ -112375,6 +112431,7 @@ MonoBehaviour:
         localRotation: {x: 0, y: 0, z: 0, w: 1}
         components:
         - id: CanMaster
+          ownerId: 
           controllable: 1
           configurable: 0
           fields:
@@ -112390,6 +112447,7 @@ MonoBehaviour:
         localRotation: {x: 0, y: 0, z: 0, w: 1}
         components:
         - id: IODeviceTruIO
+          ownerId: 
           controllable: 1
           configurable: 0
           fields:
@@ -112406,6 +112464,7 @@ MonoBehaviour:
       localRotation: {x: 0, y: 0, z: 0, w: 1}
       components:
       - id: BoschRokit
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112429,6 +112488,7 @@ MonoBehaviour:
       localRotation: {x: 0, y: 0, z: 0, w: 1}
       components:
       - id: Battery
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112438,6 +112498,7 @@ MonoBehaviour:
           childFields: []
         instance: {fileID: 0}
       - id: VartaDriver
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112451,6 +112512,7 @@ MonoBehaviour:
           childFields: []
         instance: {fileID: 0}
       - id: VartaEasybladeDriver7ddea323-cec8-48a3-900e-103a2bf96871
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112470,6 +112532,7 @@ MonoBehaviour:
       localRotation: {x: 0, y: 0, z: 0, w: 1}
       components:
       - id: DifferentialDrive
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112489,6 +112552,7 @@ MonoBehaviour:
       localRotation: {x: 0, y: 0, z: 0, w: 1}
       components:
       - id: MiControllRight
+        ownerId: 
         controllable: 1
         configurable: 0
         fields: []
@@ -112499,6 +112563,7 @@ MonoBehaviour:
         localRotation: {x: 0, y: 0, z: 0, w: 1}
         components:
         - id: IODeviceMicontrollRight
+          ownerId: 
           controllable: 1
           configurable: 0
           fields:
@@ -112515,6 +112580,7 @@ MonoBehaviour:
       localRotation: {x: 0, y: 0, z: 0, w: 1}
       components:
       - id: MiControllLeft
+        ownerId: 
         controllable: 1
         configurable: 0
         fields: []
@@ -112525,6 +112591,7 @@ MonoBehaviour:
         localRotation: {x: 0, y: 0, z: 0, w: 1}
         components:
         - id: IODeviceMicontrollLeft
+          ownerId: 
           controllable: 1
           configurable: 0
           fields:
@@ -112541,6 +112608,7 @@ MonoBehaviour:
       localRotation: {x: 0, y: 0, z: 0, w: 1}
       components:
       - id: MotorDevice
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112554,6 +112622,7 @@ MonoBehaviour:
           childFields: []
         instance: {fileID: 0}
       - id: MotorModelRight
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112568,11 +112637,13 @@ MonoBehaviour:
         localRotation: {x: 0, y: 0, z: 0, w: 1}
         components:
         - id: wheelRight
+          ownerId: 
           controllable: 1
           configurable: 0
           fields: []
           instance: {fileID: 0}
         - id: wheelRightModel
+          ownerId: 
           controllable: 1
           configurable: 0
           fields:
@@ -112589,6 +112660,7 @@ MonoBehaviour:
       localRotation: {x: 0, y: 1, z: 0, w: 0}
       components:
       - id: MotorLeft
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112602,6 +112674,7 @@ MonoBehaviour:
           childFields: []
         instance: {fileID: 0}
       - id: MotorModelLeft
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112616,11 +112689,13 @@ MonoBehaviour:
         localRotation: {x: 0, y: 0, z: 0, w: 1}
         components:
         - id: WheelLeft
+          ownerId: 
           controllable: 1
           configurable: 0
           fields: []
           instance: {fileID: 0}
         - id: WheelModelLeft
+          ownerId: 
           controllable: 1
           configurable: 0
           fields:
@@ -112637,6 +112712,7 @@ MonoBehaviour:
       localRotation: {x: 0, y: 0, z: 0, w: 1}
       components:
       - id: LedsFront
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112664,6 +112740,7 @@ MonoBehaviour:
       localRotation: {x: 0, y: 0, z: 0, w: 1}
       components:
       - id: LedsBack
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112691,6 +112768,7 @@ MonoBehaviour:
       localRotation: {x: 0, y: 0, z: 0, w: 1}
       components:
       - id: ResetButtonLight
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112712,6 +112790,7 @@ MonoBehaviour:
           childFields: []
         instance: {fileID: 0}
       - id: IOLedDriver
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112739,6 +112818,7 @@ MonoBehaviour:
       localRotation: {x: 0, y: 0, z: 0, w: 1}
       components:
       - id: MainEmergencyStop
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112756,6 +112836,7 @@ MonoBehaviour:
           childFields: []
         instance: {fileID: 0}
       - id: IOEmergencyStopDriver
+        ownerId: 
         controllable: 1
         configurable: 0
         fields:
@@ -112771,6 +112852,7 @@ MonoBehaviour:
       localRotation: {x: 0, y: 0, z: 0, w: 1}
       components:
       - id: Localization
+        ownerId: 
         controllable: 1
         configurable: 0
         fields: []
@@ -112870,6 +112952,7 @@ MonoBehaviour:
   variableSelectionPopup: {fileID: 39504598}
   components:
   - id: AMR
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -112939,11 +113022,13 @@ MonoBehaviour:
         childFields: []
     instance: {fileID: 0}
   - id: Logic
+    ownerId: 
     controllable: 1
     configurable: 1
     fields: []
     instance: {fileID: 0}
   - id: LidarFront
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -112953,6 +113038,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: LidarFrontModel
+    ownerId: 
     controllable: 0
     configurable: 1
     fields:
@@ -112962,6 +113048,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: LidarBack
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -112971,6 +113058,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: LidarBackModel
+    ownerId: 
     controllable: 0
     configurable: 1
     fields:
@@ -112980,6 +113068,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: IO1
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -112989,6 +113078,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: Battery
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -112998,6 +113088,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: VartaDriver
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -113011,6 +113102,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: VartaEasybladeDriver7ddea323-cec8-48a3-900e-103a2bf96871
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -113024,6 +113116,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: DifferentialDrive
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -113037,6 +113130,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: IO2
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -113046,6 +113140,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: IO3
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -113055,6 +113150,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: MotorDevice
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -113068,6 +113164,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: MotorModelRight
+    ownerId: 
     controllable: 0
     configurable: 1
     fields:
@@ -113077,11 +113174,13 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: wheelRight
+    ownerId: 
     controllable: 1
     configurable: 1
     fields: []
     instance: {fileID: 0}
   - id: wheelRightModel
+    ownerId: 
     controllable: 0
     configurable: 1
     fields:
@@ -113091,6 +113190,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: MotorLeft
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -113104,6 +113204,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: MotorModelLeft
+    ownerId: 
     controllable: 0
     configurable: 1
     fields:
@@ -113113,11 +113214,13 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: WheelLeft
+    ownerId: 
     controllable: 1
     configurable: 1
     fields: []
     instance: {fileID: 0}
   - id: WheelModelLeft
+    ownerId: 
     controllable: 0
     configurable: 1
     fields:
@@ -113127,6 +113230,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: LedsFront
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -113148,6 +113252,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: LedsBack
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -113169,6 +113274,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: ResetButtonLight
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -113190,6 +113296,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: IOLedDriver
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -113211,6 +113318,7 @@ MonoBehaviour:
           childFields: []
     instance: {fileID: 0}
   - id: MainEmergencyStop
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -113228,6 +113336,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: IOEmergencyStopDriver
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -113237,6 +113346,7 @@ MonoBehaviour:
       childFields: []
     instance: {fileID: 0}
   - id: Localization
+    ownerId: 
     controllable: 1
     configurable: 1
     fields: []
@@ -115761,6 +115871,7 @@ MonoBehaviour:
   componentName: {fileID: 1456131597}
   component:
     id: MotorDevice
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -119984,6 +120095,7 @@ MonoBehaviour:
   componentName: {fileID: 686907716}
   component:
     id: IOEmergencyStopDriver
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -122215,6 +122327,117 @@ MonoBehaviour:
   maxHeight: 3.4028235e+38
   flow: 0
   position: 0
+--- !u!1 &1074050130
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1074050131}
+  - component: {fileID: 1074050134}
+  - component: {fileID: 1074050133}
+  - component: {fileID: 1074050132}
+  m_Layer: 0
+  m_Name: Image
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1074050131
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1074050130}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1344618232}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 24, y: 24}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1074050132
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1074050130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 595331d3bd2e61c418ccdb26d59cd431, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breakpoint: 0
+  size: {x: 24, y: 24}
+  innerSize: {x: 24, y: 24}
+  outerSize: {x: 24, y: 24}
+  localPos: {x: 0, y: 0}
+  sizeHorizontal: 0
+  sizeVertical: 0
+  padding:
+    top: 0
+    left: 0
+    right: 0
+    bottom: 0
+  margin:
+    top: 0
+    left: 0
+    right: 0
+    bottom: 0
+  minWidth: 0
+  minHeight: 0
+  maxWidth: 3.4028235e+38
+  maxHeight: 3.4028235e+38
+  flow: 0
+  position: 0
+--- !u!114 &1074050133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1074050130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 56ced22c0374a2247a5613f46fd217d5, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1074050134
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1074050130}
+  m_CullTransparentMesh: 1
 --- !u!1 &1077903432
 GameObject:
   m_ObjectHideFlags: 0
@@ -124179,6 +124402,96 @@ MonoBehaviour:
   maxHeight: 3.4028235e+38
   flow: 0
   position: 0
+--- !u!1 &1092491798
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1092491802}
+  - component: {fileID: 1092491801}
+  - component: {fileID: 1092491800}
+  - component: {fileID: 1092491799}
+  m_Layer: 0
+  m_Name: Cluster
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1092491799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1092491798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf12c03fc6927614bb6eddaa60c635ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ownershipId: 
+--- !u!114 &1092491800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1092491798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62612c2a910dcce4f863a541f23997dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  id: 
+  state: 0
+--- !u!114 &1092491801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1092491798}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 233be6bfd6d73b44190a61d9c276b0e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  node: {fileID: 1092491800}
+  discoveredNodesList: []
+  DEBUG_LeaderNodeInfo:
+    ip: 
+    nodeId: 
+    envId: 
+    envName: 
+    discoveryTicks: 0
+    DEBUG_discoveryTime: 
+  DEBUG_Middleman:
+    ip: 
+    nodeId: 
+    envId: 
+    envName: 
+    discoveryTicks: 0
+    DEBUG_discoveryTime: 
+  commitId: 
+--- !u!4 &1092491802
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1092491798}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 187.92711, y: 492.8966, z: -103.38918}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1092905764
 GameObject:
   m_ObjectHideFlags: 0
@@ -124625,6 +124938,7 @@ MonoBehaviour:
   componentName: {fileID: 1574797636}
   component:
     id: wheelRight
+    ownerId: 
     controllable: 1
     configurable: 1
     fields: []
@@ -129236,6 +129550,7 @@ MonoBehaviour:
   componentName: {fileID: 1506541922}
   component:
     id: LidarFront
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -129377,6 +129692,7 @@ MonoBehaviour:
   componentName: {fileID: 257336275}
   component:
     id: IO3
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -139050,12 +139366,12 @@ GameObject:
   - component: {fileID: 1230184139}
   - component: {fileID: 1230184138}
   m_Layer: 0
-  m_Name: Button (4)
+  m_Name: Button Close
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1230184137
 RectTransform:
   m_ObjectHideFlags: 0
@@ -139073,7 +139389,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 5, y: -40}
+  m_AnchoredPosition: {x: 5, y: -145}
   m_SizeDelta: {x: 30, y: 30}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1230184138
@@ -139089,10 +139405,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   breakpoint: 0
-  size: {x: 30, y: 30}
-  innerSize: {x: 30, y: 30}
-  outerSize: {x: 35, y: 35}
-  localPos: {x: 0, y: 35}
+  size: {x: 0, y: 0}
+  innerSize: {x: 0, y: 0}
+  outerSize: {x: 0, y: 0}
+  localPos: {x: 0, y: 140}
   sizeHorizontal: 0
   sizeVertical: 0
   padding:
@@ -146230,6 +146546,7 @@ MonoBehaviour:
   componentName: {fileID: 1882341354}
   component:
     id: Battery
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -151523,6 +151840,163 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1341335610}
+  m_CullTransparentMesh: 1
+--- !u!1 &1344618231
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1344618232}
+  - component: {fileID: 1344618236}
+  - component: {fileID: 1344618235}
+  - component: {fileID: 1344618234}
+  - component: {fileID: 1344618233}
+  m_Layer: 0
+  m_Name: Button Delete
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1344618232
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1344618231}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1074050131}
+  m_Father: {fileID: 661949216}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 5, y: -160}
+  m_SizeDelta: {x: 30, y: 30}
+  m_Pivot: {x: 0, y: 1}
+--- !u!114 &1344618233
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1344618231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 595331d3bd2e61c418ccdb26d59cd431, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  breakpoint: 0
+  size: {x: 30, y: 30}
+  innerSize: {x: 30, y: 30}
+  outerSize: {x: 35, y: 50}
+  localPos: {x: 0, y: 140}
+  sizeHorizontal: 0
+  sizeVertical: 0
+  padding:
+    top: 0
+    left: 0
+    right: 0
+    bottom: 0
+  margin:
+    top: 20
+    left: 5
+    right: 0
+    bottom: 0
+  minWidth: 0
+  minHeight: 0
+  maxWidth: 3.4028235e+38
+  maxHeight: 3.4028235e+38
+  flow: 1
+  position: 1
+--- !u!114 &1344618234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1344618231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 1344618235}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &1344618235
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1344618231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.5943396, g: 0.19260956, b: 0.17101279, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 4ed7bada3eca9d84eb87bf0e1629fd0e, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1.5
+--- !u!222 &1344618236
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1344618231}
   m_CullTransparentMesh: 1
 --- !u!1 &1345361196
 GameObject:
@@ -170045,6 +170519,7 @@ MonoBehaviour:
   componentName: {fileID: 1931690087}
   component:
     id: Localization
+    ownerId: 
     controllable: 1
     configurable: 1
     fields: []
@@ -188192,6 +188667,7 @@ MonoBehaviour:
   componentName: {fileID: 713555508}
   component:
     id: AMR
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -198825,12 +199301,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c66285f98a897054e96422ff87ae57a8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  contextMenu: {fileID: 0}
   valueFields:
   - {fileID: 1539464412530906299, guid: 0e365d996383d84439ecfaaef5d9d176, type: 3}
   - {fileID: 6823157742440744689, guid: 21ad8a7c1407c374096c8cb36c108cee, type: 3}
   - {fileID: 3511635548532384067, guid: 7d2a3b46b28bf324b8c3763bca4c078f, type: 3}
   - {fileID: 2985344060738436230, guid: 8bab77a63984f8a4ca30e6cbeedc4e72, type: 3}
+  - {fileID: 9093176538166963499, guid: b468ed88c630f774c8796eb17e6538f0, type: 3}
+  - {fileID: 5671262617641510623, guid: f930e85ae877a6942956545d23187818, type: 3}
   enumField: {fileID: 0}
   objectField: {fileID: 7250275384163691122, guid: c407bcd839bd7a4438358d76d88e38b6, type: 3}
   listField: {fileID: 0}
@@ -198848,6 +199325,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 219f11527d6c8a840abebf87bacde264, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  contextMenu: {fileID: 0}
+  componentConfigField: {fileID: 0}
+  configField: {fileID: 3945854960345828857, guid: ca48772684e43b649949cc43591bab02, type: 3}
   intField: {fileID: 7795066978890343533, guid: a1ffca2b2bb2da142bf9a0d6c8cbfec8, type: 3}
   floatField: {fileID: 7795066978890343533, guid: de14405b07f5b3c43a2730e39b193749, type: 3}
   stringField: {fileID: 1164938550651806181, guid: aae43ec5cc0b5cd44bde54338f7a0106, type: 3}
@@ -213647,6 +214127,7 @@ MonoBehaviour:
   componentName: {fileID: 2145443989}
   component:
     id: Logic
+    ownerId: 
     controllable: 1
     configurable: 1
     fields: []
@@ -218362,6 +218843,7 @@ MonoBehaviour:
   componentName: {fileID: 1163204943}
   component:
     id: IO1
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -219106,6 +219588,7 @@ MonoBehaviour:
   componentName: {fileID: 271756819}
   component:
     id: IO2
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -227285,6 +227768,7 @@ MonoBehaviour:
   componentName: {fileID: 885426193}
   component:
     id: MotorLeft
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -231968,6 +232452,7 @@ MonoBehaviour:
   componentName: {fileID: 1536395144}
   component:
     id: LidarBack
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -233626,6 +234111,7 @@ MonoBehaviour:
   componentName: {fileID: 1668258682}
   component:
     id: IOLedDriver
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -237561,6 +238047,7 @@ MonoBehaviour:
   componentName: {fileID: 236488811}
   component:
     id: VartaDriver
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -239627,7 +240114,7 @@ GameObject:
   - component: {fileID: 2127875945}
   - component: {fileID: 2127875944}
   m_Layer: 0
-  m_Name: Button (3)
+  m_Name: Button Edit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -240434,6 +240921,7 @@ MonoBehaviour:
   componentName: {fileID: 584517024}
   component:
     id: ResetButtonLight
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -241644,6 +242132,7 @@ MonoBehaviour:
   componentName: {fileID: 1538991482}
   component:
     id: MainEmergencyStop
+    ownerId: 
     controllable: 1
     configurable: 1
     fields:
@@ -263609,3 +264098,5 @@ SceneRoots:
   - {fileID: 979993644}
   - {fileID: 1884050956}
   - {fileID: 1764208464}
+  - {fileID: 1092491802}
+  - {fileID: 962157560}

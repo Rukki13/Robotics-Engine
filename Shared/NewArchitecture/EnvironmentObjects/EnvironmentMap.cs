@@ -6,7 +6,7 @@ using System.Linq;
 using UnityEngine;
 
 
-public class EnvironmentMap : EnvironmentObject
+public class EnvironmentMap : EnvironmentObject3D
 {
     public List<EnvironmentObject> environmentObjects = new List<EnvironmentObject>();
 
@@ -54,7 +54,7 @@ public class EnvironmentMap : EnvironmentObject
 
     public static EnvironmentMap CreateDefault() {
         var map = new GameObject().AddComponent<EnvironmentMap>();
-
+        map.ownerId = OwnerShipManager.OwnershipId;
         map.name = "Default Map";
         map.mapOrigin = new Vector2(5,5);
         map.position = new Vector3();

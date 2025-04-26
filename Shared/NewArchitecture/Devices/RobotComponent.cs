@@ -6,9 +6,20 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
-public class RobotComponent : MonoBehaviour
-{
+public class RobotComponent : MonoBehaviour {
+    //public string environmentId;
+    [Configurable(permissionLevel = Configurable.PermissionLevel.Developer)]
+    public string ownerId;
+    [SerializeField]
+    private Ownership _ownership;
+    public Ownership ownership { get { return _ownership == Ownership.Undefined ? throw new Exception("Ownership not defined!") : _ownership; } }
     public string id = Guid.NewGuid().ToString();
+
+
+    [Configurable]
+    public string name;
+    [Configurable]
+    public long lastChange;
     public bool controllable = true;
     public bool configurable = true;
     [Configurable(permissionLevel = Configurable.PermissionLevel.Developer)]
@@ -18,7 +29,11 @@ public class RobotComponent : MonoBehaviour
     }
 
     public virtual void Initialize() {
+        _ownership = OwnerShipManager.GetOwnership(this);
+        lastChange = DateTime.Now.Ticks;
+        transform.name = id;
         RealtimeControllManager.main?.AddRealtimeInfo(this);
+
 
     }
 

@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Web;
@@ -23,14 +24,22 @@ public class AgvClient : MonoBehaviour
     [DllImport("__Internal")]
     private static extern string GetURLFromPage();
 #endif
-    public static AgvClient main;
-    
+    private static AgvClient _main;
+    public static AgvClient main {
+        get {
+            if (_main == null) {
+                _main = FindObjectOfType<AgvClient>();
+            }
+            return _main;
+        }
+    }
+
     public string serverUrl;
     public delegate void Callback<T>(T result);
 
     public bool initialized;
-    private void Awake() {
-        main = this;
+    public IEnumerator Initialize() {
+        _main = this;
 #if UNITY_WEBGL && !UNITY_EDITOR
         var url = new Uri(GetURLFromPage());
         serverUrl = url.GetLeftPart(UriPartial.Authority);
@@ -47,7 +56,8 @@ public class AgvClient : MonoBehaviour
 #endif
 
 
-        StartCoroutine(InitializeAndUpdateRealtimeInfo());
+        //StartCoroutine(InitializeAndUpdateRealtimeInfo());
+        yield return null;
     }
 
 
@@ -118,8 +128,21 @@ public class AgvClient : MonoBehaviour
     }
 
     public IEnumerator RealtimeCommand(RealtimeControllCommand cmd) {
-        Debug.Log("Realtime " + cmd.Serialize());
         yield return PostRequest($"RealtimeCommand", cmd.Serialize());
+    }
+    public IEnumerator GetClusterNodes(Action<DiscoveredNodeInfo, List<DiscoveredNodeInfo>> callback) {
+        yield return GetRequest<List<DiscoveredNodeInfo>>($"GetClusterNodes", delegate (bool success, List<DiscoveredNodeInfo> nodes) {
+            if (success) {
+                var middleman = nodes[0];
+                middleman.ip = new Uri(serverUrl).Host.ToString();
+                callback(middleman, nodes.Skip(1).ToList());
+            } else {
+                callback(null, null);
+            }
+        });
+    }
+    public HttpResponse<List<DiscoveredNodeInfo>> GetClusterNodes() {
+        return new HttpResponse<List<DiscoveredNodeInfo>>() { result = Cluster.main.discoveredNodesList };
     }
     public IEnumerator GetConfiguration( Action<bool, SerializedTransform> callback) {
         yield return GetRequest<string>($"GetConfiguration", delegate (bool success, string response) {

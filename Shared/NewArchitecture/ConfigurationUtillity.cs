@@ -308,6 +308,7 @@ public class SerializedField {
 public class SerializedComponent {
     public Type type;
     public string id;
+    public string ownerId;
     public bool controllable;
     public bool configurable;
 
@@ -321,6 +322,7 @@ public class SerializedComponent {
     public void Instantiate(Transform parent, Dictionary<string, RobotComponent> referenceLookup) {
         instance = parent.gameObject.AddComponent(type) as RobotComponent;
         instance.id = id;
+        instance.ownerId = ownerId;
         instance.controllable = controllable;
         instance.configurable = configurable;
         referenceLookup.Add(id, instance);
@@ -345,6 +347,7 @@ public class SerializedComponent {
         id = component.id;
         type = component.GetType();
         controllable = component.controllable;
+        ownerId = component.ownerId;
         configurable = component.configurable;
         instance = component;
 
@@ -373,6 +376,9 @@ public class SerializedComponent {
             switch (fieldName) {
                 case "type":
                     type = typeof(RobotComponent).Assembly.GetType(reader.Value as string);
+                    break;
+                case "ownerId":
+                    ownerId = reader.Value as string;
                     break;
                 case "id":
                     id = reader.Value as string;
@@ -411,9 +417,11 @@ public class SerializedComponent {
         writer.WriteStartObject();
         writer.WritePropertyName("type");
         writer.WriteValue(type.FullName);
+        writer.WritePropertyName("ownerId");
+        writer.WriteValue(ownerId);
         writer.WritePropertyName("id");
         writer.WriteValue(id);
-        if(filter != typeof(Realtime)) {
+        if (filter != typeof(Realtime)) {
             writer.WritePropertyName("controllable");
             writer.WriteValue(controllable);
             writer.WritePropertyName("configurable");

@@ -46,7 +46,7 @@ public class AgvServer : MonoBehaviour
         persistentDataPath = Application.persistentDataPath + "/";
     }
 
-    public void Initialize() {
+    public IEnumerator Initialize() {
         Awake();
         if (File.Exists(dataPath + "agvInfo.json")) {
             this.agvInfo = JsonUtility.FromJson<AgvInfo>(File.ReadAllText(dataPath + "agvInfo.json"));
@@ -54,6 +54,7 @@ public class AgvServer : MonoBehaviour
             agvInfo = new AgvInfo(Guid.NewGuid().ToString(), "TruRunner", "-", false);
             File.WriteAllText(dataPath + "agvInfo.json", JsonUtility.ToJson(agvInfo));
         }
+        yield return null;
     }
     private void Update() {
         var modulesType = FindObjectsOfType<Module>(false).Select(val => val.GetType()).ToList();
@@ -92,6 +93,10 @@ public class AgvServer : MonoBehaviour
         RealtimeControllManager.main.AddRealtimeCommand(RealtimeControllCommand.Deserialize(postdata));
         return new HttpResponse<bool>() { result = false };
     }
+    public HttpResponse<List<DiscoveredNodeInfo>> GetClusterNodes() {
+        return new HttpResponse<List<DiscoveredNodeInfo>>() { result =  Cluster.main.discoveredNodesList.Prepend(Cluster.main.node.nodeDiscoveryInfo).ToList() };
+    }
+
 
 
     public HttpResponse<bool> CheckPassword(string password) {

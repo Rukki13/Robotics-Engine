@@ -26,8 +26,8 @@ public abstract class UIInput : MonoBehaviour
     public virtual void ApplyValueTo(VarInfo varInfo, object target) {
         varInfo.SetValue(target, GetValue());
     }
-    public virtual void ReadValueFrom(VarInfo varInfo, object target) {
-        SetValue(varInfo.GetValue(target));
+    public virtual void ReadValueFrom(VarInfo varInfo, object source) {
+        SetValue(varInfo.GetValue(source));
     }
 }
 

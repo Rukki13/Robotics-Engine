@@ -1,9 +1,8 @@
 using UnityEngine;
 
 [EnvironmentObjectCreateMenuAttr("General/Position")]
-public class EnvironmentPosition : EnvironmentObject {
+public class EnvironmentPosition : EnvironmentObject2D {
     public EnvironmentPosition() {
-        floored = true;
     }
     public void Update() {
         //transform.position = position;
