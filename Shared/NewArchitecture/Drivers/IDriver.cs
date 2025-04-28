@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 
-public abstract class Driver : RobotComponent {
+public abstract class Driver : RobotBehaviour {
 
 
     Action routine;

@@ -1,8 +1,7 @@
 using System;
 using UnityEngine;
 [ExecuteInEditMode]
-public class RobotModel : RobotComponent
-{
+public class RobotModel : RobotBehaviour {
     [Configurable]
     public Mesh mesh;
     [Configurable]

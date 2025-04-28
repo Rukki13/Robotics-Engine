@@ -6,13 +6,13 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
-public class RobotComponent : MonoBehaviour {
+public abstract class RobotComponent : MonoBehaviour {
     //public string environmentId;
     [Configurable(permissionLevel = Configurable.PermissionLevel.Developer)]
     public string ownerId;
     [SerializeField]
     private Ownership _ownership;
-    public Ownership ownership { get { return _ownership == Ownership.Undefined ? throw new Exception("Ownership not defined!") : _ownership; } }
+    public Ownership ownership { get { _ownership = OwnerShipManager.GetOwnership(this); return _ownership == Ownership.Undefined ? throw new Exception("Ownership not defined!") : _ownership; } }
     public string id = Guid.NewGuid().ToString();
 
 
@@ -31,11 +31,10 @@ public class RobotComponent : MonoBehaviour {
     public virtual void Initialize() {
         _ownership = OwnerShipManager.GetOwnership(this);
         lastChange = DateTime.Now.Ticks;
-        transform.name = id;
+        //transform.name = id;
         RealtimeControllManager.main?.AddRealtimeInfo(this);
-
-
     }
+   
 
 
     protected virtual void OnEnable() {
@@ -57,7 +56,14 @@ public class RobotComponent : MonoBehaviour {
 
 }
 
-public class RobotDevice : RobotComponent {
+
+
+public abstract class RobotBehaviour : RobotComponent {
+    public RobotTransform robotTransform { get { return GetComponent<RobotTransform>(); }  }
+
+}
+
+public class RobotDevice : RobotBehaviour {
     [Configurable]
     public RobotComponent driver;
 

@@ -15,15 +15,21 @@ public class AppStartup : MonoBehaviour
 
     IEnumerator Initialize() {
         yield return OwnerShipManager.main.Initialize();
+        yield return UserAuth.main.Initialize();
+
 #if UI
         yield return AgvClient.main.Initialize();
 #endif
 #if ROBOT
         yield return AgvServer.main.Initialize();
 #endif
+
+        var _ = EnvironmentManager.main;
         yield return Cluster.main.Initialize();
 
+
         yield return EnvironmentManager.main.Initialize();
+
 
     }
 }

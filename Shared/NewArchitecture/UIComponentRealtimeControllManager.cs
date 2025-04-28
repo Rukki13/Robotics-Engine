@@ -14,9 +14,17 @@ public class UIComponentRealtimeControllManager : MonoBehaviour
 
     private void Awake() {
         main = this;
+        StartCoroutine(WaitForConfiguration());
     }
-
-
+   
+    IEnumerator WaitForConfiguration() {
+        RobotConrigurationRoot configurationRoot = null;
+        while (configurationRoot == null) {
+            yield return null;
+            configurationRoot = GameObject.FindObjectOfType<RobotConrigurationRoot>();
+        }
+        Initialize(configurationRoot);
+    }
     public void Initialize(RobotConrigurationRoot configurationRoot) {
         var components = configurationRoot.GetComponentsInChildren<RobotComponent>().Where(val => val.controllable == true).ToArray();
         for (int i = 0; i < components.Length; i++) {

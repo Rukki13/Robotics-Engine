@@ -38,7 +38,7 @@ public class RealtimeControllCommand<T> : RealtimeControllCommand {
     }
 
     public override void Apply() {
-        var component = (RobotComponent)EnvironmentManager.main.currentEvironment.GetComponentsInChildren(typeof(RobotComponent)).FirstOrDefault(val => ((RobotComponent)val).id == componentId);
+        var component = (RobotComponent)EnvironmentManager.main.activeEnvironment.GetComponentsInChildren(typeof(RobotComponent)).FirstOrDefault(val => ((RobotComponent)val).id == componentId);
         if(component == null) {
             Debug.LogError("Could not find component with id " + componentId);
             return;

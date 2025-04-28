@@ -16,6 +16,7 @@ public class UIInputVector3 : UIValueInput {
         base.Initialize(type, label);
         xInput.Initialize(typeof(float), null);
         yInput.Initialize(typeof(float), null);
+        zInput.Initialize(typeof(float), null);
     }
 
 

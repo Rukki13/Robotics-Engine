@@ -34,7 +34,11 @@ public class LocalizationComponent : RobotDevice
         if (useBlend) {
             blendPosition1 = Vector3.Lerp(blendPosition1, blendPosition, Time.deltaTime * 10);
             blendRotation1 = Quaternion.Lerp(blendRotation1, blendRotation, Time.deltaTime * 10);
-
+            if(float.IsNaN(blendRotation1.x) || float.IsNaN(blendRotation1.y) || float.IsNaN(blendRotation1.z) || float.IsNaN(blendRotation1.w)) {
+                Debug.LogError("Rotation is nan");
+                blendRotation1 = Quaternion.identity;
+                blendRotation = Quaternion.identity; 
+            }
             position = blendPosition1;
             rotation = blendRotation1;
         }

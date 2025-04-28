@@ -5,12 +5,21 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
+using static RobotEnvironment;
 [Serializable]
 public class EnvironmentInfo {
     public string name;
     public string id;
     public string owner;
+
+
+    public string basePath { get { return EnvironmentManager.environmentPath + "/" + id + "/"; } }
+    public string sourcePath { get { return basePath + "Source/"; } }
+    public string commitPath { get { return basePath + "Commits/"; } }
+
+    public string environmentInfoPath { get { return basePath + "EnvironmentInfo.json"; } }
     public EnvironmentInfo() {
 
     }
@@ -19,12 +28,21 @@ public class EnvironmentInfo {
         id = robotEnvironment.id;
         owner = robotEnvironment.ownerId;
     }
+
+ 
+
     public static EnvironmentInfo CreateDefault() {
         EnvironmentInfo result = new EnvironmentInfo();
         result.name = "Default";
-        result.id = Guid.NewGuid().ToString();
+        result.id = nameof(RobotEnvironment) + Guid.NewGuid().ToString();
         result.owner = OwnerShipManager.OwnershipId;
         return result;
+    }
+
+    public bool Valid {
+        get {
+            return !string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(id) && !string.IsNullOrWhiteSpace(owner);
+        }
     }
 }
 public class EnvironmentManager : MonoBehaviour
@@ -39,117 +57,174 @@ public class EnvironmentManager : MonoBehaviour
             return _main;
         }
     }
-    public RobotEnvironment currentEvironment;
+    public RobotEnvironment activeEnvironment;
     public List<EnvironmentInfo> environmentInfos = new List<EnvironmentInfo>();
     public static string environmentPath;
 
+    public bool DEBUG_PreventInitialization;
 
-    
 
-    public void Awake() {
-        Initialize();
-    }
 
     
     
     public IEnumerator Initialize() {
+        while (DEBUG_PreventInitialization) {
+            yield return null;
+        }
+#if ROBOT
+
         environmentPath = Application.persistentDataPath + "/Data/Environments/";
         if (!Directory.Exists(environmentPath)) {
             Directory.CreateDirectory(environmentPath);
         }
 
-        if (!File.Exists(environmentPath + "activeEnvironmentInfo_.json")) {
-            File.WriteAllText(environmentPath + "activeEnvironmentInfo_.json", JsonUtility.ToJson(EnvironmentInfo.CreateDefault()));
+        if (!File.Exists(environmentPath + "ActiveEnvironmentInfo.json")) {
+            File.WriteAllText(environmentPath + "ActiveEnvironmentInfo.json", JsonUtility.ToJson(EnvironmentInfo.CreateDefault()));
         }
-        EnvironmentInfo activeEnvironmentInfo = JsonUtility.FromJson<EnvironmentInfo>(File.ReadAllText(environmentPath + "activeEnvironmentInfo_.json"));
+        EnvironmentInfo activeEnvironmentInfo = JsonUtility.FromJson<EnvironmentInfo>(File.ReadAllText(environmentPath + "ActiveEnvironmentInfo.json"));
 
-        environmentInfos = Directory.GetFiles(environmentPath, "*EnvironmentInfo.json").Select(val => JsonUtility.FromJson<EnvironmentInfo>(File.ReadAllText(val))).ToList();
+
+
+
+        string[] environmentDirectories =  Directory.GetDirectories(environmentPath);
+
+        for (int i = 0; i < environmentDirectories.Length; i++) {
+            var evironmentInfoFile = environmentDirectories[i] + "/EnvironmentInfo.json";
+            if(File.Exists(evironmentInfoFile)) {
+                try {
+                    environmentInfos.Add(JsonUtility.FromJson<EnvironmentInfo>(File.ReadAllText(evironmentInfoFile)));
+                } catch (Exception e) {
+                    Debug.LogException(e);
+                    throw new Exception("FATAL: Error during environmentInfo parsing!");
+                }
+            }
+        }
+
+        if(environmentInfos.FirstOrDefault(val => val.id == activeEnvironmentInfo.id) == null) {
+            CreateEnvironment(activeEnvironmentInfo);
+        }
+
+
+
+
+
+
+
+
+
+#endif
+        ConfigurationTest.main?.Unload();
+
+
+#if UI
+        while(Cluster.middleman == null || !Cluster.middleman.Valid) {
+            Debug.LogError("Middleman not initialized.. waiting");
+            yield return new WaitForSeconds(1);
+        }
+        EnvironmentInfo activeEnvironmentInfo = Cluster.middleman.envInfo;
+#endif
 
         SerializedTransform serializedEnvironment = null;
         if(activeEnvironmentInfo.owner == OwnerShipManager.OwnershipId) {
-            serializedEnvironment = ReadFromDisk(activeEnvironmentInfo);
+            activeEnvironment = RobotEnvironment.Load(activeEnvironmentInfo);
         } else {
-            yield return Cluster.main.Pull();
+            string serializedClone = "";
+
+            yield return Cluster.main.Clone(activeEnvironmentInfo, true, delegate(string _serializedClone) {//does not return unitil got anser from leader
+                serializedClone = _serializedClone;
+            });
+            var commit = RobotEnvironment.EnvironmentCommit.Deserialize(serializedClone);
+            activeEnvironment = LoadClone(commit);
+            if(Cluster.main.node.state != ClusterNode.NodeState.Guest) {
+                RobotEnvironment.ClearSource(activeEnvironmentInfo);
+                activeEnvironment.WriteCommit(commit);
+            }
         }
-
-        LoadEnvironment(serializedEnvironment);
-
-
-        ConfigurationUtillity.InitializeComponents(currentEvironment.transform);
-
-        ConfigurationTest.main.Instantiate();
+        if(ConfigurationTest.main != null) {
+            ConfigurationTest.main.InstantiateOrOverride();
+            activeEnvironment.WriteCommit(new EnvironmentCommit(activeEnvironment.GetComponentsInChildren<RobotComponent>().ToList(), new List<string>(), OwnerShipManager.OwnershipId));
+        }
+        ConfigurationUtillity.InitializeComponents(activeEnvironment.transform);
 
 #if UNITY_EDITOR
-        ConfigurationTest.SetExpandedRecursive(currentEvironment.gameObject.GetInstanceID(), true);
+        ConfigurationTest.SetExpandedRecursive(activeEnvironment.gameObject.GetInstanceID(), true);
 #endif
     }
 
-    public void Save() {
-        string path = environmentPath + currentEvironment.id + ".json";
-        File.WriteAllText(path, ConfigurationUtillity.SerializeConfiguration(currentEvironment.transform, typeof(Configurable), out _, true));
+
+    void CreateEnvironment(EnvironmentInfo environmentInfo) {
+        var environment = RobotEnvironment.CreateDefault(environmentInfo);
+        RobotEnvironment.Init(environmentInfo);
+        var commit = new EnvironmentCommit(environment.GetComponentsInChildren<RobotComponent>().ToList(), new List<string>(), OwnerShipManager.OwnershipId);
+        environment.WriteCommit(commit);
+
+        Destroy(environment.gameObject);
     }
+
+
+
+
+
+
+
+    SerializedTransform CheckoutEnvironment(EnvironmentInfo environmentInfo) {
+        return ConfigurationUtillity.DeserializeConfiguration(File.ReadAllText(environmentPath + "/" + environmentInfo.id + "/" + environmentInfo.id + ".json"));
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
     SerializedTransform ReadFromDisk(EnvironmentInfo environmentInfo) {
         
-        if (!File.Exists(environmentPath + environmentInfo.id + ".json")) {
+        if (!File.Exists(environmentPath + "/" + environmentInfo.id + "/" + environmentInfo.id + ".json")) {
             var environment = RobotEnvironment.CreateDefault(environmentInfo);
             Save(environment);
-            Destroy(currentEvironment.gameObject);
+            Destroy(environment.gameObject);
         }
-        return ConfigurationUtillity.DeserializeConfiguration(File.ReadAllText(environmentInfo.id + ".json"));
+        return ConfigurationUtillity.DeserializeConfiguration(File.ReadAllText(environmentPath + "/" + environmentInfo.id + "/" + environmentInfo.id + ".json"));
     }
-
 
     void LoadEnvironment(SerializedTransform serializedEnvironment) {
-        if (currentEvironment != null) {
-            Destroy(currentEvironment.gameObject);
+        if (activeEnvironment != null) {
+            Destroy(activeEnvironment.gameObject);
         }
-        currentEvironment = serializedEnvironment.Instantiate(transform).GetComponent<RobotEnvironment>();
+        activeEnvironment = serializedEnvironment.Instantiate(transform).GetComponent<RobotEnvironment>();
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-    public void LoadEnvironment(EnvironmentInfo environmentInfo) {
-        if (currentEvironment != null) {
-            Destroy(currentEvironment.gameObject);
-        }
-        if (!File.Exists(environmentPath + name + ".json")) {
-            currentEvironment = RobotEnvironment.CreateDefault();
-            currentEvironment.name = name;
-            Save();
-            environmentInfos.Add(name);
-            Destroy(currentEvironment.gameObject);
-        }
-
-        currentEvironment = ConfigurationUtillity.DeserializeConfiguration(File.ReadAllText(environmentPath + name + ".json")).Instantiate(transform).GetComponent<RobotEnvironment>();
-        ConfigurationUtillity.InitializeComponents(currentEvironment.transform);
-
-    }
-
 
     void Save(RobotEnvironment environment) {
-        string path = environmentPath + currentEvironment.id + ".json";
-        File.WriteAllText(path, ConfigurationUtillity.SerializeConfiguration(currentEvironment.transform, typeof(Configurable), out _, true));
-        File.WriteAllText(environmentPath + "EnvironmentInfo.json", JsonUtility.ToJson(new EnvironmentInfo(environment)));
+        string path = environmentPath + environment.id + ".json";
+        File.WriteAllText(path, ConfigurationUtillity.SerializeConfiguration(environment.transform, typeof(Configurable), out _, true));
+        File.WriteAllText(environmentPath + environment.id + "EnvironmentInfo.json", JsonUtility.ToJson(new EnvironmentInfo(environment)));
     }
+
+
+
+
+    public void Save() {
+        Save(activeEnvironment);
+    }
+
 
     public EnvironmentChanges GetEnvironmentChanges(long lastStateTime) {
         EnvironmentChanges resullt = new EnvironmentChanges();
         resullt.stateTime = DateTime.Now.Ticks;
 
         if(lastStateTime != 0) {
-            var environmentObjects = currentEvironment.gameObject.GetComponentsInChildren<EnvironmentObject>();
+            var environmentObjects = activeEnvironment.gameObject.GetComponentsInChildren<EnvironmentObject>();
             for (int i = 0; i < environmentObjects.Length; i++) {
                 var environmentObject = environmentObjects[i];
 

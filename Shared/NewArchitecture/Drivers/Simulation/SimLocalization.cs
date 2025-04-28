@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using static RobotEnvironment;
 
 public class SimLocalization : Driver, ILocalizationDriver {
     [Configurable]
@@ -58,11 +59,13 @@ public class SimLocalization : Driver, ILocalizationDriver {
 
 
         map.mapOrigin = mappingOrigin - mapRect.position;
-        map.SetMapTexture(recordedMap);
+        map.mapTexture = recordedMap;
         map.size = mapRect.size;
         map.Initialize();
 
-        EnvironmentManager.main.Save();
+        EnvironmentManager.main.activeEnvironment.Commit(new EnvironmentCommit(new List<RobotComponent>() { map.GetComponent<RobotTransform>(), map }, new List<string>(), OwnerShipManager.OwnershipId), delegate (EnvironmentCommit commit, bool success) {
+            Debug.Log("DEBUG commit " + (success ? "success" : "fail"));
+        });
     }
 
     public void StopMapping() {

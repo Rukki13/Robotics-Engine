@@ -1,4 +1,6 @@
+using NUnit.Framework;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using UnityEditor;
@@ -17,7 +19,10 @@ public class ConfigurationTest : MonoBehaviour
 
     public SerializedTransform deserialized;
 
+    public List<SerializedComponent> deserializedv2;
+
     public Transform instance;
+    public RobotComponent instanceV2;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -30,11 +35,12 @@ public class ConfigurationTest : MonoBehaviour
         main = this;
         if (serialize) {
             serialize = false;
-            serialized = ConfigurationUtillity.SerializeConfiguration(configuration, typeof(Configurable), out serializedConfiguration);
+            //serialized = ConfigurationUtillity.SerializeConfiguration(configuration, typeof(Configurable), out serializedConfiguration);
+            serialized = ConfigurationUtillity.ToJson(ConfigurationUtillity.SerializeConfigurationV2(configuration.GetComponent<RobotTransform>(), typeof(Configurable)), typeof(Configurable));
         }
         if (deserialize) {
             deserialize = false;
-            deserialized = ConfigurationUtillity.DeserializeConfiguration(serialized);
+            deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(serialized);
         }
         if (instantiate) {
             instantiate = false;
@@ -45,9 +51,12 @@ public class ConfigurationTest : MonoBehaviour
                     DestroyImmediate(instance.gameObject);
                 }
             }
-            instance = deserialized.Instantiate(null);
+
+
+            instanceV2 = ConfigurationUtillity.InstantiateConfigurationV2(deserializedv2, new Dictionary<string, RobotComponent>());
+            //instance = deserialized.Instantiate(null);
 #if UNITY_EDITOR
-            SetExpandedRecursive(instance.gameObject.GetInstanceID(), true);
+            SetExpandedRecursive(instanceV2.gameObject.GetInstanceID(), true);
 
             if (Application.isPlaying) {
                 ConfigurationUtillity.InitializeComponents(instance);
@@ -57,8 +66,7 @@ public class ConfigurationTest : MonoBehaviour
     }
 
 
-    public void Instantiate() {
-        deserialized = ConfigurationUtillity.DeserializeConfiguration(serialized);
+    public void Unload() {
         if (instance != null) {
             if (Application.isPlaying) {
                 Destroy(instance.gameObject);
@@ -66,19 +74,34 @@ public class ConfigurationTest : MonoBehaviour
                 DestroyImmediate(instance.gameObject);
             }
         }
-        instance = deserialized.Instantiate(null);
+        instance = null;
+    }
 
-#if UNITY_EDITOR
-        SetExpandedRecursive(instance.gameObject.GetInstanceID(), true);
-        var components = instance.GetComponentsInChildren<RobotComponent>();
+    public void InstantiateOrOverride() {
+
+
+        //Unload();
+
+
+        deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(serialized);
+
+
+        Dictionary<string, RobotComponent> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotComponent>().ToDictionary(key => key.id, val => val);
+
+        instanceV2 = ConfigurationUtillity.InstantiateConfigurationV2(deserializedv2, referenceLookup);
+
+        if(instanceV2.transform.parent == null) {
+            instanceV2.transform.parent = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>().transform;
+        }
+        //deserialized = ConfigurationUtillity.DeserializeConfiguration(serialized);
+        //instance = deserialized.Instantiate(EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>().transform);
+        var components = instanceV2.GetComponentsInChildren<RobotComponent>();
         for (int i = 0; i < components.Length; i++) {
             components[i].ownerId = OwnerShipManager.OwnershipId;
         }
-        if (Application.isPlaying) {
-            ConfigurationUtillity.InitializeComponents(instance);
-        }
-#endif
     }
+
+
 
 
 #if UNITY_EDITOR

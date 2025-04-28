@@ -34,7 +34,7 @@ public class StartupApp : MonoBehaviour
 
 
         yield return AgvServer.main.Initialize();
-        //ConfigurationManager.main.Initialize();
+        
         ModuleManager.main.Initialize();
 
         yield return MissionManager.main.Initialize();

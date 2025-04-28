@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using UnityEditor.VersionControl;
 using UnityEngine;
+using static UnityEngine.Networking.UnityWebRequest;
 
 public class UIEnvironmentObjectCreateMenu : MonoBehaviour
 {
@@ -50,9 +51,19 @@ public class UIEnvironmentObjectCreateMenu : MonoBehaviour
                     }),
                     new DefaultPopup.PopupOption("Ok",
                         delegate () {
-                        EnvironmentView.main.StartCoroutine(AgvClient.CreateEnvironmentObject(configNameField.input.GetValue() as string, type, FindObjectOfType<EnvironmentMap>(), EnvironmentView.main.mapCamera.transform.position, Quaternion.identity, delegate (bool success, EnvironmentObject result) {
-                            EnvironmentView.main.Select(result);
-                        }));
+                            //        var createdObject = EnvironmentManager.main.activeEnvironment.CreateEnvironmentObject(SerializationUtility.FindType(createRequest.typeName),
+                            //createRequest.name,
+                            //EnvironmentManager.main.activeEnvironment.FindEnvironmentObjectById(createRequest.parentId),
+                            //createRequest.position,
+                            //createRequest.rotation);
+
+                           var result = EnvironmentManager.main.activeEnvironment.CreateEnvironmentObject(type, configNameField.input.GetValue() as string, EnvironmentView.main.selectedComponent.gameObject.GetComponentInParent<EnvironmentMap>(),  EnvironmentView.main.mapCamera.transform.position, Quaternion.identity, 
+                               delegate(RobotEnvironment.EnvironmentCommit commit, bool success) {
+                                       Debug.Log("Commit was " + (success ? "success" : "fail"));
+                               });
+                           
+                           EnvironmentView.main.Select(result);
+                        
                         return true;
                     })
                 });

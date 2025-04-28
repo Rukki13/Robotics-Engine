@@ -1,5 +1,5 @@
 using UnityEngine;
 
-public class RobotController : RobotComponent {
+public abstract class RobotController : RobotBehaviour {
    
 }

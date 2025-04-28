@@ -26,7 +26,7 @@ public class DisplayAs : Attribute {
     }
 }
 
-[AttributeUsage(AttributeTargets.Field)]
+[AttributeUsage(AttributeTargets.Field | AttributeTargets.Property)]
 public class Configurable : Attribute {
     public PermissionLevel permissionLevel;
     public enum PermissionLevel {

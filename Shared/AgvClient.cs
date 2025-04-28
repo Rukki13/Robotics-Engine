@@ -105,6 +105,7 @@ public class AgvClient : MonoBehaviour
     IEnumerator PostRequest(string path, string data = null, Action<bool> callback = null, string contentType = "application/json") {
         path = serverUrl + "/" + path;
         Debug.Log(path);
+        
         using (UnityWebRequest webRequest = UnityWebRequest.PostWwwForm(path, data)) {
             webRequest.SetRequestHeader("content-type", contentType);
             yield return webRequest.SendWebRequest();
@@ -141,6 +142,8 @@ public class AgvClient : MonoBehaviour
             }
         });
     }
+
+
     public HttpResponse<List<DiscoveredNodeInfo>> GetClusterNodes() {
         return new HttpResponse<List<DiscoveredNodeInfo>>() { result = Cluster.main.discoveredNodesList };
     }
@@ -166,6 +169,8 @@ public class AgvClient : MonoBehaviour
 
 
     public static IEnumerator GetEnvironment(Action<bool, SerializedTransform> callback) {
+
+
         yield return main.GetRequest<string>($"GetEnvironment", delegate (bool success, string response) {
             SerializedTransform result = null;
             try {

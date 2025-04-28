@@ -1,7 +1,6 @@
 using UnityEngine;
 
-public class WheelComponent : RobotComponent
-{
+public class WheelComponent : RobotBehaviour {
     [Configurable]
     public float raduis;
     [Configurable]

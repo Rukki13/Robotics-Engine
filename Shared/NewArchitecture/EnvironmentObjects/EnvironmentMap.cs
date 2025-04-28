@@ -11,7 +11,8 @@ public class EnvironmentMap : EnvironmentObject3D
     public List<EnvironmentObject> environmentObjects = new List<EnvironmentObject>();
 
     public Transform mapQuad;
-    
+    [Configurable]
+    public Texture2D mapTexture;
     [Configurable]
     public string base64Map;
     [Configurable]
@@ -29,7 +30,7 @@ public class EnvironmentMap : EnvironmentObject3D
             meshRenderer.material = EnvironmentPrefabs.main.defaultMaterial;
             meshCollider = gameObject.AddComponent<MeshCollider>();
         }
-        meshRenderer.material.mainTexture = GetMapTexture();
+        meshRenderer.material.mainTexture = mapTexture;
         
         var mesh = new Mesh();
         mesh.vertices = new Vector3[] { new Vector3(0, 0, 0)- mapOrigin.AsVector3(), new Vector3(size.x, 0, 0) - mapOrigin.AsVector3(), new Vector3(size.x, 0, size.y) - mapOrigin.AsVector3(), new Vector3(0, 0, size.y) - mapOrigin.AsVector3() };
@@ -44,16 +45,13 @@ public class EnvironmentMap : EnvironmentObject3D
 
     }
 
-    public Texture2D GetMapTexture(bool mipMaps = true) {
-        var mapTex = new Texture2D(1, 1, TextureFormat.RGBA32, mipMaps, true);
-        mapTex.filterMode = FilterMode.Point;
-        mapTex.LoadImage(System.Convert.FromBase64String(base64Map));
-        return mapTex;
-    }
 
 
     public static EnvironmentMap CreateDefault() {
-        var map = new GameObject().AddComponent<EnvironmentMap>();
+        var robotTransform = new GameObject().AddComponent<RobotTransform>();
+        robotTransform.ownerId = OwnerShipManager.OwnershipId;
+        robotTransform.name = "Default Map";
+        var map = robotTransform.gameObject.AddComponent<EnvironmentMap>();
         map.ownerId = OwnerShipManager.OwnershipId;
         map.name = "Default Map";
         map.mapOrigin = new Vector2(5,5);
@@ -63,16 +61,10 @@ public class EnvironmentMap : EnvironmentObject3D
         Texture2D tex = new Texture2D(200, 200);
         tex.SetPixels(new Color[200 * 200].Select(val => Color.black).ToArray());
         tex.Apply();
-        map.SetMapTexture(tex);
+        map.mapTexture = tex;
         GameObject.Destroy(tex);
         return map;
     }
-
-    public void SetMapTexture(Texture2D mapTex) {
-        base64Map = System.Convert.ToBase64String(mapTex.EncodeToPNG());
-    }
-   
-
 
    
 }

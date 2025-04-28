@@ -22,36 +22,36 @@ public class EnvironmentView : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        StartCoroutine(LoadEnvironment());
+        //StartCoroutine(LoadEnvironment());
         StartCoroutine(UpdateRealtimeInfo());
-        StartCoroutine(UpdateEnvironmentChanges());
+        //StartCoroutine(UpdateEnvironmentChanges());
     }
 
     
-    IEnumerator LoadEnvironment() {
-        while (true) {
-
-            yield return AgvClient.GetEnvironment(delegate (bool success, SerializedTransform serializedEnvironment) {
-                if (success) {
-                    try {
-                        environment = serializedEnvironment.Instantiate(null).GetComponent<RobotEnvironment>();
-                        ConfigurationUtillity.InitializeComponents(environment.transform);
-                        configurationRoot = environment.transform.GetComponentInChildren<RobotConrigurationRoot>();
-                    } catch (Exception e) {
-                        Debug.LogException(e);
-                    }
-                }
-            });
-
-            try {
-                UIComponentRealtimeControllManager.main.Initialize(configurationRoot);
-                yield break;
-            } catch (Exception e) {
-                Debug.LogException(e);
-            }
-            yield return new WaitForSeconds(1);
-        }
-    }
+    //IEnumerator LoadEnvironment() {
+    //    while (true) {
+    //
+    //        yield return AgvClient.GetEnvironment(delegate (bool success, SerializedTransform serializedEnvironment) {
+    //            if (success) {
+    //                try {
+    //                    environment = serializedEnvironment.Instantiate(null).GetComponent<RobotEnvironment>();
+    //                    ConfigurationUtillity.InitializeComponents(environment.transform);
+    //                    configurationRoot = environment.transform.GetComponentInChildren<RobotConrigurationRoot>();
+    //                } catch (Exception e) {
+    //                    Debug.LogException(e);
+    //                }
+    //            }
+    //        });
+    //
+    //        try {
+    //            UIComponentRealtimeControllManager.main.Initialize(configurationRoot);
+    //            yield break;
+    //        } catch (Exception e) {
+    //            Debug.LogException(e);
+    //        }
+    //        yield return new WaitForSeconds(1);
+    //    }
+    //}
     // Update is called once per frame
     void Update() {
         Vector2Int viewSize = Vector2Int.RoundToInt(viewImage.rectTransform.GetWorldRect().size);
@@ -70,7 +70,7 @@ public class EnvironmentView : MonoBehaviour
     public void OnClick() {
         var hits = Physics.RaycastAll(mapCamera.ScreenPointToRay(Input.mousePosition - (Vector3)viewImage.rectTransform.GetWorldRect().position)).Where(val => val.collider.gameObject.GetComponent<RobotComponent>() != null).OrderBy(val => val.distance).SelectMany(val => val.collider.gameObject.GetComponents<RobotComponent>()).ToArray();
         RobotComponent newSelection = null;
-
+        hits = hits.Where(val => val.GetType() != typeof(RobotTransform)).ToArray();
         if (hits.Length > 0) {
             newSelection = hits[0];
         }
@@ -90,7 +90,7 @@ public class EnvironmentView : MonoBehaviour
             List<RobotComponent> parents = new List<RobotComponent>();
             while(currentParent != null && currentParent.GetType() != typeof(RobotEnvironment)) {
                 parents.Add(currentParent);
-                currentParent = currentParent.transform.parent.GetComponent<RobotComponent>();
+                currentParent = currentParent.transform.parent?.GetComponent<RobotComponent>();
             }
             
             selectionPath.text = string.Join(" > ", parents.Select(val => typeof(EnvironmentObject).IsAssignableFrom(val.GetType()) ? ((EnvironmentObject)val).name : val.id).Reverse());
@@ -108,17 +108,21 @@ public class EnvironmentView : MonoBehaviour
     IEnumerator UpdateRealtimeInfo() {
         while (true) {
             yield return new WaitForSeconds(0.1f);
-            if(environment != null) {
-                yield return AgvClient.GetRealtimeInfo(delegate (bool success, SerializedTransform serializedEnvironment) {
+            if(EnvironmentManager.main.activeEnvironment != null) {
+
+                
+                yield return Cluster.main.GetRealtime(new EnvironmentInfo(EnvironmentManager.main.activeEnvironment), delegate (bool success, string serializedRealtime) {
                     if (success) {
                         try {
-                            serializedEnvironment.Override(environment.transform);
-                        }catch(Exception e) {
+                            var serializedComponents = ConfigurationUtillity.DeserializeConfigurationV2(serializedRealtime);
+                            EnvironmentManager.main.activeEnvironment.ApplyRealtime(serializedComponents);
+                        } catch (Exception e) {
                             Debug.LogException(e);
                         }
                     }
                 });
-                var allEnvObjects = environment.GetComponentsInChildren<RobotComponent>();
+               
+                var allEnvObjects = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotComponent>();
                 for (int i = 0; i < allEnvObjects.Length; i++) {
                     allEnvObjects[i].OnReltimeUpdate();
                 }

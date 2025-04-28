@@ -6,8 +6,7 @@ using UnityEngine;
 
 
 [Serializable]
-public abstract class EnvironmentObject : RobotComponent
-{
+public abstract class EnvironmentObject : RobotBehaviour {
     public abstract Vector3 Position { get; set; }
     public abstract Quaternion Rotation { get; set; }
 
@@ -34,9 +33,9 @@ public abstract class EnvironmentObject2D : EnvironmentObject {
     public override void Initialize() {
         base.Initialize();
         lastChange = DateTime.Now.Ticks;
-        transform.name = id;
-        transform.localPosition = position.AsVector3();
-        transform.localRotation = Quaternion.Euler(0,rotation,0);
+        //transform.name = id;
+        //transform.localPosition = position.AsVector3();
+        //transform.localRotation = Quaternion.Euler(0,rotation,0);
     }
 }
 

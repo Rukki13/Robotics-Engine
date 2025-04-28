@@ -9,9 +9,13 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Collections;
+using UnityEngine.Networking;
+using System.Web;
+using System.IO;
+using NUnit.Framework.Constraints;
+using static UnityEngine.EventSystems.EventTrigger;
 
-public class Cluster : MonoBehaviour
-{
+public class Cluster : MonoBehaviour {
     private static Cluster _main;
     public static Cluster main {
         get {
@@ -32,12 +36,15 @@ public class Cluster : MonoBehaviour
     public List<DiscoveredNodeInfo> discoveredNodesList;
     [SerializeField]
     private DiscoveredNodeInfo DEBUG_LeaderNodeInfo;
-    public  DiscoveredNodeInfo DEBUG_Middleman;
+    public DiscoveredNodeInfo DEBUG_Middleman;
 
     public static int DiscoveryPort = 42069;
-    public string commitId;
+    public static int ApiPort = 8080;
 
-   
+
+    public string currentCommitId;
+
+
 
     public IEnumerator Initialize() {
         _main = this;
@@ -67,8 +74,8 @@ public class Cluster : MonoBehaviour
             if (!discoveredNodes.TryAdd(discoveredNodeInfo.nodeId, discoveredNodeInfo)) {
                 discoveredNodes[discoveredNodeInfo.nodeId] = discoveredNodeInfo;
             }
-            if (EnvironmentManager.main != null && EnvironmentManager.main.currentEvironment != null && !string.IsNullOrWhiteSpace(EnvironmentManager.main.currentEvironment.id)) {
-                discoveredNodes.TryGetValue(EnvironmentManager.main.currentEvironment.ownerId, out leaderNodeInfo);
+            if (EnvironmentManager.main != null && EnvironmentManager.main.activeEnvironment != null && !string.IsNullOrWhiteSpace(EnvironmentManager.main.activeEnvironment.id)) {
+                discoveredNodes.TryGetValue(EnvironmentManager.main.activeEnvironment.ownerId, out leaderNodeInfo);
             }
         }
     }
@@ -81,122 +88,249 @@ public class Cluster : MonoBehaviour
 
 
 
+    public IEnumerator Commit(EnvironmentInfo environmentInfo, RobotEnvironment.EnvironmentCommit commit, bool retry, Action<RobotEnvironment.EnvironmentCommit, bool> commitCallback) {
 
-    public void Commit(ClusterAction action, Action<bool> commitCallback) {
-
-        switch (node.state) {
-            case ClusterNode.NodeState.Follower:
-                break;
-            case ClusterNode.NodeState.Candidate:
-                break;
-            case ClusterNode.NodeState.Leader:
-                break;
-            case ClusterNode.NodeState.Guest:
-                
-                break;
-            default:
-                break;
-        }
-    }
-
-    public IEnumerator Pull() {
         while (true) {
+            bool done = false;
+            float newRequestDelay = 1;
+            DiscoveredNodeInfo requestNode;
+            if (middleman.Valid) {
+                requestNode = middleman;
+            } else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode)) {
 
-            yield return AgvClient.GetEnvironment(delegate (bool success, SerializedTransform serializedEnvironment) {
-                if (success) {
-                    try {
-                        environment = serializedEnvironment.Instantiate(null).GetComponent<RobotEnvironment>();
-                        ConfigurationUtillity.InitializeComponents(environment.transform);
-                        configurationRoot = environment.transform.GetComponentInChildren<RobotConrigurationRoot>();
-                    } catch (Exception e) {
-                        Debug.LogException(e);
-                    }
-                }
-            });
-
-            try {
-                UIComponentRealtimeControllManager.main.Initialize(configurationRoot);
-                yield break;
-            } catch (Exception e) {
-                Debug.LogException(e);
+            } else {
+                requestNode = null;
             }
-            yield return new WaitForSeconds(1);
+            if (requestNode != null) {
+                var postData = commit.Serialize();
+
+                yield return PostRequest(requestNode, new("api/commit", ("environmentId", environmentInfo.id)), postData, delegate (bool success) {
+                    if (success) {
+                        newRequestDelay = newRequestDelay * 2;
+                        try {
+                            commitCallback.Invoke(commit, true);
+                        } catch (Exception e) {
+                            UnityEngine.Debug.LogException(e);
+                        }
+                    } else {
+                        newRequestDelay = 1;
+                    }
+                    done = success;
+                });
+            } else {
+                Debug.LogError($"Commit failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
+                newRequestDelay = 1;
+            }
+
+
+            if (done) {
+                yield break;
+            }
+
+            if (!retry) {
+                try {
+                    commitCallback.Invoke(commit, false);
+                } catch (Exception e) {
+                    Debug.LogException(e);
+                }
+                yield break;
+            }
+
+            Debug.LogError($"Retrying Commit in {newRequestDelay} seconds. ");
+
+            yield return new WaitForSeconds(newRequestDelay);
         }
     }
 
-    public void Clone() {
+    public IEnumerator Pull(EnvironmentInfo environmentInfo, long lastCommitState, Action<bool, string> pullCallback) {
+        DiscoveredNodeInfo requestNode;
+        if (middleman.Valid) {
+            requestNode = middleman;
+        } else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode)) {
 
+        } else {
+            requestNode = null;
+        }
+        if (requestNode != null) {
+            yield return GetRequest(requestNode, new("api/pull", ("environmentId", environmentInfo.id),("state", lastCommitState)), pullCallback);
+        } else {
+            Debug.LogError($"Pull failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
+        }
     }
 
+
+    public IEnumerator GetRealtime(EnvironmentInfo environmentInfo, Action<bool, string> realtimeCallback) {
+        DiscoveredNodeInfo requestNode;
+        if (middleman.Valid) {
+            requestNode = middleman;
+        } else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode)) {
+
+        } else {
+            requestNode = null;
+        }
+        if (requestNode != null) {
+            yield return GetRequest(requestNode, new("api/realtime"), realtimeCallback);
+        } else {
+            Debug.LogError($"GetRealtime failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
+        }
+    }
+
+
+
+    public IEnumerator Clone(EnvironmentInfo environmentInfo, bool retry, Action<string> cloneCallback) {
+        while (true) {
+            bool done = false;
+            float newRequestDelay = 1;
+            DiscoveredNodeInfo requestNode;
+            if (middleman.Valid) {
+                requestNode = middleman;
+            } else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode)) {
+
+            } else {
+                requestNode = null;
+            }
+            if (requestNode != null) {
+                yield return GetRequest(requestNode, new("api/clone", ("environmentId", environmentInfo.id)), delegate (bool success, string serializedPull) {
+
+                    if (success) {
+                        newRequestDelay = newRequestDelay * 2;
+                        try {
+                            cloneCallback(serializedPull);
+                        } catch (Exception e) {
+                            UnityEngine.Debug.LogException(e);
+                            success = false;
+                        }
+                    } else {
+                        newRequestDelay = 1;
+                    }
+                    done = success;
+                });
+            } else {
+                Debug.LogError($"Clone failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
+                newRequestDelay = 1;
+            }
+
+            if (done) {
+                yield break;
+            }
+
+            if (!retry) {
+                try {
+                    cloneCallback.Invoke(null);
+                } catch (Exception e) {
+                    Debug.LogException(e);
+                }
+                yield break;
+            }
+
+            Debug.LogError($"Retrying Clone in {newRequestDelay} seconds. ");
+
+            yield return new WaitForSeconds(newRequestDelay);
+        }
+    }
+
+   
+    static string GenerateURL(DiscoveredNodeInfo nodeInfo, string method, (string name, object val)[] parameters) {
+        string url = method;
+        if (parameters.Length > 0) {
+            url += "?";
+        }
+        url += string.Join("&", parameters.Select(val => val.name + "=" + HttpUtility.UrlEncode(val.val.ToString())));
+        return "http://" + UserAuth.main.GetAuth() + nodeInfo.ip + ":" + ApiPort + "/" + url;
+    }
+
+    public class RequestInfo {
+        public string methodName;
+        public (string name, object val)[] parameters;
+        public RequestInfo(string methodName, params (string name, object val)[] parameters) {
+            this.methodName = methodName;
+            this.parameters = parameters;
+        }
+    }
 
     
 
+    IEnumerator GetRequest<T>(DiscoveredNodeInfo nodeInfo, RequestInfo requestInfo, Action<bool, T> callback) {
+        string path = null;
+        try {
+        //return userIdentity != null && userIdentity.Name == "truuser" && userIdentity.Password == "3fsd0i=)I";
+            //
+            path = GenerateURL(nodeInfo, requestInfo.methodName, requestInfo.parameters);
+            
+        } catch (Exception e) {
+            Debug.LogException(e);
+            callback?.Invoke(false, default(T));
+            yield break;
+        }
+
+        using (UnityWebRequest webRequest = UnityWebRequest.Get(path)) {
+            yield return webRequest.SendWebRequest();
+
+            switch (webRequest.result) {
+                case UnityWebRequest.Result.Success:
+                    try {
+                        Debug.Log(path + "\n" + webRequest.downloadHandler.text);
+                        T result;
+                        if(typeof(T) == typeof(string)) {
+                            result = (T)(object)webRequest.downloadHandler.text;
+                        } else {
+                            result = JsonUtility.FromJson<T>(webRequest.downloadHandler.text);
+                        }
+                        try {
+                            callback?.Invoke(true, result);
+                        } catch (Exception e) {
+                            Debug.LogException(e);
+                        }
+                    } catch (Exception e) {
+                        Debug.LogException(e);
+                        callback?.Invoke(false, default(T));
+                    }
+                    break;
+                case UnityWebRequest.Result.ConnectionError:
+                case UnityWebRequest.Result.ProtocolError:
+                case UnityWebRequest.Result.DataProcessingError:
+                default:
+                    Debug.LogError(path + ":\nError: " + webRequest.error);
+                    callback?.Invoke(false, default(T));
+                    break;
+            }
+        }
+    }
+
+    IEnumerator PostRequest(DiscoveredNodeInfo nodeInfo, RequestInfo requestInfo, object postData, Action<bool> callback) {
+        string path = null;
+        try {
+            path = GenerateURL(nodeInfo, requestInfo.methodName, requestInfo.parameters);
+        } catch (Exception e) {
+            Debug.LogException(e);
+            callback?.Invoke(false);
+            yield break;
+        }
+        string postString = postData.ToString();
+        using (UnityWebRequest webRequest = UnityWebRequest.Post(path, postString, "application/json")) {
+   
+
+        //using (UnityWebRequest webRequest = UnityWebRequest.PostWwwForm(path, postData.ToString())) {
+        //    webRequest.SetRequestHeader("content-type", "application/json");
+            yield return webRequest.SendWebRequest();
+            switch (webRequest.result) {
+                case UnityWebRequest.Result.Success:
+                    callback?.Invoke(true);
+                    break;
+                case UnityWebRequest.Result.ConnectionError:
+                case UnityWebRequest.Result.DataProcessingError:
+                case UnityWebRequest.Result.ProtocolError:
+                    Debug.LogError(path + ":\nHTTP Error: " + webRequest.error);
+                    callback?.Invoke(false);
+                    break;
+            }
+        }
+    }
+
+
 
     [Serializable]
-    public class ClusterAction {
+    public class ClusterCommit {
 
-        public long stateTime;
-        public string commitId;
-        public List<SerializedTransform> create = new List<SerializedTransform>();
-        public List<SerializedComponent> changes = new List<SerializedComponent>();
-
-        public string Serialize() {
-
-            using (System.IO.TextWriter twriter = new System.IO.StringWriter()) {
-                using (JsonTextWriter writer = new JsonTextWriter(twriter)) {
-                    writer.WriteStartObject();
-
-                    writer.WritePropertyName("stateTime");
-                    writer.WriteValue(stateTime);
-
-                    writer.WritePropertyName("changes");
-                    writer.WriteStartArray();
-                    for (int i = 0; i < changes.Count; i++) {
-                        changes[i].Write(writer, typeof(Configurable));
-                    }
-                    writer.WriteEndArray();
-
-                    writer.WriteEndObject();
-
-                }
-                return twriter.ToString();
-            }
-        }
-
-        public static ClusterAction Deserialize(string serialized) {
-            ClusterAction result = new ClusterAction();
-
-            List<SerializedComponent> serializedComponents = new List<SerializedComponent>();
-            using (System.IO.TextReader treader = new System.IO.StringReader(serialized)) {
-                using (JsonTextReader reader = new JsonTextReader(treader)) {
-                    reader.Read();
-                    if (reader.TokenType != JsonToken.StartObject) { throw new Exception("Expected StartObject"); }
-                    reader.Read();
-                    result.stateTime = SerializationUtility.ReadProperty<long>("stateTime", reader);
-
-                    SerializationUtility.ReadArray("changes", reader, () => {
-                        result.changes.Add(new SerializedComponent(reader));
-                        reader.Read();
-
-                    });
-                    if (reader.TokenType != JsonToken.EndObject) { throw new Exception("Expected EndObject"); }
-                    reader.Read();
-                }
-            }
-            return result;
-        }
-
-        public void OverrideChanges(EnvironmentObject[] environmentObjects) {
-            Dictionary<string, RobotComponent> referenceLookup = new Dictionary<string, RobotComponent>();
-            for (int i = 0; i < environmentObjects.Length; i++) {
-                referenceLookup.Add(environmentObjects[i].id, environmentObjects[i]);
-            }
-            for (int i = 0; i < changes.Count; i++) {
-                Debug.Log("Environment Changes " + changes[i].id);
-
-                changes[i].UnpackFields(referenceLookup);
-                changes[i].instance.Initialize();
-            }
-        }
     }
 }

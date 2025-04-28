@@ -10,6 +10,13 @@ using System.Linq;
 using System.Collections;
 using Newtonsoft.Json.Linq;
 using UnityEditor.AssetImporters;
+using Newtonsoft.Json;
+using UnityEngine.XR;
+using UnityEditorInternal;
+
+using System.Security.Principal;
+using System.Collections.Specialized;
+using System.Web;
 
 
 public class ClusterNode : MonoBehaviour
@@ -57,7 +64,7 @@ public class ClusterNode : MonoBehaviour
             Debug.Log("GetNodes Start");
             bool success = false;
             yield return AgvClient.main.GetClusterNodes(delegate (DiscoveredNodeInfo middleman, List<DiscoveredNodeInfo> discoveredNodeInfos) {
-                if (discoveredNodeInfos != null && discoveredNodeInfos.Count > 0) {
+                if (middleman != null && discoveredNodeInfos != null) {
                     Cluster.OnNodesDiscovered(middleman, discoveredNodeInfos);
                     success = true;
                 }
@@ -76,21 +83,40 @@ public class ClusterNode : MonoBehaviour
 
 
 #else
+
+
     public DiscoveryMessage nodeDiscoveryMessage;
     public DiscoveredNodeInfo nodeDiscoveryInfo { get { return new DiscoveredNodeInfo(new IPAddress(0), nodeDiscoveryMessage); } }
 
+    CancellationTokenSource cts;
     public IEnumerator Initialize () {
         id = OwnerShipManager.OwnershipId;
         cts?.Cancel();
         cts = new CancellationTokenSource();
         var token = cts.Token;
-        var broadcasterTask = StartBroadcasting(token);
-        var listenerTask = StartListening(token);
+        Task.Run(() => StartBroadcasting(token));
+        Task.Run(() => StartDiscovery(token));
+        Task.Run(() => StartApiServer(token));
+
         yield return null;
     }
 
 
-    CancellationTokenSource cts;
+
+    private List<Action> playerLoopRequests = new List<Action>();
+    private void Update() {
+        List<Action> _playerLoopRequests;
+        lock (playerLoopRequests) {
+            _playerLoopRequests = playerLoopRequests.ToList();
+            playerLoopRequests.Clear();
+        }
+        for (int i = 0; i < _playerLoopRequests.Count; i++) {
+            _playerLoopRequests[i].Invoke();
+        }
+    }
+    private void AddPlayerLoopRequest(Action action) {
+        lock (playerLoopRequests) { playerLoopRequests.Add(action); }
+    }
 
     private void OnDestroy() {
         cts?.Cancel();
@@ -100,7 +126,7 @@ public class ClusterNode : MonoBehaviour
         cts?.Cancel();
     }
 
-    static async Task StartListening(CancellationToken token) {
+    static async Task StartDiscovery(CancellationToken token) {
         using var udpClient = new UdpClient(Cluster.DiscoveryPort);
         Debug.Log("Listening for discovery messages...");
 
@@ -125,24 +151,39 @@ public class ClusterNode : MonoBehaviour
         }
     }
     async Task StartBroadcasting(CancellationToken token) {
+
         using var udpClient = new UdpClient();
         udpClient.EnableBroadcast = true;
 
         var endpoint = new IPEndPoint(IPAddress.Broadcast, Cluster.DiscoveryPort);
-        while (!token.IsCancellationRequested &&
-            (EnvironmentManager.main == null || EnvironmentManager.main.currentEvironment == null || string.IsNullOrWhiteSpace(EnvironmentManager.main.currentEvironment.id))) {
+
+        while (true) {
             try {
-                await Task.Delay(100, token); 
+
+                if(!token.IsCancellationRequested && (EnvironmentManager.main == null || EnvironmentManager.main.activeEnvironment == null || string.IsNullOrWhiteSpace(EnvironmentManager.main.activeEnvironment.id))) {
+
+                } else {
+                    break;
+                }
+
+            } catch (TaskCanceledException) {
+                return;
+            } catch (Exception e) {
+                Debug.LogException(e);
+            }
+            try {
+                await Task.Delay(100, token);
             } catch (TaskCanceledException) {
                 return;
             }
         }
+       
         await Task.Delay(100, token);
 
         while (!token.IsCancellationRequested) {
            
             try {
-                switch (EnvironmentManager.main.currentEvironment.ownership) {
+                switch (EnvironmentManager.main.activeEnvironment.ownership) {
                     case Ownership.Local:
                         state = ClusterNode.NodeState.Leader;
                         break;
@@ -154,7 +195,7 @@ public class ClusterNode : MonoBehaviour
                         state = ClusterNode.NodeState.Undefined;
                         break;
                 }
-                nodeDiscoveryMessage = new DiscoveryMessage(OwnerShipManager.OwnershipId, EnvironmentManager.main.currentEvironment.id, EnvironmentManager.main.currentEvironment.name);
+                nodeDiscoveryMessage = new DiscoveryMessage(OwnerShipManager.OwnershipId, new EnvironmentInfo(EnvironmentManager.main.activeEnvironment));
                 var message = Encoding.UTF8.GetBytes(JsonUtility.ToJson(nodeDiscoveryMessage));
 
                 await udpClient.SendAsync(message, message.Length, endpoint);
@@ -164,9 +205,213 @@ public class ClusterNode : MonoBehaviour
                 break;
             }catch(Exception e) {
                 Debug.LogException(e);
+                await Task.Delay(1000, token);
             }
         }
     }
+
+
+
+    static async Task StartApiServer(CancellationToken token) {
+        using (var listener = new HttpListener()) {
+            listener.Prefixes.Add($"http://+:{Cluster.ApiPort}/");
+            listener.AuthenticationSchemes = AuthenticationSchemes.Basic;
+            listener.Start();
+            while (!token.IsCancellationRequested) {
+                var contextTask = listener.GetContextAsync();
+
+                var completedTask = await Task.WhenAny(contextTask, Task.Delay(Timeout.Infinite, token));
+                if (completedTask == contextTask) {
+                    _ = Task.Run(() => HandleAPIRequestAsync(contextTask.Result, token), token);
+                }
+            }
+            listener.Stop();
+            listener.Close();
+        }
+        
+    }
+
+
+    public class HttpData<T> {
+        public T data;
+    }
+
+    static bool IsAuthorized(HttpListenerBasicIdentity userIdentity) {
+        return userIdentity != null && UserAuth.main.IsAuthorized(userIdentity.Name, userIdentity.Password);
+    }
+
+
+    static async Task HandleAPIRequestAsync(HttpListenerContext context, CancellationToken token) {
+        var request = context.Request;
+        var response = context.Response;
+        var user = context.User;
+
+        
+        Debug.Log($"{request.HttpMethod} {request.Url.AbsolutePath} {user}");
+        
+        if (!IsAuthorized(user.Identity as HttpListenerBasicIdentity)) {
+            context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+            context.Response.Close();
+            return;
+        }
+
+        //if (user == null || !user.Identity.IsAuthenticated) {
+        //    context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+        //    context.Response.Close();
+        //    return;
+        //}
+
+        try {
+            if (request.HttpMethod == "GET" && request.Url.AbsolutePath == "/api/clone") {
+                string json = "{}";
+                bool success = false;
+
+                try {
+                    json = EnvironmentManager.main.activeEnvironment.Clone();
+                    success = true;
+                } catch(Exception e) {
+                    Debug.LogException(e);
+                }
+              
+                response.ContentType = "application/json";
+
+                if (success) {
+                    response.StatusCode = (int)HttpStatusCode.OK;
+                } else {
+                    response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                }
+                byte[] buffer = Encoding.UTF8.GetBytes(json);
+                await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+            } else if (request.HttpMethod == "GET" && request.Url.AbsolutePath == "/api/pull") {
+                NameValueCollection queryParameters = request.QueryString;// HttpUtility.ParseQueryString(request.QueryString);
+
+                long.TryParse(queryParameters["state"], out long lastState);
+                string json = "{}";
+                bool success = false;
+
+                if (lastState == 0) {
+                    response.StatusCode = (int)HttpStatusCode.NotAcceptable;
+                } else {
+                    try {
+                        json = EnvironmentManager.main.activeEnvironment.Pull(lastState);
+                        success = true;
+                    } catch (Exception e) {
+                        Debug.LogException(e);
+                    }
+                }
+
+                response.ContentType = "application/json";
+
+                if (success) {
+                    response.StatusCode = (int)HttpStatusCode.OK;
+                } else {
+                    response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                }
+                byte[] buffer = Encoding.UTF8.GetBytes(json);
+                await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+            } else if (request.HttpMethod == "POST" && request.Url.AbsolutePath == "/api/commit") {
+
+
+                string json = "{}";
+                bool success = false;
+                bool done = false;
+
+                using var reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
+                string requestBody = await reader.ReadToEndAsync();
+                string contentType = request.ContentType ?? "";
+
+
+                Cluster.main.node.AddPlayerLoopRequest(delegate () {
+                    try {
+                        //TODO routing of ownerstuff
+                        var commit = RobotEnvironment.EnvironmentCommit.Deserialize(requestBody);
+
+                        EnvironmentManager.main.activeEnvironment.Commit(commit, delegate(RobotEnvironment.EnvironmentCommit commit, bool _success) {
+                            success = true;
+                            done = true;
+                        });
+                        
+                        success = true;
+                    } catch (Exception e) {
+                        Debug.LogException(e);
+                    } finally {
+                        done = true;
+                    }
+                });
+                while (!done) {
+                    await Task.Delay(16, token);
+                }
+
+                response.ContentType = "application/json";
+
+                if (success) {
+                    response.StatusCode = (int)HttpStatusCode.OK;
+                } else {
+                    response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                }
+                byte[] buffer = Encoding.UTF8.GetBytes(json);
+                await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+            } else if (request.HttpMethod == "GET" && request.Url.AbsolutePath == "/api/realtime") {
+
+                string json = "{}";
+                bool success = false;
+                bool done = false;
+
+                using var reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
+                string requestBody = await reader.ReadToEndAsync();
+                string contentType = request.ContentType ?? "";
+
+
+                Cluster.main.node.AddPlayerLoopRequest(delegate () {
+                    try {
+                        json = ConfigurationUtillity.ToJson(ConfigurationUtillity.SerializeConfigurationV2(ConfigurationTest.main.instanceV2 as RobotTransform, typeof(Realtime)), typeof(Realtime));
+                        success = true;
+                    } catch (Exception e) {
+                        Debug.LogException(e);
+                    }
+                    done = true;
+                });
+                while (!done) {
+                    await Task.Delay(16, token);
+                }
+
+                response.ContentType = "application/json";
+
+                if (success) {
+                    response.StatusCode = (int)HttpStatusCode.OK;
+                } else {
+                    response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                }
+                byte[] buffer = Encoding.UTF8.GetBytes(json);
+                await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+
+
+
+
+                
+
+
+            } else if (request.HttpMethod == "POST" && request.Url.AbsolutePath == "/api/echo") {
+                using var reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
+                string requestBody = await reader.ReadToEndAsync();
+
+                response.ContentType = "application/json";
+                response.StatusCode = (int)HttpStatusCode.OK;
+
+                byte[] buffer = Encoding.UTF8.GetBytes(requestBody);
+                await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+            } else {
+                response.StatusCode = (int)HttpStatusCode.NotFound;
+                byte[] buffer = Encoding.UTF8.GetBytes("404 - Not Found");
+                await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+            }
+        } catch (Exception ex) {
+            Debug.LogException(ex);
+        } finally {
+            response.Close();
+        }
+    }
+
 
 #endif
 
@@ -176,9 +421,11 @@ public class ClusterNode : MonoBehaviour
 public class DiscoveredNodeInfo {
     public string ip;
     public string nodeId;
-    public string envId;
-    public string envName;
+    public EnvironmentInfo envInfo;
+
+
     public long discoveryTicks;
+
     public DateTime discoveryTime { get { return new DateTime(discoveryTicks); } set { discoveryTicks = value.Ticks; } }
 #if UNITY_EDITOR
     public string DEBUG_discoveryTime;
@@ -186,25 +433,27 @@ public class DiscoveredNodeInfo {
     public DiscoveredNodeInfo(IPAddress ip, DiscoveryMessage discoveryMessage) {
         this.ip = ip.ToString();
         this.nodeId = discoveryMessage.nodeId;
-        this.envId = discoveryMessage.envId;
-        this.envName = discoveryMessage.envName;
+        this.envInfo = discoveryMessage.envInfo;
         discoveryTime = DateTime.Now;
 #if UNITY_EDITOR
         DEBUG_discoveryTime = discoveryTime.ToLongTimeString();
 #endif
+    }
 
 
+    public bool Valid {
+        get {
+            return !string.IsNullOrWhiteSpace(ip) && !string.IsNullOrWhiteSpace(nodeId) && envInfo.Valid;
+        }
     }
 }
-
+[Serializable]
 public class DiscoveryMessage {
     public string nodeId;
-    public string envId;
-    public string envName;
+    public EnvironmentInfo envInfo;
 
-    public DiscoveryMessage(string nodeId, string envId, string envName) {
+    public DiscoveryMessage(string nodeId, EnvironmentInfo envInfo) {
         this.nodeId = nodeId;
-        this.envId = envId;
-        this.envName = envName;
+        this.envInfo = envInfo;
     }
 }

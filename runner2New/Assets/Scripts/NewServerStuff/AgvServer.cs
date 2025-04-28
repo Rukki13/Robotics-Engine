@@ -141,7 +141,7 @@ public class AgvServer : MonoBehaviour
             bool done = false;
             AddPlayerLoopRequest(delegate () {
                 try {
-                    configuration = ConfigurationUtillity.SerializeConfiguration(EnvironmentManager.main.currentEvironment.transform, typeof(Configurable), out _);
+                    configuration = ConfigurationUtillity.SerializeConfiguration(EnvironmentManager.main.activeEnvironment.transform, typeof(Configurable), out _);
                 } catch (Exception e) {
                     Debug.LogException(e);
                 }
@@ -201,34 +201,34 @@ public class AgvServer : MonoBehaviour
     }
    
 
-    public HttpResponse<string> CreateEnvironmentObject(string parameters) {
-        try {
-            AgvClient.EnvironmentObjectCreateRequest createRequest = JsonUtility.FromJson<AgvClient.EnvironmentObjectCreateRequest>(HttpUtility.UrlDecode(parameters));
-            string result = "";
-            bool done = false;
-            AddPlayerLoopRequest(delegate () {
-                try {
-                    var createdObject = EnvironmentManager.main.currentEvironment.CreateEnvironmentObject(SerializationUtility.FindType(createRequest.typeName),
-                    createRequest.name,
-                    EnvironmentManager.main.currentEvironment.FindEnvironmentObjectById(createRequest.parentId),
-                    createRequest.position,
-                    createRequest.rotation);
-
-                    result = ConfigurationUtillity.SerializeConfiguration(createdObject.transform, typeof(Configurable), out _);
-                } catch (Exception e) {
-                    Debug.LogException(e);
-                }
-                done = true;
-            });
-            while (!done) {
-                Thread.Sleep(1);
-            }
-            return new HttpResponse<string>() { result = result };
-        } catch (Exception e) {
-            Debug.LogException(e);
-        }
-        return new HttpResponse<string>() { result = "" };
-    }
+    //public HttpResponse<string> CreateEnvironmentObject(string parameters) {
+    //    try {
+    //        AgvClient.EnvironmentObjectCreateRequest createRequest = JsonUtility.FromJson<AgvClient.EnvironmentObjectCreateRequest>(HttpUtility.UrlDecode(parameters));
+    //        string result = "";
+    //        bool done = false;
+    //        AddPlayerLoopRequest(delegate () {
+    //            try {
+    //                var createdObject = EnvironmentManager.main.activeEnvironment.CreateEnvironmentObject(SerializationUtility.FindType(createRequest.typeName),
+    //                createRequest.name,
+    //                EnvironmentManager.main.activeEnvironment.FindEnvironmentObjectById(createRequest.parentId),
+    //                createRequest.position,
+    //                createRequest.rotation);
+    //
+    //                result = ConfigurationUtillity.SerializeConfiguration(createdObject.transform, typeof(Configurable), out _);
+    //            } catch (Exception e) {
+    //                Debug.LogException(e);
+    //            }
+    //            done = true;
+    //        });
+    //        while (!done) {
+    //            Thread.Sleep(1);
+    //        }
+    //        return new HttpResponse<string>() { result = result };
+    //    } catch (Exception e) {
+    //        Debug.LogException(e);
+    //    }
+    //    return new HttpResponse<string>() { result = "" };
+    //}
   
     
 

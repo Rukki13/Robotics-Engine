@@ -38,7 +38,7 @@ public class UIInputDecimal : UIValueInput {
         } else if (type == typeof(double)) {
             value = ((double)result);
         } else {
-            throw new Exception("Type cant be converted to Decimal Number!");
+            throw new Exception($"Type '{type}' cant be converted to Decimal Number!");
         }
         return value;
     }
