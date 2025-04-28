@@ -31,5 +31,10 @@ public class AppStartup : MonoBehaviour
         yield return EnvironmentManager.main.Initialize();
 
 
+#if ROBOT
+
+        yield return Cluster.main.node.StartAPIServer();
+#endif
+
     }
 }

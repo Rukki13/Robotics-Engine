@@ -24,7 +24,9 @@ public class UIComponentConfiguration : MonoBehaviour, IUIFieldLabel {
         ReadValueFromSource(component);
     }
     public void ApplyValueToTarget(object target) {
-        throw new System.NotImplementedException();
+        for (int i = 0; i < fields.Count; i++) {
+            fields[i].ApplyValueToTarget(component);
+        }
     }
 
   

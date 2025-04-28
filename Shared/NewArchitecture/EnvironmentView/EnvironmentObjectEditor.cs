@@ -1,3 +1,4 @@
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -34,6 +35,7 @@ public class EnvironmentObjectEditor : MonoBehaviour
     
 
     public void OnClickEdit() {
+        var target = EnvironmentView.main.selectedComponent;
         var popup = PopupManager.main.GetDefaultPopup();
         var configUI = Instantiate(componentConfigurationPrefab, popup.container);
         configUI.Initalize(EnvironmentView.main.selectedComponent);
@@ -43,12 +45,34 @@ public class EnvironmentObjectEditor : MonoBehaviour
                 return true;
             }),
             new DefaultPopup.PopupOption("Save", delegate () {
+                configUI.ApplyValueToTarget(target);
+                EnvironmentManager.main.activeEnvironment.Commit(new RobotEnvironment.EnvironmentCommit(new List<RobotComponent>(){target }, new List<string>(), OwnerShipManager.OwnershipId), delegate(RobotEnvironment.EnvironmentCommit commit, bool succes) {
 
+                });
                 return true;
             })
         });
     }
+    public void OnClickDelete() {
+        contiue here
+        var target = EnvironmentView.main.selectedComponent;
 
+        PopupManager.main.GetDefaultPopup().Show("Delete " + target.GetType() + " " + target.name, "Do you want to permanetly delete " + target.GetType() + " " + target.name + "?", new List<DefaultPopup.PopupOption> {
+                new DefaultPopup.PopupOption("Cancel",
+                delegate () {
+                    return true;
+                }),
+                new DefaultPopup.PopupOption("Ok",
+                delegate () {
+                    EnvironmentManager.main.activeEnvironment.Commit(new RobotEnvironment.EnvironmentCommit(new List<RobotComponent>() { }, new List<string>(), OwnerShipManager.OwnershipId), delegate (RobotEnvironment.EnvironmentCommit commit, bool succes) {
+
+                    });
+                    return true;
+
+                }) 
+        });
+
+    }
 
 
 }

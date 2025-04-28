@@ -10,7 +10,7 @@ using UnityEngine.UIElements;
 public class EnvironmentView : MonoBehaviour
 {
     public static EnvironmentView main;
-    public RobotEnvironment environment;
+    //public RobotEnvironment environment;
     public RobotConrigurationRoot configurationRoot;
     public Camera mapCamera;
     public RawImage viewImage;
@@ -129,23 +129,23 @@ public class EnvironmentView : MonoBehaviour
             }
         }
     }
-    IEnumerator UpdateEnvironmentChanges() {
-        long lastStateTime = 0;
-        while (true) {
-            yield return new WaitForSeconds(1);
-            if (environment != null) {
-                yield return AgvClient.GetEnvironmentChanges(lastStateTime, delegate(bool success, EnvironmentManager.EnvironmentChanges environmentChanges) {
-                    try {
-                        lastStateTime = environmentChanges.stateTime;
-
-                        environmentChanges.OverrideChanges(environment.GetComponentsInChildren<EnvironmentObject>());
-                    } catch (Exception e) {
-                        Debug.LogException(e);
-                    }
-                });
-            }
-        }
-    }
+    //IEnumerator UpdateEnvironmentChanges() {
+    //    long lastStateTime = 0;
+    //    while (true) {
+    //        yield return new WaitForSeconds(1);
+    //        if (environment != null) {
+    //            yield return AgvClient.GetEnvironmentChanges(lastStateTime, delegate(bool success, EnvironmentManager.EnvironmentChanges environmentChanges) {
+    //                try {
+    //                    lastStateTime = environmentChanges.stateTime;
+    //
+    //                    environmentChanges.OverrideChanges(environment.GetComponentsInChildren<EnvironmentObject>());
+    //                } catch (Exception e) {
+    //                    Debug.LogException(e);
+    //                }
+    //            });
+    //        }
+    //    }
+    //}
     public void ZoomIn() {
 
         mapCamera.orthographicSize = Mathf.Clamp(mapCamera.orthographicSize * 1.5f, 1, 100);

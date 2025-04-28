@@ -7,7 +7,6 @@ using UnityEngine.Events;
 using UnityEngine.UI;
 
 public class UIInputComponentReference : UIInput {
-    public Button button;
     public TMPro.TMP_Text selectionName;
     public ContextMenu contextMenu;
 
@@ -19,30 +18,35 @@ public class UIInputComponentReference : UIInput {
 
     public void OnContextClick() {
         contextMenu.options.Clear();
-        var options = EnvironmentView.main.environment.GetComponentsInChildren(type);
+        var options = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren(type);
         for (int i = 0; i < options.Length; i++) {
             var option = options[i] as RobotComponent;
             var action = new UnityEvent();
             action.AddListener(delegate () {
                 SetValue(option);
             });
-            contextMenu.options.Add(new ContextMenuData() { text = option.id, action = action });
+            contextMenu.options.Add(new ContextMenuData() { text = option.name, action = action });
         }
     }
 
     public void SetValue(RobotComponent value) {
         this.value = value;
         if(value != null) {
-            selectionName.text = value.id;
+            selectionName.text = value.name;
         }
     }
     
     public override object GetValue() {
-        throw new NotImplementedException();
+        return value;
     }
 
     public override void SetValue(object value) {
-        throw new NotImplementedException();
+        this.value = value as RobotComponent;
+        if (this.value == null) {
+            selectionName.text = "Null";
+        } else {
+            selectionName.text = this.value.name;
+        }
     }
 
 }

@@ -96,10 +96,16 @@ public class ClusterNode : MonoBehaviour
         var token = cts.Token;
         Task.Run(() => StartBroadcasting(token));
         Task.Run(() => StartDiscovery(token));
-        Task.Run(() => StartApiServer(token));
+        //Task.Run(() => StartApiServer(token));
 
         yield return null;
     }
+    public IEnumerator StartAPIServer() {
+        var token = cts.Token;
+        Task.Run(() => StartApiServer(token));
+        yield return null;
+    }
+
 
 
 

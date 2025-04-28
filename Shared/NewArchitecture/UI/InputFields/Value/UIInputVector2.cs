@@ -19,7 +19,7 @@ public class UIInputVector2 : UIValueInput {
     
 
     public override object GetValue() {
-        return new Vector2((float)xInput.GetValue(), (float)xInput.GetValue());
+        return new Vector2((float)xInput.GetValue(), (float)yInput.GetValue());
     }
     public override void SetValue(object value) {
         Vector2 val = (Vector2)value;

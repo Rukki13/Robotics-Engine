@@ -34,8 +34,8 @@ public abstract class EnvironmentObject2D : EnvironmentObject {
         base.Initialize();
         lastChange = DateTime.Now.Ticks;
         //transform.name = id;
-        //transform.localPosition = position.AsVector3();
-        //transform.localRotation = Quaternion.Euler(0,rotation,0);
+        transform.localPosition = position.AsVector3();
+        transform.localRotation = Quaternion.Euler(0,rotation,0);
     }
 }
 

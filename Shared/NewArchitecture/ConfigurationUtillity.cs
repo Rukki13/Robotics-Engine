@@ -1127,7 +1127,7 @@ public static class SerializationUtility {
         var floats = val.SelectMany(val => new float[] { val.x, val.y }).ToArray();
         var byteArray = new byte[floats.Length * 4];
         Buffer.BlockCopy(floats, 0, byteArray, 0, byteArray.Length);
-
+        return Convert.ToBase64String(byteArray); 
         StringBuilder hex = new StringBuilder(byteArray.Length * 2);
         foreach (byte b in byteArray)
             hex.AppendFormat("{0:x2}", b);
@@ -1135,11 +1135,13 @@ public static class SerializationUtility {
     }
     public static List<Vector2> DeerializeListVector2(string val) {
 
-        int NumberChars = val.Length;
-        byte[] bytes = new byte[NumberChars / 2];
-        for (int i = 0; i < NumberChars; i += 2) {
-            bytes[i / 2] = Convert.ToByte(val.Substring(i, 2), 16);
-        }
+        //int NumberChars = val.Length;
+        //byte[] bytes = new byte[NumberChars / 2];
+        //for (int i = 0; i < NumberChars; i += 2) {
+        //    bytes[i / 2] = Convert.ToByte(val.Substring(i, 2), 16);
+        //}
+        byte[] bytes = Convert.FromBase64String(val);
+
         var floatArray2 = new float[bytes.Length / 4];
         Buffer.BlockCopy(bytes, 0, floatArray2, 0, bytes.Length);
         List<Vector2> result = new List<Vector2>();

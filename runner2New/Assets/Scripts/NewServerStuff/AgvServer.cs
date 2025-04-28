@@ -89,7 +89,7 @@ public class AgvServer : MonoBehaviour
     }
 
     public HttpResponse<bool> RealtimeCommand(string postdata) {
-        Debug.Log("Realtime " + postdata);
+        //Debug.Log("Realtime " + postdata);
         RealtimeControllManager.main.AddRealtimeCommand(RealtimeControllCommand.Deserialize(postdata));
         return new HttpResponse<bool>() { result = false };
     }

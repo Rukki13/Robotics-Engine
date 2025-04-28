@@ -70,26 +70,24 @@ public class UIInputs : MonoBehaviour
     }
 
     public UIInput GetInputPrefab(Type type, ValueDisplayType displayType) {
-
+        UIInput result = null;
         if (typeof(RobotComponent).IsAssignableFrom(type)) {
-            return componentReferenceField;
-        }
-        if (type.IsArray) {
-            return arrayField;
-        }
-        if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>)) {
-            return listField;
-        }
-        if (type.IsEnum) {
-            return enumField;
-        }
-
-        if(displayTypeDict.TryGetValue(displayType, out var valueTypeDict)) {
+            result = componentReferenceField;
+        } else if (type.IsArray) {
+            result = arrayField;
+        } else if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>)) {
+            result = listField;
+        } else if (type.IsEnum) {
+            result = enumField;
+        } else if (displayTypeDict.TryGetValue(displayType, out var valueTypeDict)) {
             if (valueTypeDict.TryGetValue(type, out var valueField)) {
-                return valueField;
+                result = valueField;
             }
         }
-        return objectField;
+        if(result == null) {
+            result = objectField;
+        }
+        return result;
     }
 
 }

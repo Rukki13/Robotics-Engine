@@ -269,7 +269,7 @@ public class Cluster : MonoBehaviour {
             switch (webRequest.result) {
                 case UnityWebRequest.Result.Success:
                     try {
-                        Debug.Log(path + "\n" + webRequest.downloadHandler.text);
+                        //Debug.Log(path + "\n" + webRequest.downloadHandler.text);
                         T result;
                         if(typeof(T) == typeof(string)) {
                             result = (T)(object)webRequest.downloadHandler.text;

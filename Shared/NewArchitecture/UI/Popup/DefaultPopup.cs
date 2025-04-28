@@ -37,6 +37,10 @@ public class DefaultPopup : MonoBehaviour
         }
     }
 
+    public void Close() {
+        Destroy(gameObject);
+    }
 
-   
+
+
 }

@@ -49,7 +49,11 @@ public class RobotEnvironment : EnvironmentObject
             while (true) {
                 yield return Cluster.main.Pull(new EnvironmentInfo(this), commitState, delegate(bool success, string serializedPull) {
                     if (success) {
+
                         try {
+                            if (string.IsNullOrEmpty(serializedPull)) {
+                                return;
+                            }
                             List<EnvironmentCommit> commits = EnvironmentCommit.DeserializeMultpile(serializedPull);
                             Debug.Log("Pulled " + commits.Count + " commits");
                             for (int i = 0; i < commits.Count; i++) {
