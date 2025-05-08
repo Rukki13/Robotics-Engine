@@ -54,9 +54,11 @@ public class EnvironmentObjectEditor : MonoBehaviour
         });
     }
     public void OnClickDelete() {
-        contiue here
+        
         var target = EnvironmentView.main.selectedComponent;
-
+        if(target as EnvironmentObject == null) {
+            return;
+        }
         PopupManager.main.GetDefaultPopup().Show("Delete " + target.GetType() + " " + target.name, "Do you want to permanetly delete " + target.GetType() + " " + target.name + "?", new List<DefaultPopup.PopupOption> {
                 new DefaultPopup.PopupOption("Cancel",
                 delegate () {
@@ -64,9 +66,10 @@ public class EnvironmentObjectEditor : MonoBehaviour
                 }),
                 new DefaultPopup.PopupOption("Ok",
                 delegate () {
-                    EnvironmentManager.main.activeEnvironment.Commit(new RobotEnvironment.EnvironmentCommit(new List<RobotComponent>() { }, new List<string>(), OwnerShipManager.OwnershipId), delegate (RobotEnvironment.EnvironmentCommit commit, bool succes) {
+                    EnvironmentManager.main.activeEnvironment.DeleteEnvironmentObject(target as EnvironmentObject);
+                    //EnvironmentManager.main.activeEnvironment.Commit(new RobotEnvironment.EnvironmentCommit(new List<RobotComponent>() { }, new List<string>(), OwnerShipManager.OwnershipId), delegate (RobotEnvironment.EnvironmentCommit commit, bool succes) {
 
-                    });
+                    //});
                     return true;
 
                 }) 

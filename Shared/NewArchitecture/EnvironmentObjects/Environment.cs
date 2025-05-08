@@ -14,8 +14,6 @@ using static UnityEditor.Progress;
 public class RobotEnvironment : EnvironmentObject
 {
 
-    public override Vector3 Position { get { return Vector3.zero; } set { } }
-    public override Quaternion Rotation { get { return Quaternion.identity; } set { } }
 
 
     public long commitState;
@@ -100,6 +98,23 @@ public class RobotEnvironment : EnvironmentObject
 
         ConfigurationUtillity.InstantiateConfigurationV2(commit.changes, referenceLookup);
 
+
+        for (int i = 0; i < commit.delete.Count; i++) {
+            if (referenceLookup.TryGetValue(commit.delete[i], out RobotComponent current)) {
+                bool isRobotTransform = current as RobotTransform != null;
+
+                try {
+                    if (isRobotTransform) {
+                        Destroy(current.gameObject);
+                    } else {
+                        Destroy(current);
+                    }
+                }catch(Exception e) {
+                    Debug.LogException(e);
+                }
+            }
+        }
+
         for (int i = 0; i < commit.changes.Count; i++) {
             try {
                 commit.changes[i].instance.Initialize(); //todo mark changed comoponents as changed and initialize from update 
@@ -107,6 +122,8 @@ public class RobotEnvironment : EnvironmentObject
                 Debug.LogException(e);
             }
         }
+
+
     }
     public void ApplyRealtime(List<SerializedComponent> realtime) {
         Dictionary<string, RobotComponent> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotComponent>().ToDictionary(key => key.id, val => val);//todo make constant tracked dictionary
@@ -133,7 +150,7 @@ public class RobotEnvironment : EnvironmentObject
             var toast = CommitStateToasts.main?.AddToast();
             toast?.Initialize(commit);
             StartCoroutine(Cluster.main.Commit(new EnvironmentInfo(this), commit, false, delegate(EnvironmentCommit commit, bool success) {
-                commitCallback.Invoke(commit, success);
+                commitCallback?.Invoke(commit, success);
                 toast?.CommitCallback(success);
             }));
         }
@@ -169,6 +186,14 @@ public class RobotEnvironment : EnvironmentObject
         Commit(new EnvironmentCommit(components, new List<string>(), OwnerShipManager.OwnershipId), commitCallback);
         return result;
     }
+
+    public void DeleteEnvironmentObject(EnvironmentObject environmentObject) {
+        var recursive = environmentObject.GetComponentsInChildren<RobotComponent>();
+        Commit(new EnvironmentCommit(new List<RobotComponent>(), environmentObject.GetComponentsInChildren<RobotComponent>().Select(val => val.id).ToList(), OwnerShipManager.OwnershipId), null);
+    }
+
+
+
     //public IEnumerator CreateEnvironmentObject(Type type, string name, EnvironmentObject parent, Vector3 position, Quaternion rotation, Action<EnvironmentObject> callback) {
     //    switch (ownership) {
     //        case Ownership.Undefined:

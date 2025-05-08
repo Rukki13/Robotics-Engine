@@ -14,7 +14,8 @@ public class UIComponentConfiguration : MonoBehaviour, IUIFieldLabel {
     public void Initalize(RobotComponent component) {
         this.component = component;
         Type type = component.GetType();
-        var varInfos = type.GetFields().Where(val => val.GetCustomAttribute<Configurable>() != null).Select(field => VarInfo.Create(field)).ToArray();
+        var varInfos = type.GetFields().Where(val => val.GetCustomAttribute<Configurable>() != null).Select(field => VarInfo.Create(field)).
+            Concat(type.GetProperties().Where(val => val.GetCustomAttribute<Configurable>() != null).Select(field => VarInfo.Create(field))).ToArray();
         for (int i = 0; i < varInfos.Length; i++) {
             var field = Instantiate(fieldPrefab, transform);
             field.childPrefab = fieldPrefab;

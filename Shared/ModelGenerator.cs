@@ -1,16 +1,18 @@
 using NUnit.Framework;
-using RosMessageTypes.InnokBackend;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEditor;
 using UnityEngine;
 [ExecuteInEditMode]
 public class ModelGenerator : MonoBehaviour
 {
     public bool generate;
-
+    public bool save;
+    public string savePath;
     public Mesh resultMesh;
 
     public RobotModel target;
+    public float normalScale = 1;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -39,10 +41,19 @@ public class ModelGenerator : MonoBehaviour
 
             for (int i = 0; i < meshes.Count; i++) {
                 var mesh = meshes[i].mesh;
+                mesh.RecalculateNormals();
+                var meshNormals = mesh.normals;
                 var trans = meshes[i].transform;
                 Color col = meshes[i].GetComponent<ModelMeshColor>().col;
+                var meshVerts = mesh.vertices;
+                if(normalScale != 1) {
+                    for (int j = 0; j < meshVerts.Length; j++) {
+                        meshVerts[j] = meshVerts[j] + meshNormals[j] * normalScale;
+                    }
+                }
+                
                 tris.AddRange(mesh.triangles.Select(val => val + verts.Count));
-                verts.AddRange(mesh.vertices.Select(val => trans.TransformPoint(val)));
+                verts.AddRange(meshVerts.Select(val => trans.TransformPoint(val)));
                 cols.AddRange(mesh.vertices.Select(val => col));
             }
 
@@ -52,6 +63,11 @@ public class ModelGenerator : MonoBehaviour
             GetComponent<MeshFilter>().mesh = resultMesh;
             target.mesh = resultMesh;
 
+        }
+
+        if (save) {
+            save = false;
+            AssetDatabase.CreateAsset(resultMesh, savePath);
         }
 
     }

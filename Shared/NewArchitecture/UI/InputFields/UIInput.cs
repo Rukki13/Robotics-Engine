@@ -40,10 +40,10 @@ public abstract class UIValueInput : UIInput {
 
 
 public abstract class VarInfo {
-    public static VarFieldInfo Create(FieldInfo fieldInfo) {
+    public static VarInfo Create(FieldInfo fieldInfo) {
         return new VarFieldInfo(fieldInfo);
     }
-    public static VarPropertyInfo Create(PropertyInfo propertyInfo) {
+    public static VarInfo Create(PropertyInfo propertyInfo) {
         return new VarPropertyInfo(propertyInfo);
     }
 

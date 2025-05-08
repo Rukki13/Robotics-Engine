@@ -5,6 +5,7 @@ using System.IO;
 using UnityEngine;
 public enum Ownership {
     Undefined,
+    Untracked,
     Local,
     Remote
 }
@@ -24,10 +25,16 @@ public class OwnerShipManager : MonoBehaviour
     [SerializeField]
     private string ownershipId;
 
-   
+    public static readonly string emptyGuid = Guid.Empty.ToString();
 
     public static Ownership GetOwnership(RobotComponent component) {
-        return string.IsNullOrWhiteSpace(component.ownerId) ? Ownership.Undefined : component.ownerId == _ownershipId ? Ownership.Local : Ownership.Remote;
+        if (string.IsNullOrWhiteSpace(component.ownerId)) {
+            return Ownership.Undefined;
+        } else if (component.ownerId == emptyGuid) {
+            return Ownership.Untracked;
+        } else {
+            return component.ownerId == _ownershipId ? Ownership.Local : Ownership.Remote;
+        }
     }
 
     public IEnumerator Initialize() {

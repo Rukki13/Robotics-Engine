@@ -1,3 +1,4 @@
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -7,8 +8,6 @@ using UnityEngine;
 
 [Serializable]
 public abstract class EnvironmentObject : RobotBehaviour {
-    public abstract Vector3 Position { get; set; }
-    public abstract Quaternion Rotation { get; set; }
 
     public override void Initialize() {
         base.Initialize();
@@ -18,15 +17,14 @@ public abstract class EnvironmentObject : RobotBehaviour {
 
 [Serializable]
 public abstract class EnvironmentObject2D : EnvironmentObject {
+    
 
-
-    public override Vector3 Position { get { return position.AsVector3(); } set{ position = value.AsVector2(); } }
-    public override Quaternion Rotation { get { return Quaternion.Euler(0,rotation,0); } set{ rotation = value.eulerAngles.y; } }
 
     [Configurable]
-    public Vector2 position;
+    public Vector2 position { get { return robotTransform.localPosition.AsVector2(); } set{ robotTransform.localPosition = value.AsVector3(); } }
     [Configurable]
-    public float rotation;
+    public float rotation { get { return robotTransform.localRotation.eulerAngles.y; } set{ robotTransform.localRotation = Quaternion.Euler(0, value, 0); } }
+
 
    
 
@@ -41,12 +39,11 @@ public abstract class EnvironmentObject2D : EnvironmentObject {
 
 [Serializable]
 public abstract class EnvironmentObject3D : EnvironmentObject {
-    public override Vector3 Position { get { return position; } set { position = value; } }
-    public override Quaternion Rotation { get { return Quaternion.Euler(rotation); } set { rotation = value.eulerAngles; } }
+
     [Configurable]
-    public Vector3 position;
+    public Vector3 position { get { return robotTransform.localPosition; } set { robotTransform.localPosition = value; } }
     [Configurable]
-    public Vector3 rotation;
+    public Vector3 rotation { get { return robotTransform.localRotation.eulerAngles; } set { robotTransform.localRotation = Quaternion.Euler(value); } }
 
 
     public override void Initialize() {

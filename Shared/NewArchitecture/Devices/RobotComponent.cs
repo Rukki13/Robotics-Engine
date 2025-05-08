@@ -7,6 +7,10 @@ using System.Reflection;
 using UnityEngine;
 
 public abstract class RobotComponent : MonoBehaviour {
+    private RobotTransform _robotTransform;
+    public RobotTransform robotTransform { get { if (_robotTransform == null) { _robotTransform = GetComponent<RobotTransform>(); } return _robotTransform; } }
+
+
     //public string environmentId;
     [Configurable(permissionLevel = Configurable.PermissionLevel.Developer)]
     public string ownerId;
@@ -59,7 +63,6 @@ public abstract class RobotComponent : MonoBehaviour {
 
 
 public abstract class RobotBehaviour : RobotComponent {
-    public RobotTransform robotTransform { get { return GetComponent<RobotTransform>(); }  }
 
 }
 
