@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -21,7 +22,7 @@ public class ProgramEditor : MonoBehaviour
     public List<ProgramVariableReference> localVariables;
 
 
-
+    public TMPro.TMP_Text programName;
 
     [Serializable]
     public class ComponentFunction {
@@ -71,7 +72,7 @@ public class ProgramEditor : MonoBehaviour
     public UIRobotSubProgram programEntryPoint;
 
     public void LoadConfiguration(SerializedTransform configuration) {
-
+    
         components = configuration.GatherComponents();
         for (int i = 0; i < componentMenus.Count; i++) {
             if (Application.isPlaying) {
@@ -81,20 +82,14 @@ public class ProgramEditor : MonoBehaviour
             }
         }
         componentMenus.Clear();
-        variables.Clear();
-        environmentObjects.Clear();
-        environmentObjects.Add(new ProgramVariableReference() { type = typeof(EnvironmentPosition), name = "Pos1", variableType = ProgramVariableReference.VariableType.environmentObject, writeable = false, referenceId = "3w45w345w453" });
-        environmentObjects.Add(new ProgramVariableReference() { type = typeof(EnvironmentPosition), name = "Pos2", variableType = ProgramVariableReference.VariableType.environmentObject, writeable = false, referenceId = "3w45w345w453" });
-        environmentObjects.Add(new ProgramVariableReference() { type = typeof(EnvironmentPosition), name = "Pos3", variableType = ProgramVariableReference.VariableType.environmentObject, writeable = false, referenceId = "3w45w345w453" });
-        variables.AddRange(environmentObjects);
-
-
+        
+    
         for (int i = 0; i < components.Count; i++) {
             var component = components[i];
             if (component.controllable) {
                 var componentMenu = Instantiate(componentMenuPrefab, componentMenusContainer);
-                componentMenu.Initialize(component);
-
+                componentMenu.Initialize(component.type, component.fields.FirstOrDefault(val => val.name == "name").serializedValue );
+    
                 var fields = component.type.GetFields(BindingFlags.Public | BindingFlags.Instance).Where(val => val.GetCustomAttribute(typeof(ExportVariable)) != null).ToList();
                 List<ProgramVariableReference> currentVars = new List<ProgramVariableReference>();
                 for (int j = 0; j < fields.Count; j++) {
@@ -104,18 +99,51 @@ public class ProgramEditor : MonoBehaviour
                 componentMenus.Add(componentMenu);
             }
         }
-
-        for (int i = 0; i < localVariables.Count; i++) {
-            localVariables[i].type = SerializationUtility.FindType(localVariables[i].typeName);
-            if (localVariables[i].type == null) {
-                localVariables[i].type = SerializationUtility.FindType(localVariables[i].typeName);
-            }
-        }
-        variables.AddRange(localVariables);
-        variableSelectionPopup.Initialize(variables);
+    
     }
 
+    public void LoadConfiguration(RobotConrigurationRoot configuration) {
+
+        for (int i = 0; i < componentMenus.Count; i++) {
+            if (Application.isPlaying) {
+                Destroy(componentMenus[i].gameObject);
+            } else {
+                DestroyImmediate(componentMenus[i].gameObject);
+            }
+        }
+        componentMenus.Clear();
+
+        var components = configuration.GetComponentsInChildren<RobotBehaviour>();
+        this.components = ConfigurationUtillity.SerializeConfigurationV2(configuration.GetComponent<RobotTransform>(),typeof(Configurable)).ToList();
+        
+        for (int i = 0; i < components.Length; i++) {
+            var component = components[i];
+            if (component.controllable) {
+                var componentMenu = Instantiate(componentMenuPrefab, componentMenusContainer);
+                componentMenu.Initialize(component.GetType(), component.name);
+
+                var fields = component.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance).Where(val => val.GetCustomAttribute(typeof(ExportVariable)) != null).ToList();
+                List<ProgramVariableReference> currentVars = new List<ProgramVariableReference>();
+                for (int j = 0; j < fields.Count; j++) {
+                    currentVars.Add(new ProgramVariableReference(component.GetType(), component.name, fields[j]) { variableType = ProgramVariableReference.VariableType.componentField });
+                }
+                variables.AddRange(currentVars.OrderBy(val => val.order));
+                componentMenus.Add(componentMenu);
+            }
+        }
+    }
+    public void LoadProgram(string serializedProgram) {
+        using (System.IO.TextReader treader = new System.IO.StringReader(serializedProgram)) {
+            using (JsonTextReader reader = new JsonTextReader(treader)) {
+                reader.Read();
+                var program = RobotProgram.Deserialize(reader);
+                LoadProgram(program);
+            }
+        }
+    }
     public void LoadProgram(RobotProgram program) {
+
+        LoadConfiguration(FindObjectOfType<RobotConrigurationRoot>());
         variableSelectionPopup.Clear();
         localVariableDefinitions.Initialize(program.localVariables.Select(val => new ProgramVariableReference() { name = val.name, type = val.type, variableType = ProgramVariableReference.VariableType.local, typeName = val.type.FullName }).ToList());
         for (int i = programContainer.childCount -1; i >= 0; i--) {
@@ -125,7 +153,9 @@ public class ProgramEditor : MonoBehaviour
                 DestroyImmediate(programContainer.GetChild(i).gameObject);
             }
         }
-        if(program.subPrograms.Count == 0) {
+        programName.text = string.IsNullOrEmpty(program.name) ? "Untitled" :  program.name;
+        
+        if (program.subPrograms.Count == 0) {
             program.subPrograms.Add(new RobotSubProgram() { name = "Main" });
         }
         for (int i = 0; i < program.subPrograms.Count; i++) {
@@ -142,16 +172,16 @@ public class ProgramEditor : MonoBehaviour
     }
 
 
-    public bool DEBUG_LoadConfiguration;
+   // public bool DEBUG_LoadConfiguration;
     public bool DEBUG_LoadProgram;
-    public string DEBUG_Configuration;
+   // public string DEBUG_Configuration;
 
     public RectTransform dragIndicator;
     // Start is called before the first frame update
     void Start()
     {
         if (Application.isPlaying) {
-            DEBUG_LoadConfiguration = true;
+           // DEBUG_LoadConfiguration = true;
             DEBUG_LoadProgram = true;
         }
     }
@@ -191,18 +221,38 @@ public class ProgramEditor : MonoBehaviour
     public string serializedProgram;
 
     public RobotProgramInfo programInfo;
-    public void OnClickSaveProgram() {
-        StartCoroutine(SaveProgram());
-    }
-    IEnumerator SaveProgram() {
-        var program = new RobotProgram() { subPrograms = new List<RobotSubProgram>() { programContainer.GetComponentInChildren<UIRobotSubProgram>().Pack() }, localVariables = localVariableDefinitions.Pack() };
-        yield return AgvClient.main.SaveSerializedProgram(programInfo.name, program.Serialize(), delegate (bool success) {
+
+
+    public void OnClickOpenProgram() {
+        FileExplorer.main.ShowOpen("Open Program", "Programs", new string[] { "tpp" }, delegate (bool success, string serializedProgram) {
             if (success) {
-                GeneralPopup.main.Show("Saving successful", $"Saved Program {programInfo.name}.");
-            } else {
-                GeneralPopup.main.Show("Saving failed", $"Did not save Program {programInfo.name}.");
+                LoadProgram(serializedProgram);
             }
         });
+    }
+
+    public void OnClickSaveProgram() {
+        SaveProgram();
+    }
+    public void OnClickNewProgram() {
+        LoadProgram(new RobotProgram());
+    }
+    void SaveProgram() {
+        var program = new RobotProgram() { subPrograms = new List<RobotSubProgram>() { programContainer.GetComponentInChildren<UIRobotSubProgram>().Pack() }, localVariables = localVariableDefinitions.Pack() };
+
+        FileExplorer.main.ShowSaveWithCallback("Save Program", "Programs", programName.text, new string[] { "tpp" }, delegate (string savePath) {
+            program.name = Path.GetFileNameWithoutExtension(savePath);
+            programName.text = program.name;
+            return program.Serialize();
+        });
+
+       // yield return AgvClient.main.SaveSerializedProgram(programInfo.name, program.Serialize(), delegate (bool success) {
+       //     if (success) {
+       //         GeneralPopup.main.Show("Saving successful", $"Saved Program {programInfo.name}.");
+       //     } else {
+       //         GeneralPopup.main.Show("Saving failed", $"Did not save Program {programInfo.name}.");
+       //     }
+       // });
     }
     // Update is called once per frame
     void Update()
@@ -239,10 +289,10 @@ public class ProgramEditor : MonoBehaviour
             LoadProgram(new RobotProgram() { subPrograms = new List<RobotSubProgram>() { programContainer.GetComponentInChildren<UIRobotSubProgram>().Pack() } });
             
         }
-        if (DEBUG_LoadConfiguration) {
-            DEBUG_LoadConfiguration = false;
-            LoadConfiguration(ConfigurationUtillity.DeserializeConfiguration(DEBUG_Configuration));
-        }
+        //if (DEBUG_LoadConfiguration) {
+        //    DEBUG_LoadConfiguration = false;
+        //    LoadConfiguration(ConfigurationUtillity.DeserializeConfiguration(DEBUG_Configuration));
+        //}
         if (DEBUG_LoadProgram) {
             DEBUG_LoadProgram = false;
             LoadProgram(new RobotProgram());

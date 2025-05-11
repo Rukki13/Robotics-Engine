@@ -46,9 +46,7 @@ public class EnvironmentObjectEditor : MonoBehaviour
             }),
             new DefaultPopup.PopupOption("Save", delegate () {
                 configUI.ApplyValueToTarget(target);
-                EnvironmentManager.main.activeEnvironment.Commit(new RobotEnvironment.EnvironmentCommit(new List<RobotComponent>(){target }, new List<string>(), OwnerShipManager.OwnershipId), delegate(RobotEnvironment.EnvironmentCommit commit, bool succes) {
-
-                });
+                target.SetDirty();
                 return true;
             })
         });

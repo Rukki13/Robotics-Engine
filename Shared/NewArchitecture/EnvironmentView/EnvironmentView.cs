@@ -26,7 +26,7 @@ public class EnvironmentView : MonoBehaviour
     void Start()
     {
         //StartCoroutine(LoadEnvironment());
-        StartCoroutine(UpdateRealtimeInfo());
+        //StartCoroutine(UpdateRealtimeInfo());
         //StartCoroutine(UpdateEnvironmentChanges());
     }
 
@@ -74,6 +74,7 @@ public class EnvironmentView : MonoBehaviour
     }
     bool potentialClick = false;
     Vector2 mouseDownPosition;
+    public bool mouseDown;
     Vector2 lastMousePosition;
     public System.DateTime lastDrag;
     public System.DateTime lastMouseDown;
@@ -96,19 +97,20 @@ public class EnvironmentView : MonoBehaviour
         if (hovering) {
 
             if (Input.GetMouseButtonDown(0)) {
+                mouseDown = true;
                 mouseDownPosition = Input.mousePosition;
                 lastMouseDown = DateTime.Now;
             }
 
             if (Input.GetMouseButton(0)) {
-                if(!dragging && (((mouseDownPosition - mousePosition).magnitude > 1 && (DateTime.Now - lastMouseDown).TotalSeconds > 0.1f) || (mouseDownPosition - mousePosition).magnitude > 10)) {
+                if(mouseDown && !dragging && (((mouseDownPosition - mousePosition).magnitude > 1 && (DateTime.Now - lastMouseDown).TotalSeconds > 0.1f) || (mouseDownPosition - mousePosition).magnitude > 10)) {
                     dragging = true;
                     OnStartDrag(mouseDownPosition);
                     deltaMousePosition = mousePosition - mouseDownPosition;
                 }
             }
 
-            if (Input.GetMouseButtonUp(0)) {
+            if (Input.GetMouseButtonUp(0) && mouseDown) {
                 if (!dragging) {
                     click = true;
                 }
@@ -133,6 +135,7 @@ public class EnvironmentView : MonoBehaviour
             OnDrag(deltaMousePosition);
         } 
         if (Input.GetMouseButtonUp(0)) {
+            mouseDown = false;
 
             if (dragging) {
                 if(dragedHandle != null) {
@@ -146,19 +149,32 @@ public class EnvironmentView : MonoBehaviour
         lastMousePosition = mousePosition;
     }
     public void OnClick() {
-        var hits = Raycast(Input.mousePosition) ;
-        var handleHit = hits.Where(val => val.collider.transform.parent != null && val.collider.transform.parent.GetComponent<RobotTransfromHandleModel>() != null).OrderBy(val => val.distance).Select(val => val.collider.gameObject).FirstOrDefault();
-        if (handleHit != null) {
-           
-        } else {
-            var componentHits = hits.Where(val => val.collider.gameObject.GetComponent<RobotComponent>() != null).OrderBy(val => val.distance).SelectMany(val => val.collider.gameObject.GetComponents<RobotComponent>()).ToArray();
-            RobotComponent newSelection = null;
-            componentHits = componentHits.Where(val => val.GetType() != typeof(RobotTransform)).ToArray();
-            if (componentHits.Length > 0) {
-                newSelection = componentHits[0];
+        var hits = Raycast(Input.mousePosition);
+        //var handleHit = hits.Where(val => val.collider.transform.parent != null && val.collider.transform.parent.GetComponent<RobotTransfromHandleModel>() != null).OrderBy(val => val.distance).Select(val => val.collider.gameObject).FirstOrDefault();
+        //if (handleHit != null) {
+        //   
+        //} else {
+        var componentHits = hits.Where(val => val.collider.gameObject.GetComponent<RobotComponent>() != null).OrderBy(val => val.distance).Select(val => val.collider.gameObject).ToArray();
+        RobotComponent newSelection = null;
+
+        //componentHits = componentHits.Where(val => val.GetType() != typeof(RobotTransform)).ToArray();
+        if (componentHits.Length > 0) {
+            if (componentHits[0].GetComponent<RobotModel>() != null) {
+                newSelection = componentHits[0].GetComponent<RobotModel>().componentPointer;
             }
-            Select(newSelection);
+            if (newSelection == null) {
+                newSelection = componentHits[0].GetComponent<RobotBehaviour>();
+            }
+            if (newSelection == null) {
+                newSelection = componentHits[0].GetComponent<EnvironmentObject>();
+            }
+            if (newSelection == null) {
+                newSelection = componentHits[0].GetComponent<RobotTransform>();
+            }
+            //newSelection = componentHits[0];
         }
+        Select(newSelection);
+        //}
 
     }
     public RaycastHit[] Raycast(Vector2 mousePosition) {
@@ -293,30 +309,7 @@ public class EnvironmentView : MonoBehaviour
     }
 
 
-    IEnumerator UpdateRealtimeInfo() {
-        while (true) {
-            yield return new WaitForSeconds(0.1f);
-            if(EnvironmentManager.main.activeEnvironment != null) {
-
-                
-                yield return Cluster.main.GetRealtime(new EnvironmentInfo(EnvironmentManager.main.activeEnvironment), delegate (bool success, string serializedRealtime) {
-                    if (success) {
-                        try {
-                            var serializedComponents = ConfigurationUtillity.DeserializeConfigurationV2(serializedRealtime);
-                            EnvironmentManager.main.activeEnvironment.ApplyRealtime(serializedComponents);
-                        } catch (Exception e) {
-                            Debug.LogException(e);
-                        }
-                    }
-                });
-               
-                var allEnvObjects = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotComponent>();
-                for (int i = 0; i < allEnvObjects.Length; i++) {
-                    allEnvObjects[i].OnReltimeUpdate();
-                }
-            }
-        }
-    }
+    
     //IEnumerator UpdateEnvironmentChanges() {
     //    long lastStateTime = 0;
     //    while (true) {

@@ -68,6 +68,19 @@ public class ProgramVariableReference {
 
     }
 
+    public ProgramVariableReference(Type type, string componentName, FieldInfo fieldInfo) {
+        type = fieldInfo.FieldType;
+        typeName = type.FullName;
+        var attr = fieldInfo.GetCustomAttribute<ExportVariable>();
+        name = componentName + "." + attr.name;
+        readable = attr.read;
+        writeable = attr.write;
+        referenceId = componentName;
+        variableType = VariableType.component;
+        order = attr.order;
+
+    }
+
     public IEnumerator GetValue() {
         switch (variableType) {
             case VariableType.local:

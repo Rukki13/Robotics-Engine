@@ -19,6 +19,8 @@ public class RobotEnvironment : EnvironmentObject
     public long commitState;
 
 
+    public List<RobotComponent> dirtyComponents = new List<RobotComponent>();
+    public List<string> dirtyDeletedComponents = new List<string>();
 
     public List<RobotComponent> DEBUG_CommitComponents =new List<RobotComponent>();
     public bool DEBUG_Commit;
@@ -33,12 +35,35 @@ public class RobotEnvironment : EnvironmentObject
     public void Update() {
         if (DEBUG_Commit) {
             DEBUG_Commit = false;
-            Commit(new EnvironmentCommit(DEBUG_CommitComponents, new List<string>(), OwnerShipManager.OwnershipId), delegate(EnvironmentCommit commit, bool success) {
+            Commit(new EnvironmentCommit(DEBUG_CommitComponents, new List<string>(), OwnerShipManager.OwnershipId), delegate (EnvironmentCommit commit, bool success) {
+                Debug.Log("DEBUG commit " + (success ? "success" : "fail"));
+            });
+        }
+
+       
+    }
+
+    private void LateUpdate() {
+        EnvironmentCommit dirtyCommit = null;
+        lock (dirtyComponents) {
+            if (dirtyComponents.Count > 0 || dirtyDeletedComponents.Count > 0) {
+                for (int i = 0; i < dirtyComponents.Count; i++) {
+                    var dirtyComponent = dirtyComponents[i];
+                    dirtyComponent.isDirty = false;
+                }
+                dirtyCommit = new EnvironmentCommit(dirtyComponents, dirtyDeletedComponents, OwnerShipManager.OwnershipId);
+
+
+                dirtyDeletedComponents.Clear();
+                dirtyComponents.Clear();
+            }
+        }
+        if (dirtyCommit != null) {
+            Commit(dirtyCommit, delegate (EnvironmentCommit commit, bool success) {
                 Debug.Log("DEBUG commit " + (success ? "success" : "fail"));
             });
         }
     }
-
 
     public IEnumerator PullRoutine() {
 
@@ -81,8 +106,9 @@ public class RobotEnvironment : EnvironmentObject
         environment.id = environmentInfo.id;
         environment.ownerId = environmentInfo.owner;
         environment.name = environmentInfo.name;
-        var defaultMap = EnvironmentMap.CreateDefault();
-        defaultMap.transform.parent = environment.transform;
+        
+        var defaultMap = environment.CreateEnvironmentObject(typeof(EnvironmentMap), "DefaultMap", environment, Vector3.zero, Quaternion.identity, null); 
+        //defaultMap.transform.parent = environment.transform;
         return environment;
     }
 
@@ -125,11 +151,7 @@ public class RobotEnvironment : EnvironmentObject
 
 
     }
-    public void ApplyRealtime(List<SerializedComponent> realtime) {
-        Dictionary<string, RobotComponent> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotComponent>().ToDictionary(key => key.id, val => val);//todo make constant tracked dictionary
-
-        ConfigurationUtillity.InstantiateConfigurationV2(realtime, referenceLookup);
-    }
+ 
 
 
     public void Commit(EnvironmentCommit commit,  Action<EnvironmentCommit, bool> commitCallback) {//TODO AddToCurrentCommit and Push function maybe merge | general cleanup
@@ -145,7 +167,7 @@ public class RobotEnvironment : EnvironmentObject
             } catch (Exception e) {
                 success = false;
             }
-            commitCallback.Invoke(commit, true);
+            commitCallback?.Invoke(commit, true);
         } else {
             var toast = CommitStateToasts.main?.AddToast();
             toast?.Initialize(commit);
@@ -169,7 +191,7 @@ public class RobotEnvironment : EnvironmentObject
         robotTransform.name = name;
         robotTransform.localPosition = localPosition;
         robotTransform.localRotation = localRotation;
-
+        result.name = name;
         var components = result.GetComponentsInChildren<RobotComponent>().OrderBy(val => val.initializationOrder).ToList();//result.GetComponentsInChildren<RobotComponent>().OrderBy(val => val.GetType().GetMethod(nameof(RobotComponent.Initialize)).GetCustomAttribute<InitializationOrder>()?.order).ToArray();
 
         for (int i = 0; i < components.Count; i++) {

@@ -12,6 +12,7 @@ using System.Text;
 using Unity.Properties;
 using UnityEngine;
 using UnityEngine.Analytics;
+using UnityEngine.Events;
 
 
 
@@ -169,7 +170,11 @@ public class SerializedField {
                     var typeFields = type.GetFields(BindingFlags.Public | BindingFlags.Instance);
                     for (int i = 0; i < typeFields.Length; i++) {
                         var typeField = typeFields[i];
-                        childFields.Add(new SerializedField(typeField.Name, typeField.GetValue(value), typeField.FieldType));
+                        try {
+                            childFields.Add(new SerializedField(typeField.Name, typeField.GetValue(value), typeField.FieldType));
+                        }catch(Exception e) {
+                            Debug.LogException(e);
+                        }
                     }
 
                 }
@@ -331,21 +336,24 @@ public class SerializedComponent {
         referenceLookup.Add(id, instance);
     }
 
-    public void InstantiateV2(Dictionary<string, RobotComponent> referenceLookup) {
+    public void InstantiateV2(Dictionary<string, RobotComponent> referenceLookup, bool onlyOverrideFields = false) {
         
         if (!referenceLookup.TryGetValue(id, out instance)) {
-            if (type == typeof(RobotTransform)) {
-                instance = new GameObject(id).AddComponent<RobotTransform>();
-            } else {
-                instance = referenceLookup[parentId].gameObject.AddComponent(type) as RobotComponent;
+            if (!onlyOverrideFields) {
+                if (type == typeof(RobotTransform)) {
+                    instance = new GameObject(id).AddComponent<RobotTransform>();
+                } else {
+                    instance = referenceLookup[parentId].gameObject.AddComponent(type) as RobotComponent;
+                }
+                referenceLookup.Add(id, instance);
             }
-            referenceLookup.Add(id, instance);
         }
-        instance.id = id;
-        instance.ownerId = ownerId;
-        instance.controllable = controllable;
-        instance.configurable = configurable;
-
+        if (!onlyOverrideFields) {
+            instance.id = id;
+            instance.ownerId = ownerId;
+            instance.controllable = controllable;
+            instance.configurable = configurable;
+        }
     }
 
     public void UnpackParent(Dictionary<string, RobotComponent> referenceLookup) {
@@ -806,8 +814,9 @@ public static class ConfigurationUtillity
         var robotBehaviours = root.GetComponentsInChildren<RobotBehaviour>(true);
 
         SerializedComponent[] result = new SerializedComponent[robotTransforms.Length + robotBehaviours.Length];
-
+        
         int componentIndex = 0;
+        
         for (int i = 0; i < robotTransforms.Length; i++, componentIndex++) {
             result[componentIndex] = SerializeComponentV2(robotTransforms[i], filter);
         }
@@ -815,7 +824,14 @@ public static class ConfigurationUtillity
             result[componentIndex] = SerializeComponentV2(robotBehaviours[i], filter);
         }
 
-        return result;
+
+        if(filter == typeof(Realtime)) {
+            return result.Where(val => val.fields.Count > 0).ToArray();
+
+        } else {
+            return result;
+
+        }
     }
 
     public static List<SerializedComponent> SerializeConfigurationV2(List<RobotComponent> components, Type filter, bool onlyEnvironmentObjects = false) {
@@ -999,7 +1015,7 @@ public static class ConfigurationUtillity
         return result;
     }
 
-    public static RobotComponent InstantiateConfigurationV2(List<SerializedComponent> serializedComponents, Dictionary<string, RobotComponent> referenceLookup) {
+    public static RobotComponent InstantiateConfigurationV2(List<SerializedComponent> serializedComponents, Dictionary<string, RobotComponent> referenceLookup, bool onlyOverrideFields = false) {
 
         if(serializedComponents.Count == 0) {
             return null;
@@ -1018,13 +1034,13 @@ public static class ConfigurationUtillity
         }
 
         for (int i = 0; i < transforms.Count; i++) {
-            transforms[i].InstantiateV2(referenceLookup);
+            transforms[i].InstantiateV2(referenceLookup, onlyOverrideFields);
         }
         for (int i = 0; i < transforms.Count; i++) {
             transforms[i].UnpackParent(referenceLookup);
         }
         for (int i = 0; i < components.Count; i++) {
-            components[i].InstantiateV2(referenceLookup);
+            components[i].InstantiateV2(referenceLookup, onlyOverrideFields);
         }
         for (int i = 0; i < serializedComponents.Count; i++) {
             serializedComponents[i].UnpackFieldsV2(referenceLookup);
@@ -1266,9 +1282,9 @@ public static class SerializationUtility {
 
         return mesh;
     }
+    
 
-
-
+    
     public static string SerializeRect(Rect val) {
         return val.x + "|" + val.y + "|" + val.width + "|" + val.height;
     }

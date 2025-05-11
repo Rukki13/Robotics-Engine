@@ -37,6 +37,8 @@ public abstract class RobotComponent : MonoBehaviour {
         lastChange = DateTime.Now.Ticks;
         //transform.name = id;
         RealtimeControllManager.main?.AddRealtimeInfo(this);
+
+        
     }
    
 
@@ -58,6 +60,15 @@ public abstract class RobotComponent : MonoBehaviour {
         
     }
 
+    public bool isDirty;
+    public virtual void SetDirty() {
+        lock (EnvironmentManager.main.activeEnvironment.dirtyComponents) {
+            if (!isDirty) {
+                isDirty = true;
+                EnvironmentManager.main.activeEnvironment.dirtyComponents.Add(this);
+            }
+        }
+    }
 }
 
 

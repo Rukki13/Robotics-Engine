@@ -60,7 +60,7 @@ public enum ValueDisplayType {
     Toggle,
     Slider,
 }
-[AttributeUsage(AttributeTargets.Field)]
+[AttributeUsage(AttributeTargets.Field | AttributeTargets.Property)]
 public class RealtimeControll : Attribute {
     public string name;
     public ValueDisplayType displayType;
@@ -78,6 +78,7 @@ public class Depreceated : Attribute {
 }
 
 
+[AttributeUsage(AttributeTargets.Field | AttributeTargets.Property)]
 public class Realtime : Attribute {
     public enum RealtimeLevel {
         Always,

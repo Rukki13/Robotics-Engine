@@ -8,6 +8,7 @@ public class EnvironmentPrefabs : MonoBehaviour
     public static EnvironmentPrefabs main;
     public Material defaultMaterial;
     public Material pointsMaterial;
+    public Material ghostMaterial;
 
 
     public List<EnvironmentObject> prefabs;

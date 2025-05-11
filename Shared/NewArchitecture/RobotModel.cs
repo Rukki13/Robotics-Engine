@@ -33,4 +33,16 @@ public class RobotModel : RobotBehaviour {
         meshCollider.sharedMesh = mesh;
     }
 
+    public RobotEvent onSelectEvent;
+    public RobotEvent onDeSlectEvent;
+    
+    public void OnSelect() {
+
+    }
+
+    public void OnDeselect() {
+
+    }
+
+
 }

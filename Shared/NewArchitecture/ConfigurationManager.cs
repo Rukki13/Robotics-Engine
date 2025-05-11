@@ -6,9 +6,9 @@ using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 [ExecuteInEditMode]
-public class ConfigurationTest : MonoBehaviour
+public class ConfigurationManager : MonoBehaviour
 {
-    public static ConfigurationTest main;
+    public static ConfigurationManager main;
     public Transform configuration;
     public bool serialize;
     public bool deserialize;

@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using Unity.Properties;
 using UnityEngine;
-using static ProgramFunction;
 
 
 public class LogicController : RobotController {
@@ -104,19 +103,5 @@ public class LogicController : RobotController {
     
         yield return null;
     }
-    [ExportFunction("ShowPopup")]
-    public IEnumerator ShowPopup([ExportParameter("Message")] string message) {
-
-        yield return null;
-    }
-    //private IEnumerator LoadSomeStuff() {
-    //    WWW www = new WWW("http://someurl");
-    //    yield return www;
-    //    if (String.IsNullOrEmpty(www.error)) {
-    //        yield return "success";
-    //    } else {
-    //        yield return "fail";
-    //    }
-    //}
-    //
+    
 }

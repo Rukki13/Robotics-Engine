@@ -17,6 +17,7 @@ public class AppStartup : MonoBehaviour
         yield return OwnerShipManager.main.Initialize();
         yield return UserAuth.main.Initialize();
 
+
 #if UI
         yield return AgvClient.main.Initialize();
 #endif
@@ -31,7 +32,12 @@ public class AppStartup : MonoBehaviour
         yield return EnvironmentManager.main.Initialize();
 
 
+        if(UIComponentRealtimeControllManager.main != null) {
+            yield return UIComponentRealtimeControllManager.main.Initialize();
+
+        }
 #if ROBOT
+        yield return FileManager.main.Initialize();
 
         yield return Cluster.main.node.StartAPIServer();
 #endif

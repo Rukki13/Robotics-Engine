@@ -118,11 +118,11 @@ public class LayoutElement : MonoBehaviour {
         }
 
         if (sizeHorizontal == Size.Static) {
-            size.x = Mathf.Max(rectTransform.sizeDelta.x, minWidth);
+            size.x = Mathf.Max(rectTransform.rect.size.x, minWidth);
             outerSize.x = size.x + margin.horizontal;
         }
         if (sizeVertical == Size.Static) {
-            size.y = Mathf.Max(rectTransform.sizeDelta.y, minHeight); 
+            size.y = Mathf.Max(rectTransform.rect.size.y, minHeight); 
             outerSize.y = size.y + margin.vertical;
 
         }
@@ -149,8 +149,13 @@ public class LayoutElement : MonoBehaviour {
                 child.outerSize.x = child.margin.horizontal;
 
                 if (child.sizeVertical == Size.Static) {
-                    child.size.y = Mathf.Max(child.minHeight, child.rectTransform.sizeDelta.y);
+                    child.size.y = Mathf.Max(child.minHeight, child.rectTransform.rect.size.y);
                     child.outerSize.y = child.size.y + child.margin.vertical;
+                }
+
+                if (child.sizeHorizontal == Size.Static) {
+                    child.size.x = Mathf.Max(child.minWidth, child.rectTransform.rect.size.x);
+                    child.outerSize.x = child.size.x + child.margin.horizontal;
                 }
             }
         }
@@ -256,11 +261,16 @@ public class LayoutElement : MonoBehaviour {
             relativeChildren[i].CalcLayout(margin, innerSize);
         }
 
-        if(sizeHorizontal != Size.Static || sizeVertical != Size.Static ||
-            (rectTransform.pivot == new Vector2(0, 1) &&
-            rectTransform.anchorMin == new Vector2(0, 1) &&
-            rectTransform.anchorMax == new Vector2(0, 1))) {
-            rectTransform.sizeDelta = new Vector2(size.x, size.y);
+        if(sizeVertical != Size.Static &&
+            rectTransform.pivot == new Vector2(0, 1) &&
+            rectTransform.anchorMin == new Vector2(0, 1)) {
+            rectTransform.sizeDelta = new Vector2(rectTransform.sizeDelta.x, size.y);
+        }
+
+        if (sizeHorizontal != Size.Static &&
+            rectTransform.pivot == new Vector2(0, 1) &&
+            rectTransform.anchorMax == new Vector2(0, 1)) {
+            rectTransform.sizeDelta = new Vector2(size.x, rectTransform.sizeDelta.y);
         }
         if (position == Position.Layout) {
             rectTransform.anchoredPosition = new Vector2(localPos.x + margin.left + parentPadding.left, -localPos.y - margin.top - parentPadding.top);

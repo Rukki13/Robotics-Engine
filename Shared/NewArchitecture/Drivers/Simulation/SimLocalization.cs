@@ -83,10 +83,14 @@ public class SimLocalization : Driver, ILocalizationDriver {
 #if ROBOT
         localizationDevice.position = localizationTransform.localPosition;
         localizationDevice.rotation = localizationTransform.localRotation;
+
+
+
 #endif
     }
 
-
-
-
+    public void SetSeedPosition(Transformation transformation) {
+        localizationTransform.localPosition = transformation.position;
+        localizationTransform.localRotation = Quaternion.Euler(transformation.rotation);
+    }
 }

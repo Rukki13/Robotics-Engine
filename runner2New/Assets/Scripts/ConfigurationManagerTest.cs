@@ -13,12 +13,12 @@ using UnityEditor;
 using UnityEngine;
 using static UnityEngine.Networking.UnityWebRequest;
 [ExecuteInEditMode]
-public class ConfigurationManager : MonoBehaviour
+public class ConfigurationManagerTest : MonoBehaviour
 {
-    static ConfigurationManager _main;
-    public static ConfigurationManager main { get {
+    static ConfigurationManagerTest _main;
+    public static ConfigurationManagerTest main { get {
             if(_main == null) {
-                _main = FindObjectOfType<ConfigurationManager>();
+                _main = FindObjectOfType<ConfigurationManagerTest>();
             }
             return _main;
         } 

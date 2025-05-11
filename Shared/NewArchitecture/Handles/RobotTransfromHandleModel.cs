@@ -1,5 +1,6 @@
 using System.Linq;
 using UnityEngine;
+using static RobotTransformHandle;
 
 public class RobotTransfromHandleModel : MonoBehaviour
 {
@@ -10,7 +11,13 @@ public class RobotTransfromHandleModel : MonoBehaviour
     public GameObject xy;
     public GameObject xz;
     public GameObject yz;
+    public GameObject rx;
+    public GameObject ry;
+    public GameObject rz;
 
+
+
+    public GameObject ghostRoot;
     public void Initialize(RobotTransformHandle robotTransformHandle) {
         this.handle = robotTransformHandle;
         x.SetActive(handle.translationConstraints.x);
@@ -19,10 +26,48 @@ public class RobotTransfromHandleModel : MonoBehaviour
         xy.SetActive(handle.translationConstraints.x && handle.translationConstraints.y);
         xz.SetActive(handle.translationConstraints.x && handle.translationConstraints.z);
         yz.SetActive(handle.translationConstraints.y && handle.translationConstraints.z);
+        rx.SetActive(handle.rotationConstraints.x);
+        ry.SetActive(handle.rotationConstraints.y);
+        rz.SetActive(handle.rotationConstraints.z);
+
+        transform.position = handle.transform.position;
+        switch (handle.transfromSpace) {
+            case TransfromSpace.Local:
+                transform.rotation = handle.transform.rotation;
+                break;
+            case TransfromSpace.Global:
+                transform.rotation = Quaternion.identity;
+                break;
+            case TransfromSpace.Relative:
+                transform.rotation = handle.relativeSpaceReference.transform.rotation;
+                break;
+            default:
+                break;
+        }
+
+
+        if (handle.ghost) {
+            ghostRoot = new GameObject("Ghost");
+            ghostRoot.transform.position = transform.position;
+            ghostRoot.transform.rotation = transform.rotation;
+            var meshFilters =  handle.GetComponentsInChildren<MeshFilter>();
+            for (int i = 0; i < meshFilters.Length; i++) {
+                var meshFilter = meshFilters[i];
+                var ghostObject = new GameObject("Ghost");
+                ghostObject.transform.parent = ghostRoot.transform;
+                ghostObject.transform.position = meshFilter.transform.position;
+                ghostObject.transform.rotation = meshFilter.transform.rotation;
+                var ghostMeshFilter = ghostObject.AddComponent<MeshFilter>();
+                ghostMeshFilter.mesh = meshFilter.mesh;
+                var ghostMeshRenderer = ghostObject.AddComponent<MeshRenderer>();
+                ghostMeshRenderer.material = EnvironmentPrefabs.main.ghostMaterial;
+            }
+        }
     }
 
     public Vector3 startDragHitPosition;
     public Vector3 startDragPosition;
+    public Vector3 startDragRotation;
     public Vector3 currentDragHitPosition;
     public string dragType;
 
@@ -30,6 +75,7 @@ public class RobotTransfromHandleModel : MonoBehaviour
     public void StartDrag(string dragType, Ray screenRay) {
         this.dragType = dragType;
         startDragPosition = transform.position;
+        startDragRotation = transform.rotation.eulerAngles;
         switch (dragType) {
             case "X":
                 startDragHitPosition = GeometryUtility.ClosestPointOnRayToRay(new Ray(startDragPosition, transform.right), screenRay);
@@ -49,13 +95,30 @@ public class RobotTransfromHandleModel : MonoBehaviour
             case "YZ":
                 startDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, transform.right, screenRay);
                 break;
+            case "RX":
+                startDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, Vector3.right, screenRay);
+                break;
+            case "RY":
+                startDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, Vector3.forward, screenRay);
+                break;
+            case "RZ":
+                startDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, Vector3.up, screenRay);
+                break;
             default:
                 break;
         }
+
+        if (handle.delayed) {
+            dragInProgress = true;
+        }
     }
+
+
 
     public void UpdateDrag(Ray screenRay) {
         currentDragHitPosition = startDragPosition;
+        bool isRotation = false;
+        Vector3 rotationAxis = Vector3.zero;
         switch (dragType) {
             case "X":
                 currentDragHitPosition = GeometryUtility.ClosestPointOnRayToRay(new Ray(startDragPosition, transform.right), screenRay);
@@ -75,37 +138,113 @@ public class RobotTransfromHandleModel : MonoBehaviour
             case "YZ":
                 currentDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, transform.right, screenRay);
                 break;
+            case "RX":
+                currentDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, Vector3.right, screenRay);
+                rotationAxis = Vector3.right;
+                isRotation = true;
+                break;
+            case "RY":
+                currentDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, Vector3.forward, screenRay);
+                rotationAxis = Vector3.forward;
+                isRotation = true;
+                break;
+            case "RZ":
+                currentDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, Vector3.up, screenRay);
+                rotationAxis = Vector3.up;
+                isRotation = true;
+                break;
             default:
                 break;
         }
-        Vector3 newPos = startDragPosition + (currentDragHitPosition - startDragHitPosition); 
 
-        if (handle.floored) {
+        if (isRotation) {
+            transform.rotation = Quaternion.Euler(startDragRotation + rotationAxis * Vector3.SignedAngle(startDragHitPosition - startDragPosition, currentDragHitPosition - startDragPosition, rotationAxis));
 
-            var hits = EnvironmentView.main.Raycast(EnvironmentView.main.mapCamera.ScreenPointToRay((Vector2)EnvironmentView.main.mapCamera.WorldToScreenPoint(newPos))).Where(val => val.collider.gameObject.GetComponent<EnvironmentMap>() != null)
-                .OrderBy(val => val.distance).ToArray();
-            var map = hits.Select(val => val.collider.gameObject.GetComponent<EnvironmentMap>()).FirstOrDefault(val => true);
-            if (map != null) {
-                transform.position = hits[0].point;
-            }
+
         } else {
-            transform.position = newPos;
+            Vector3 newPos = startDragPosition + (currentDragHitPosition - startDragHitPosition);
+
+            if (handle.floored) {
+                var hits = EnvironmentView.main.Raycast(EnvironmentView.main.mapCamera.ScreenPointToRay((Vector2)EnvironmentView.main.mapCamera.WorldToScreenPoint(newPos))).Where(val => val.collider.gameObject.GetComponent<EnvironmentMap>() != null)
+                    .OrderBy(val => val.distance).ToArray();
+                var map = hits.Select(val => val.collider.gameObject.GetComponent<EnvironmentMap>()).FirstOrDefault(val => true);
+                if (map != null) {
+                    transform.position = hits[0].point;
+                }
+            } else {
+                transform.position = newPos;
+            }
+
         }
 
-        
+        if (!handle.delayed) {
+            handle.OnChange();
+        }
+       
 
     }
 
     public void OnEndDrag() {
+        if (!handle.delayed) {
+            handle.OnChange();
+        }
         dragType = "";
     }
 
     public float scale;
+
+    public bool dragInProgress;
     public void Update() {
+        
+        
+        if(handle == null) {
+            Destroy(gameObject);
+            return;
+        }
+       
+
+        if (handle.delayed && dragInProgress) {
+            if (Input.GetKeyDown(KeyCode.Return)) {
+                handle.OnChange();
+                dragInProgress = false;
+            }
+            if (Input.GetKeyDown(KeyCode.Escape)) {
+                dragInProgress = false;
+            }
+        }
+        if (!dragging && !dragInProgress) {
+            transform.position = handle.transform.position;
+            switch (handle.transfromSpace) {
+                case TransfromSpace.Local:
+                    transform.rotation = handle.transform.rotation;
+                    break;
+                case TransfromSpace.Global:
+                    transform.rotation = Quaternion.identity;
+                    break;
+                case TransfromSpace.Relative:
+                    transform.rotation = handle.relativeSpaceReference.transform.rotation;
+                    break;
+                default:
+                    break;
+            }
+        }
+        if (handle.ghost && ghostRoot != null) {
+            ghostRoot.transform.position = transform.position;
+            ghostRoot.transform.rotation = transform.rotation;
+        }
         if (EnvironmentView.main.mapCamera.orthographic) {
             transform.localScale = Vector3.one * EnvironmentView.main.mapCamera.orthographicSize * scale;
         } else {
 
+        }
+
+
+        
+    }
+
+    private void OnDestroy() {
+        if(ghostRoot != null) {
+            Destroy(ghostRoot);
         }
     }
 

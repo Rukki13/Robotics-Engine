@@ -10,5 +10,7 @@ public static class MathExtensions
     public static Vector2 AsVector2(this Vector3 v) {
         return new Vector2(v.x, v.z);
     }
-
+    public static bool IsNan(this Vector3 v) {
+        return float.IsNaN(v.x) || float.IsNaN(v.y) || float.IsNaN(v.z);
+    }
 }

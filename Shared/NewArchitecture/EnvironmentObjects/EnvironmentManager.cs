@@ -66,7 +66,6 @@ public class EnvironmentManager : MonoBehaviour
 
 
     
-    
     public IEnumerator Initialize() {
         while (DEBUG_PreventInitialization) {
             yield return null;
@@ -113,7 +112,7 @@ public class EnvironmentManager : MonoBehaviour
 
 
 #endif
-        ConfigurationTest.main?.Unload();
+        ConfigurationManager.main?.Unload();
 
 
 #if UI
@@ -140,14 +139,14 @@ public class EnvironmentManager : MonoBehaviour
                 activeEnvironment.WriteCommit(commit);
             }
         }
-        if(ConfigurationTest.main != null) {
-            ConfigurationTest.main.InstantiateOrOverride();
+        if(ConfigurationManager.main != null) {
+            ConfigurationManager.main.InstantiateOrOverride();
             activeEnvironment.WriteCommit(new EnvironmentCommit(activeEnvironment.GetComponentsInChildren<RobotComponent>().ToList(), new List<string>(), OwnerShipManager.OwnershipId));
         }
         ConfigurationUtillity.InitializeComponents(activeEnvironment.transform);
 
 #if UNITY_EDITOR
-        ConfigurationTest.SetExpandedRecursive(activeEnvironment.gameObject.GetInstanceID(), true);
+        ConfigurationManager.SetExpandedRecursive(activeEnvironment.gameObject.GetInstanceID(), true);
 #endif
     }
 

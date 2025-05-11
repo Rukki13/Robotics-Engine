@@ -18,7 +18,7 @@ public class UIProgramBlock : MonoBehaviour {
 
     }
 
-    public string componentId;
+    public string componentName;
     public string methodName;
     public MethodInfo method;
     public Type returnType;
@@ -33,7 +33,7 @@ public class UIProgramBlock : MonoBehaviour {
     public RectTransform deltailHolder;
 
     public virtual void Initialize(string componentId, MethodInfo method) {
-        this.componentId = componentId;
+        this.componentName = componentId;
         this.method = method;
         methodName = method.Name;
         var function = method.GetCustomAttribute<ExportFunction>();
@@ -100,7 +100,7 @@ public class UIProgramBlock : MonoBehaviour {
     public virtual object Pack() {
         var result = new ProgramFunction();
         result.name = title.text;
-        result.componentId = componentId;
+        result.componentName = componentName;
         result.methodName = methodName;
         result.method = method;
 
@@ -116,9 +116,26 @@ public class UIProgramBlock : MonoBehaviour {
         title.text = programFunction.name;
         methodName = programFunction.methodName;
         returnType = programFunction.returnType;
-        var component = ProgramEditor.main.components.First(val => val.id == programFunction.componentId);
+        SerializedComponent component = null;
+        //
+        ////    component = ProgramEditor.main.components.First(val => val.fields.FirstOrDefault(val => val.name == name).serializedValue == programFunction.componentId);
+        for (int i = 0; i < ProgramEditor.main.components.Count; i++) {
+            try {
+                if (ProgramEditor.main.components[i].fields.FirstOrDefault(val => val.name == nameof(RobotComponent.name)).serializedValue == programFunction.componentName) {
+                    component = ProgramEditor.main.components[i];
+                    break;
+                }
+            } catch (Exception e) {
+                Debug.LogException(e);
+            }
+        }
+
+        if(component == null) {
+            Debug.LogError("Could not find Component with name " + programFunction.componentName);
+        }
+        
         method = programFunction.method;
-        componentId = programFunction.componentId;
+        componentName = programFunction.componentName;
         var programParameters = programFunction.parameters;
         var parameters = method.GetParameters();
 
@@ -156,7 +173,7 @@ public class ProgramFunction {
     public RobotProgram program;
     public string name;
     public List<ProgramParameter> parameters = new List<ProgramParameter>();
-    public string componentId;
+    public string componentName;
     public string methodName;
     public Type returnType;
     public MethodInfo method;
@@ -166,7 +183,7 @@ public class ProgramFunction {
 
         //find component
         var components = program.configuration.GetComponentsInChildren<RobotComponent>();
-        RobotComponent component = components.FirstOrDefault(val => val.id == componentId);
+        RobotComponent component = components.FirstOrDefault(val => val.id == componentName);
 
         //find method
         method = component.GetType().GetMethod(methodName);
@@ -204,7 +221,7 @@ public class ProgramFunction {
         reader.Read();
 
         result.name = SerializationUtility.ReadProperty<string>("name", reader);
-        result.componentId = SerializationUtility.ReadProperty<string>("componentId", reader);
+        result.componentName = SerializationUtility.ReadProperty<string>("componentName", reader);
         var declaringType = SerializationUtility.FindType(SerializationUtility.ReadProperty<string>("declaringType", reader));
         result.methodName = SerializationUtility.ReadProperty<string>("methodName", reader);
         result.method = declaringType.GetMethod(result.methodName);
@@ -223,7 +240,7 @@ public class ProgramFunction {
         writer.WritePropertyName("name");
         writer.WriteValue(name);
         writer.WritePropertyName("componentId");
-        writer.WriteValue(componentId);
+        writer.WriteValue(componentName);
         writer.WritePropertyName("declaringType");
         writer.WriteValue(method.DeclaringType.FullName);
         writer.WritePropertyName("methodName");

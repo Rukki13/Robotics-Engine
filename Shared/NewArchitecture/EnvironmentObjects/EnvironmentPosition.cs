@@ -8,4 +8,11 @@ public class EnvironmentPosition : EnvironmentObject2D {
         //transform.position = position;
         //transform.rotation = Quaternion.Euler(rotation);
     }
+
+    public override void SetDirty() {
+        base.SetDirty();
+        robotTransform.SetDirty();
+    }
+
+
 }

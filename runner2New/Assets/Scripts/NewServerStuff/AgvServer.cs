@@ -119,7 +119,7 @@ public class AgvServer : MonoBehaviour
             bool done = false;
             AddPlayerLoopRequest(delegate () {
                 try {
-                    configuration = ConfigurationUtillity.SerializeConfiguration(ConfigurationTest.main.configuration, typeof(Configurable), out _);
+                    configuration = ConfigurationUtillity.SerializeConfiguration(ConfigurationManager.main.configuration, typeof(Configurable), out _);
                 } catch (Exception e) {
                     Debug.LogException(e);
                 }
@@ -162,7 +162,7 @@ public class AgvServer : MonoBehaviour
             bool done = false;
             AddPlayerLoopRequest(delegate () {
                 try {
-                    configuration = ConfigurationUtillity.SerializeConfiguration(ConfigurationTest.main.instance.transform, typeof(Realtime), out _);
+                    configuration = ConfigurationUtillity.SerializeConfiguration(ConfigurationManager.main.instance.transform, typeof(Realtime), out _);
                 } catch (Exception e) {
                     Debug.LogException(e);
                 }

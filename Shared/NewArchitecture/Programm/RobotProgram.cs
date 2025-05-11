@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Analytics;
+using static UnityEngine.Networking.UnityWebRequest;
 
 public class ProgramVariable {
     public RobotProgram program;
@@ -79,6 +80,8 @@ public class RobotProgram
     }
     public void Serialize(JsonTextWriter writer) {
         writer.WriteStartObject();
+        writer.WritePropertyName("name");
+        writer.WriteValue(name);
 
         writer.WritePropertyName("localVariables");
         writer.WriteStartArray();
@@ -110,6 +113,9 @@ public class RobotProgram
 
         if(reader.TokenType != JsonToken.StartObject) { throw new Exception("Expected StartObject"); }
         reader.Read();
+        if(SerializationUtility.TryReadReadPropertyName("name", reader)) {
+            result.name = SerializationUtility.ReadProperty<string>("name", reader);
+        }
         SerializationUtility.ReadArray("localVariables", reader, delegate () {
             result.localVariables.Add(ProgramVariable.Deserialize(reader, result));
         });

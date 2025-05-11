@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,22 +9,40 @@ using static ProgramEditor;
 public class UIComponentMenu : MonoBehaviour
 {
     public TMPro.TMP_Text componentName;
-    public SerializedComponent component;
+    //public SerializedComponent component;
     public RectTransform functionsContainer;
     public List<UIComponentFunctionMenu> componentFunctions;
     public UIComponentFunctionMenu functionMenuPrefab;
     public RectTransform expandInicator;
 
-    public void Initialize(SerializedComponent component) {
-        this.component = component;
-        componentName.text = component.id;
-        var methods = component.type.GetMethods(BindingFlags.Public | BindingFlags.Instance).Where(val => val.GetCustomAttribute(typeof(ExportFunction)) != null).ToList();
+    //public void Initialize(SerializedComponent component) {
+    //    this.component = component;
+    //    componentName.text = component.id;
+    //    var methods = component.type.GetMethods(BindingFlags.Public | BindingFlags.Instance).Where(val => val.GetCustomAttribute(typeof(ExportFunction)) != null).ToList();
+    //    methods = methods.OrderBy(val => val.GetCustomAttribute<ExportFunction>().order).ToList();
+    //
+    //    if (methods.Count > 0) {
+    //        for (int i = 0; i < methods.Count; i++) {
+    //            var currentFunction = Instantiate(functionMenuPrefab, functionsContainer);
+    //            currentFunction.Initialize(component.id, methods[i]);
+    //            componentFunctions.Add(currentFunction);
+    //        }
+    //    }
+    //
+    //    if (componentFunctions.Count == 0) {
+    //        gameObject.SetActive(false);
+    //    }
+    //}
+
+    public void Initialize(Type type, string componentName) {
+        this.componentName.text = componentName;
+        var methods = type.GetMethods(BindingFlags.Public | BindingFlags.Instance).Where(val => val.GetCustomAttribute(typeof(ExportFunction)) != null).ToList();
         methods = methods.OrderBy(val => val.GetCustomAttribute<ExportFunction>().order).ToList();
 
         if (methods.Count > 0) {
             for (int i = 0; i < methods.Count; i++) {
                 var currentFunction = Instantiate(functionMenuPrefab, functionsContainer);
-                currentFunction.Initialize(component.id, methods[i]);
+                currentFunction.Initialize(componentName, methods[i]);
                 componentFunctions.Add(currentFunction);
             }
         }

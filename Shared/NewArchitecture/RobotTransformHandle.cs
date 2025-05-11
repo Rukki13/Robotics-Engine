@@ -22,8 +22,6 @@ public class RobotTransformHandle : RobotBehaviour {
     [Configurable(Configurable.PermissionLevel.Developer)]
     public bool floored;
 
-    [Configurable(Configurable.PermissionLevel.Developer)]
-    public UnityEvent onChange;
 
     public RobotTransfromHandleModel transformHandleModel;
 
@@ -41,30 +39,33 @@ public class RobotTransformHandle : RobotBehaviour {
     public void Activate() {
         active = true;
         transformHandleModel = Instantiate(EnvironmentView.main.transformHandleModel);
-        transformHandleModel.Initialize(this); 
+        transformHandleModel.Initialize(this);
     }
 
     public void Deactivate() {
         active = false;
         Destroy(transformHandleModel.gameObject);
+       
     }
 
-
+    [Configurable(Configurable.PermissionLevel.Developer)]
+    public RobotEvent<RobotTransformHandle> onChangeEvent;
+    public void OnChange() {
+        onChangeEvent.Invoke(this);
+    }
     
+
 
     private void Update() {
         
         if (active) {
-            if (!transformHandleModel.dragging) {
-                transformHandleModel.transform.position = transform.position;
-                transformHandleModel.transform.rotation = transform.rotation;
-            }
+            
          
-            if (onChange.GetPersistentEventCount() == 0) {
-
-            } else {
-
-            }
+            //if (onChange.GetPersistentEventCount() == 0) {
+            //
+            //} else {
+            //
+            //}
         }
     }
 

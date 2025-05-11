@@ -18,7 +18,13 @@ public class RobotTransform : RobotComponent
     public override void Initialize() {
         base.Initialize();
         gameObject.name = name;
-        
+    }
+
+
+    public void OnHandleChange(RobotTransformHandle handle) {
+        transform.position = handle.transformHandleModel.transform.position;
+        transform.rotation = handle.transformHandleModel.transform.rotation;
+        SetDirty();
     }
     //continue here
     //

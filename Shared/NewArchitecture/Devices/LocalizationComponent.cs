@@ -1,4 +1,5 @@
 using System.Collections;
+using System.ComponentModel;
 using System.Linq;
 using UnityEngine;
 
@@ -6,8 +7,6 @@ public class LocalizationComponent : RobotDevice
 {
     public ILocalizationDriver localizationDriver { get { return driver as ILocalizationDriver; } }
     [Persistent]
-    [Realtime(Realtime.RealtimeLevel.Always)]
-    public string mapId;
     [Realtime(Realtime.RealtimeLevel.Always)]
     public Vector3 position;
     [Realtime(Realtime.RealtimeLevel.Always)]
@@ -18,15 +17,21 @@ public class LocalizationComponent : RobotDevice
     public bool enableMapping;
     private bool isMapping;
 
+    [RealtimeControll("Seed Transformation", ValueDisplayType.Default)]
+    public Transformation seedTransformation = Transformation.Nan;
+
+
     RobotConrigurationRoot root;
     public override void Initialize() {
         base.Initialize();
-        var map = FindObjectsByType<EnvironmentMap>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(val => val.id == mapId);
-        if(map == null) {
-            map = FindObjectOfType<EnvironmentMap>();
-        }
+
         root = GetComponentInParent<RobotConrigurationRoot>();
-        root.transform.parent = map.transform;
+
+        var map = root.GetComponentInParent<EnvironmentMap>();
+        if (map == null) {
+            root.transform.parent = FindObjectOfType<EnvironmentMap>().transform;
+        }
+        
 
     }
     public void Update() {
@@ -43,7 +48,7 @@ public class LocalizationComponent : RobotDevice
             rotation = blendRotation1;
         }
 
-        root.transform.localPosition= position;
+        root.transform.localPosition = position;
         root.transform.localRotation = rotation;
 
         if (enableMapping != isMapping) {
@@ -54,6 +59,14 @@ public class LocalizationComponent : RobotDevice
                 StopMapping();
             }
         }
+        if (!seedTransformation.IsNan()) {
+            seedTransformation.position = root.GetComponentInParent<EnvironmentMap>().transform.InverseTransformPoint(seedTransformation.position);
+            seedTransformation.rotation = root.GetComponentInParent<EnvironmentMap>().transform.InverseTransformDirection(seedTransformation.rotation);
+            localizationDriver.SetSeedPosition(seedTransformation);
+            seedTransformation = Transformation.Nan;
+        }
+
+
         if (DEBUG_StartMapping) {
             DEBUG_StartMapping = false;
         }
@@ -77,17 +90,19 @@ public class LocalizationComponent : RobotDevice
 
     public void StartMapping(EnvironmentMap map) {
         localizationDriver.StartMapping(map);
-
     }
-
 
     public void StopMapping() {
         localizationDriver.StopMapping();
-
     }
 
     public bool DEBUG_StartMapping;
     public bool DEBUG_StopMapping;
+
+    public void OnTransformHandleChange(RobotTransformHandle handle) {
+
+        AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(id, nameof(seedTransformation), new Transformation(handle.transformHandleModel.transform.position, handle.transformHandleModel.transform.rotation.eulerAngles))));
+    }
 
 }
 
@@ -98,5 +113,8 @@ public interface ILocalizationDriver : IDriver {
     public void StartMapping(EnvironmentMap map);
 
     public void StopMapping();
+
+
+    public void SetSeedPosition(Transformation seedTransformation);
 
 }

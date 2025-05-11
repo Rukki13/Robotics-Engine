@@ -13,8 +13,7 @@ public class EnvironmentMap : EnvironmentObject3D
     public Transform mapQuad;
     [Configurable]
     public Texture2D mapTexture;
-    [Configurable]
-    public string base64Map;
+    
     [Configurable]
     public Vector2 mapOrigin;
     [Configurable]
@@ -47,24 +46,24 @@ public class EnvironmentMap : EnvironmentObject3D
 
 
 
-    public static EnvironmentMap CreateDefault() {
-        var robotTransform = new GameObject().AddComponent<RobotTransform>();
-        robotTransform.ownerId = OwnerShipManager.OwnershipId;
-        robotTransform.name = "Default Map";
-        var map = robotTransform.gameObject.AddComponent<EnvironmentMap>();
-        map.ownerId = OwnerShipManager.OwnershipId;
-        map.name = "Default Map";
-        map.mapOrigin = new Vector2(5,5);
-        map.position = new Vector3();
-        map.rotation = new Vector3();
-        map.size = new Vector2(10, 10);
-        Texture2D tex = new Texture2D(200, 200);
-        tex.SetPixels(new Color[200 * 200].Select(val => Color.black).ToArray());
-        tex.Apply();
-        map.mapTexture = tex;
-        GameObject.Destroy(tex);
-        return map;
-    }
+    //public static EnvironmentMap CreateDefault() {
+    //    var robotTransform = new GameObject().AddComponent<RobotTransform>();
+    //    robotTransform.ownerId = OwnerShipManager.OwnershipId;
+    //    robotTransform.name = "Default Map";
+    //    var map = robotTransform.gameObject.AddComponent<EnvironmentMap>();
+    //    map.ownerId = OwnerShipManager.OwnershipId;
+    //    map.name = "Default Map";
+    //    map.mapOrigin = new Vector2(5,5);
+    //    map.position = new Vector3();
+    //    map.rotation = new Vector3();
+    //    map.size = new Vector2(10, 10);
+    //    Texture2D tex = new Texture2D(200, 200);
+    //    tex.SetPixels(new Color[200 * 200].Select(val => Color.black).ToArray());
+    //    tex.Apply();
+    //    map.mapTexture = tex;
+    //    GameObject.Destroy(tex);
+    //    return map;
+    //}
 
    
 }

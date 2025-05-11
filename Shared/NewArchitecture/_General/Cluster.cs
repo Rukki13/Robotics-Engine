@@ -159,7 +159,7 @@ public class Cluster : MonoBehaviour {
     }
 
 
-    public IEnumerator GetRealtime(EnvironmentInfo environmentInfo, Action<bool, string> realtimeCallback) {
+    public IEnumerator GetRealtime(EnvironmentInfo environmentInfo, string robotId, Action<bool, string> realtimeCallback) {
         DiscoveredNodeInfo requestNode;
         if (middleman.Valid) {
             requestNode = middleman;
@@ -169,7 +169,7 @@ public class Cluster : MonoBehaviour {
             requestNode = null;
         }
         if (requestNode != null) {
-            yield return GetRequest(requestNode, new("api/realtime"), realtimeCallback);
+            yield return GetRequest(requestNode, new("api/realtime", ("robotid", robotId)), realtimeCallback);
         } else {
             Debug.LogError($"GetRealtime failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
         }
@@ -327,10 +327,31 @@ public class Cluster : MonoBehaviour {
         }
     }
 
-
-
-    [Serializable]
-    public class ClusterCommit {
-
+    public IEnumerator ListFiles(string path, string[] extensions, Action<bool, FileInformations> callback) {
+        if(node.state == ClusterNode.NodeState.Guest) {
+            yield return GetRequest(middleman, new("file/list", ("path", path), ("extensions", string.Join("|", extensions))), callback);
+        } else {
+            callback.Invoke(true, FileManager.main.ListFiles(path, extensions));
+        }
     }
+    public IEnumerator SaveFile(string path, string content, Action<bool> callback) {
+        if (node.state == ClusterNode.NodeState.Guest) {
+            yield return PostRequest(middleman, new("file/save", ("path", path)), content, callback);
+        } else {
+            FileManager.main.SaveFile(path, content);
+            callback.Invoke(true);
+        }
+    }
+    public IEnumerator LoadFile(string path, Action<bool, string> callback) {
+        if (node.state == ClusterNode.NodeState.Guest) {
+            yield return GetRequest(middleman, new("file/load", ("path", path)), callback);
+        } else {
+            callback.Invoke(true, FileManager.main.LoadFile(path));
+        }
+    }
+
+
+
+
+
 }

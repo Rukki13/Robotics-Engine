@@ -5,10 +5,10 @@ using UnityEngine;
 public class LayoutElementRoot : MonoBehaviour
 {
     // Update is called once per frame
-    void Update() {
-        GetComponent<LayoutElement>().CalcLayout(new LayoutElement.Offset(),(transform.parent as RectTransform).sizeDelta);
-
-    }
+    //void Update() {
+    //    GetComponent<LayoutElement>().CalcLayout(new LayoutElement.Offset(),(transform.parent as RectTransform).sizeDelta);
+    //
+    //}
     void LateUpdate() {
         GetComponent<LayoutElement>().CalcLayout(new LayoutElement.Offset(),(transform.parent as RectTransform).sizeDelta);
 

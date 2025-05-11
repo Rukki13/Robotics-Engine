@@ -15,7 +15,7 @@ public class VariableSelectionOption : MonoBehaviour
     public void OnClick() {
         ProgramEditor.main.variableSelectionPopup.Hide();
 
-       var newVar = Instantiate(ProgramEditor.main.variablePrefab);
+       var newVar = Instantiate(ProgramEditor.main.variablePrefab, ProgramEditor.main.programContainer);
         ProgramEditor.main.variableSelectionPopup.receiver.AddContent(0, newVar);
         newVar.Initialize(variable);
     }
