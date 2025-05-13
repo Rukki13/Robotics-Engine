@@ -210,7 +210,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.019879254, y: 1.203286, z: 1.2032859}
+  m_Size: {x: 0.001, y: 1.203286, z: 1.2032859}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &2952974339375866535
 GameObject:
@@ -422,7 +422,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.2032859, y: 1.203286, z: 0.019879282}
+  m_Size: {x: 1.2032859, y: 1.203286, z: 0.001}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &4611529846335470610
 GameObject:
@@ -527,7 +527,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.002, y: 0.25, z: 0.25}
+  m_Size: {x: 0.01, y: 0.25, z: 0.25}
   m_Center: {x: 0, y: 0.125, z: 0.12499999}
 --- !u!1 &5611448385866027757
 GameObject:
@@ -593,12 +593,14 @@ MonoBehaviour:
   rx: {fileID: 2697805141364155495}
   ry: {fileID: 4095631787215494439}
   rz: {fileID: 7905601075910064396}
+  ghostRoot: {fileID: 0}
   startDragHitPosition: {x: 0, y: 0, z: 0}
   startDragPosition: {x: 0, y: 0, z: 0}
   startDragRotation: {x: 0, y: 0, z: 0}
   currentDragHitPosition: {x: 0, y: 0, z: 0}
   dragType: 
   scale: 0.4
+  dragInProgress: 0
 --- !u!135 &8391147779817879153
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -723,7 +725,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.25, y: 0.25, z: 0.002}
+  m_Size: {x: 0.25, y: 0.25, z: 0.01}
   m_Center: {x: 0.125, y: 0.125, z: 0}
 --- !u!1 &7071631138260446173
 GameObject:
@@ -935,7 +937,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.25, y: 0.002, z: 0.25}
+  m_Size: {x: 0.25, y: 0.01, z: 0.25}
   m_Center: {x: 0.125, y: 0, z: 0.12499999}
 --- !u!1 &7905601075910064396
 GameObject:

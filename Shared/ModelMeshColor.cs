@@ -3,6 +3,8 @@ using UnityEngine;
 public class ModelMeshColor : MonoBehaviour
 {
     public Color col = Color.white;
+
+    public Color[] submeshColors;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

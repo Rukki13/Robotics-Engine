@@ -48,22 +48,26 @@ public class RealtimeControllCommand<T> : RealtimeControllCommand {
             return;
         }
 
-        var field = component.GetType().GetField(fieldName);
-        if (field == null) {
+        var varInfo = VarInfo.Create(component.GetType(), fieldName);
+
+        if (varInfo == null) {
             Debug.LogError("Could not find field with name " + fieldName + " on component " + componentId + " with type " + component.GetType());
             return;
         }
-        var attr = field.GetCustomAttribute<RealtimeControll>();
+
+        RealtimeControll attr = varInfo.GetCustomAttribute<RealtimeControll>();
         if (attr == null) {
             Debug.LogError("field with name " + fieldName + " on component " + componentId + " with type " + component.GetType() + " is not realtimecontrollable");
             return;
         }
+
+
         if(attr.delayCutoff > 0 && (DateTime.Now - new DateTime(sendTime)).TotalSeconds > attr.delayCutoff) {
             Debug.LogError("delay to big");
             return;
         }
 
-        field.SetValue(component, value);
+        varInfo.SetValue(component, value);
     }
 
     public override string Serialize() {

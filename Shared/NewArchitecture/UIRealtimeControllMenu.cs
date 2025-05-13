@@ -11,16 +11,16 @@ public class UIRealtimeControllMenu : MonoBehaviour
     public RectTransform functionsContainer;
     public RectTransform expandInicator;
 
-    public void Initialize(RobotComponent component) {
+    public virtual void Initialize(RobotComponent component) {
         this.component = component;
-        componentName.text = component.id;
+        componentName.text = component.name;
 
 
         var fields = component.GetType().GetFields().Where(val => val.GetCustomAttribute<RealtimeControll>() != null).ToArray();
         for (int i = 0; i < fields.Length; i++) {
             var field = fields[i];
             var attr = field.GetCustomAttribute<RealtimeControll>();
-            var prefab = UIComponentRealtimeControllManager.main.realtimeControllPrefabs.FirstOrDefault(val => val.displayType == attr.displayType);
+            var prefab = UIComponentRealtimeControllManager.main.GetRealtimeControllPrefab(field.FieldType, attr.displayType);
             if (prefab == null) {
                 Debug.LogError("Could not find prefab for realtime controll for " + attr.displayType.ToString());
                 continue;
@@ -42,4 +42,10 @@ public class UIRealtimeControllMenu : MonoBehaviour
             expandInicator.rotation = Quaternion.Euler(0, 0, 0);
         }
     }
+}
+
+
+public abstract class CustomUIRealtimeControllMenu<T> : UIRealtimeControllMenu {
+    
+   
 }

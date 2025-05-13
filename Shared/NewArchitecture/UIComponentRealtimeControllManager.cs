@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,7 +19,8 @@ public class UIComponentRealtimeControllManager : MonoBehaviour
     }
 
     public UIRealtimeControllMenu realtimeControllHolderPrefab;
-    public List<UICompnentRealtimeControllField> realtimeControllPrefabs = new List<UICompnentRealtimeControllField>();
+    public List<UIRealtimeControllMenu> customRealtimeControllPrefabs = new List<UIRealtimeControllMenu>();
+    public List<UICompnentRealtimeControllField> realtimeControllFieldPrefabs = new List<UICompnentRealtimeControllField>();
     public RectTransform container;
 
 
@@ -27,10 +29,31 @@ public class UIComponentRealtimeControllManager : MonoBehaviour
         var components = configurationRoot.GetComponentsInChildren<RobotComponent>().Where(val => val.controllable == true).ToArray();
         for (int i = 0; i < components.Length; i++) {
             var component = components[i];
-            Instantiate(realtimeControllHolderPrefab, container).Initialize(component);
+            var customController = realtimeControllFieldPrefabs.FirstOrDefault(val => val.GetType().BaseType.GenericTypeArguments[0] == component.GetType());
+            if(customController != null) {
+
+            } else {
+                Instantiate(realtimeControllHolderPrefab, container).Initialize(component);
+            }
         }
         yield return null;
     }
 
-   
+
+
+    public UICompnentRealtimeControllField GetRealtimeControllPrefab(Type type, ValueDisplayType displayType) {
+        //return realtimeControllPrefabs.FirstOrDefault(val => val.fieldType.BaseType.GenericTypeArguments[0] == type && val.displayType == displayType);
+        return realtimeControllFieldPrefabs.FirstOrDefault(val => {
+            var realtimeControllType = val.GetType();
+            while(!realtimeControllType.IsGenericType && realtimeControllType != null) {
+                realtimeControllType = realtimeControllType.BaseType;
+            }
+            if(realtimeControllType != null) {
+                return realtimeControllType.GenericTypeArguments[0] == type && val.displayType == displayType;
+            }
+            return false;
+        });
+    }
+
+
 }

@@ -296,12 +296,24 @@ public class EnvironmentView : MonoBehaviour
                 handle.Activate();
             }
 
+            try {
+                selectedComponent.GetComponent<RobotModel>()?.onSelectEvent.Invoke();
+            } catch (Exception e) {
+                Debug.LogException(e);
+            }
+
         }
     }
 
     public void OnDeselectComponent(RobotComponent oldSelection) {
         if(oldSelection != null) {
+            try {
+                oldSelection.GetComponent<RobotModel>()?.onDeSlectEvent.Invoke();
+            }catch(Exception e) {
+                Debug.LogException(e);
+            }
             var handle = oldSelection.GetComponent<RobotTransformHandle>();
+            
             if (handle != null) {
                 handle.Deactivate();
             }

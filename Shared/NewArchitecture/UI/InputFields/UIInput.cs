@@ -46,6 +46,20 @@ public abstract class VarInfo {
     public static VarInfo Create(PropertyInfo propertyInfo) {
         return new VarPropertyInfo(propertyInfo);
     }
+    public static VarInfo Create(Type type, string varName, BindingFlags bindingFlags = BindingFlags.Public | BindingFlags.Instance) {
+        var field = type.GetField(varName, bindingFlags);
+        if(field != null) {
+            return Create(field);
+        } else {
+            var prop = type.GetProperty(varName, bindingFlags);
+            if (prop != null) {
+                return Create(prop);
+            } else {
+                return null;
+            }
+        }
+
+    }
 
     public abstract string varName { get; }
     public abstract Type varType { get; }

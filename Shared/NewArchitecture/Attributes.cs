@@ -34,7 +34,7 @@ public class Configurable : Attribute {
         Admin,
         User,
     }
-    public Configurable() { this.permissionLevel = PermissionLevel.Admin; }
+    public Configurable() { this.permissionLevel = PermissionLevel.Developer; }
     public Configurable(PermissionLevel permissionLevel) { this.permissionLevel = permissionLevel; }
 }
 
@@ -59,6 +59,9 @@ public enum ValueDisplayType {
     Joystick,
     Toggle,
     Slider,
+
+
+    None,
 }
 [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property)]
 public class RealtimeControll : Attribute {
@@ -123,17 +126,21 @@ public class ExportParameter : System.Attribute {
     public string name;
     public bool detail;
 
-    public Func<UIProgramBlock, bool> condition;
+    public string realtimeParameterName;
+    //public Func<UIProgramBlock, bool> condition;
     public LayoutElement.Flow flow;
 
     public Type variableType;
     public ExportParameter(string name, DisplayType d = DisplayType.Default) {
         this.name = name;
     }
-    public ExportParameter(string name, Func<UIProgramBlock, bool> condition) {
-        this.condition = condition;
-        this.name = name;
-    }
+    
+
+
+    //public ExportParameter(string name, Func<UIProgramBlock, bool> condition) {
+    //    this.condition = condition;
+    //    this.name = name;
+    //}
     public enum DisplayType {
         Default,
         Range,

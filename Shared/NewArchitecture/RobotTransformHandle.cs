@@ -21,8 +21,10 @@ public class RobotTransformHandle : RobotBehaviour {
     public bool ghost;
     [Configurable(Configurable.PermissionLevel.Developer)]
     public bool floored;
-
-
+    [Configurable(Configurable.PermissionLevel.Developer)]
+    public bool constantSize;
+    [Configurable(Configurable.PermissionLevel.Developer)]
+    public float size = 1;
     public RobotTransfromHandleModel transformHandleModel;
 
 

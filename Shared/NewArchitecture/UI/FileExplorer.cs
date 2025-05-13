@@ -7,11 +7,6 @@ using System.Runtime.Serialization.Formatters;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.UI;
-using System;
-using System.IO;
-using System.Text.RegularExpressions;
-using System.Threading;
-using NUnit.Framework.Interfaces;
 public class FileExplorer : MonoBehaviour
 {
     private static FileExplorer _main;
@@ -61,6 +56,10 @@ public class FileExplorer : MonoBehaviour
             if (DEBUG_mode == FileExplorerMode.Save) {
                 ShowSave("DEBUG", DEBUG_Directory, "DebugFileName", DEBUG_Extensions, "DebugContent");
             }
+
+        }
+        if (Input.GetKeyDown(KeyCode.Return)) {
+            OnClickOk();
         }
     }
 
@@ -87,7 +86,7 @@ public class FileExplorer : MonoBehaviour
 
     Action<bool, string> contentCallback;
 
-
+    
 
     public void ShowOpen(string title, string directory, string[] extensions, Action<bool, string> contentCallback) {
         this.title.text = title;

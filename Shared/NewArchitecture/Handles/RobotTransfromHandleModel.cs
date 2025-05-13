@@ -1,5 +1,6 @@
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UIElements;
 using static RobotTransformHandle;
 
 public class RobotTransfromHandleModel : MonoBehaviour
@@ -63,6 +64,8 @@ public class RobotTransfromHandleModel : MonoBehaviour
                 ghostMeshRenderer.material = EnvironmentPrefabs.main.ghostMaterial;
             }
         }
+
+        Update();
     }
 
     public Vector3 startDragHitPosition;
@@ -76,6 +79,8 @@ public class RobotTransfromHandleModel : MonoBehaviour
         this.dragType = dragType;
         startDragPosition = transform.position;
         startDragRotation = transform.rotation.eulerAngles;
+        bool isRotation = false;
+        Vector3 rotationAxis = Vector3.zero;
         switch (dragType) {
             case "X":
                 startDragHitPosition = GeometryUtility.ClosestPointOnRayToRay(new Ray(startDragPosition, transform.right), screenRay);
@@ -96,28 +101,36 @@ public class RobotTransfromHandleModel : MonoBehaviour
                 startDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, transform.right, screenRay);
                 break;
             case "RX":
-                startDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, Vector3.right, screenRay);
+                isRotation = true;
+                rotationAxis = transform.right;
                 break;
             case "RY":
-                startDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, Vector3.forward, screenRay);
+                isRotation = true;
+                rotationAxis = transform.forward;
                 break;
             case "RZ":
-                startDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, Vector3.up, screenRay);
+                isRotation = true;
+                rotationAxis = transform.up;
                 break;
             default:
                 break;
         }
 
+        if (isRotation) {
+            
+            startDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, rotationAxis, screenRay);
+
+        }
         if (handle.delayed) {
             dragInProgress = true;
         }
     }
 
 
-
     public void UpdateDrag(Ray screenRay) {
         currentDragHitPosition = startDragPosition;
         bool isRotation = false;
+        Vector3 localRotationAxis = Vector3.zero;
         Vector3 rotationAxis = Vector3.zero;
         switch (dragType) {
             case "X":
@@ -139,18 +152,21 @@ public class RobotTransfromHandleModel : MonoBehaviour
                 currentDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, transform.right, screenRay);
                 break;
             case "RX":
-                currentDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, Vector3.right, screenRay);
-                rotationAxis = Vector3.right;
+                localRotationAxis = Vector3.right;
+                rotationAxis = transform.right;
+                currentDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, rotationAxis, screenRay);
                 isRotation = true;
                 break;
             case "RY":
-                currentDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, Vector3.forward, screenRay);
-                rotationAxis = Vector3.forward;
+                localRotationAxis = Vector3.forward;
+                rotationAxis = transform.forward;
+                currentDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, rotationAxis, screenRay);
                 isRotation = true;
                 break;
             case "RZ":
-                currentDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, Vector3.up, screenRay);
-                rotationAxis = Vector3.up;
+                localRotationAxis = Vector3.up;
+                rotationAxis = transform.up;
+                currentDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, rotationAxis, screenRay);
                 isRotation = true;
                 break;
             default:
@@ -158,7 +174,9 @@ public class RobotTransfromHandleModel : MonoBehaviour
         }
 
         if (isRotation) {
-            transform.rotation = Quaternion.Euler(startDragRotation + rotationAxis * Vector3.SignedAngle(startDragHitPosition - startDragPosition, currentDragHitPosition - startDragPosition, rotationAxis));
+            //transform.rotation = Quaternion.Euler(startDragRotation + rotationAxis * Vector3.SignedAngle(startDragHitPosition - startDragPosition, currentDragHitPosition - startDragPosition, rotationAxis));
+            transform.rotation =  Quaternion.AngleAxis(Vector3.SignedAngle(startDragHitPosition - startDragPosition, currentDragHitPosition - startDragPosition, rotationAxis), rotationAxis) * Quaternion.Euler(startDragRotation);
+            //transform.rotation = Quaternion.Euler(startDragRotation) * Quaternion.AngleAxis(Vector3.SignedAngle(startDragHitPosition - startDragPosition, currentDragHitPosition - startDragPosition, localRotationAxis), rotationAxis);
 
 
         } else {
@@ -232,8 +250,10 @@ public class RobotTransfromHandleModel : MonoBehaviour
             ghostRoot.transform.position = transform.position;
             ghostRoot.transform.rotation = transform.rotation;
         }
+
+      
         if (EnvironmentView.main.mapCamera.orthographic) {
-            transform.localScale = Vector3.one * EnvironmentView.main.mapCamera.orthographicSize * scale;
+            transform.localScale = handle.size * Vector3.one * (handle.constantSize ? 1 : EnvironmentView.main.mapCamera.orthographicSize * scale);
         } else {
 
         }

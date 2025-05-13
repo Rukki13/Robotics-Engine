@@ -23,7 +23,10 @@ public class LogicController : RobotController {
         [ExportParameter("Do")] List<ProgramFunction> loopCommands) {
         for (int i = 0; i < count; i++) {
             for (int j = 0; j < loopCommands.Count; j++) {
+                Debug.Log("StartCall");
                 yield return RobotProgram.EvaluateCustomCoroutine(loopCommands[j].Execute());
+                Debug.Log("EndCall");
+
             }
         }
     }
@@ -44,8 +47,11 @@ public class LogicController : RobotController {
     }
     [ExportFunction("Wait For")]
     public IEnumerator Waitfor([ExportParameter("Seconds")] float seconds) {
-        yield return new WaitForSecondsRealtime(seconds);
+        Debug.Log("Logic Wait Start");
+        yield return new WaitForSeconds(seconds);
+        Debug.Log("Logic Wait End");
     }
+
 
     [ExportFunction("Set", customDisplay = typeof(UIProgramSetVariable))]
     public IEnumerator SetVariable([ExportParameter("variable", variableType = typeof(object))] ProgramVariableReference target, [ExportParameter("value")] object value ) {
@@ -100,8 +106,32 @@ public class LogicController : RobotController {
     public IEnumerator Parallel([ExportParameter("Pralell1", flow = LayoutElement.Flow.Inline)] List<ProgramFunction> commands1,
                                 [ExportParameter("Pralell2", flow = LayoutElement.Flow.Inline)] List<ProgramFunction> commands2) {
 
-    
-        yield return null;
+        bool done1 = false;
+        bool done2 = false;
+
+        Coroutine coroutine1 = StartCoroutine(ExecuteParallelCommands(commands1, delegate () { done1 = true; }));
+        Coroutine coroutine2 = StartCoroutine(ExecuteParallelCommands(commands2, delegate () { done2 = true; }));
+
+        while(!done1 || !done2) {
+            yield return null;
+        }
     }
+
+
+    IEnumerator ExecuteParallelCommands(List<ProgramFunction> commands, Action callback) {
+        for (int j = 0; j < commands.Count; j++) {
+            yield return RobotProgram.EvaluateCustomCoroutine(commands[j].Execute());
+        }
+
+        callback.Invoke();
+    }
+
+
+   
+
+
+    
+
+
     
 }

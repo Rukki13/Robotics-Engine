@@ -10,4 +10,8 @@ public static class Extensions
             GameObject.Destroy(self.GetChild(i).gameObject);
         }
     }
+    public static Quaternion InverseTransformRotation(this Transform self, Quaternion worldRotation) {
+        return Quaternion.Inverse(self.rotation) * worldRotation;
+    }
+
 }

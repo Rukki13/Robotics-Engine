@@ -177,9 +177,19 @@ public class ProgramInlineDefine {
             }
         }
         if (SerializationUtility.TryReadReadPropertyName("children", reader)) {
+
+
+
             SerializationUtility.ReadArray("children", reader, () => {
                result.children.Add(ProgramInlineDefine.Deserialize(reader, program));
             });
+
+
+            result.value = Activator.CreateInstance(result.type);
+            for (int i = 0; i < result.children.Count; i++) {
+                result.children[i].fieldInfo.SetValue(result.value, result.children[i].value);
+            }
+
         } else {
             result.value = SerializationUtility.ReadProperty("value", result.type, reader);
             if(result.type == typeof(int)) {

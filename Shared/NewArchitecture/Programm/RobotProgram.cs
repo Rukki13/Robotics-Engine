@@ -49,7 +49,7 @@ public class RobotProgramInfo {
 public class RobotProgram 
 {
     public string name;
-    public Transform configuration;
+    public RobotConrigurationRoot configuration;
     public List<ProgramVariable> localVariables = new List<ProgramVariable>();
     public List<RobotSubProgram> subPrograms = new List<RobotSubProgram>();
 
@@ -57,6 +57,7 @@ public class RobotProgram
     public static IEnumerator EvaluateCustomCoroutine(IEnumerator itterator, ReturnValueHandle returnValue = null) {
         object result = null;
         while (itterator.MoveNext()) {
+            Debug.Log("Move Next" + result);
             result = itterator.Current;
             yield return result;
         }
@@ -64,7 +65,7 @@ public class RobotProgram
             returnValue.value = result;
         }
     }
-    public IEnumerator Execute(Transform configuration) {
+    public IEnumerator Execute(RobotConrigurationRoot configuration) {
         this.configuration = configuration;
         for (int i = 0; i < subPrograms.Count; i++) {
             yield return subPrograms[i].Execute();

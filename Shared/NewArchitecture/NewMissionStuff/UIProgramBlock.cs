@@ -183,7 +183,7 @@ public class ProgramFunction {
 
         //find component
         var components = program.configuration.GetComponentsInChildren<RobotComponent>();
-        RobotComponent component = components.FirstOrDefault(val => val.id == componentName);
+        RobotComponent component = components.FirstOrDefault(val => val.name == componentName);
 
         //find method
         method = component.GetType().GetMethod(methodName);
@@ -239,7 +239,7 @@ public class ProgramFunction {
         writer.WriteStartObject();
         writer.WritePropertyName("name");
         writer.WriteValue(name);
-        writer.WritePropertyName("componentId");
+        writer.WritePropertyName("componentName");
         writer.WriteValue(componentName);
         writer.WritePropertyName("declaringType");
         writer.WriteValue(method.DeclaringType.FullName);

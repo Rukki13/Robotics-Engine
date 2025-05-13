@@ -250,17 +250,17 @@ public class AgvServer : MonoBehaviour
     }
 
     #region Programs
-    public HttpResponse<string> GetProgram(string name) {
-        return new HttpResponse<string>() { result = ProgramManager.main.LoadSerializedProgram(name) };
-    }
-    public HttpResponse<bool> SaveSerializedProgram(string name, string postdata) {
-        ProgramManager.main.SaveSerializedProgram(name, postdata);
-        return new HttpResponse<bool>() { result = true };
-    }
-    public HttpResponse<bool> DeleteProgram(string name) {
-        ProgramManager.main.DeleteProgram(name);
-        return new HttpResponse<bool>() { result = true };
-    }
+   // public HttpResponse<string> GetProgram(string name) {
+   //     return new HttpResponse<string>() { result = ProgramManager.main.LoadSerializedProgram(name) };
+   // }
+   // public HttpResponse<bool> SaveSerializedProgram(string name, string postdata) {
+   //     ProgramManager.main.SaveSerializedProgram(name, postdata);
+   //     return new HttpResponse<bool>() { result = true };
+   // }
+   // public HttpResponse<bool> DeleteProgram(string name) {
+   //     ProgramManager.main.DeleteProgram(name);
+   //     return new HttpResponse<bool>() { result = true };
+   // }
     #endregion
 
 

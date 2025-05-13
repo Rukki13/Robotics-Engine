@@ -12,7 +12,7 @@ public class ModelGenerator : MonoBehaviour
     public Mesh resultMesh;
 
     public RobotModel target;
-    public float normalScale = 1;
+    public float normalScale = 0;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -46,7 +46,7 @@ public class ModelGenerator : MonoBehaviour
                 var trans = meshes[i].transform;
                 Color col = meshes[i].GetComponent<ModelMeshColor>().col;
                 var meshVerts = mesh.vertices;
-                if(normalScale != 1) {
+                if(normalScale != 0) {
                     for (int j = 0; j < meshVerts.Length; j++) {
                         meshVerts[j] = meshVerts[j] + meshNormals[j] * normalScale;
                     }
@@ -60,6 +60,7 @@ public class ModelGenerator : MonoBehaviour
             resultMesh.vertices = verts.ToArray();
             resultMesh.colors = cols.ToArray();
             resultMesh.triangles = tris.ToArray();
+            resultMesh.RecalculateNormals();
             GetComponent<MeshFilter>().mesh = resultMesh;
             target.mesh = resultMesh;
 

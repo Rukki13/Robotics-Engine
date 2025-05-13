@@ -71,38 +71,39 @@ public class ProgramEditor : MonoBehaviour
 
     public UIRobotSubProgram programEntryPoint;
 
-    public void LoadConfiguration(SerializedTransform configuration) {
-    
-        components = configuration.GatherComponents();
-        for (int i = 0; i < componentMenus.Count; i++) {
-            if (Application.isPlaying) {
-                Destroy(componentMenus[i].gameObject);
-            } else {
-                DestroyImmediate(componentMenus[i].gameObject);
-            }
-        }
-        componentMenus.Clear();
-        
-    
-        for (int i = 0; i < components.Count; i++) {
-            var component = components[i];
-            if (component.controllable) {
-                var componentMenu = Instantiate(componentMenuPrefab, componentMenusContainer);
-                componentMenu.Initialize(component.type, component.fields.FirstOrDefault(val => val.name == "name").serializedValue );
-    
-                var fields = component.type.GetFields(BindingFlags.Public | BindingFlags.Instance).Where(val => val.GetCustomAttribute(typeof(ExportVariable)) != null).ToList();
-                List<ProgramVariableReference> currentVars = new List<ProgramVariableReference>();
-                for (int j = 0; j < fields.Count; j++) {
-                    currentVars.Add(new ProgramVariableReference(component,fields[j]) { variableType = ProgramVariableReference.VariableType.componentField});
-                }
-                variables.AddRange(currentVars.OrderBy(val => val.order));
-                componentMenus.Add(componentMenu);
-            }
-        }
-    
-    }
-
+    //public void LoadConfiguration(SerializedTransform configuration) {
+    //
+    //    components = configuration.GatherComponents();
+    //    for (int i = 0; i < componentMenus.Count; i++) {
+    //        if (Application.isPlaying) {
+    //            Destroy(componentMenus[i].gameObject);
+    //        } else {
+    //            DestroyImmediate(componentMenus[i].gameObject);
+    //        }
+    //    }
+    //    componentMenus.Clear();
+    //    
+    //
+    //    for (int i = 0; i < components.Count; i++) {
+    //        var component = components[i];
+    //        if (component.controllable) {
+    //            var componentMenu = Instantiate(componentMenuPrefab, componentMenusContainer);
+    //            componentMenu.Initialize(component.type, component.fields.FirstOrDefault(val => val.name == "name").serializedValue );
+    //
+    //            var fields = component.type.GetFields(BindingFlags.Public | BindingFlags.Instance).Where(val => val.GetCustomAttribute(typeof(ExportVariable)) != null).ToList();
+    //            List<ProgramVariableReference> currentVars = new List<ProgramVariableReference>();
+    //            for (int j = 0; j < fields.Count; j++) {
+    //                currentVars.Add(new ProgramVariableReference(component,fields[j]) { variableType = ProgramVariableReference.VariableType.componentField});
+    //            }
+    //            variables.AddRange(currentVars.OrderBy(val => val.order));
+    //            componentMenus.Add(componentMenu);
+    //        }
+    //    }
+    //
+    //}
+    public ProgramController connectedRobot;
     public void LoadConfiguration(RobotConrigurationRoot configuration) {
+        this.connectedRobot = configuration.GetComponent<ProgramController>();
 
         for (int i = 0; i < componentMenus.Count; i++) {
             if (Application.isPlaying) {
@@ -234,9 +235,20 @@ public class ProgramEditor : MonoBehaviour
     public void OnClickSaveProgram() {
         SaveProgram();
     }
+
+    public void OnClickPlay() {
+        connectedRobot.AddProgramToQueueByName(programName.text);
+        connectedRobot.Play();
+    }
+    public void OnClickPause() {
+        connectedRobot.Pause();
+
+    }
     public void OnClickNewProgram() {
         LoadProgram(new RobotProgram());
     }
+
+
     void SaveProgram() {
         var program = new RobotProgram() { subPrograms = new List<RobotSubProgram>() { programContainer.GetComponentInChildren<UIRobotSubProgram>().Pack() }, localVariables = localVariableDefinitions.Pack() };
 

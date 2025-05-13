@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using UnityEditor;
@@ -15,7 +16,7 @@ public class ConfigurationManager : MonoBehaviour
     public bool instantiate;
     public SerializedTransform serializedConfiguration;
 
-    public string serialized;
+    //public string serialized;
 
     public SerializedTransform deserialized;
 
@@ -36,11 +37,12 @@ public class ConfigurationManager : MonoBehaviour
         if (serialize) {
             serialize = false;
             //serialized = ConfigurationUtillity.SerializeConfiguration(configuration, typeof(Configurable), out serializedConfiguration);
-            serialized = ConfigurationUtillity.ToJson(ConfigurationUtillity.SerializeConfigurationV2(configuration.GetComponent<RobotTransform>(), typeof(Configurable)), typeof(Configurable));
+            string serialized = ConfigurationUtillity.ToJson(ConfigurationUtillity.SerializeConfigurationV2(configuration.GetComponent<RobotTransform>(), typeof(Configurable)), typeof(Configurable));
+            File.WriteAllText(Application.dataPath + "/testConfig.json", serialized);
         }
         if (deserialize) {
             deserialize = false;
-            deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(serialized);
+            deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(File.ReadAllText(Application.dataPath + "/testConfig.json"));
         }
         if (instantiate) {
             instantiate = false;
@@ -83,7 +85,7 @@ public class ConfigurationManager : MonoBehaviour
         //Unload();
 
 
-        deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(serialized);
+        deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(File.ReadAllText(Application.dataPath + "/testConfig.json"));
 
 
         Dictionary<string, RobotComponent> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotComponent>().ToDictionary(key => key.id, val => val);
