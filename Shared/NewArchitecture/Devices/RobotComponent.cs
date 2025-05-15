@@ -7,7 +7,8 @@ using System.Reflection;
 using UnityEngine;
 
 public abstract class RobotComponent : MonoBehaviour {
-    private RobotTransform _robotTransform;
+    
+    protected RobotTransform _robotTransform;
     public RobotTransform robotTransform { get { if (_robotTransform == null) { _robotTransform = GetComponent<RobotTransform>(); } return _robotTransform; } }
 
 
@@ -35,8 +36,9 @@ public abstract class RobotComponent : MonoBehaviour {
     public virtual void Initialize() {
         _ownership = OwnerShipManager.GetOwnership(this);
         lastChange = DateTime.Now.Ticks;
-        //transform.name = id;
+
         RealtimeControllManager.main?.AddRealtimeInfo(this);
+
 
         
     }
@@ -69,12 +71,28 @@ public abstract class RobotComponent : MonoBehaviour {
             }
         }
     }
+
+
+
+    public virtual void OnDestroy() {
+        
+    }
 }
 
 
 
 public abstract class RobotBehaviour : RobotComponent {
 
+    public override void Initialize() {
+        base.Initialize();
+        _robotTransform = GetComponent<RobotTransform>();
+        _robotTransform._AddRobotComponent(this);
+    }
+
+    public override void OnDestroy() {
+        base.OnDestroy();
+        _robotTransform._RemoveRobotComponent(this);
+    }
 }
 
 public class RobotDevice : RobotBehaviour {

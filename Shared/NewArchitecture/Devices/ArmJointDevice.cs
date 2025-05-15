@@ -24,8 +24,10 @@ public class ArmJointDevice : RobotDevice {
     public void OnTransformHandleChange(RobotTransformHandle handle) {
         float targetAngle = WrapAngle(Vector3.Dot(transform.parent.InverseTransformRotation(handle.transformHandleModel.transform.rotation).eulerAngles, axis)); 
         var angles = GetComponentInParent<ArmDevice>().jointAngles;
-        angles[GetComponentInParent<ArmDevice>().joints.IndexOf(this)] = targetAngle;
-
-        AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<JointAngles>(GetComponentInParent<ArmDevice>().id, nameof(ArmDevice.setTargetJoints), angles)));
+        //angles[GetComponentInParent<ArmDevice>().joints.IndexOf(this)] = targetAngle;
+        float deltaAngle = targetAngle - angles[GetComponentInParent<ArmDevice>().joints.IndexOf(this)];
+        JointAngles jogAngles = new JointAngles();
+        jogAngles[GetComponentInParent<ArmDevice>().joints.IndexOf(this)] = Mathf.Clamp(deltaAngle * Mathf.Deg2Rad, -1, 1);
+        AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<JointAngles>(GetComponentInParent<ArmDevice>().id, nameof(ArmDevice.jointJog), jogAngles)));
     }
 }

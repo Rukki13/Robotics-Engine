@@ -126,7 +126,8 @@ public class RobotTransfromHandleModel : MonoBehaviour
         }
     }
 
-
+    public Vector3 deltaPos { get { return handle.transform.InverseTransformPoint(transform.position); } }
+    public Quaternion deltaRot { get { return handle.transform.InverseTransformRotation(transform.rotation); } }
     public void UpdateDrag(Ray screenRay) {
         currentDragHitPosition = startDragPosition;
         bool isRotation = false;

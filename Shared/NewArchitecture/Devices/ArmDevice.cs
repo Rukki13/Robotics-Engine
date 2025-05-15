@@ -1,3 +1,5 @@
+using CRI;
+using MathNet.Numerics.Distributions;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -60,6 +62,10 @@ public struct JointAngles {
         }
 
     }
+
+    public float[] ToArray() {
+        return new float[] { joint0, joint1, joint2, joint3, joint4, joint5 };
+    }
 }
 
 public class ArmDevice : RobotDevice {
@@ -73,11 +79,14 @@ public class ArmDevice : RobotDevice {
     [Realtime(Realtime.RealtimeLevel.Always)]
     public Transformation tcpPosition;
 
-    [RealtimeControll("Joint Move", ValueDisplayType.None, delayCutoff = 0.3f)]
-    public JointAngles setTargetJoints { set { armDriver.JointMove(value); } }
+    [RealtimeControll("Joint Jog", ValueDisplayType.None, delayCutoff = 0.3f)]
+    public JointAngles jointJog { set { jogStopwatch.Restart(); armDriver.JogJoints(value.ToArray()); } }
 
-    [RealtimeControll("Linear Move", ValueDisplayType.None, delayCutoff = 0.3f)]
-    public Transformation setTargetPosition { set { armDriver.LinearMove(value); } }
+    [RealtimeControll("Linear Jog", ValueDisplayType.None, delayCutoff = 0.3f)]
+    public Transformation cartesianJog { set { jogStopwatch.Restart(); armDriver.JogCartesian(value.position, value.rotation); } }
+
+
+    System.Diagnostics.Stopwatch jogStopwatch = new System.Diagnostics.Stopwatch();
 
 
     [Configurable(permissionLevel = Configurable.PermissionLevel.Developer)]
@@ -87,44 +96,44 @@ public class ArmDevice : RobotDevice {
         for (int i = 0; i < joints.Count; i++) {
             joints[i].angle = jointAngles[i];
         }
+
+        if (jogStopwatch.IsRunning && jogStopwatch.ElapsedMilliseconds > 300) {
+            jogStopwatch.Stop();
+            armDriver.Stop();
+        }
     }
     public void OnTransformHandleChange(RobotTransformHandle handle) {
-        AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(id, nameof(setTargetPosition), new Transformation(transform.InverseTransformPoint(handle.transformHandleModel.transform.position), transform.InverseTransformRotation(handle.transformHandleModel.transform.rotation).eulerAngles))));
+        AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(id, nameof(cartesianJog),
+            new Transformation(transform.InverseTransformDirection(handle.transformHandleModel.transform.TransformDirection(handle.transformHandleModel.deltaPos)),
+            // transform.InverseTransformRotation(handle.transformHandleModel.transform.rotation).eulerAngles
+            Vector3.zero
+            ))));
     }
     [ExportFunction("Linear Move")]
-    public IEnumerator LinearMove([ExportParameter("Speed")] float speed, [ExportParameter("Blend")] float blend, 
+    public void MoveCartesian([ExportParameter("Speed")] float speed, [ExportParameter("Blend")] float blend, 
         [ExportParameter("", realtimeParameterName = nameof(tcpPosition))] Transformation position) {
-        System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
-        sw.Start();
-
-        var startPosition = this.tcpPosition;
-        while (sw.Elapsed.TotalSeconds < 1 / speed) {
-            armDriver.LinearMove(new Transformation(Vector3.Lerp(startPosition.position, position.position, (float)sw.Elapsed.TotalSeconds / (1 / speed)),
-                Vector3.Lerp(startPosition.rotation, position.rotation, (float)sw.Elapsed.TotalSeconds / (1 / speed))));
-            yield return null;
-        }
+        armDriver.MoveCartesian(position.position, position.rotation, speed, 1, 1, 1);
     }
 
     [ExportFunction("Joint Move")]
-    public IEnumerator JointMove(float speed, float blend, [ExportParameter("", realtimeParameterName = nameof(jointAngles) )] JointAngles jointAngles) {
-        System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
-        sw.Start();
-
-        var startJointAngles = this.jointAngles;
-        JointAngles currentAngles = startJointAngles;
-        while(sw.Elapsed.TotalSeconds < 1 / speed) {
-            for (int i = 0; i < 6; i++) {
-                currentAngles[i] = Mathf.Lerp(startJointAngles[i], jointAngles[i], (float)sw.Elapsed.TotalSeconds / (1 / speed));
-            }
-            armDriver.JointMove(currentAngles);
-            yield return null;
-        }
+    public void JointMove(float speed, float blend, [ExportParameter("", realtimeParameterName = nameof(jointAngles) )] JointAngles jointAngles) {
+        armDriver.MoveJoints(jointAngles.ToArray(), speed, 1);
     }
 }
 
 
 public interface IArmDriver : IDriver {
-    public void JointMove(JointAngles target);
-    public void LinearMove(Transformation target);
+    public void JogJoints(float[] angularVelocities);
+    public void JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity);
 
+    public void MoveJoints(float[] angles, float angularVelocity, float angularAcceleration);
+    public void MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular);
+
+
+    public string[] programNames { get; }
+    public void PlayProgram(string programName);
+    public void Pause();
+    public void Continue();
+
+    public void Stop();
 }
