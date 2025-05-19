@@ -25,6 +25,7 @@ namespace Navigation {
 
         public bool allowReplanning = true;
         public NavigationAgent agent;
+        public Navigation.NavigationAgent.Settings settings;
         public Vector2 targetPosition;
         public Vector2 targetDirection;
 
@@ -46,7 +47,7 @@ namespace Navigation {
             initialRotation = false;
             targetReached = false;
             this.valid = positions != null;
-            this.agent = agent;
+            this.settings = agent.settings;
             this.positions = positions;
             this.targetDirection = finalDirection;
             this.allowReplanning = allowReplaning;
@@ -72,12 +73,52 @@ namespace Navigation {
 
 
             for (int i = 0; i < positions.Count; i++) {
-                maxVelocities.Add(Mathf.Min(agent.settings.anglesPerMeterToMaxSpeed.Evaluate(Mathf.Abs(anglesPerMeter[i])), agent.settings.maxVelocity));
+                maxVelocities.Add(Mathf.Min(settings.anglesPerMeterToMaxSpeed.Evaluate(Mathf.Abs(anglesPerMeter[i])), settings.maxVelocity));
             }
             float currentMinVel = 0.1f;
             for (int i = positions.Count - 1; i >= 0; i--) {
                 float distance = (positions[i] - positions[Mathf.Min(i + 1, positions.Count - 1)]).magnitude;
-                currentMinVel = Mathf.Min(maxVelocities[i], currentMinVel + distance * agent.settings.decelleraton);
+                currentMinVel = Mathf.Min(maxVelocities[i], currentMinVel + distance * settings.decelleraton);
+                maxVelocities[i] = currentMinVel;
+            }
+        }
+
+        public NavigationPath(Vector2 targetPos, NavigationAgent.Settings settings, List<Vector2> positions, Vector2 finalDirection, bool allowReplaning = true) {//, List<float> edgeDistances
+            initialRotation = false;
+            targetReached = false;
+            this.valid = positions != null;
+            this.settings = settings;
+            this.positions = positions;
+            this.targetDirection = finalDirection;
+            this.allowReplanning = allowReplaning;
+            replanStopwatch.Start();
+
+
+            targetPosition = targetPos;
+
+            if (!valid) {
+                return;
+            }
+            currentIndex = 0;
+            for (int i = 0; i < positions.Count; i++) {
+                Vector2 p0 = positions[Mathf.Max(i - 1, 0)];
+                Vector2 p1 = positions[i];
+                Vector2 p2 = positions[Mathf.Min(positions.Count - 1, (i + 1))];
+                Vector2 p0p1 = (p1 - p0).normalized;
+                Vector2 p1p2 = (p2 - p1).normalized;
+
+                float apm = Vector2.SignedAngle(p0p1, p1p2) / (0.5f * ((p2 - p1).magnitude + (p1 - p0).magnitude));
+                anglesPerMeter.Add(apm);
+            }
+
+
+            for (int i = 0; i < positions.Count; i++) {
+                maxVelocities.Add(Mathf.Min(settings.anglesPerMeterToMaxSpeed.Evaluate(Mathf.Abs(anglesPerMeter[i])), settings.maxVelocity));
+            }
+            float currentMinVel = 0.1f;
+            for (int i = positions.Count - 1; i >= 0; i--) {
+                float distance = (positions[i] - positions[Mathf.Min(i + 1, positions.Count - 1)]).magnitude;
+                currentMinVel = Mathf.Min(maxVelocities[i], currentMinVel + distance * settings.decelleraton);
                 maxVelocities[i] = currentMinVel;
             }
         }

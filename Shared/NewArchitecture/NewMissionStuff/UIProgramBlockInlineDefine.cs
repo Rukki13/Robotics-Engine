@@ -19,13 +19,13 @@ public class UIProgramBlockInlineDefine : UIProgramBlock {
         this.returnType = type;
         title.text = name;
         if (type == typeof(float)) {
-            Instantiate(UIPrefabs.main.floatField, parameterHolder);
+            Instantiate(UIPrefabs.main.floatField, parameterHolder).text = value != null ? value.ToString() : "";
         } else if (type == typeof(int)) {
-            Instantiate(UIPrefabs.main.intField, parameterHolder);
+            Instantiate(UIPrefabs.main.intField, parameterHolder).text = value != null ? value.ToString() : "";
         } else if (type == typeof(bool)) {
-            Instantiate(UIPrefabs.main.boolField, parameterHolder);
+            Instantiate(UIPrefabs.main.boolField, parameterHolder).isOn = value != null && value.GetType() == typeof(bool) ? (bool)value : true;
         } else if (type == typeof(string)) {
-            Instantiate(UIPrefabs.main.stringField, parameterHolder);
+            Instantiate(UIPrefabs.main.stringField, parameterHolder).text = value != null ? value.ToString() : "";
         } else if (typeof(EnvironmentObject).IsAssignableFrom(type)) {
             Instantiate(UIPrefabs.main.defaultEnvironmentObject, parameterHolder);
         } else if (type != null && type.IsEnum) {
@@ -33,10 +33,9 @@ public class UIProgramBlockInlineDefine : UIProgramBlock {
         } else {
             if (type != typeof(List<ProgramFunction>)) {
                 var fields = type.GetFields(BindingFlags.Instance | BindingFlags.Public);
-
                 for (int i = 0; i < fields.Length; i++) {
                     var inlineDefine = Instantiate(ProgramEditor.main.inlineDefinePrefab, parameterHolder);
-                    inlineDefine.Initialize(fields[i].Name, fields[i].FieldType, fields[i]);
+                    inlineDefine.Initialize(fields[i].Name, fields[i].FieldType, fields[i], value != null ? fields[i].GetValue(value) : null);
                 }
             }
         }
@@ -141,20 +140,21 @@ public class UIProgramBlockInlineDefine : UIProgramBlock {
         }
     }
 }
-public class ProgramInlineDefine {
+public class ProgramInlineDefine : ProgramInstruction{
     public RobotProgram program;
     public Type type;
     public object value;
     public FieldInfo fieldInfo;
     public List<ProgramInlineDefine> children = new List<ProgramInlineDefine>();
 
-    public IEnumerator Evaluate() {
-        if(type == typeof(int)) {
-            yield return (int) value;
+    protected override object Execute() {
+        if (type == typeof(int)) {
+            return (int)value;
         } else {
-            yield return value;
+            return value;
         }
     }
+
 
     public static ProgramInlineDefine Deserialize(JsonTextReader reader, RobotProgram program) {
         var result = new ProgramInlineDefine();
@@ -192,14 +192,25 @@ public class ProgramInlineDefine {
 
         } else {
             result.value = SerializationUtility.ReadProperty("value", result.type, reader);
-            if(result.type == typeof(int)) {
-                result.value = (int)(long)result.value;
-            }else if(result.type == typeof(float)) {
-                result.value = (float)(double)result.value;
+            try {
+
+                if (result.type == typeof(int)) {
+                    result.value = (int)(long)result.value;
+                } else if (result.type == typeof(float)) {
+                    if(result.value.GetType() == typeof(long)) {
+                        result.value = (float)(long)result.value;
+                    } else {
+                        result.value = (float)(double)result.value;
+                    }
+                }
+                //if(result.type == null) {
+                //    result.type = result.value?.GetType();
+                //}
+            }catch(Exception e) {
+                Debug.LogError($"Could not parse Property Value: ({(result.value != null ? result.value.GetType().Name : null)}) {result.value} as Type {result.type.Name}");
+
+                throw e;
             }
-            //if(result.type == null) {
-            //    result.type = result.value?.GetType();
-            //}
         }
 
 

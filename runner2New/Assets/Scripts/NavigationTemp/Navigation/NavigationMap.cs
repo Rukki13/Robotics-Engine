@@ -143,9 +143,7 @@ namespace Navigation {
             Profiler.BeginSample("Downsample");
 
             laserPoints = laserPoints.Select(val => new Vector2(Mathf.Round(val.x * 10) / 10, Mathf.Round(val.y * 10) / 10)).Distinct().Where(val => !NavigationMap.main.SamplePosition(val)).ToList();
-            //for (int i = 0; i < laserPoints.Count; i++) {
-            //    NavigationDebug.DrawCircle(laserPoints[i], navigationAgentRadius , Color.yellow);
-            //}
+           
 
             for (int i = 0; i < laserPoints.Count; i++) {
                 //trackedObstacles.BinarySearch()
@@ -153,11 +151,6 @@ namespace Navigation {
 
 
 
-            
-            //for (int i = 0; i < staticObstacles.Count; i++) {
-            //    staticObstacles[i].Destroy();
-            //}
-            //staticObstacles.Clear();
             Profiler.EndSample();
 
 
@@ -192,12 +185,6 @@ namespace Navigation {
             }
 
             Profiler.EndSample();
-
-            //for (int i = 0; i < staticObstacles.Count; i++) {
-            //    if(staticObstacles[i].obstacle != null) {
-            //        staticObstacles[i].obstacle.enabled = enableObstacles;
-            //    }
-            //}
 
 
             Profiler.BeginSample("Update Obstacles");
@@ -281,39 +268,6 @@ namespace Navigation {
                 }
             }
 
-            //float[] distancesForAngleExpanded = distancesForAngle.ToArray();
-            //float rasterDiameter = Mathf.Sqrt((0.1f * 0.1f) * 2) / 2;
-            //for (int i = 0; i < angleRange; i++) {
-            //    float currentDistance = distancesForAngle[i];
-            //    int s = Mathf.CeilToInt(rasterDiameter / (currentDistance * Mathf.Tan(1)));
-            //    for (int j = Mathf.Max(i - s,0); j <= Mathf.Min(i + s,359); j++) {
-            //        if (distancesForAngleExpanded[j] == 0 || distancesForAngleExpanded[j] > currentDistance) {
-            //            distancesForAngleExpanded[j] = currentDistance;
-            //        }
-            //    }
-            //}
-            //distancesForAngle = distancesForAngleExpanded;
-
-            //for (int i = 0; i < angleRange; i++) {
-            //    int startIndex = i;
-            //    int endIndex = i - 1;
-            //    for (int j = i; j < angleRange && distancesForAngle[j] == 0; j++) {
-            //        endIndex = j;
-            //    }
-            //
-            //    float start = distancesForAngle[(startIndex - 1 + 360) % 360];
-            //    float end = distancesForAngle[(endIndex + 1) % 360];
-            //
-            //    int count = endIndex - startIndex + 2;
-            //    if (count >= 2) {
-            //        int k = 1;
-            //        for (int j = startIndex; j <= endIndex; j++, k++) {
-            //            distancesForAngle[j] = Mathf.Lerp(start, end, k / (float)count);
-            //        }
-            //        i = endIndex;
-            //    }
-            //
-            //}
 
 
 
@@ -392,32 +346,6 @@ namespace Navigation {
         private Texture2D ScaleTexture(Texture2D source, int targetWidth, int targetHeight) {
             UnityEngine.Profiling.Profiler.BeginSample("asdf");
             Texture2D downsampled = new Texture2D(targetWidth, targetHeight, source.format, true);
-            
-            //int mip =  Mathf.CeilToInt(Mathf.Log(source.width / (float)targetWidth, 2));
-            //Debug.Log(mip);
-            //
-            //Vector2Int s = new Vector2Int(source.width, source.height);
-            //for (int m = 0; m < mip; m++) {
-            //    s = s / 2;
-            //}
-            //
-            //var t = new Texture2D(s.x, s.y);
-            //t.SetPixels(source.GetPixels(mip));
-            //t.Apply();
-            //
-            //
-            //Color[] rpixels = result.GetPixels(0);
-            //float incX = (1.0f / (float)targetWidth);
-            //float incY = (1.0f / (float)targetHeight);
-            //int i = 0;
-            //for (int y = 0; y < targetHeight; y++) {
-            //    for (int x = 0; x < targetWidth; x++, i++) {
-            //        rpixels[i] = t.GetPixelBilinear(incX * x, incY * y, 0);
-            //        rpixels[i] = rpixels[i].r < 1 ? Color.black : Color.white;
-            //    }
-            //}
-            //result.SetPixels(rpixels, 0);
-            //result.Apply();
 
             //Scale
             Vector2Int sourceSize = new Vector2Int(source.width, source.height);
@@ -522,61 +450,16 @@ namespace Navigation {
             }
 
 
-
-
-
-           // Camera.SetupCurrent(null);
-           //
-           // RenderTexture prevRT = RenderTexture.active;
-           // rasterSize = new Vector2Int(Mathf.CeilToInt((baseMesh.bounds.extents.x * 2) / rasterResolution), Mathf.CeilToInt((baseMesh.bounds.extents.z * 2) / rasterResolution));
-           // rasterTranslation = new Vector2(baseMesh.bounds.center.x - baseMesh.bounds.extents.x, baseMesh.bounds.center.z - baseMesh.bounds.extents.z);
-           // RenderTexture rt = new RenderTexture(rasterSize.x, rasterSize.y, 0);
-           // rt.enableRandomWrite = true;
-           // rt.Create();
-           // RenderTexture.active = rt;
-           // whiteMaterial.SetPass(0);
-           // GL.PushMatrix();
-           // Matrix4x4 projectionMatrix = Matrix4x4.Ortho(0, rasterSize.x * rasterResolution, 0, rasterSize.y * rasterResolution, -100, 100);
-           // GL.LoadProjectionMatrix(projectionMatrix);
-           // GL.Clear(true, true, Color.black);
-           // Graphics.DrawMeshNow(baseMesh, Matrix4x4.TRS(baseMesh.bounds.center- baseMesh.bounds.extents, Quaternion.Euler(90, 0, 0), Vector3.one).inverse);//
-           // GL.PopMatrix();
-           // GetComponent<MeshFilter>().sharedMesh = baseMesh;
-           // //TODO just use the Original map
-           // RenderTexture rt2 = new RenderTexture(rasterSize.x, rasterSize.y,0);
-           // rt2.enableRandomWrite = true;
-           // rt2.Create();
-           // expandRasterBorder.SetTexture(0, "_Src", rt);
-           // expandRasterBorder.SetTexture(0, "_Target", rt2);
-           // expandRasterBorder.Dispatch(0, Mathf.CeilToInt(rasterSize.x / 8.0f), Mathf.CeilToInt(rasterSize.y / 8.0f), 1);
-           // expandRasterBorder.SetTexture(0, "_Src", rt2);
-           // expandRasterBorder.SetTexture(0, "_Target", rt);
-           // expandRasterBorder.Dispatch(0, Mathf.CeilToInt(rasterSize.x / 8.0f), Mathf.CeilToInt(rasterSize.y / 8.0f), 1);
-           // rt2.Release();
-           //
-           //
-           // RenderTexture.active = rt;
-           // Texture2D readbackTex = new Texture2D(rasterSize.x, rasterSize.y);
-           // readbackTex.ReadPixels(new Rect(0, 0, rasterSize.x, rasterSize.y), 0, 0);
-           // readbackTex.Apply();
-           // rt.Release();
-           // RenderTexture.active = prevRT;
-           // rasterMap = readbackTex;
-
             SetAgent(NavigationAgent.main);
         }
 
         public bool SamplePosition(Vector2 position) {
-            //NavMesh.SamplePosition(new Vector3(position.x, 0, position.y), out NavMeshHit hit, 5, NavMesh.AllAreas);
-            //return hit.distance  > agentRadius;
             position -= rasterTranslation;
             if(rasterMap == null) { return false; };
             return rasterMap.GetPixel(Mathf.RoundToInt(position.x / rasterResolution +0.5f), Mathf.RoundToInt(position.y / rasterResolution +0.5f)).r > 0;// NavMesh.SamplePosition(new Vector3(position.x, 0, position.y), out var hit, NavMesh.AllAreas,);
         }
 
         public bool SampleCriticalZone(Vector2 position) {
-            //NavMesh.SamplePosition(new Vector3(position.x, 0, position.y), out NavMeshHit hit, 5, NavMesh.AllAreas);
-            //return hit.distance  > agentRadius;
             position -= rasterTranslation;
             if (rasterMap == null) { return false; };
 
@@ -631,11 +514,6 @@ namespace Navigation {
             if(agentRadius != agent.state.radius) {
                 SetAgent(agent);
             }
-            //for (int i = 0; i < staticObstacles.Count; i++) {
-            //    if (staticObstacles[i].obstacle != null) {
-            //        staticObstacles[i].obstacle.enabled = allowReplaning;
-            //    }
-            //}
 
             NavMeshPath path = new NavMeshPath();
             Debug.Log("GOTO 0: " + to);
@@ -703,19 +581,7 @@ namespace Navigation {
 
 
 
-
-            //List<float> edgeDistances = new List<float>();
-            //for (int j = 0; j < corners.Count; j++) {
-            //    var p0 = corners[j];
-            //    NavMesh.FindClosestEdge(new Vector3(p0.x, 0, p0.y), out NavMeshHit edgeHit, NavMesh.AllAreas);
-            //    NavigationDebug.DrawCircle(new Vector2(edgeHit.position.x, edgeHit.position.z), 1, Color.magenta);
-            //    edgeDistances.Add(edgeHit.distance);
-            //}
-
-
-
             return new NavigationPath(to, agent, corners, direction, allowReplaning); //edgeDistances
-
         }
 
 

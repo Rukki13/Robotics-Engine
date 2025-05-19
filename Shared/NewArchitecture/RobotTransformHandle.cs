@@ -53,7 +53,11 @@ public class RobotTransformHandle : RobotBehaviour {
     [Configurable(Configurable.PermissionLevel.Developer)]
     public RobotEvent<RobotTransformHandle> onChangeEvent;
     public void OnChange() {
-        onChangeEvent.Invoke(this);
+        if(onChangeEvent.listeners.Count > 0) {
+            onChangeEvent.Invoke(this);
+        } else {
+
+        }
     }
     
 

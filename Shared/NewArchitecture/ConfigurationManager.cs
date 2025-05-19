@@ -24,6 +24,12 @@ public class ConfigurationManager : MonoBehaviour
 
     public Transform instance;
     public RobotComponent instanceV2;
+
+    public bool useEditorInstance;
+
+    private void Awake() {
+        configuration?.gameObject.SetActive(false);
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -83,14 +89,32 @@ public class ConfigurationManager : MonoBehaviour
 
 
         //Unload();
+        foreach (var item in EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>().Where(val => val.ownership == Ownership.Local)) {
+            Destroy(item.gameObject);
+        }
 
 
-        deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(File.ReadAllText(Application.dataPath + "/testConfig.json"));
+
+        if (Application.isPlaying && Application.isEditor) {
+
+            instanceV2 = configuration.GetComponent<RobotConrigurationRoot>();
+            instanceV2.gameObject.SetActive(true);
+            configuration.GetComponentsInChildren<RobotComponent>();
+            if (instanceV2.transform.parent == null) {
+                instanceV2.transform.parent = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>().transform;
+            }
 
 
-        Dictionary<string, RobotComponent> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotComponent>().ToDictionary(key => key.id, val => val);
 
-        instanceV2 = ConfigurationUtillity.InstantiateConfigurationV2(deserializedv2, referenceLookup);
+        } else {
+            deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(File.ReadAllText(Application.dataPath + "/testConfig.json"));
+            Dictionary<string, RobotComponent> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotComponent>().ToDictionary(key => key.id, val => val);
+
+            instanceV2 = ConfigurationUtillity.InstantiateConfigurationV2(deserializedv2, referenceLookup);
+        }
+
+
+       
 
         if(instanceV2.transform.parent == null) {
             instanceV2.transform.parent = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>().transform;

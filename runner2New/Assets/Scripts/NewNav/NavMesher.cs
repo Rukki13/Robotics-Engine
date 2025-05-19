@@ -237,21 +237,24 @@ public class NavMesher : MonoBehaviour
 
                     cells[x, y] = cell;
                     cell.origin = new Vector2Int(x, y) * cellSize ;
-                    cell.occupied = new bool[cellSize + 1, cellSize + 1];
-                    Vector2Int c = new Vector2Int(x, y) * cellSize;
-                    for (int x1 = 0; x1 < cellSize +1; x1++) {
-                        if (x1 + c.x < mapImg2.width) {
-                            for (int y1 = 0; y1 < cellSize + 1; y1++) {
-                                if (y1 + c.y >= 0 && y1 + c.y < mapImg2.height && x1 + c.x >= 0 && x1 + c.x < mapImg2.width) {
-                                    cell.occupied[x1 , y1 ] = occupied2[x1 + c.x, y1 + c.y];// mapImg2.GetPixel(x1 + c.x, y1 + c.y).r > 0.5f;
-                                } else {
-                                    cell.occupied[x1 , y1] = true;
+                    for (int i = 0; i < 3; i++) {
+                        float r = new float[] { 0, 0.33f, 0.95f }[i];
+                        cell.occupied = new bool[cellSize + 1, cellSize + 1];
+                        Vector2Int c = new Vector2Int(x, y) * cellSize;
+                        for (int x1 = 0; x1 < cellSize + 1; x1++) {
+                            if (x1 + c.x < mapImg2.width) {
+                                for (int y1 = 0; y1 < cellSize + 1; y1++) {
+                                    if (y1 + c.y >= 0 && y1 + c.y < mapImg2.height && x1 + c.x >= 0 && x1 + c.x < mapImg2.width) {
+                                        cell.occupied[x1, y1] = occupied[x1 + c.x, y1 + c.y] * expandPixels * 0.05f - 0.025f <= agentRadius * r;// occupied2[x1 + c.x, y1 + c.y];// mapImg2.GetPixel(x1 + c.x, y1 + c.y).r > 0.5f;
+                                    } else {
+                                        cell.occupied[x1, y1] = true;
+                                    }
                                 }
                             }
-                        } 
+                        }
+
+                        cell.contours.AddRange (GenerateContours(cell.occupied, new Vector2Int(cellSize + 1, cellSize + 1)));
                     }
-                    
-                    cell.contours = GenerateContours(cell.occupied, new Vector2Int(cellSize + 1, cellSize + 1));
                 }
 
 
@@ -648,7 +651,6 @@ public class NavMesher : MonoBehaviour
                         contours.Add(contracted);
 
                     } else {
-
                         contours.Add(contour);
                     }
                    

@@ -17,29 +17,53 @@ public class SimLidar : Driver, ILidarDriver
     public float maxAngle;
     [Configurable]
     public string lidarTransformId;
-    public Transform lidarTransform;
+    public Transform simulatedLidarTransform;
    
     public List<Vector3> worldHits = new List<Vector3>();
     public List<Vector2> localHits = new List<Vector2>();
+
+    public Vector2 debugPoint;
     public override void Initialize() {
         base.Initialize();
-        lidarTransform = GameObject.Find(lidarTransformId).transform;
+        simulatedLidarTransform = GameObject.Find(lidarTransformId).transform;
     }
+
+    public bool useNoAlloc;
+    RaycastHit[] hits = new RaycastHit[1];
     // Update is called once per frame
-    void Update()
+    protected override void Update()
     {
+        base.Update();
 #if ROBOT
         worldHits.Clear();
-        for (int i = 0; i < numPoints; i++) {
-            Vector3 dir = Quaternion.Euler(0, Mathf.Lerp(minAngle, maxAngle, i / (float)(numPoints - 1)), 0) * lidarTransform.forward;
-            if (Physics.Raycast(new Ray(lidarTransform.position, dir),  out RaycastHit hit, 20)) {
-                worldHits.Add(hit.point + dir * Random.Range(-0.002f, 0.002f) * hit.distance);
+        localHits.Clear();
+        if (useNoAlloc) {
+            for (int i = 0; i < numPoints; i++) {
+                Vector3 dir = Quaternion.Euler(0, Mathf.Lerp(minAngle, maxAngle, i / (float)(numPoints - 1)), 0) * simulatedLidarTransform.forward;
+                if (Physics.RaycastNonAlloc(new Ray(simulatedLidarTransform.position, dir), hits, 20) > 0) {
+                    var hit = hits[0];
+                    worldHits.Add(hit.point + dir * Random.Range(-0.002f, 0.002f) * hit.distance);
+
+                }
+            }
+        } else {
+            for (int i = 0; i < numPoints; i++) {
+                Vector3 dir = Quaternion.Euler(0, Mathf.Lerp(minAngle, maxAngle, i / (float)(numPoints - 1)), 0) * simulatedLidarTransform.forward;
+                if (Physics.Raycast(new Ray(simulatedLidarTransform.position, dir), out RaycastHit hit, 20)) {
+                    worldHits.Add(hit.point + dir * Random.Range(-0.002f, 0.002f) * hit.distance);
+
+                }
             }
         }
-        localHits = worldHits.Select(val => lidarTransform.InverseTransformPoint(val).AsVector2()).ToList();
-        lidarDevice.SetLocalPoints(localHits);
+
+        localHits = worldHits.Select(val => simulatedLidarTransform.InverseTransformPoint(val).AsVector2()).ToList();
+        lidarDevice.SetLocalPoints(localHits.ToList());
         for (int i = 0; i < worldHits.Count - 1; i++) {
             Debug.DrawLine(worldHits[i], worldHits[i+1], Color.red);
+        }
+
+        for (int i = 0; i < localHits.Count - 1; i++) {
+            Debug.DrawLine(simulatedLidarTransform.TransformPoint(localHits[i].AsVector3()), simulatedLidarTransform.TransformPoint(localHits[i + 1].AsVector3()), Color.blue);
         }
 #endif
     }

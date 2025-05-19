@@ -6,9 +6,11 @@ using System.ComponentModel;
 using System.Data.Common;
 using System.Linq;
 using System.Reflection;
+using System.Threading;
 using Unity.IO.LowLevel.Unsafe;
 using UnityEngine;
 using UnityEngine.UI;
+using static UnityEngine.GraphicsBuffer;
 
 public class UIProgramBlock : MonoBehaviour {
     public BlockType blockType;
@@ -38,7 +40,7 @@ public class UIProgramBlock : MonoBehaviour {
         methodName = method.Name;
         var function = method.GetCustomAttribute<ExportFunction>();
 
-        returnType = function.returnType;
+        returnType = method.ReturnType;
         title.text = componentId + "." + function.name;//(returnType != null ? $"({returnType.FullName}) " : "") +
         tooltip = function.tooltip;
         var parameters = method.GetParameters();
@@ -169,7 +171,7 @@ public class UIProgramBlock : MonoBehaviour {
 }
 
 [Serializable]
-public class ProgramFunction {
+public class ProgramFunction : ProgramInstruction {
     public RobotProgram program;
     public string name;
     public List<ProgramParameter> parameters = new List<ProgramParameter>();
@@ -177,41 +179,75 @@ public class ProgramFunction {
     public string methodName;
     public Type returnType;
     public MethodInfo method;
+    public RobotBehaviour targetComponent;
+
+    //public IEnumerator Execute() {
+    //
+    //    //find component
+    //    var components = program.configuration.GetComponentsInChildren<RobotBehaviour>();
+    //    targetComponent = components.FirstOrDefault(val => val.name == componentName);
+    //
+    //    //find method
+    //    method = targetComponent.GetType().GetMethod(methodName, BindingFlags.Public | BindingFlags.Instance);
+    //
+    //    //Evaluate parameters
+    //    object[] parameterValues = new object[parameters.Count];
+    //    for (int i = 0; i < parameters.Count; i++) {
+    //        object parameterValue = null;
+    //        var parameter = parameters[i];
+    //
+    //        var parameterValueHandle = new ReturnValueHandle();
+    //        yield return RobotProgram.EvaluateCustomCoroutine(parameter.Evaluate(), parameterValueHandle);
+    //
+    //        parameterValues[i] = parameterValueHandle.value;
+    //    }
+    //
+    //    //Get enumerator
+    //    IEnumerator itterator = method.Invoke(component, parameterValues) as IEnumerator;
+    //
+    //    //Execute
+    //    var returnValueHandle = new ReturnValueHandle();
+    //    yield return RobotProgram.EvaluateCustomCoroutine(itterator, returnValueHandle);
+    //
+    //
+    //    //Set return value
+    //    yield return returnValueHandle.value;
+    //}
 
 
-    public IEnumerator Execute() {
+    protected override object Execute() {
 
-        //find component
-        var components = program.configuration.GetComponentsInChildren<RobotComponent>();
-        RobotComponent component = components.FirstOrDefault(val => val.name == componentName);
+        //Find Component
+        if(targetComponent == null) {
+            var components = context.configuration.robotTransform.FindComponentsInChildren<RobotBehaviour>();
+            targetComponent = components.FirstOrDefault(val => val.name == componentName);
 
-        //find method
-        method = component.GetType().GetMethod(methodName);
+            if (targetComponent == null) {
+                throw new Exception($"Could not find RobotComponent with name '{componentName}'!");
+            }
+        }
+
+
+        //Find method
+        if (method == null) {
+            method = targetComponent.GetType().GetMethod(methodName, BindingFlags.Public | BindingFlags.Instance);
+            if (method == null) {
+                throw new Exception($"Could not find Method with name '{methodName}' in type '{targetComponent.GetType().Name}' with name '{componentName}'!");
+            }
+        }
+
 
         //Evaluate parameters
         object[] parameterValues = new object[parameters.Count];
         for (int i = 0; i < parameters.Count; i++) {
-            object parameterValue = null;
-            var parameter = parameters[i];
-
-            var parameterValueHandle = new ReturnValueHandle();
-            yield return RobotProgram.EvaluateCustomCoroutine(parameter.Evaluate(), parameterValueHandle);
-
-            parameterValues[i] = parameterValueHandle.value;
+            parameterValues[i] = parameters[i].ExecuteInstruction();
         }
 
-        //Get enumerator
-        IEnumerator itterator = method.Invoke(component, parameterValues) as IEnumerator;
 
         //Execute
-        var returnValueHandle = new ReturnValueHandle();
-        yield return RobotProgram.EvaluateCustomCoroutine(itterator, returnValueHandle);
-
-
-        //Set return value
-        yield return returnValueHandle.value;
+        return method.Invoke(targetComponent, parameterValues);
     }
-  
+
 
     public static ProgramFunction Deserialize(JsonTextReader reader, RobotProgram program) {
         var result = new ProgramFunction();
@@ -225,7 +261,7 @@ public class ProgramFunction {
         var declaringType = SerializationUtility.FindType(SerializationUtility.ReadProperty<string>("declaringType", reader));
         result.methodName = SerializationUtility.ReadProperty<string>("methodName", reader);
         result.method = declaringType.GetMethod(result.methodName);
-        result.returnType = result.method.GetCustomAttribute<ExportFunction>().returnType;
+        result.returnType = result.method.ReturnType;
         SerializationUtility.ReadArray("parameters", reader, () => {
             result.parameters.Add(ProgramParameter.Deserialize(reader, result.method, program));
         });
@@ -255,4 +291,5 @@ public class ProgramFunction {
         writer.WriteEndObject();
 
     }
+
 }

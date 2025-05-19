@@ -40,7 +40,11 @@ public class RobotConrigurationRoot : RobotBehaviour {
 
                 var allEnvObjects = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotComponent>();
                 for (int i = 0; i < allEnvObjects.Length; i++) {
-                    allEnvObjects[i].OnReltimeUpdate();
+                    try {
+                        allEnvObjects[i].OnReltimeUpdate();
+                    }catch(Exception e) {
+                        Debug.LogException(e);
+                    }
                 }
             }
         }

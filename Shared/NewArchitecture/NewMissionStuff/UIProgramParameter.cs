@@ -9,6 +9,7 @@ using System.Data.Common;
 using System.Diagnostics.Tracing;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices.WindowsRuntime;
 using System.Security.Cryptography;
 using UnityEditor;
 using UnityEngine;
@@ -85,7 +86,22 @@ public class UIProgramParameter : MonoBehaviour {
         ClearContent();
         if (allowInlineDefine) {
             var inlineDefine = Instantiate(ProgramEditor.main.inlineDefinePrefab, holder);
-            inlineDefine.Initialize("", type);
+            object defaultValue = null;
+            try {
+                var attr = parameterInfo.GetCustomAttribute<ExportParameter>();
+                if (attr != null && !string.IsNullOrEmpty(attr.realtimeParameterName)) {
+                    var compName = GetComponentInParent<UIProgramBlock>().componentName;
+                    var component = ProgramEditor.main.connectedRobot?.GetComponentsInChildren<RobotBehaviour>().FirstOrDefault(val => val.name == compName);
+                    if(component != null) {
+                        var varinfo  = VarInfo.Create(component.GetType(), attr.realtimeParameterName, BindingFlags.Public | BindingFlags.Instance);
+                        defaultValue = varinfo.GetValue(component);
+                    }
+                }
+            } catch(Exception e) {
+                Debug.LogException(e);
+            }
+            inlineDefine.Initialize("", type, null, defaultValue);
+
         }
     }
     private void Update() {
@@ -225,41 +241,37 @@ public class UIProgramParameter : MonoBehaviour {
 }
 
 [Serializable]
-public class ProgramParameter {
+public class ProgramParameter : ProgramInstruction {
     public RobotProgram program;
 
     public ParameterInfo parameterInfo;
     public Type type;
     public object value;
-
-    public IEnumerator Evaluate() {
+    protected override object Execute() {
         if (type == typeof(List<ProgramFunction>)) {
-            yield return value;
-        } else if(type == typeof(ProgramVariableReference)) {
-            yield return value;
+            return value;
+        } else if (type == typeof(ProgramVariableReference)) {
+            return value;
         } else {
             var valueType = value?.GetType();
-            if (valueType == typeof(ProgramFunction)) {
-                var returnValueHandle = new ReturnValueHandle();
-                yield return RobotProgram.EvaluateCustomCoroutine((value as ProgramFunction).Execute(), returnValueHandle);
-                yield return returnValueHandle.value;
-            } else if (valueType == typeof(ProgramVariableReference)) {
-                var returnValueHandle = new ReturnValueHandle();
-                yield return RobotProgram.EvaluateCustomCoroutine((value as ProgramVariableReference).GetValue(), returnValueHandle);
-                yield return returnValueHandle.value;
-            } else if (valueType == typeof(ProgramInlineDefine)) {
-                var returnValueHandle = new ReturnValueHandle();
-                yield return RobotProgram.EvaluateCustomCoroutine((value as ProgramInlineDefine).Evaluate(), returnValueHandle);
-                yield return returnValueHandle.value;
+
+            var instruction = value as ProgramInstruction;
+            if (instruction != null) {
+                return instruction.ExecuteInstruction();
+                
             } else {
-                if(value == null) {
-                    Debug.LogError($"value is null");
-                } else if (!value.GetType().IsAssignableFrom(type)) {
-                    Debug.LogError($"Something went wrong expected type {type.FullName} but got {value.GetType().FullName}");
-                }
+                throw new Exception($"Parameter '{parameterInfo.Name}' is not set!");
+
+                ///Lets not do this Parameter should always be set at least to inline define  by programeditor 
+                //if (parameterInfo.ParameterType.IsClass) {
+                //    return null;
+                //} else {
+                //    return Activator.CreateInstance(parameterInfo.ParameterType);
+                //}
             }
         }
     }
+   
 
 
     enum ParameterValueType  {
@@ -365,4 +377,5 @@ public class ProgramParameter {
         writer.WriteEndObject();
 
     }
+
 }

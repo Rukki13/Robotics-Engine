@@ -79,5 +79,26 @@ public class FileManager : MonoBehaviour
     }
     public void SaveFile(string path, string content) {
         File.WriteAllText(AbsolutePath(path), content);
+        for (int i = 0; i < watchers.Count; i++) {
+            watchers[i].changes = true;
+        }
     }
+
+    List<FolderWatch> watchers = new List<FolderWatch>();
+    public FolderWatch AddWatch(string path) {
+        
+        var watch = new FolderWatch() {path = path };
+        watchers.Add(watch);
+        return watch;
+    }
+    public void RemoveWatch(FolderWatch watch) {
+        watchers.Remove(watch);
+    }
+    public class FolderWatch {
+        public string path;
+        public bool changes;
+    }
+
+
+
 }

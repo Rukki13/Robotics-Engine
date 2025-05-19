@@ -170,7 +170,7 @@ public class DockingManager : MonoBehaviour
         yield return new WaitForEndOfFrame();
     }
 
-    public NewMarkerDetection newMarkerDetection;
+    public MarkerDetection newMarkerDetection;
 
 
     public IEnumerator DockLVLMarker(MapMarker marker, Mission context) {

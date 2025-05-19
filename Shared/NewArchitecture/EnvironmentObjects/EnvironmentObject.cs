@@ -31,9 +31,7 @@ public abstract class EnvironmentObject2D : EnvironmentObject {
     public override void Initialize() {
         base.Initialize();
         lastChange = DateTime.Now.Ticks;
-        //transform.name = id;
-        transform.localPosition = position.AsVector3();
-        transform.localRotation = Quaternion.Euler(0,rotation,0);
+        
     }
 }
 
@@ -55,22 +53,14 @@ public abstract class EnvironmentObject3D : EnvironmentObject {
     }
 }
 
-[Serializable]
-public class MarkerRelativePosition : EnvironmentObject2D {
-    public MarkerRelativePosition() {
-        
-    }
-    public void Update() {
-        //transform.position = position;
-        //transform.rotation = Quaternion.Euler(rotation);
-    }
-}
+
 
 [Serializable]
 public abstract class EnvironmentMarker : EnvironmentObject2D {
-
-    public MarkerRelativePosition entryPosition;
-    public MarkerRelativePosition targetPosition;
+    [Configurable]
+    public EnvironmentMarkerRelativePosition entryPosition;
+    [Configurable]
+    public EnvironmentMarkerRelativePosition targetPosition;
 
     public EnvironmentMarker() {
        
@@ -85,23 +75,9 @@ public abstract class EnvironmentMarker : EnvironmentObject2D {
 
     }
 }
-[EnvironmentObjectCreateMenuAttr("General/LVLMarker")]
-public abstract class EnvironmentLVLMarker : EnvironmentMarker {
 
-    public EnvironmentLVLMarker() {
-    }
-    // Start is called before the first frame update
-    void Start() {
-
-    }
-
-    // Update is called once per frame
-    void Update() {
-
-    }
-}
 [EnvironmentObjectCreateMenuAttr("General/StationMarker")]
-public abstract class MobileStationMarker : EnvironmentMarker {
+public  class MobileStationMarker : EnvironmentMarker {
 
     public MobileStationMarker() {
     }
@@ -117,7 +93,7 @@ public abstract class MobileStationMarker : EnvironmentMarker {
 }
 
 [EnvironmentObjectCreateMenuAttr("General/Charger")]
-public abstract class ChargerMarker : EnvironmentMarker {
+public  class ChargerMarker : EnvironmentMarker {
 
     public ChargerMarker() {
     }

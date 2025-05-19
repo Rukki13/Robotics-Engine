@@ -9,17 +9,16 @@ public class IODevice : RobotDevice {
     public bool[] pinsOut;
 
     [ExportFunction("SetOutput")]
-    public IEnumerator SetOutput(int index, bool value) {
-        yield return null;
+    public void SetOutput(int index, bool value) {
     }
     
-    [ExportFunction("GetInput", returnType = typeof(bool))]
-    public IEnumerator GetInput(int index) {
-        yield return null;
+    [ExportFunction("GetInput")]
+    public bool GetInput(int index) {
+        return false;
     }
     [ExportFunction("GetInputWithOutVar")]
-    public IEnumerator GetInputWithOutVar(int index, [ExportParameter("Out Value", variableType = typeof(bool))] ProgramVariableReference var) {
-        yield return null;
+    public void GetInputWithOutVar(int index, [ExportParameter("Out Value", variableType = typeof(bool))] ProgramVariableReference var) {
+      
     }
 
 }

@@ -73,12 +73,19 @@ public class RobotTransfromHandleModel : MonoBehaviour
     public Vector3 startDragRotation;
     public Vector3 currentDragHitPosition;
     public string dragType;
+    public DragState dragState;
+    public enum DragState {
+        Start,
+        Update,
+        End
+    }
 
     public bool dragging { get { return !string.IsNullOrEmpty(dragType); } }
     public void StartDrag(string dragType, Ray screenRay) {
         this.dragType = dragType;
         startDragPosition = transform.position;
         startDragRotation = transform.rotation.eulerAngles;
+        deltaRot = 0;
         bool isRotation = false;
         Vector3 rotationAxis = Vector3.zero;
         switch (dragType) {
@@ -103,6 +110,8 @@ public class RobotTransfromHandleModel : MonoBehaviour
             case "RX":
                 isRotation = true;
                 rotationAxis = transform.right;
+               // deltaStartRot = handle.transform.InverseTransformDirection(transform.right);
+
                 break;
             case "RY":
                 isRotation = true;
@@ -124,12 +133,22 @@ public class RobotTransfromHandleModel : MonoBehaviour
         if (handle.delayed) {
             dragInProgress = true;
         }
+        lastDragHitPosition = startDragHitPosition;
+        dragState = DragState.Start;
+        if (!handle.delayed) {
+            handle.OnChange();
+        }
     }
 
     public Vector3 deltaPos { get { return handle.transform.InverseTransformPoint(transform.position); } }
-    public Quaternion deltaRot { get { return handle.transform.InverseTransformRotation(transform.rotation); } }
+   // public Quaternion deltaRot { get { return handle.transform.InverseTransformRotation(transform.rotation); } }
+
+    public float deltaRot;
+
+    public Vector3 lastDragHitPosition;
     public void UpdateDrag(Ray screenRay) {
-        currentDragHitPosition = startDragPosition;
+
+        currentDragHitPosition = startDragHitPosition;
         bool isRotation = false;
         Vector3 localRotationAxis = Vector3.zero;
         Vector3 rotationAxis = Vector3.zero;
@@ -157,6 +176,7 @@ public class RobotTransfromHandleModel : MonoBehaviour
                 rotationAxis = transform.right;
                 currentDragHitPosition = GeometryUtility.RayPlaneIntersection(startDragPosition, rotationAxis, screenRay);
                 isRotation = true;
+
                 break;
             case "RY":
                 localRotationAxis = Vector3.forward;
@@ -176,7 +196,9 @@ public class RobotTransfromHandleModel : MonoBehaviour
 
         if (isRotation) {
             //transform.rotation = Quaternion.Euler(startDragRotation + rotationAxis * Vector3.SignedAngle(startDragHitPosition - startDragPosition, currentDragHitPosition - startDragPosition, rotationAxis));
-            transform.rotation =  Quaternion.AngleAxis(Vector3.SignedAngle(startDragHitPosition - startDragPosition, currentDragHitPosition - startDragPosition, rotationAxis), rotationAxis) * Quaternion.Euler(startDragRotation);
+             deltaRot = Vector3.SignedAngle(lastDragHitPosition - startDragPosition, currentDragHitPosition - startDragPosition, rotationAxis);
+
+            transform.rotation = Quaternion.AngleAxis(deltaRot, rotationAxis) * transform.rotation;// Quaternion.AngleAxis(Vector3.SignedAngle(startDragHitPosition - startDragPosition, currentDragHitPosition - startDragPosition, rotationAxis), rotationAxis) * Quaternion.Euler(startDragRotation);
             //transform.rotation = Quaternion.Euler(startDragRotation) * Quaternion.AngleAxis(Vector3.SignedAngle(startDragHitPosition - startDragPosition, currentDragHitPosition - startDragPosition, localRotationAxis), rotationAxis);
 
 
@@ -195,19 +217,25 @@ public class RobotTransfromHandleModel : MonoBehaviour
             }
 
         }
+        dragState = DragState.Update;
 
         if (!handle.delayed) {
             handle.OnChange();
         }
-       
+        lastDragHitPosition = currentDragHitPosition;
 
     }
 
+    
+
     public void OnEndDrag() {
+        deltaRot = 0;
+        dragType = "";
+        dragState = DragState.End;
+
         if (!handle.delayed) {
             handle.OnChange();
         }
-        dragType = "";
     }
 
     public float scale;

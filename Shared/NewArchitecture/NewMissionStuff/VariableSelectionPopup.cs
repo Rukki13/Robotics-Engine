@@ -44,8 +44,7 @@ public class VariableSelectionPopup : MonoBehaviour
 
     }
 
-    public void Initialize(
-        List<ProgramVariableReference> variables) {
+    public void Initialize(List<ProgramVariableReference> variables) {
         Clear();
         //globalVariablesContainer.Clear();
         //componentVariablesContainer.Clear();
@@ -77,6 +76,10 @@ public class VariableSelectionPopup : MonoBehaviour
         for (int i = 0; i < variables.Count; i++) {
             AddVariable(variables[i]);
         }
+
+       
+       
+
         searchBar.onSubmit.RemoveAllListeners();
         searchBar.onSubmit.AddListener(OnSearchSubmit);
     }
@@ -110,6 +113,16 @@ public class VariableSelectionPopup : MonoBehaviour
         Debug.Log("TODO select best match");
     }
     public void Show(UIProgramParameter receiver) {
+        var envObjects = FindObjectOfType<RobotEnvironment>().GetComponent<RobotTransform>().FindComponentsInChildren<EnvironmentObject>();
+        for (int i = 0; i < envObjects.Length; i++) {
+            var current = envObjects[i];
+            var envVar = new ProgramVariableReference(current);
+            if (!VariableExists(envVar)) {
+                AddVariable(envVar);
+
+            }
+        }
+
         this.receiver = receiver;
         targetType = receiver.type;
 

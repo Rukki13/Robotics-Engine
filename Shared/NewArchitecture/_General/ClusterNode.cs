@@ -17,6 +17,7 @@ using UnityEditorInternal;
 using System.Security.Principal;
 using System.Collections.Specialized;
 using System.Web;
+using UnityEngine.Profiling;
 
 
 public class ClusterNode : MonoBehaviour
@@ -373,7 +374,20 @@ public class ClusterNode : MonoBehaviour
                             if(configurationRoot == null) {
                                 configurationRoot = conrigurationRoots[0];
                             }
-                            json = ConfigurationUtillity.ToJson(ConfigurationUtillity.SerializeConfigurationV2(configurationRoot.GetComponent<RobotTransform>(), typeof(Realtime)), typeof(Realtime));
+                            Profiler.BeginSample("Serialize2");
+                            //var asdf = ConfigurationUtillity.SerializeConfigurationV2(configurationRoot.GetComponent<RobotTransform>(), typeof(Realtime));
+
+                            Profiler.EndSample();
+
+                            Profiler.BeginSample("Serialize3");
+                            var asdf2 = ConfigurationUtillity.SerializeConfigurationV3(configurationRoot.GetComponent<RobotTransform>(), typeof(Realtime));
+                            Profiler.EndSample();
+
+                            Profiler.BeginSample("ToJson");
+
+                            json = ConfigurationUtillity.ToJson(asdf2, typeof(Realtime));
+
+                            Profiler.EndSample();
                             success = true;
                         } catch (Exception e) {
                             Debug.LogException(e);

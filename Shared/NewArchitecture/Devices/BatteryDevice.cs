@@ -10,9 +10,9 @@ public class BatteryDevice : RobotDevice {
 
 
 
-    [ExportFunction("GetBatteryPercentage", returnType = typeof(float))]
-    public IEnumerator GetInput() {
-        yield return batteryPercentage;
+    [ExportFunction("GetBatteryPercentage")]
+    public float GetBatteryPercentage() {
+        return batteryPercentage;
     }
 }
 public interface IBatteryDriver : IDriver {

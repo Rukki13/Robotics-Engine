@@ -5,6 +5,8 @@ using UnityEngine;
 [Serializable]
 public struct Transformation 
 {
+
+
     public Vector3 position;
     public Vector3 rotation;
 
@@ -18,4 +20,6 @@ public struct Transformation
         this.position = position;
         this.rotation = rotation;
     }
+
+   
 }

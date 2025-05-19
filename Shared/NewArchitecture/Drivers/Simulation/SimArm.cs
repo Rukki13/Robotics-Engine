@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using System.Collections;
@@ -20,8 +20,8 @@ public class SimArm : Driver, IArmDriver {
     public IKSolver iKSolver = new IKSolver();
 
     public string[] programNames { get { return new string[0]; } }
-    public float[] angles { get { return iKSolver.angle; } }
-    public Transformation tcpTransformation { get { return new Transformation(iKSolver.pos, iKSolver.rot); } }
+    //public float[] angles { get { return iKSolver.angle; } }
+    //public Transformation tcpTransformation { get { return new Transformation(iKSolver.pos, iKSolver.rot); } }
 
     public override void Initialize() {
         base.Initialize();
@@ -38,18 +38,55 @@ public class SimArm : Driver, IArmDriver {
     Vector3 joglinearVelocity;
     Vector3 jogangularVelocity;
     public float[] jogangularVelocities;
-    public void JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity) {
+    
+
+    public void JogJoints(float[] angularVelocities, float accelerationAngular) {
+        jog = true;
+        linearJog = false;
+        jogangularVelocities = angularVelocities;
+    }
+
+
+    public void JogJointsTarget(float[] targetAngles, float angularVelocity, float angularAcceleration) {
+        jog = true;
+        linearJog = false;
+        jogangularVelocities = targetAngles.Select((val, index) => val - arm._jointAngles[index]).ToArray();
+        for (int i = 0; i < 6; i++) {
+            if (float.IsNaN(jogangularVelocities[i])) {
+                Debug.Log("Asgd3");
+            }
+        }
+
+
+    }
+
+
+    public void JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular) {
         jog = true;
         linearJog = true;
         joglinearVelocity = linearVelocity;
         jogangularVelocity = angularVelocity;
     }
-
-    public void JogJoints(float[] angularVelocities) {
+    public void JogCartesianTarget(Vector3 targetPosition, Vector3 targetRotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular) {
         jog = true;
-        linearJog = false;
-        jogangularVelocities = angularVelocities;
+        linearJog = true;
+        joglinearVelocity = targetPosition - iKSolver.pos;
+        //jogangularVelocity = (Quaternion.Inverse(Quaternion.Euler(iKSolver.rot)) * Quaternion.Euler(targetRotation)).eulerAngles;
+
+        Quaternion q_1 = Quaternion.Euler(iKSolver.rot).normalized;
+        Quaternion q_2 = Quaternion.Euler(targetRotation).normalized;
+
+        var q_ω = q_2 * Quaternion.Inverse(q_1);
+
+        q_ω.ToAngleAxis(out float angle, out Vector3 axis);
+
+        jogangularVelocity = angle * axis * 0.1f; ;
+
+        //iKSolver.rot = (Quaternion.Euler(targetRotation)).eulerAngles; ;
     }
+
+
+
     bool running;
     public void MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular) {
         try {
@@ -78,16 +115,18 @@ public class SimArm : Driver, IArmDriver {
     public void MoveJoints(float[] angles, float angularVelocity, float angularAcceleration) {
         try {
             running = true;
-            var startAngles = iKSolver.angle;
+            var startAngles = iKSolver.angle.ToArray();
             float maxAngle = angles.Select((val, index) => Mathf.Abs(val - iKSolver.angle[index])).Max();
             System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
             sw.Start();
             iKSolver.failed = false;
             iKSolver.linearMove = false;
-            while (running && sw.Elapsed.TotalSeconds < maxAngle * Mathf.Deg2Rad / angularVelocity) {
+
+            float expectedTime = maxAngle / angularVelocity;
+            while (running && sw.Elapsed.TotalSeconds < expectedTime) {
 
                 for (int i = 0; i < angles.Length; i++) {
-                    iKSolver.angle[i] = Mathf.Lerp(startAngles[i], angles[i], (float)sw.Elapsed.TotalSeconds / (maxAngle * Mathf.Deg2Rad / angularVelocity));
+                    iKSolver.angle[i] = Mathf.Lerp(startAngles[i], angles[i], (float)sw.Elapsed.TotalSeconds / expectedTime);
                 }
                 Thread.Sleep(1);
                 if (iKSolver.failed) {
@@ -112,7 +151,28 @@ public class SimArm : Driver, IArmDriver {
     public void Continue() {
 
     }
-   
+   // public static float WrapAngle(float angle) {
+   //     angle = (angle + 180) % 360;
+   //     if (angle < 0)
+   //         angle += 360;
+   //     return angle;
+   // }
+
+    public static float WrapAngle(float angle) {
+        angle = angle % 360;  // Get the remainder after dividing by 360
+        if (angle < 0) {
+            angle += 360;  // If the angle is negative, add 360 to make it positive
+        }
+        return angle;
+    }
+
+    // Example usage with a Vector3 (Euler angles)
+    public static Vector3 WrapEulerAngles(Vector3 eulerAngles) {
+        eulerAngles.x = WrapAngle(eulerAngles.x);
+        eulerAngles.y = WrapAngle(eulerAngles.y);
+        eulerAngles.z = WrapAngle(eulerAngles.z);
+        return eulerAngles;
+    }
 
     void Update() {
         if (ownership == Ownership.Local) {
@@ -121,22 +181,37 @@ public class SimArm : Driver, IArmDriver {
                     if (linearJog) {
                         iKSolver.linearMove = true;
                         iKSolver.pos += Time.deltaTime * joglinearVelocity;
-                        iKSolver.rot += Time.deltaTime * jogangularVelocity * Mathf.Rad2Deg;
+                        iKSolver.rot += Time.deltaTime * jogangularVelocity;
+                        //iKSolver.rot = WrapEulerAngles(iKSolver.rot);
                     } else {
                         iKSolver.linearMove = false;
                         for (int i = 0; i < iKSolver.angle.Length; i++) {
-                            iKSolver.angle[i] += Time.deltaTime * jogangularVelocities[i] * Mathf.Rad2Deg;
+                            iKSolver.angle[i] += Time.deltaTime * jogangularVelocities[i];
                         }
                     }
                 }
             }
+            for (int i = 0; i < 6; i++) {
+                if (float.IsNaN(iKSolver.angle[i])){
+                    Debug.Log("Asgd3");
+                }
+            }
+
             iKSolver.Update();
 
+            for (int i = 0; i < 6; i++) {
+                iKSolver.angle[i] = Mathf.Clamp(iKSolver.angle[i],  -360, 360);
+            }
+            for (int i = 0; i < 6; i++) {
+                if (float.IsNaN(iKSolver.angle[i])) {
+                    Debug.Log("Asgd3");
+                }
+            }
             if (ownership == Ownership.Local) {
                 for (int i = 0; i < 6; i++) {
-                    arm.jointAngles[i] = iKSolver.angle[i];
+                    arm._jointAngles[i] = iKSolver.angle[i];
                 }
-                arm.tcpPosition = new Transformation(iKSolver.pos, iKSolver.rot);
+                arm._tcpTransformation = new Transformation(iKSolver.pos, iKSolver.rot);
             }
         }
     }
@@ -145,6 +220,7 @@ public class SimArm : Driver, IArmDriver {
         jog = false;
         running = false;
     }
+
 
 
     //public void JointMoveManual(JointAngles jointAngles) {

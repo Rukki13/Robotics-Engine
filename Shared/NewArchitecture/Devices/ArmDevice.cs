@@ -72,30 +72,51 @@ public class ArmDevice : RobotDevice {
 
     public IArmDriver armDriver { get { return driver as IArmDriver; } }
 
+    [Configurable(Configurable.PermissionLevel.Admin)]
+    public float jogLinearVelocity = 0.1f;
+    [Configurable(Configurable.PermissionLevel.Admin)]
+    public float jogLinearAcceleration = 0.1f;
+    [Configurable(Configurable.PermissionLevel.Admin)]
+    public float jogAngularVelocity = 0.1f;
+    [Configurable(Configurable.PermissionLevel.Admin)]
+    public float jogAngularAcceleration = 0.1f;
 
-    
+
+    [RealtimeControll("Joint Jog Target", ValueDisplayType.None, delayCutoff = 0.3f)]
+    public JointAngles jointAngles { get { return _jointAngles; } set { if (ownership == Ownership.Local) { jogStopwatch.Restart(); armDriver.JogJointsTarget(value.ToArray(), jogAngularVelocity, jogAngularAcceleration); } else { _jointAngles = value; } } }
     [Realtime(Realtime.RealtimeLevel.Always)]
-    public JointAngles jointAngles;
+    public JointAngles _jointAngles;
+
+
+    [RealtimeControll("Joint Jog Velocity", ValueDisplayType.None, delayCutoff = 0.3f)]
+    public JointAngles jointVelocities { get { return _jointVelocities; } set { if (ownership == Ownership.Local) { jogStopwatch.Restart(); armDriver.JogJoints(value.ToArray(), jogAngularAcceleration); } else { _jointVelocities = value; } } }
     [Realtime(Realtime.RealtimeLevel.Always)]
-    public Transformation tcpPosition;
-
-    [RealtimeControll("Joint Jog", ValueDisplayType.None, delayCutoff = 0.3f)]
-    public JointAngles jointJog { set { jogStopwatch.Restart(); armDriver.JogJoints(value.ToArray()); } }
-
-    [RealtimeControll("Linear Jog", ValueDisplayType.None, delayCutoff = 0.3f)]
-    public Transformation cartesianJog { set { jogStopwatch.Restart(); armDriver.JogCartesian(value.position, value.rotation); } }
+    public JointAngles _jointVelocities;
 
 
+    [RealtimeControll("Linear Jog Target", ValueDisplayType.None, delayCutoff = 0.3f)]
+    public Transformation tcpTransformation { get { return _tcpTransformation; } set { if (ownership == Ownership.Local) { jogStopwatch.Restart(); armDriver.JogCartesianTarget(value.position, value.rotation, jogLinearVelocity, jogAngularVelocity, jogLinearAcceleration, jogAngularAcceleration ); } else { _tcpTransformation = value; } } }
+    [Realtime(Realtime.RealtimeLevel.Always)]
+    public Transformation _tcpTransformation;
+
+
+    [RealtimeControll("Linear Jog Velocity", ValueDisplayType.None, delayCutoff = 0.3f)]
+    public Transformation tcpVelocity { get { return _tcpVelocity; } set { if (ownership == Ownership.Local) { jogStopwatch.Restart(); armDriver.JogCartesian(value.position, value.rotation, jogLinearAcceleration, jogAngularAcceleration); } else { _tcpVelocity = value; } } }
+    [Realtime(Realtime.RealtimeLevel.Always)]
+    public Transformation _tcpVelocity;
+
+  
     System.Diagnostics.Stopwatch jogStopwatch = new System.Diagnostics.Stopwatch();
+
+
+
 
 
     [Configurable(permissionLevel = Configurable.PermissionLevel.Developer)]
     public List<ArmJointDevice> joints;
 
     void Update() {
-        for (int i = 0; i < joints.Count; i++) {
-            joints[i].angle = jointAngles[i];
-        }
+        
 
         if (jogStopwatch.IsRunning && jogStopwatch.ElapsedMilliseconds > 300) {
             jogStopwatch.Stop();
@@ -103,15 +124,15 @@ public class ArmDevice : RobotDevice {
         }
     }
     public void OnTransformHandleChange(RobotTransformHandle handle) {
-        AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(id, nameof(cartesianJog),
-            new Transformation(transform.InverseTransformDirection(handle.transformHandleModel.transform.TransformDirection(handle.transformHandleModel.deltaPos)),
-            // transform.InverseTransformRotation(handle.transformHandleModel.transform.rotation).eulerAngles
-            Vector3.zero
+        AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(id, nameof(tcpTransformation),
+            new Transformation(transform.InverseTransformPoint(handle.transformHandleModel.transform.position),
+            transform.InverseTransformRotation(handle.transformHandleModel.transform.rotation).eulerAngles
+            //Vector3.zero
             ))));
     }
     [ExportFunction("Linear Move")]
     public void MoveCartesian([ExportParameter("Speed")] float speed, [ExportParameter("Blend")] float blend, 
-        [ExportParameter("", realtimeParameterName = nameof(tcpPosition))] Transformation position) {
+        [ExportParameter("", realtimeParameterName = nameof(tcpTransformation))] Transformation position) {
         armDriver.MoveCartesian(position.position, position.rotation, speed, 1, 1, 1);
     }
 
@@ -123,8 +144,15 @@ public class ArmDevice : RobotDevice {
 
 
 public interface IArmDriver : IDriver {
-    public void JogJoints(float[] angularVelocities);
-    public void JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity);
+
+   
+
+    public void JogJoints(float[] angularVelocities, float angularAcceleration);
+    public void JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular);
+
+    public void JogJointsTarget(float[] targetAngles, float angularVelocity, float angularAcceleration);
+    public void JogCartesianTarget(Vector3 targetPosition, Vector3 targetRotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular);
+
 
     public void MoveJoints(float[] angles, float angularVelocity, float angularAcceleration);
     public void MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular);
@@ -136,4 +164,10 @@ public interface IArmDriver : IDriver {
     public void Continue();
 
     public void Stop();
+
+
+
+
+
+
 }

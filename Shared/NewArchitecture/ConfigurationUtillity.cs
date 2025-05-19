@@ -119,9 +119,33 @@ public class SerializedField {
     }
 
 
+    static Dictionary<Type, TypeSerializationInfo> typeInfos = new Dictionary<Type, TypeSerializationInfo>();
+
+
+    class TypeSerializationInfo {
+        public MethodInfo parseMethod;
+        public FieldInfo[] fields;
+        public TypeSerializationInfo(Type type) {
+            parseMethod = type.GetMethod("Parse",
+                  BindingFlags.Static | BindingFlags.Public,
+                  null,
+                  new Type[] { typeof(string) },
+                  null);
+            if (parseMethod == null) {
+                fields = type.GetFields(BindingFlags.Public | BindingFlags.Instance);
+            }
+        }
+
+    }
+
     public SerializedField(string name, object value, Type type) {
         this.name = name;
         this.value = value;
+
+        if (!typeInfos.TryGetValue(type, out var typeInfo)) {
+            typeInfo = new TypeSerializationInfo(type);
+            typeInfos.Add(type, typeInfo);
+        }
 
         if (typeof(RobotComponent).IsAssignableFrom(type)) {
             serializeType = SerializeType.reference;
@@ -129,11 +153,7 @@ public class SerializedField {
             var reference = value as RobotComponent;
             serializedValue = reference != null ? reference.id : null;
 
-        } else if (type.GetMethod("Parse",
-                  BindingFlags.Static | BindingFlags.Public,
-                  null,
-                  new Type[] { typeof(string) },
-                  null) != null) {
+        } else if (typeInfo.parseMethod != null) {
             serializeType = SerializeType.valueType;
             serializedValue = value.ToString();
         } else {
@@ -167,7 +187,9 @@ public class SerializedField {
 
                 {
                     serializeType = SerializeType.objectType;
-                    var typeFields = type.GetFields(BindingFlags.Public | BindingFlags.Instance);
+                    //var typeFields = type.GetFields(BindingFlags.Public | BindingFlags.Instance);
+                    
+                    var typeFields = typeInfo.fields;
                     for (int i = 0; i < typeFields.Length; i++) {
                         var typeField = typeFields[i];
                         try {
@@ -864,7 +886,99 @@ public static class ConfigurationUtillity
 
 
 
+   
+    static Dictionary<Type, ClassInfo> filterClasses = new Dictionary<Type, ClassInfo>();
 
+    class ClassInfo {
+        public Dictionary<Type, FieldInfo[]> typeFields = new Dictionary<Type, FieldInfo[]>();
+        public Dictionary<Type, PropertyInfo[]> typeProps = new Dictionary<Type, PropertyInfo[]>();
+    }
+
+    public static SerializedComponent[] SerializeConfigurationV3(RobotTransform root, Type filter, bool onlyEnvironmentObjects = false) {
+
+        var robotTransforms = root.GetComponentsInChildren<RobotTransform>(true);
+        var robotBehaviours = root.GetComponentsInChildren<RobotBehaviour>(true);
+
+        SerializedComponent[] result = new SerializedComponent[robotTransforms.Length + robotBehaviours.Length];
+
+        int componentIndex = 0;
+
+        for (int i = 0; i < robotTransforms.Length; i++, componentIndex++) {
+            result[componentIndex] = SerializeComponentV3(robotTransforms[i], filter);
+        }
+        for (int i = 0; i < robotBehaviours.Length; i++, componentIndex++) {
+            result[componentIndex] = SerializeComponentV3(robotBehaviours[i], filter);
+        }
+
+
+        if (filter == typeof(Realtime)) {
+            return result.Where(val => val.fields.Count > 0).ToArray();
+
+        } else {
+            return result;
+
+        }
+    }
+    public static SerializedComponent SerializeComponentV3(RobotComponent component, Type filter) {
+
+        var result = new SerializedComponent();
+        if (component.GetType() == typeof(RobotTransform)) {
+            var robotTransform = component as RobotTransform;
+            result.parentId = robotTransform.parent?.id;
+        } else {
+            var robotTransform = component.GetComponent<RobotTransform>();
+            if (robotTransform == null) {
+                throw new Exception($"Component needs a {nameof(RobotTransform)} attached to it!");
+            }
+            result.parentId = component.GetComponent<RobotTransform>().id;
+        }
+
+        result.id = component.id;
+        result.type = component.GetType();
+        result.controllable = component.controllable;
+        result.ownerId = component.ownerId;
+        result.configurable = component.configurable;
+        result.instance = component;
+
+
+        if (!filterClasses.TryGetValue(filter, out ClassInfo filterClass)) {
+            filterClass = new ClassInfo();
+            filterClasses.Add(filter, filterClass);
+        }
+        var compType = component.GetType();
+        if (!filterClass.typeFields.TryGetValue(compType, out var typeFields)) {
+            typeFields = compType.GetFields().Where(val => val.GetCustomAttribute(filter) != null).Where(val => val.GetCustomAttribute<Realtime>().level != Realtime.RealtimeLevel.OnChange).ToArray();
+            filterClass.typeFields.Add(compType, typeFields);
+        }
+        if (!filterClass.typeProps.TryGetValue(compType, out var typeProperties)) {
+            typeProperties = compType.GetProperties().Where(val => val.GetCustomAttribute(filter) != null).Where(val => val.GetCustomAttribute<Realtime>().level != Realtime.RealtimeLevel.OnChange).ToArray();
+            filterClass.typeProps.Add(compType, typeProperties);
+        }
+
+
+        //var typeFields = component.GetType().GetFields().Where(val => val.GetCustomAttribute(filter) != null).ToArray();
+        //if (filter == typeof(Realtime)) {
+        //    typeFields = typeFields.Where(val => val.GetCustomAttribute<Realtime>().level != Realtime.RealtimeLevel.OnChange).ToArray();
+        //}
+        for (int i = 0; i < typeFields.Length; i++) {
+            var field = typeFields[i];
+            result.fields.Add(new SerializedField(field.Name, field.GetValue(component), field.FieldType));
+        }
+
+        //var typeProperties = component.GetType().GetProperties().Where(val => val.GetCustomAttribute(filter) != null).ToArray();
+        //if (filter == typeof(Realtime)) {
+        //    typeProperties = typeProperties.Where(val => val.GetCustomAttribute<Realtime>().level != Realtime.RealtimeLevel.OnChange).ToArray();
+        //}
+        for (int i = 0; i < typeProperties.Length; i++) {
+            var property = typeProperties[i];
+            result.fields.Add(new SerializedField(property.Name, property.GetValue(component), property.PropertyType));
+        }
+
+
+
+
+        return result;
+    }
 
     public static SerializedComponent SerializeComponentV2(RobotComponent component, Type filter) {
 
@@ -911,6 +1025,7 @@ public static class ConfigurationUtillity
 
         return result;
     }
+
 
 
     public static string ToJson(SerializedComponent[] components, Type filter) {

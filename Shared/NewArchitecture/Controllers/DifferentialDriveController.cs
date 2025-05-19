@@ -4,9 +4,11 @@ using System;
 using UnityEngine;
 
 
-
-
 public class DifferentialDriveControler : DriveController {
+
+
+
+
     [Configurable]
     public WheelComponent leftWheel;
     [Configurable]
@@ -15,6 +17,15 @@ public class DifferentialDriveControler : DriveController {
 
     [RealtimeControll("Move", ValueDisplayType.Joystick, delayCutoff = 0.3f)]
     public Vector2 manualMove;
+
+    public Velocity2D velocity { get { return _velocity; } set {
+            LinAngToVelocities(value.linear, value.angluar, out float velRight, out float velLeft);
+            rightWheel.targetVelocity = Mathf.Clamp(velRight, -maxLinearVelocity, maxLinearVelocity);
+            leftWheel.targetVelocity = Mathf.Clamp(velLeft, -maxLinearVelocity, maxLinearVelocity);
+        } }
+    public Velocity2D _velocity;
+
+
 
     public float maxLinearVelocity = 2;
 
@@ -29,27 +40,31 @@ public class DifferentialDriveControler : DriveController {
     public void Update() {
         
         if(!float.IsNaN(manualMove.x) && !float.IsNaN(manualMove.y)) {
-            targetLinearVelocity = new Vector2(manualMove.x, 0);
-            targetAngularVelocity = manualMove.y;
+            if(manualMove.y != 0) {
+                Debug.Log("asdf");
+            }
+
+            velocity = new Velocity2D(manualMove.x, manualMove.y);
+            
             manualMove = new Vector2(float.NaN, float.NaN);
             manualMoveStopwatch.Restart();
         }
-
+       
         if (manualMoveStopwatch.IsRunning) {
             if(manualMoveStopwatch.ElapsedMilliseconds > 300) {
-                targetLinearVelocity = new Vector2();
-                targetAngularVelocity = 0;
+                
+                velocity = new Velocity2D(0,0);
+       
                 manualMoveStopwatch.Stop();
             }
         }
-
-        LinAngToVelocities(targetLinearVelocity.x, targetAngularVelocity, out float velRight, out float velLeft);
-        rightWheel.targetVelocity = Mathf.Clamp(velRight, -maxLinearVelocity, maxLinearVelocity);
-        leftWheel.targetVelocity = Mathf.Clamp(velLeft, -maxLinearVelocity, maxLinearVelocity);
+       
         VelocitiesTOLinAng(rightWheel.actualVelocity, leftWheel.actualVelocity, out float actualLinear, out float actualAngular);
-        actualLinearVelocity.x = actualLinear;
-        actualAngularVelocity = actualAngular;
+        _velocity = new Velocity2D(actualLinear, actualAngular);
     }
+
+
+    
 
 
     public void LinAngToVelocities(float linearVelocity, float angularVelocity, out float velRight, out float velLeft) {

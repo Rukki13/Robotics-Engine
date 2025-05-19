@@ -11,8 +11,13 @@ using static MiControl;
 using UnityEngine.Profiling;
 
 [ExecuteInEditMode]
-public class NewMarkerDetection : MonoBehaviour
+public class MarkerDetection : MonoBehaviour
 {
+    public static MarkerDetection main;
+
+
+
+
     [Serializable]
     public class Marker {
         public string name;
@@ -40,9 +45,16 @@ public class NewMarkerDetection : MonoBehaviour
     public List<Vector2> debugPoints;
 
 
+    private void Awake() {
+        main = this;
+    }
+
     // Update is called once per frame
     void Update()
     {
+        main = this;
+
+
 #if UNITY_EDITOR
         for (int i = 0; i < markers.Count; i++) {
             var marker = markers[i];
@@ -96,9 +108,21 @@ public class NewMarkerDetection : MonoBehaviour
     }
 
 
-
+    public bool DetectMarker(string markerName, List<LidarDevice> lidarDevices, Matrix4x4 initialTransform, out Matrix4x4 resultTransform) {
+        Debug.Log("TODO Create a robotcomponent and assign lidar sensors");
+        Vector2 initialPos = initialTransform.GetPosition().AsVector2();
+        var cropedLaserPoints = lidarDevices.SelectMany(val => val._worldPoints).Where(val => (val - initialPos).magnitude < 0.5f).ToList();
+        PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
+            NavigationDebug.DrawCircle(initialPos.AsVector3(), 0.5f, Color.blue);
+            for (int i = 0; i < cropedLaserPoints.Count - 1; i++) {
+                Debug.DrawLine(cropedLaserPoints[i].AsVector3(), cropedLaserPoints[i + 1].AsVector3(), Color.cyan);
+            }
+        });
+        return DetectMarker(markerName, cropedLaserPoints, initialTransform, out resultTransform); 
+    }
 
     public bool DetectMarker(string name, List<Vector2> laserPoints, Matrix4x4 initialTransform, out Matrix4x4 resultTransform) {
+        Debug.Log("TODO Create a robotcomponent and assign lidar sensors");
         Profiler.BeginSample("Detect Marker");
         var marker = markers.FirstOrDefault(val => val.name == name);
         if (marker.draw) {

@@ -17,7 +17,7 @@ using UnityEngine.Networking;
 using UnityEngine.UIElements;
 using UnityEngine.XR;
 using static MapManager;
-using static NewMarkerDetection;
+using static MarkerDetection;
 using static TruMirManager.MIRMainController;
 
 public class AgvServer : MonoBehaviour

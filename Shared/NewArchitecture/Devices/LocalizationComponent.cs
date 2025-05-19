@@ -31,9 +31,12 @@ public class LocalizationComponent : RobotDevice
         if (map == null) {
             root.transform.parent = FindObjectOfType<EnvironmentMap>().transform;
         }
-        
 
+
+        
     }
+
+
     public void Update() {
 
         if (useBlend) {
@@ -48,8 +51,8 @@ public class LocalizationComponent : RobotDevice
             rotation = blendRotation1;
         }
 
-        root.transform.localPosition = position;
-        root.transform.localRotation = rotation;
+        root.robotTransform.localPosition = position;
+        root.robotTransform.localRotation = rotation;
 
         if (enableMapping != isMapping) {
             isMapping = enableMapping;

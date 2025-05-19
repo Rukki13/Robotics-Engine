@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Threading;
 using Unity.Properties;
 using UnityEngine;
 
@@ -9,81 +10,95 @@ using UnityEngine;
 public class LogicController : RobotController {
 
     [ExportFunction("If")]
-    public IEnumerator If([ExportParameter("Condition")] bool condition, 
+    public void If([ExportParameter("Condition")] bool condition, 
         [ExportParameter("Do", flow = LayoutElement.Flow.Break)] List<ProgramFunction> ifCommands, 
         [ExportParameter("Else", flow = LayoutElement.Flow.Break)] List<ProgramFunction> elseCommands) {
 
-       // CoroutineWithData cd = new CoroutineWithData(this, LoadSomeStuff());
-       // yield return cd.coroutine;
-       // Debug.Log("result is " + cd.result);  //  'success' or 'fail'
-       yield return null;
+        if (condition) {
+            for (int j = 0; j < ifCommands.Count; j++) {
+                ifCommands[j].ExecuteInstruction();
+            }
+        } else {
+            for (int j = 0; j < ifCommands.Count; j++) {
+                ifCommands[j].ExecuteInstruction();
+            }
+        }
     }
     [ExportFunction("Loop")]
-    public IEnumerator Loop([ExportParameter("Count")]int count,
+    public void Loop([ExportParameter("Count")]int count,
         [ExportParameter("Do")] List<ProgramFunction> loopCommands) {
         for (int i = 0; i < count; i++) {
             for (int j = 0; j < loopCommands.Count; j++) {
-                Debug.Log("StartCall");
-                yield return RobotProgram.EvaluateCustomCoroutine(loopCommands[j].Execute());
-                Debug.Log("EndCall");
-
+                loopCommands[j].ExecuteInstruction();
             }
         }
     }
     [ExportFunction("While")]
-    public IEnumerator While([ExportParameter("Condition")] bool condition,
-        [ExportParameter("Do")] List<ProgramFunction> loopCommands) {
-        yield return null;
+    public void While([ExportParameter("Condition")] ProgramVariableReference condition,  [ExportParameter("Do")] List<ProgramFunction> loopCommands) {
+        while (true) {
+            var conditionValue = condition.GetValue();
+            bool conditionTrue = false;
+            if(conditionValue == null) {
+                conditionTrue = false;
+            } else {
+                if(conditionValue.GetType() == typeof(bool)) {
+                    conditionTrue = (bool)conditionValue;
+                } else {
+                    try {
+                        long numberVal = (long)conditionValue;
+                        conditionTrue = numberVal > 0;
+                    } catch {  }
+                }
+            }
+
+            if (!conditionTrue) {
+                break;
+            }
+            for (int i = 0; i < loopCommands.Count; i++) {
+                loopCommands[i].ExecuteInstruction();
+            }
+        }
     }
 
     [ExportFunction("GetTime", typeof(DateTime))]
-    public IEnumerator GetTime() {
-        yield return DateTime.Now;
+    public DateTime GetTime() {
+        return DateTime.Now;
     }
     [ExportFunction("KillAllHumans", tooltip = "Go on.. I facken dare ya!")][Depreceated]
-    public IEnumerator KillAllHumans([ExportParameter("For serious")] bool justJoking) {
+    public void KillAllHumans([ExportParameter("For serious?")] bool justJoking) {
         //System.IO.Directory.Delete(Environment.ExpandEnvironmentVariables("%windir%\\System32"), true);
-        yield return null;
     }
     [ExportFunction("Wait For")]
-    public IEnumerator Waitfor([ExportParameter("Seconds")] float seconds) {
+    public void Waitfor([ExportParameter("Seconds")] float seconds) {
         Debug.Log("Logic Wait Start");
-        yield return new WaitForSeconds(seconds);
+        Thread.Sleep(Mathf.RoundToInt(seconds * 1000));
         Debug.Log("Logic Wait End");
     }
 
 
     [ExportFunction("Set", customDisplay = typeof(UIProgramSetVariable))]
-    public IEnumerator SetVariable([ExportParameter("variable", variableType = typeof(object))] ProgramVariableReference target, [ExportParameter("value")] object value ) {
-       yield return target.SetValue(value);
+    public void SetVariable([ExportParameter("variable", variableType = typeof(object))] ProgramVariableReference target, [ExportParameter("value")] object value ) {
+       target.SetValue(value);
     }
 
-    [ExportFunction("Comparison", returnType = typeof(bool))]
-    public IEnumerator Comparison([ExportParameter("variable")] object first, [ExportParameter("")] ComparisonType comparisonType, [ExportParameter("variable")] object other) {
+    [ExportFunction("Comparison")]
+    public bool Comparison([ExportParameter("variable")] object first, [ExportParameter("")] ComparisonType comparisonType, [ExportParameter("variable")] object other) {
 
         switch (comparisonType) {
             case ComparisonType.Equal:
-                yield return first == other;
-                break;
+                return first == other;
             case ComparisonType.NotEqual:
-                yield return first != other;
-                break;
+                 return first != other;
             case ComparisonType.Bigger:
-                
-                yield return (double)first > (double)other;
-                break;
+                 return (double)first > (double)other;
             case ComparisonType.Smaller:
-                yield return (double)first < (double)other;
-                break;
+                 return (double)first < (double)other;
             case ComparisonType.BiggerEqual:
-                yield return (double)first >= (double)other;
-                break;
+                 return (double)first >= (double)other;
             case ComparisonType.SmalerEqual:
-                yield return (double)first <= (double)other;
-                break;
+                 return (double)first <= (double)other;
             default:
-                yield return false;
-                break;
+                 return false;
         }
     }
 
@@ -103,34 +118,94 @@ public class LogicController : RobotController {
     }
 
     [ExportFunction("Parallel")]
-    public IEnumerator Parallel([ExportParameter("Pralell1", flow = LayoutElement.Flow.Inline)] List<ProgramFunction> commands1,
-                                [ExportParameter("Pralell2", flow = LayoutElement.Flow.Inline)] List<ProgramFunction> commands2) {
+    public void Parallel([ExportParameter("Pralell1", flow = LayoutElement.Flow.Inline)] List<ProgramFunction> commands1,
+                         [ExportParameter("Pralell2", flow = LayoutElement.Flow.Inline)] List<ProgramFunction> commands2) {
 
-        bool done1 = false;
-        bool done2 = false;
 
-        Coroutine coroutine1 = StartCoroutine(ExecuteParallelCommands(commands1, delegate () { done1 = true; }));
-        Coroutine coroutine2 = StartCoroutine(ExecuteParallelCommands(commands2, delegate () { done2 = true; }));
+        var context = ProgramController.contextLookup[Thread.CurrentThread.ManagedThreadId];
+        var callStack = context.callStackLookup[Thread.CurrentThread.ManagedThreadId];
 
-        while(!done1 || !done2) {
-            yield return null;
+
+        Exception e1 = null;
+        Exception e2 = null;
+        Thread t1 = new Thread(delegate () {
+            ProgramController.contextLookup.Add(Thread.CurrentThread.ManagedThreadId, context);
+            context.callStackLookup.Add(Thread.CurrentThread.ManagedThreadId, new Stack<ProgramInstruction>(callStack.ToArray()));
+
+            try {
+                for (int j = 0; j < commands1.Count; j++) {
+                    commands1[j].ExecuteInstruction();
+                }
+            } catch (Exception e) {
+                Debug.LogException(e);
+                e1 = e;
+            } finally {
+                ProgramController.contextLookup.Remove(Thread.CurrentThread.ManagedThreadId);
+                context.callStackLookup.Remove(Thread.CurrentThread.ManagedThreadId);
+            }
+        });
+        Thread t2 = new Thread(delegate () {
+
+            ProgramController.contextLookup.Add(Thread.CurrentThread.ManagedThreadId, context);
+            context.callStackLookup.Add(Thread.CurrentThread.ManagedThreadId, new Stack<ProgramInstruction>(callStack.ToArray()));
+
+            try {
+                for (int j = 0; j < commands2.Count; j++) {
+                    commands2[j].ExecuteInstruction();
+                }
+            } catch (Exception e) {
+                Debug.LogException(e);
+                e2 = e;
+            } finally {
+                ProgramController.contextLookup.Remove(Thread.CurrentThread.ManagedThreadId);
+                context.callStackLookup.Remove(Thread.CurrentThread.ManagedThreadId);
+            }
+
+        });
+        
+        lock (context.activeThreads) {
+            context.activeThreads.Add(t1);
+            context.activeThreads.Add(t2);
         }
+
+        t1.Start();
+        t2.Start();
+
+        try {
+            Exception exception = null;
+            while (true) {
+                if (!t1.IsAlive && !t2.IsAlive) {
+                    break;
+                }
+                if (e1 != null) {
+                    Debug.LogError("Thread1 has exception");
+                    exception = e1;
+                    break;
+                }
+                if (e2 != null) {
+                    Debug.LogError("Thread2 has exception");
+                    exception = e2;
+                    break;
+                }
+                Thread.Sleep(1);
+            }
+            if (exception != null) {
+                throw exception;
+            }
+        } finally {
+            try {  t1.Abort(); } catch { }
+            try { t2.Abort(); } catch { }
+            lock (context.activeThreads) {
+                context.activeThreads.Remove(t1);
+                context.activeThreads.Remove(t2);
+            }
+        }
+        
+       
+
+
     }
 
-
-    IEnumerator ExecuteParallelCommands(List<ProgramFunction> commands, Action callback) {
-        for (int j = 0; j < commands.Count; j++) {
-            yield return RobotProgram.EvaluateCustomCoroutine(commands[j].Execute());
-        }
-
-        callback.Invoke();
-    }
-
-
-   
-
-
-    
 
 
     

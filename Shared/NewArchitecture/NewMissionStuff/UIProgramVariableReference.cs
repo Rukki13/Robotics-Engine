@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Linq;
 using System.Reflection;
+using System.Threading;
 using TMPro;
 
 public class UIProgramVariableReference : UIProgramBlock {
@@ -33,8 +34,7 @@ public class UIProgramVariableReference : UIProgramBlock {
 
 
 [Serializable]
-public class ProgramVariableReference {
-    public RobotProgram program;
+public class ProgramVariableReference : ProgramInstruction {
 
     public string name;
     public Type type;
@@ -46,6 +46,9 @@ public class ProgramVariableReference {
 
     public string referenceId;
     public int order;
+
+    private ProgramVariable variable;
+
     public enum VariableType {
         local,
         global,
@@ -78,13 +81,63 @@ public class ProgramVariableReference {
         referenceId = componentName;
         variableType = VariableType.component;
         order = attr.order;
-
+    }
+    public ProgramVariableReference(EnvironmentObject environmentObject) {
+        type = environmentObject.GetType();
+        typeName = type.FullName;
+        name = environmentObject.name;
+        readable = true;
+        writeable = false;
+        referenceId = environmentObject.id;
+        variableType = VariableType.environmentObject;
     }
 
-    public IEnumerator GetValue() {
+    protected override object Execute() {
+        return GetValue();
+    }
+
+    public object GetValue() {
         switch (variableType) {
             case VariableType.local:
-                yield return program.localVariables.First(val => val.name == name && val.type == type).value;
+                if (variable == null) {
+                    var callstackList = context.callStackLookup[Thread.CurrentThread.ManagedThreadId].ToList();
+                    RobotProgram program = null;
+                    for (int i = callstackList.Count - 2; i >= 0 && program != null; i--) {
+                        program = callstackList[i] as RobotProgram;
+                    }
+                    variable = program.localVariables.First(val => val.name == name && val.type == type);
+                }
+                return variable.value;
+
+                break;
+            case VariableType.global:
+                break;
+            case VariableType.component:
+                break;
+            case VariableType.componentField:
+                break;
+            case VariableType.componentFunction:
+                break;
+            case VariableType.environmentObject:
+                return EnvironmentManager.main.activeEnvironment.robotTransform.FindComponentsInChildren(type).FirstOrDefault(val => val.id == referenceId);
+                break;
+            default:
+                break;
+        }
+        return null;
+
+    }
+    public void SetValue(object value) {
+        switch (variableType) {
+            case VariableType.local:
+                if (variable == null) {
+                    var callstackList = context.callStackLookup[Thread.CurrentThread.ManagedThreadId].ToList();
+                    RobotProgram program = null;
+                    for (int i = callstackList.Count - 2; i >= 0 && program != null; i--) {
+                        program = callstackList[i] as RobotProgram;
+                    }
+                    variable = program.localVariables.First(val => val.name == name && val.type == type);
+                }
                 break;
             case VariableType.global:
                 break;
@@ -99,30 +152,11 @@ public class ProgramVariableReference {
             default:
                 break;
         }
-    }
-    public IEnumerator SetValue(object value) {
-        switch (variableType) {
-            case VariableType.local:
-                program.localVariables.First(val => val.name == name && val.type == type).value = value;
-                yield return null;
-                break;
-            case VariableType.global:
-                break;
-            case VariableType.component:
-                break;
-            case VariableType.componentField:
-                break;
-            case VariableType.componentFunction:
-                break;
-            case VariableType.environmentObject:
-                break;
-            default:
-                break;
-        }
+        variable.value = value;
     }
     public static ProgramVariableReference Deserialize(JsonTextReader reader, RobotProgram program) {
         var result = new ProgramVariableReference();
-        result.program = program;
+        //result.program = program;
         if (reader.TokenType != JsonToken.StartObject) { throw new Exception("Expected StartObject"); }
         reader.Read();
         result.name = SerializationUtility.ReadProperty<string>("name",reader);
@@ -155,4 +189,5 @@ public class ProgramVariableReference {
         writer.WriteEndObject();
 
     }
+
 }

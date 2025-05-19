@@ -110,14 +110,12 @@ public class Realtime : Attribute {
 [AttributeUsage(AttributeTargets.Method)]
 public class ExportFunction : Attribute {
     public string name;
-    public Type returnType;
     public int order;
 
     public Type customDisplay;
     public string tooltip;
     public ExportFunction(string name, Type returnType = null) {
         this.name = name;
-        this.returnType = returnType;
     }
 }
 

@@ -43,7 +43,7 @@ public class NavigationSystemDebug : MonoBehaviour
         if(path != null && planMotion) {
             planMotion = false;
             bool asdf = true;
-            
+            System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
 
             for (int i = 0; i < path.poses.Count- 1 && asdf; i++) {
 
@@ -78,6 +78,7 @@ public class NavigationSystemDebug : MonoBehaviour
                 //navigationSystem.navigationMap.debugDraw = i == 0;
                 //DrawRectSized(pp.pos, pp.dir, navigationSystem.agent.state.footprintRect.size * 0.5f, navigationSystem.navigationMap.CheckObstacle(pp.pos, pp.dir, navigationSystem.agent) ? Color.red : Color.green);
             }
+            Debug.Log("plan motion took " + sw.ElapsedMilliseconds);
             
 
         }

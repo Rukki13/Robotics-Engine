@@ -36,15 +36,22 @@ public class UIRobotSubProgram : MonoBehaviour
 
 }
 
-public class RobotSubProgram {
+public class RobotSubProgram : ProgramInstruction {
     public RobotProgram program;
     public string name;
     public List<ProgramFunction> functions = new List<ProgramFunction>();
 
-    public IEnumerator Execute() {
+    //public IEnumerator Execute() {
+    //    for (int i = 0; i < functions.Count; i++) {
+    //        yield return functions[i].Execute();
+    //    }
+    //}
+    protected override object Execute() {
+        object returnVal = null;
         for (int i = 0; i < functions.Count; i++) {
-            yield return functions[i].Execute();
+            returnVal = functions[i].ExecuteInstruction();
         }
+        return returnVal;
     }
 
     public static RobotSubProgram Deserialize(JsonTextReader reader, RobotProgram program) {

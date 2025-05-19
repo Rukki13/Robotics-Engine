@@ -43,7 +43,9 @@ public abstract class RobotComponent : MonoBehaviour {
         
     }
    
+    protected virtual void Update() {
 
+    }
 
     protected virtual void OnEnable() {
         var persistentFields = this.GetType().GetFields().Where(val => val.GetCustomAttribute(typeof(Persistent)) != null).ToArray();
