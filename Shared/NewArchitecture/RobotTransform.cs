@@ -10,7 +10,7 @@ public class RobotTransform : RobotComponent
     [Configurable]
     public Vector3 localPosition;
     [Configurable]
-    public Quaternion localRotation;
+    public Quaternion localRotation = Quaternion.identity;
     public Vector3 forward { get { GetGlobalTransformation(out _, out var rot); return rot * Vector3.forward; } }
 
     public Vector3 position { get { GetGlobalTransformation(out var pos, out _); return pos; } }
@@ -49,10 +49,10 @@ public class RobotTransform : RobotComponent
     
 
     protected override void Update() {
-        //if (!Application.isPlaying) {
-        //    localPosition = transform.localPosition;
-        //    localRotation = transform.localRotation;
-        //}
+        if (!Application.isPlaying) {
+            localPosition = transform.localPosition;
+            localRotation = transform.localRotation;
+        }
 
         base.Update();
         if(transform.localPosition != localPosition) {
@@ -175,7 +175,7 @@ public class RobotTransform : RobotComponent
         return result;
     }
 
-    public override void OnDestroy() {
+    protected override void OnDestroy() {
         base.OnDestroy();
         _parent?._RemoveChild(this);
     }

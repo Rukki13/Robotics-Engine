@@ -6,7 +6,12 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 
-public abstract class Driver : RobotBehaviour {
+public abstract class Driver : RobotBehaviour, IDriver {
+
+    DriverState IDriver.state { get { return _driverState; } }
+    [SerializeField]
+    protected DriverState _driverState;
+    public DriverState driverState { get { return _driverState; } protected set { _driverState = value; } }
 
 
     Action routine;
@@ -27,10 +32,12 @@ public abstract class Driver : RobotBehaviour {
         asyncThread = null;
     }
    
-    public void OnApplicationQuit() {
+    protected override void OnApplicationQuit() {
+        base.OnApplicationQuit();
         StopAsyncRoutine();
     }
     private Thread asyncThread;
+
 
     private void UpdateLoop() {
         while (true) {
@@ -43,11 +50,21 @@ public abstract class Driver : RobotBehaviour {
         }
     }
 
-    
+   
 }
 
+public enum DriverState {
+    Off,
+    Connecting,
+    Initializing,
+    Ready,
+    Fault,
+}
 public interface IDriver 
 {
+    public DriverState state { get; }
+
+
 }
 
 public interface ILidarDriver : IDriver {
@@ -62,12 +79,3 @@ public interface IIODriver : IDriver {
 
 }
 
-public interface ICanDriver : IDriver {
-    public enum BaudRate {
-        BAUD_128k = 128,
-        BAUD_250k = 250,
-        BAUD_500k = 500,
-    }
-
-    public BaudRate baudRate { get; set; }
-}

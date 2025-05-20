@@ -139,10 +139,12 @@ public class EnvironmentManager : MonoBehaviour
                 activeEnvironment.WriteCommit(commit);
             }
         }
+        yield return null;
         if(ConfigurationManager.main != null) {
             ConfigurationManager.main.InstantiateOrOverride();
             activeEnvironment.WriteCommit(new EnvironmentCommit(activeEnvironment.GetComponentsInChildren<RobotComponent>().ToList(), new List<string>(), OwnerShipManager.OwnershipId));
         }
+        yield return null;
         ConfigurationUtillity.InitializeComponents(activeEnvironment.transform);
 
 #if UNITY_EDITOR

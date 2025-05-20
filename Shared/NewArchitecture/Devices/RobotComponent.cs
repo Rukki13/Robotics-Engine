@@ -7,7 +7,7 @@ using System.Reflection;
 using UnityEngine;
 
 public abstract class RobotComponent : MonoBehaviour {
-    
+
     protected RobotTransform _robotTransform;
     public RobotTransform robotTransform { get { if (_robotTransform == null) { _robotTransform = GetComponent<RobotTransform>(); } return _robotTransform; } }
 
@@ -40,9 +40,9 @@ public abstract class RobotComponent : MonoBehaviour {
         RealtimeControllManager.main?.AddRealtimeInfo(this);
 
 
-        
+
     }
-   
+
     protected virtual void Update() {
 
     }
@@ -61,7 +61,7 @@ public abstract class RobotComponent : MonoBehaviour {
     }
 
     public virtual void OnReltimeUpdate() {
-        
+
     }
 
     public bool isDirty;
@@ -76,14 +76,22 @@ public abstract class RobotComponent : MonoBehaviour {
 
 
 
-    public virtual void OnDestroy() {
-        
+    protected virtual void OnDestroy() {
+
     }
+
+    protected virtual void OnApplicationQuit() {
+
+    }
+
 }
 
 
-
 public abstract class RobotBehaviour : RobotComponent {
+
+
+
+
 
     public override void Initialize() {
         base.Initialize();
@@ -91,27 +99,31 @@ public abstract class RobotBehaviour : RobotComponent {
         _robotTransform._AddRobotComponent(this);
     }
 
-    public override void OnDestroy() {
+    protected override void OnDestroy() {
         base.OnDestroy();
-        _robotTransform._RemoveRobotComponent(this);
+        _robotTransform?._RemoveRobotComponent(this);
     }
+
+
 }
 
 public class RobotDevice : RobotBehaviour {
-    [Configurable]
-    public RobotComponent driver;
 
-    public ComponentState state;
-    public enum ComponentState {
-        NotReadyToSwitchOn,
-        SwitchOnDisabled,
-        ReadyToSwitchOn,
-        SwitchedOn,
-        OperationEnabled,
-        QuickStopActive,
-        FaultReactionActive,
+
+    [Configurable]
+    public Driver driver;
+
+    public DeviceState deviceState;
+    public enum DeviceState {
+        Off,
+        Initializing,
+        Ready,
         Fault,
     }
+
+
+
+
 
     public List<ComponentError> errors = new List<ComponentError>();
     [Serializable]

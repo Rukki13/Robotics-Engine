@@ -66,9 +66,9 @@ public class ConfigurationManager : MonoBehaviour
 #if UNITY_EDITOR
             SetExpandedRecursive(instanceV2.gameObject.GetInstanceID(), true);
 
-            if (Application.isPlaying) {
-                ConfigurationUtillity.InitializeComponents(instance);
-            }
+            //if (Application.isPlaying) {
+            //    ConfigurationUtillity.InitializeComponents(instance);
+            //}
 #endif
         }
     }
@@ -112,9 +112,6 @@ public class ConfigurationManager : MonoBehaviour
 
             instanceV2 = ConfigurationUtillity.InstantiateConfigurationV2(deserializedv2, referenceLookup);
         }
-
-
-       
 
         if(instanceV2.transform.parent == null) {
             instanceV2.transform.parent = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>().transform;

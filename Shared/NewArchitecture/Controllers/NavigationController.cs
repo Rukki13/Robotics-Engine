@@ -48,7 +48,7 @@ public class NavigationController : RobotController
 #endif
     }
 
-    public override void OnDestroy() {
+    protected override void OnDestroy() {
         base.OnDestroy();
 #if ROBOT
         try {
@@ -239,11 +239,11 @@ public class NavigationController : RobotController
 
 
     bool LocalPlanning(GlobalPath globalPath) {
+            var drive = amr.drive as DifferentialDriveControler;
         try {
 
             var robotRootTransform = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform;
 
-            var drive = amr.drive as DifferentialDriveControler;
             var path = globalPath.navigationPath;
             float bSign = path.backward ? -1 : 1;
 
@@ -255,6 +255,7 @@ public class NavigationController : RobotController
 
                 Vector2 forward = (robotRootTransform.rotation * Vector3.forward).AsVector2();
                 var angle = Vector2.Angle(pathPoint.dir, bSign * forward);
+                Debug.Log(name + " "+  forward + " " + angle);
                 if (angle < 1) {
                     break;
                 }
@@ -302,10 +303,13 @@ public class NavigationController : RobotController
                     Vector2 p1 = path.positions[i + 1];
                     currentSearchDistance += (p0 - p1).magnitude;
 
-
-                    for (int j = 0; j < staticObstacles.Count; j++) {
-                        if (GeometryUtility.LinePointDistance(p0, p1, staticObstacles[j].position) < navigationMapAgentRadius) {
-                            obstaclesInPath.Add(staticObstacles[j].position);
+                    List<StaticObstacle> _staticObstacles;
+                    lock (staticObstacles) {
+                        _staticObstacles = staticObstacles.ToList();
+                    }
+                    for (int j = 0; j < _staticObstacles.Count; j++) {
+                        if (GeometryUtility.LinePointDistance(p0, p1, _staticObstacles[j].position) < navigationMapAgentRadius) {
+                            obstaclesInPath.Add(_staticObstacles[j].position);
                         }
                     }
                 }
@@ -393,6 +397,7 @@ public class NavigationController : RobotController
 
         } catch (Exception e) {
             Debug.LogException(e);
+            drive.velocity = new Velocity2D(0, 0);
             throw e;
 
         }
@@ -1119,7 +1124,9 @@ public class NavigationController : RobotController
                     var match = staticObstacles.FirstOrDefault(val => val.position == laserPoints[i]);
                     if (match == null) {
                         var newObstacle = new StaticObstacle(laserPoints[i], navigationMapAgentRadius - obstacleRadius);
-                        staticObstacles.Add(newObstacle);
+                        lock (staticObstacles) {
+                            staticObstacles.Add(newObstacle);
+                        }
                         // newObstacle.inCriticalZone = SampleCriticalZone(laserPoints[i]);
                     } else {
                         match.lastSeen = DateTime.Now;
@@ -1130,7 +1137,9 @@ public class NavigationController : RobotController
                     var match = staticObstacles[i];
                     if (match.firstSeen == match.lastSeen && (DateTime.Now - match.firstSeen).TotalMilliseconds > 300) {
                         staticObstacles[i].Destroy();
-                        staticObstacles.RemoveAt(i);
+                        lock (staticObstacles) {
+                            staticObstacles.RemoveAt(i);
+                        }
                         i--;
                     }
                     //create world Obstacle
@@ -1155,7 +1164,9 @@ public class NavigationController : RobotController
                 for (int i = 0; i < staticObstacles.Count; i++) {
                     if ((DateTime.Now - staticObstacles[i].lastSeen).TotalSeconds >= 5) {
                         staticObstacles[i].Destroy();
-                        staticObstacles.RemoveAt(i);
+                        lock (staticObstacles) {
+                            staticObstacles.RemoveAt(i);
+                        }
                         i--;
                     }
                 }
@@ -1177,7 +1188,9 @@ public class NavigationController : RobotController
                     if (currentObstacle.currentlySeeThrough) {
                         if ((DateTime.Now - currentObstacle.seeThrough).TotalSeconds > 1) {
                             staticObstacles[i].Destroy();
-                            staticObstacles.RemoveAt(i);
+                            lock (staticObstacles) {
+                                staticObstacles.RemoveAt(i);
+                            }
                             i--;
                         }
                     } else {

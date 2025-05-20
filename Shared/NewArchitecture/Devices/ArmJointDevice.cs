@@ -28,15 +28,19 @@ public class ArmJointDevice : RobotDevice {
 
     public ArmDevice arm;
     public int index;
+
+    bool initialized;
     public override void Initialize() {
         base.Initialize();
+        initialized = true;
         arm = robotTransform.FindComponentInParents<ArmDevice>();
         index = arm.joints.IndexOf(this);
     }
 
 
     private void Update() {
-        transform.localRotation = Quaternion.AngleAxis(angle, axis);
+        if (!initialized) { return; }
+        robotTransform.localRotation = Quaternion.AngleAxis(angle, axis);
     }
     public static float WrapAngle(float angle) {
         angle = (angle + 180) % 360;

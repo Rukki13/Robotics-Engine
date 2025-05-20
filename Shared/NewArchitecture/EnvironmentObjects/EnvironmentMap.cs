@@ -19,7 +19,8 @@ public class EnvironmentMap : EnvironmentObject3D
     public Vector2 mapOrigin;
     [Configurable]
     public Vector2 size;
-
+    [Configurable]
+    public long lastRecordingTime;
     //[Configurable]//todo mark persistent instead of Configurable
     public Mesh mapMesh;
     //[Configurable]//todo mark persistent instead of Configurable

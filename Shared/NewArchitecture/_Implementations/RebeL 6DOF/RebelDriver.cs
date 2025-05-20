@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -15,59 +15,72 @@ using CRI;
 using System.Net;
 using UnityEditor.Experimental.GraphView;
 using UnityEditor.PackageManager;
+using static SimArm;
 
 
-public class RebelDriver : MonoBehaviour {
+public class RebelDriver : Driver, IArmDriver{
     public CRIClient cri;
     // Start is called before the first frame update
-
+    [Configurable]
+    public ArmDevice arm;
 
     public bool setMotionMode;
     public MotionMode mode;
     // Update is called once per frame
-    void Update() {
-        if (setMotionMode) {
-            setMotionMode = false;
-            cri.SetMotionMode(mode);
-        }
+    protected override void Update() {
+        if (ownership == Ownership.Local) {
+            if (setMotionMode) {
+                setMotionMode = false;
+                cri.SetMotionMode(mode);
+            }
 
-        if (moveJoint) {
-            moveJoint = false;
-            Thread t = new Thread(delegate () {
-                Debug.Log("Start Joint Move");
-                cri.MoveJointBlocking(jointTarget, new float[3], relative, 10);
-                Debug.Log("End Joint Move");
-            });
-            t.Start();
-        }
-        if (moveCart) {
-            moveCart = false;
-            Thread t = new Thread(delegate () {
-                Debug.Log("Start Cart Move");
-                cri.MoveCartesianBlocking(cartTarget, new float[3], relative, tool, 10);
-                Debug.Log("End Cart Move");
-            });
-            t.Start();
-        }
-        if (playProgram) {
-            playProgram = false;
-            Thread t = new Thread(delegate () {
-                Debug.Log("Start Program");
-                cri.ExecuteProgramBlocking(programName, CRI.ReplayMode.Single);
-                Debug.Log("End Program");
-            });
-            t.Start();
-        }
+            if (moveJoint) {
+                moveJoint = false;
+                Thread t = new Thread(delegate () {
+                    Debug.Log("Start Joint Move");
+                    cri.MoveJointBlocking(jointTarget, new float[3], relative, 10);
+                    Debug.Log("End Joint Move");
+                });
+                t.Start();
+            }
+            if (moveCart) {
+                moveCart = false;
+                Thread t = new Thread(delegate () {
+                    Debug.Log("Start Cart Move");
+                    cri.MoveCartesianBlocking(cartTarget, new float[3], relative, tool, 10);
+                    Debug.Log("End Cart Move");
+                });
+                t.Start();
+            }
+            if (playProgram) {
+                playProgram = false;
+                Thread t = new Thread(delegate () {
+                    Debug.Log("Start Program");
+                    cri.ExecuteProgramBlocking(programName, CRI.ReplayMode.Single);
+                    Debug.Log("End Program");
+                });
+                t.Start();
+            }
 
-        if (pause) {
-            pause = false;
-            cri.PauseProgram();
-        }
+            if (pause) {
+                pause = false;
+                cri.PauseProgram();
+            }
 
 
-        if (unpause) {
-            unpause = false;
-            cri.ContinueProgram();
+            if (unpause) {
+                unpause = false;
+                cri.ContinueProgram();
+            }
+
+
+
+            for (int i = 0; i < 6; i++) {
+                arm._jointAngles[i] = -cri.status.posJointCurrent[i];
+            }
+            arm._tcpTransformation = new Transformation(new Vector3(cri.status.posCartRobot[0], cri.status.posCartRobot[1], cri.status.posCartRobot[2]), new Vector3(cri.status.posCartRobot[3], cri.status.posCartRobot[4], cri.status.posCartRobot[5]));
+
+
         }
 
     }
@@ -85,18 +98,31 @@ public class RebelDriver : MonoBehaviour {
 
 
 
-    void Start() {
-        Initialize();
+    
+    [Configurable]
+    public string ip;
+
+    string[] IArmDriver.programNames => throw new NotImplementedException();
+
+
+    bool initialized;
+    public override void Initialize() {
+        if (ownership == Ownership.Local) {
+            cri = new CRIClient();
+            cri.Connect(ip);
+        }
+        initialized = true;
     }
 
 
-
-    public void Initialize() {
-        cri = new CRIClient();
-        cri.Connect("192.168.8.204");
-    }
-    private void OnDestroy() {
-        cri.Disconnect();
+    
+    protected override void OnDestroy  () {
+        base.OnDestroy();
+        if (initialized) {
+            if (ownership == Ownership.Local) {
+                cri.Disconnect();
+            }
+        }
     }
 
 
@@ -104,34 +130,71 @@ public class RebelDriver : MonoBehaviour {
         return cri.programList.ProgramNames.ToList();
     }
 
-    public void JogJoints(float[] angularVelocities) {
-        cri.jogMode = MotionMode.Joint;
-        cri.jogValues = angularVelocities;
-    }
-    public void JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity) {
-        cri.jogMode = MotionMode.CartBase;
-        cri.jogValues = new float[] { linearVelocity.x, linearVelocity.y, linearVelocity.z, angularVelocity.x, angularVelocity.y, angularVelocity.z };
-    }
-    public void PlayProgram(string programName) {
-        cri.ExecuteProgramBlocking(programName, CRI.ReplayMode.Single);
-    }
+   
 
     public void MoveJoints(float[] angles, float angularVelocity, float angularAcceleration) {
-        cri.MoveJointBlocking(angles, new float[3], false, angularVelocity * 100);
+        cri.MoveJointBlocking(angles.Select(val => -val).ToArray(), new float[3], false, angularVelocity * 100);
     }
     public void MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocits, float accelerationLinear, float accelerationAngular) {
         cri.MoveCartesianBlocking(new float[] { position.x, position.y, position.z, rotation.x, rotation.y, rotation.z }, new float[3], false, false, linearVelocity);
     }
 
-    public void Pause() {
 
+    void IArmDriver.JogJoints(float[] angularVelocities, float angularAcceleration) {
+        cri.jogMode = MotionMode.Joint;
+        cri.jogValues = angularVelocities.Select(val => -val).ToArray();
     }
-    public void Continue() {
 
+    void IArmDriver.JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular) {
+        cri.jogMode = MotionMode.CartBase;
+        cri.jogValues = new float[] { linearVelocity.x * 1000, linearVelocity.y * 1000, linearVelocity.z * 1000, angularVelocity.x, angularVelocity.y, angularVelocity.z };
     }
 
-    public void Abort() {
+    void IArmDriver.JogJointsTarget(float[] targetAngles, float angularVelocity, float angularAcceleration) {
+        cri.jogMode = MotionMode.Joint;
+        Debug.Log("targetAngles " + string.Join(",", targetAngles));
+        cri.jogValues = targetAngles.Select((val, index) => (-val - cri.status.posJointCurrent[index])).ToArray();
+    }
 
+    void IArmDriver.JogCartesianTarget(Vector3 targetPosition, Vector3 targetRotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular) {
+        var currentTransformation = cri.status.posCartRobot;
+        Vector3 linearVel = targetPosition - new Vector3(currentTransformation[0], currentTransformation[1], currentTransformation[2]) / 1000;
+        //jogangularVelocity = (Quaternion.Inverse(Quaternion.Euler(iKSolver.rot)) * Quaternion.Euler(targetRotation)).eulerAngles;
+
+        Quaternion q_1 = Quaternion.Euler(currentTransformation[3], currentTransformation[4], currentTransformation[5]).normalized;
+        Quaternion q_2 = Quaternion.Euler(targetRotation).normalized;
+
+        var q_ω = q_2 * Quaternion.Inverse(q_1);
+
+        q_ω.ToAngleAxis(out float angle, out Vector3 axis);
+
+        Vector3 angularVel = angle * axis * angularVelocity;
+        cri.jogMode = MotionMode.CartBase;
+        cri.jogValues = new float[] { linearVel.x, linearVel.y, linearVel.z, angularVel.x, angularVel.y, angularVel.z };
+    }
+
+    void IArmDriver.MoveJoints(float[] angles, float angularVelocity, float angularAcceleration) {
+        cri.MoveJointBlocking(angles.Select(val => -val).ToArray(), new float[3], false, angularVelocity * 100);
+    }
+
+    void IArmDriver.MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular) {
+        cri.MoveCartesianBlocking(new float[] { position.x, position.y, position.z, rotation.x, rotation.y, rotation.z }, new float[3], false, false, linearVelocity);
+    }
+
+    void IArmDriver.PlayProgram(string programName) {
+        cri.ExecuteProgramBlocking(programName, CRI.ReplayMode.Single);
+    }
+
+    void IArmDriver.Pause() {
+        throw new NotImplementedException();
+    }
+
+    void IArmDriver.Continue() {
+        throw new NotImplementedException();
+    }
+
+    void IArmDriver.Stop() {
+        cri.jogValues = new float[6];
     }
 }
 
@@ -198,6 +261,7 @@ namespace CRI {
                 }
             } catch (Exception e) {
                 _running = false;
+                Debug.LogException(e);
                 IsConnected = false;
             }
         }
@@ -226,11 +290,12 @@ namespace CRI {
             _running = false;
 
             SendRawMessage("QUIT");
-
-            if (_operationThread != null && _operationThread.IsAlive)
-                _operationThread.Join();
-            if (_receiveThread != null && _receiveThread.IsAlive)
-                _receiveThread.Join();
+            _operationThread.Abort();
+            _receiveThread.Abort();
+            //if (_operationThread != null && _operationThread.IsAlive)
+            //    _operationThread.Join();
+            //if (_receiveThread != null && _receiveThread.IsAlive)
+            //    _receiveThread.Join();
 
             _stream.Close();
             _client.Close();
@@ -338,7 +403,7 @@ namespace CRI {
 
         private void HandleMessage(string message) {
             try {
-                Debug.Log("Received: " + message);
+               // Debug.Log("Received: " + message);
                 if (message.Contains(" STATUS "))
                     status.ParseStatusMessage(message);
                 else if (message.Contains(" INFO ")) {

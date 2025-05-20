@@ -25,7 +25,7 @@ public class DifferentialDriveControler : DriveController {
         } }
     public Velocity2D _velocity;
 
-
+    public float acceleration = 1;
 
     public float maxLinearVelocity = 2;
 
@@ -40,12 +40,10 @@ public class DifferentialDriveControler : DriveController {
     public void Update() {
         
         if(!float.IsNaN(manualMove.x) && !float.IsNaN(manualMove.y)) {
-            if(manualMove.y != 0) {
-                Debug.Log("asdf");
-            }
+           
 
             velocity = new Velocity2D(manualMove.x, manualMove.y);
-            
+
             manualMove = new Vector2(float.NaN, float.NaN);
             manualMoveStopwatch.Restart();
         }
@@ -58,7 +56,10 @@ public class DifferentialDriveControler : DriveController {
                 manualMoveStopwatch.Stop();
             }
         }
-       
+
+        leftWheel.motor.SetAcceleration(leftWheel.VelocityToRpm(acceleration));
+        rightWheel.motor.SetAcceleration(rightWheel.VelocityToRpm(acceleration));
+
         VelocitiesTOLinAng(rightWheel.actualVelocity, leftWheel.actualVelocity, out float actualLinear, out float actualAngular);
         _velocity = new Velocity2D(actualLinear, actualAngular);
     }

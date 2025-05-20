@@ -455,11 +455,6 @@ public class MiControl : MonoBehaviour
         canBus.RegisterPdoMapping((byte)nodeId, 0, txPdo1);
     }
 
-    public bool debugTest;
-    private void Update()
-    {
-
-    }
 
     public void SetAcceleration(int deltaV, int deltaT)
     {
@@ -540,8 +535,4 @@ public class MiControl : MonoBehaviour
 
     }
 
-    public static IEnumerator AwaitTask(Task task)
-    {
-        yield return new WaitUntil(() => { return task.IsCompleted; });
-    }
 }

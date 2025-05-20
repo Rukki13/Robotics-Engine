@@ -5,9 +5,8 @@ public class WheelComponent : RobotBehaviour {
     public float raduis;
     [Configurable]
     public MotorDevice motor;
-    public float targetVelocity { set { motor.targetRPM = VelocityToRpm(value); } get { return RpmToVelocity(motor.targetRPM); } }
-    public float actualVelocity { set { motor.actualRPM = VelocityToRpm(value); } get { return RpmToVelocity(motor.actualRPM); } }
-
+    public float targetVelocity { set { motor.SetTargetRPM(VelocityToRpm(value)); } get { return RpmToVelocity(motor.GetTargetRPM()); } }
+    public float actualVelocity {  get { return RpmToVelocity(motor.GetActualRPM()); } }
 
     public float VelocityToRpm(float velocity) {
         return (velocity / (raduis * 2 * Mathf.PI)) * 60;

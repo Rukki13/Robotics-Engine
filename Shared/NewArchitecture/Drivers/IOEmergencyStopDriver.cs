@@ -19,12 +19,12 @@ public class IOEmergencyStopDriver : Driver, IEmergencyStopDriver
     }
 
     void Update() {
-        var errors = pins.Where(val => val.IsTriggered).Select(val => new RobotDevice.ComponentError("", val.message)).ToList();
-        if(errors.Count > 0) {
-            emergencyStopDevice.state = RobotDevice.ComponentState.SwitchOnDisabled;
-        } else {
-            emergencyStopDevice.state = RobotDevice.ComponentState.SwitchedOn;
-        }
-        emergencyStopDevice.errors = errors;
+        //var errors = pins.Where(val => val.IsTriggered).Select(val => new RobotDevice.ComponentError("", val.message)).ToList();
+        //if(errors.Count > 0) {
+        //    emergencyStopDevice.state = RobotDevice.DeviceState.SwitchOnDisabled;
+        //} else {
+        //    emergencyStopDevice.state = RobotDevice.DeviceState.SwitchedOn;
+        //}
+        //emergencyStopDevice.errors = errors;
     }
 }
