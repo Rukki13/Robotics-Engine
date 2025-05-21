@@ -20,6 +20,14 @@ public class DifferentialDriveControler : DriveController {
 
     public Velocity2D velocity { get { return _velocity; } set {
             LinAngToVelocities(value.linear, value.angluar, out float velRight, out float velLeft);
+
+
+
+
+
+
+
+
             rightWheel.targetVelocity = Mathf.Clamp(velRight, -maxLinearVelocity, maxLinearVelocity);
             leftWheel.targetVelocity = Mathf.Clamp(velLeft, -maxLinearVelocity, maxLinearVelocity);
         } }
@@ -31,7 +39,7 @@ public class DifferentialDriveControler : DriveController {
 
     [Header("Settings")]
     public float wheelDistance;
-
+    DateTime lastMaualMoveTime;
     public void Start() {
         wheelDistance = Vector3.Distance(leftWheel.transform.position, rightWheel.transform.position);
     }
@@ -40,9 +48,30 @@ public class DifferentialDriveControler : DriveController {
     public void Update() {
         
         if(!float.IsNaN(manualMove.x) && !float.IsNaN(manualMove.y)) {
-           
 
-            velocity = new Velocity2D(manualMove.x, manualMove.y);
+
+            DateTime currentTime = DateTime.Now;
+
+            float deltaTime = Mathf.Min((float)(currentTime - lastMaualMoveTime).TotalSeconds, 0.1f);
+            lastMaualMoveTime = currentTime;
+            float currentVelocity = velocity.linear;
+            float targetVelocity = manualMove.x;
+
+            if (currentVelocity == 0 || Mathf.Sign(currentVelocity) == Mathf.Sign(targetVelocity)) {
+                if (Mathf.Abs(currentVelocity) < Mathf.Abs(targetVelocity)) {
+                    targetVelocity = currentVelocity + Mathf.Min(Mathf.Abs(targetVelocity) - Mathf.Abs(currentVelocity), (deltaTime * 0.2f)) * Mathf.Sign(targetVelocity);
+                }
+            } else {
+                targetVelocity = 0;
+            }
+
+
+
+
+
+
+
+            velocity = new Velocity2D(targetVelocity, manualMove.y);
 
             manualMove = new Vector2(float.NaN, float.NaN);
             manualMoveStopwatch.Restart();

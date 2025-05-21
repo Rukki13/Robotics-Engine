@@ -105,6 +105,12 @@ public abstract class RobotBehaviour : RobotComponent {
     }
 
 
+
+    public virtual void StopExecution() {
+
+    }
+
+
 }
 
 public class RobotDevice : RobotBehaviour {

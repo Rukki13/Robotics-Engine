@@ -63,8 +63,8 @@ public class LocalizationComponent : RobotDevice
             }
         }
         if (!seedTransformation.IsNan()) {
-            seedTransformation.position = root.GetComponentInParent<EnvironmentMap>().transform.InverseTransformPoint(seedTransformation.position);
-            seedTransformation.rotation = root.GetComponentInParent<EnvironmentMap>().transform.InverseTransformDirection(seedTransformation.rotation);
+            //seedTransformation.position = root.GetComponentInParent<EnvironmentMap>().transform.InverseTransformPoint(seedTransformation.position);
+            //seedTransformation.rotation = root.GetComponentInParent<EnvironmentMap>().transform.InverseTransformDirection(seedTransformation.rotation);
             localizationDriver.SetSeedPosition(seedTransformation);
             seedTransformation = Transformation.Nan;
         }

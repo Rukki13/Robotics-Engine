@@ -107,6 +107,7 @@ public class RebelDriver : Driver, IArmDriver{
 
     bool initialized;
     public override void Initialize() {
+        base.Initialize();
         if (ownership == Ownership.Local) {
             cri = new CRIClient();
             cri.Connect(ip);
@@ -130,7 +131,12 @@ public class RebelDriver : Driver, IArmDriver{
         return cri.programList.ProgramNames.ToList();
     }
 
-   
+
+    public override void StopExecution() {
+        base.StopExecution();
+        ((IArmDriver)this).Stop();
+    }
+
 
     public void MoveJoints(float[] angles, float angularVelocity, float angularAcceleration) {
         cri.MoveJointBlocking(angles.Select(val => -val).ToArray(), new float[3], false, angularVelocity * 100);
@@ -146,8 +152,9 @@ public class RebelDriver : Driver, IArmDriver{
     }
 
     void IArmDriver.JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular) {
+        Debug.Log("JogCartTcpasdf" + angularVelocity);
         cri.jogMode = MotionMode.CartBase;
-        cri.jogValues = new float[] { linearVelocity.x * 1000, linearVelocity.y * 1000, linearVelocity.z * 1000, angularVelocity.x, angularVelocity.y, angularVelocity.z };
+        cri.jogValues = new float[] { linearVelocity.x * 1000, linearVelocity.z * 1000, linearVelocity.y * 1000, angularVelocity.y,  angularVelocity.z , angularVelocity.x };
     }
 
     void IArmDriver.JogJointsTarget(float[] targetAngles, float angularVelocity, float angularAcceleration) {
@@ -195,6 +202,8 @@ public class RebelDriver : Driver, IArmDriver{
 
     void IArmDriver.Stop() {
         cri.jogValues = new float[6];
+        cri.STOP = true;
+        Debug.Log("Rebel Stop");
     }
 }
 
@@ -220,6 +229,9 @@ namespace CRI {
 
         public MotionMode jogMode = MotionMode.Joint;
         public float[] jogValues = new float[9];
+
+        public bool STOP;
+
 
         public void Connect(string ipAddress, int port = 3920, int aliveInterval = 20) {
             if (IsConnected)
@@ -431,6 +443,12 @@ namespace CRI {
         }
 
         private void SendJogMessage() {
+            if (STOP) {
+                STOP = false;
+                StopMotion();
+                Debug.Log("RebelStop2");
+            }
+
             if (jogMode != status.mode) {
                 SetMotionMode(jogMode);
             }

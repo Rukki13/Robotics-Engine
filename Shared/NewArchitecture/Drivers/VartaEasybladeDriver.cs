@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using UnityEngine;
 
 public class VartaEasybladeDriver : Driver, IBatteryDriver
@@ -8,9 +9,18 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
     [Configurable]
     public ushort nodeId;
 
-    public CanMasterDevice can;
+    BatteryChargeInfo IBatteryDriver.GetBatteryChargeInfo() {
 #if ROBOT
-    public CanBusInterface canBus;
+        return new BatteryChargeInfo(Mathf.Max(Mathf.RoundToInt((realCapacity - truPhysicsZero) / (float)((100.0f - truPhysicsZero) / 100.0f)), 1), statusRegister.charger.HasFlag(VartaStatusRegister.ChargerRegister.supply_conditions_ready));
+#else
+        return new BatteryChargeInfo();
+#endif
+    }
+
+
+
+#if ROBOT
+    public CanMasterDevice canBus;
     [LogParameter]
 
     static readonly SDO<byte, Void> RemainingCapacity = new SDO<byte, Void>(0x2800, 0x04);
@@ -101,20 +111,19 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
         }
     }
 
-   
-    void OnEnable() {
+
+    public override void Initialize() {
+        base.Initialize();
         canBus.RegisterPdoMapping(27, 3, statusRegister);
         StartAsyncRoutine(100, UpdateValues);
     }
-    void OnDisable() {
-        canBus.RemovePdoMapping(27, 3);
+
+    protected override void OnDestroy() {
+        base.OnDestroy();
+        canBus?.RemovePdoMapping(27, 3);
         StopAsyncRoutine();
     }
 
-   
-    void Update() {
-    }
-  
     public bool shutdown = false;
     public void Shutdown() {
         shutdown = true;
@@ -147,26 +156,33 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
 
     bool logTimers = true;
      void UpdateValues() {
-        if (!canBus.ready) {
-            return;
-        }
-     
-        if (logTimers) {
-            logTimers = false;
-            Debug.Log("Shutdowntimer is: " + TimeSpan.FromSeconds(canBus.ReadSdo(nodeId, shutdownTimer)).ToString());
-            Debug.Log("keeppowertimer is: " + TimeSpan.FromSeconds(canBus.ReadSdo(nodeId, new SDO<uint, uint>(0x3d00, 0x0c))).ToString());
-        }
+        try {
+            while(canBus.deviceState != RobotDevice.DeviceState.Ready) {
+                driverState = DriverState.Connecting;
+                Thread.Sleep(10);
+            }
 
-        realCapacity = canBus.ReadSdo(nodeId, RemainingCapacity);
-       
 
-        if (shutdown) {
-            canBus.WriteSdo(nodeId, setDeepSleeDevice, DeepSleepDeviceCommand.Shutdown);
+            if (logTimers) {
+                logTimers = false;
+                Debug.Log("Shutdowntimer is: " + TimeSpan.FromSeconds(canBus.ReadSdo(nodeId, shutdownTimer)).ToString());
+                Debug.Log("keeppowertimer is: " + TimeSpan.FromSeconds(canBus.ReadSdo(nodeId, new SDO<uint, uint>(0x3d00, 0x0c))).ToString());
+            }
+
+            realCapacity = canBus.ReadSdo(nodeId, RemainingCapacity);
+
+
+            if (shutdown) {
+                canBus.WriteSdo(nodeId, setDeepSleeDevice, DeepSleepDeviceCommand.Shutdown);
+            }
+            driverState = DriverState.Ready;
+        }catch(Exception e) {
+            driverState = DriverState.Fault;
+            Debug.LogException(e);
         }
-
-        battery.batteryPercentage = Mathf.Max(Mathf.RoundToInt((realCapacity - truPhysicsZero) / (float)((100.0f - truPhysicsZero) / 100.0f)), 1);
-        battery.charging = statusRegister.charger.HasFlag(VartaStatusRegister.ChargerRegister.supply_conditions_ready);
     }
+
+   
 
 #endif
 }

@@ -46,7 +46,7 @@ public abstract class Driver : RobotBehaviour, IDriver {
             } catch (Exception e) {
                 Debug.LogException(e);
             }
-            Thread.Sleep(Mathf.RoundToInt(interval * 1000));
+            Thread.Sleep(Mathf.RoundToInt(interval));
         }
     }
 

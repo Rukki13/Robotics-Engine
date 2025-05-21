@@ -73,12 +73,15 @@ public class EnvironmentView : MonoBehaviour
 
     }
     bool potentialClick = false;
-    Vector2 mouseDownPosition;
-    public bool mouseDown;
+    Vector2 mouseDownPosition0;
+    public bool mouseDown0;
+    Vector2 mouseDownPosition1;
+    public bool mouseDown1;
     Vector2 lastMousePosition;
-    public System.DateTime lastDrag;
-    public System.DateTime lastMouseDown;
-    public bool dragging;
+    public System.DateTime lastMouseDown0;
+    public System.DateTime lastMouseDown1;
+    public bool dragging0;
+    public bool dragging1;
     public bool zooming;
 
     public RobotTransfromHandleModel dragedHandle;
@@ -93,30 +96,51 @@ public class EnvironmentView : MonoBehaviour
         Vector2 mousePosition = Input.mousePosition;
         Vector2 deltaMousePosition = mousePosition - lastMousePosition;
         float zoomValue = 0;
-        bool click = false;
+        bool click0 = false;
         if (hovering) {
 
             if (Input.GetMouseButtonDown(0)) {
-                mouseDown = true;
-                mouseDownPosition = Input.mousePosition;
-                lastMouseDown = DateTime.Now;
+                mouseDown0 = true;
+                mouseDownPosition0 = Input.mousePosition;
+                lastMouseDown0 = DateTime.Now;
             }
 
             if (Input.GetMouseButton(0)) {
-                if(mouseDown && !dragging && (((mouseDownPosition - mousePosition).magnitude > 1 && (DateTime.Now - lastMouseDown).TotalSeconds > 0.1f) || (mouseDownPosition - mousePosition).magnitude > 10)) {
-                    dragging = true;
-                    OnStartDrag(mouseDownPosition);
-                    deltaMousePosition = mousePosition - mouseDownPosition;
+                if(mouseDown0 && !dragging0 && (((mouseDownPosition0 - mousePosition).magnitude > 1 && (DateTime.Now - lastMouseDown0).TotalSeconds > 0.1f) || (mouseDownPosition0 - mousePosition).magnitude > 10)) {
+                    dragging0 = true;
+                    OnStartDragPrimary(mouseDownPosition0);
+                    deltaMousePosition = mousePosition - mouseDownPosition0;
                 }
             }
 
-            if (Input.GetMouseButtonUp(0) && mouseDown) {
-                if (!dragging) {
-                    click = true;
+            if (Input.GetMouseButtonUp(0) && mouseDown0) {
+                if (!dragging0) {
+                    click0 = true;
                 }
             }
 
-            if(Input.mouseScrollDelta.y != 0) {
+            if (Input.GetMouseButtonDown(1)) {
+                mouseDown1 = true;
+                mouseDownPosition1 = Input.mousePosition;
+                lastMouseDown1 = DateTime.Now;
+            }
+
+            if (Input.GetMouseButton(1)) {
+                if (mouseDown1 && !dragging1 && (((mouseDownPosition1 - mousePosition).magnitude > 1 && (DateTime.Now - lastMouseDown1).TotalSeconds > 0.1f) || (mouseDownPosition1 - mousePosition).magnitude > 10)) {
+                    dragging1 = true;
+                    OnStartDragPrimary(mouseDownPosition1);
+                    deltaMousePosition = mousePosition - mouseDownPosition1;
+                }
+            }
+
+            if (Input.GetMouseButtonUp(1) && mouseDown1) {
+                if (!dragging1) {
+                    click0 = true;
+                }
+            }
+
+
+            if (Input.mouseScrollDelta.y != 0) {
                 zooming = true;
                 zoomValue = -Input.mouseScrollDelta.y * 0.1f;
             } else {
@@ -127,23 +151,35 @@ public class EnvironmentView : MonoBehaviour
         if (zooming) {
             OnZoom(zoomValue);
         }
-        if (click) {
+        if (click0) {
             OnClick();
         }
 
-        if (dragging) {
-            OnDrag(deltaMousePosition);
-        } 
+        if (dragging0) {
+            OnDragPrimary(deltaMousePosition);
+        }
+        if (dragging1) {
+            OnDragSecondary(deltaMousePosition);
+        }
         if (Input.GetMouseButtonUp(0)) {
-            mouseDown = false;
+            mouseDown0 = false;
 
-            if (dragging) {
-                if(dragedHandle != null) {
+            if (dragging0) {
+                if (dragedHandle != null) {
                     dragedHandle.OnEndDrag();
                 }
             }
-            dragging = false;
+            dragging0 = false;
             dragedHandle = null;
+        }
+
+        if (Input.GetMouseButtonUp(1)) {
+            mouseDown1 = false;
+
+            if (dragging1) {
+                
+            }
+            dragging1 = false;
         }
 
         lastMousePosition = mousePosition;
@@ -201,7 +237,7 @@ public class EnvironmentView : MonoBehaviour
         }
     }
 
-    public void OnStartDrag(Vector2 mousePosition) {
+    public void OnStartDragPrimary(Vector2 mousePosition) {
         
         var handleHit = Raycast(mousePosition).Where(val => val.collider.transform.parent != null && val.collider.transform.parent.GetComponent<RobotTransfromHandleModel>() != null).OrderBy(val => val.distance).Select(val  => val.collider.gameObject).FirstOrDefault();
         if(handleHit != null) {
@@ -214,7 +250,7 @@ public class EnvironmentView : MonoBehaviour
         }
 
     }
-    void OnDrag(Vector2 delta) {
+    void OnDragPrimary(Vector2 delta) {
         
         if(dragedHandle != null) {
             Ray screenRay = mapCamera.ScreenPointToRay(Input.mousePosition - (Vector3)viewImage.rectTransform.GetWorldRect().position);
@@ -222,17 +258,33 @@ public class EnvironmentView : MonoBehaviour
         } else {
             var rect = viewImage.rectTransform.GetWorldRect();
             Vector2Int viewSize = Vector2Int.RoundToInt(rect.size);
-            if (enablePanZoom || Input.GetMouseButton(1)) {
-                Vector3 direction = (touchStart - MouseGroundCollision(Input.mousePosition - new Vector3(rect.x, rect.y)));
-                direction.y = 0;
-                mapCamera.transform.position = mapCamera.transform.position + (direction);
-                touchStart = MouseGroundCollision(Input.mousePosition - new Vector3(rect.x, rect.y));
-            }
+            Vector3 direction = (touchStart - MouseGroundCollision(Input.mousePosition - new Vector3(rect.x, rect.y)));
+            direction.y = 0;
+            mapCamera.transform.position = mapCamera.transform.position + (direction);
+            touchStart = MouseGroundCollision(Input.mousePosition - new Vector3(rect.x, rect.y));
         }
     }
 
 
-    bool enablePanZoom = true;
+    Vector2 camRot = new Vector2(0,0.25f);
+
+    public float camRotSensitivity = 1f;
+
+
+
+    public void OnStartDragSecondary(Vector2 mousePosition) {
+
+        //camRot = new Vector2(mapCamera.transform.rotation.eulerAngles.y, mapCamera.transform.rotation.eulerAngles.x) / 360;
+
+    }
+    void OnDragSecondary(Vector2 delta) {
+
+        var rect = viewImage.rectTransform.GetWorldRect();
+        Vector2Int viewSize = Vector2Int.RoundToInt(rect.size);
+        camRot = new Vector2((camRot.x + (delta.x / viewSize.x) * camRotSensitivity) % 1, Mathf.Clamp(camRot.y - (delta.y / viewSize.y) * camRotSensitivity, 0,0.25f));
+        mapCamera.transform.rotation = Quaternion.Euler(new Vector3(camRot.y, camRot.x, 0) * 360 );
+    }
+
     Vector3 touchStart;
 
 

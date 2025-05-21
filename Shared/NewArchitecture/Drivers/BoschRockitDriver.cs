@@ -44,7 +44,11 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver {
 
     void ILocalizationDriver.SetSeedPosition(Transformation seedTransformation) {
 #if ROBOT
-        SetLocalizationSeed(new Pose2D() { x = seedTransformation.position.x, y = seedTransformation.position.y, a = seedTransformation.rotation.y * Mathf.Deg2Rad - 270   }, true);
+        var w2l = robotTransform.FindComponentInParents<EnvironmentMap>().robotTransform.worldToLocalMatrix;
+        var local = w2l * Matrix4x4.TRS(seedTransformation.position, Quaternion.Euler(seedTransformation.rotation), Vector3.one);
+
+        seedTransformation = new Transformation(local.GetPosition(), local.rotation.eulerAngles);
+        SetLocalizationSeed(new Pose2D() { x = seedTransformation.position.x, y = seedTransformation.position.z, a = ConvertUnityAngleToBoschAngle(seedTransformation.rotation.y) }, true);
 #endif
     }
 
@@ -322,7 +326,7 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver {
         RealrobotPos = t_pos;
         rotationRealRobot = ConvertBoschAngleToUnityAngle(t_rot);
         localizationComponent.position = new Vector3(RealrobotPos.x, 0, RealrobotPos.z);
-        localizationComponent.rotation = Quaternion.Euler(new Vector3(0, 270 + rotationRealRobot, 0));
+        localizationComponent.rotation = Quaternion.Euler(new Vector3(0, rotationRealRobot, 0));
         //LocalizationBosch.main.pos = new Vector3(RealrobotPos.x, 0, RealrobotPos.z);
         //LocalizationBosch.main.rot = Quaternion.Euler(new Vector3(0, 270 + rotationRealRobot, 0));
     }
@@ -330,9 +334,11 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver {
 
 
     private float ConvertBoschAngleToUnityAngle(float t_zAngle) {
-        return -t_zAngle - 180;
+        return 270 - (t_zAngle * Mathf.Rad2Deg)  - 180;
     }
-
+    private float ConvertUnityAngleToBoschAngle(float unityAngle) {
+        return -(unityAngle * Mathf.Deg2Rad - 270 + 180) ;
+    }
 
 
 
@@ -350,11 +356,10 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver {
             } else {
                 localizationState = LocalizationState.Localized;
             }
-
             if (!float.IsNaN((float)newPose.X) && !float.IsNaN((float)newPose.Y) && !float.IsNaN((float)newPose.Yaw)
                 && !float.IsInfinity((float)newPose.X) && !float.IsInfinity((float)newPose.Y) && !float.IsInfinity((float)newPose.Yaw)) {
                 lastPos = new UnityEngine.Vector3((float)newPose.X, 0, (float)newPose.Y);
-                lastYaw = (float)newPose.Yaw * Mathf.Rad2Deg;
+                lastYaw = (float)newPose.Yaw ;
                 UpdateRealRobotPos(lastPos, lastYaw);
             }
         }
@@ -393,7 +398,7 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver {
         if (!float.IsNaN((float)newPose.X) && !float.IsNaN((float)newPose.Y) && !float.IsNaN((float)newPose.Yaw)
             && !float.IsInfinity((float)newPose.X) && !float.IsInfinity((float)newPose.Y) && !float.IsInfinity((float)newPose.Yaw)) {
             lastPos = new UnityEngine.Vector3((float)newPose.X, 0, (float)newPose.Y);
-            lastYaw = (float)newPose.Yaw * Mathf.Rad2Deg;
+            lastYaw = (float)newPose.Yaw ;
             UpdateRealRobotPos(lastPos, lastYaw);
             //FollowUnityPath.main.UpdateSensorDataFromBosch(newPose.ScanPose);
             lidarComponents2[0].SetWorldPoints(newPose.ScanPose);

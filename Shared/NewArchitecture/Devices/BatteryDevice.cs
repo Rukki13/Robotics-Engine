@@ -1,21 +1,46 @@
 using System.Collections;
 using UnityEngine;
+using System;
+
+[Serializable]
+public struct BatteryChargeInfo {
+    public float percentage;
+    public bool charging;
+
+    public BatteryChargeInfo(float percentage, bool charging) {
+        this.percentage = percentage;
+        this.charging = charging;
+    }
+}
 
 public class BatteryDevice : RobotDevice {
     public IBatteryDriver batteryDriver { get { return driver as IBatteryDriver; } }
-    [Realtime(Realtime.RealtimeLevel.Always)]
-    public float batteryPercentage;
-    [Realtime(Realtime.RealtimeLevel.Always)]
-    public bool charging;
 
+    [Realtime(Realtime.RealtimeLevel.Always)]
+    public BatteryChargeInfo batteryCharge;
+
+
+    protected override void Update() {
+        base.Update();
+        batteryCharge = batteryDriver.GetBatteryChargeInfo();
+    }
 
 
     [ExportFunction("GetBatteryPercentage")]
     public float GetBatteryPercentage() {
-        return batteryPercentage;
+        return batteryCharge.percentage;
+    }
+
+
+
+    [ExportFunction("Is Charging")]
+    public bool IsCharging() {
+        return batteryCharge.charging;
     }
 }
 public interface IBatteryDriver : IDriver {
+
+    public BatteryChargeInfo GetBatteryChargeInfo();
 
 
 }

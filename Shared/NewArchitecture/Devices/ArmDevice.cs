@@ -5,7 +5,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using static UnityEngine.Rendering.VirtualTexturing.Debugging;
 
 [Serializable]
 public struct JointAngles {
@@ -148,16 +147,58 @@ public class ArmDevice : RobotDevice {
                         break;
                 }
             }
-                
-           
         }
     }
+
+    public override void StopExecution() {
+        base.StopExecution();
+
+    }
+    Vector3 startDragPosLocal;
+    Quaternion startRotLocal;
+
+    public  Vector3 relRotasdf;
+
+    Quaternion rotationA ;
+    Quaternion rotationB ;
+    Transform transformC;
     public void OnTransformHandleChange(RobotTransformHandle handle) {
+
+        if(handle.transformHandleModel.dragState == RobotTransfromHandleModel.DragState.Start) {
+            startDragPosLocal = transform.InverseTransformPoint(handle.transformHandleModel.transform.position);
+            startRotLocal =  handle.transformHandleModel.transform.rotation * Quaternion.Inverse(transform.rotation);
+            rotationA = handle.transformHandleModel.transform.rotation;
+        }
+        relRotasdf = (( (handle.transformHandleModel.transform.rotation * Quaternion.Inverse(transform.rotation)) * Quaternion.Inverse(startRotLocal))).eulerAngles;
+        rotationB = handle.transformHandleModel.transform.rotation;
+        transformC = transform;
+
+        // Step 1: Get the world-space relative rotation from A to B
+      
+        // Step 1: Get relative rotation from A to B in world space
+        Quaternion relativeRotationWorld = rotationB * Quaternion.Inverse(rotationA);
+
+        // Step 2: Convert to C's local space
+        Quaternion relativeRotationLocalToC = Quaternion.Inverse(transformC.rotation) * relativeRotationWorld * transformC.rotation;
+
+        // Step 3: Convert to axis-angle
+        relativeRotationWorld.ToAngleAxis(out float angle, out Vector3 axis);
+        Debug.DrawRay(transform.position, axis);
+        axis = transform.InverseTransformDirection(axis);
+        // Ensure axis is normalized and angle is minimal
+        if (angle > 180f) {
+            angle = 360f - angle;
+            axis = -axis;
+        }
+        //relRotasdf = axis *angle;
+
         AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(id, nameof(tcpVelocity),
             //new Transformation(transform.InverseTransformDirection( handle.transformHandleModel.transform.position - handle.transform.position),
-            new Transformation(handle.transform.InverseTransformPoint(handle.transformHandleModel.transform.position),
+            //new Transformation(handle.transform.InverseTransformPoint(handle.transformHandleModel.transform.position),
+            new Transformation(transform.InverseTransformPoint(handle.transformHandleModel.transform.position) - startDragPosLocal,
             //transform.InverseTransformRotation(handle.transformHandleModel.transform.rotation).eulerAngles
-            Vector3.zero
+            relRotasdf
+
             ))));
     }
     [ExportFunction("Linear Move")]

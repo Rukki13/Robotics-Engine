@@ -63,7 +63,7 @@ namespace Navigation {
             public float maxVelocity = 1.5f;
             public float velocityMultiplyer = 1;
 
-            [Range(0.001f, 1)]
+            [Range(0.001f, 2)]
             public float linearAcceleration = 0.3f;
 
             [Range(0.001f, 1)]

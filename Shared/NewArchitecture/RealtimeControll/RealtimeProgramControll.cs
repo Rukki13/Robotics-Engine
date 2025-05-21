@@ -40,6 +40,11 @@ public class RealtimeProgramControll : UICompnentRealtimeControllField<ProgramCo
         }
     }
 
+
+    public void OnClickStop() {
+        programControll.Stop();
+    }
+
     public void OnToggleSendCommand() {
         //bool value = toggle.isOn;
         //if (realtimeAttribute.ask != null) {

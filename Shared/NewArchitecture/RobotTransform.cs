@@ -16,6 +16,8 @@ public class RobotTransform : RobotComponent
     public Vector3 position { get { GetGlobalTransformation(out var pos, out _); return pos; } }
     public Quaternion rotation { get { GetGlobalTransformation(out _, out var rot); return rot; } }
 
+    public Matrix4x4 worldToLocalMatrix { get { GetGlobalTransformation(out var pos, out var rot); return localToWorldMatrix.inverse; } }
+    public Matrix4x4 localToWorldMatrix { get { GetGlobalTransformation(out var pos, out var rot); return Matrix4x4.TRS(pos, rot, Vector3.one); } }
 
     void CalcGlobalPosition(out Vector3 globalPos, out Quaternion globalRot) {
         globalPos = new Vector3();
