@@ -26,6 +26,8 @@ public class SimLidar : Driver, ILidarDriver
     public override void Initialize() {
         base.Initialize();
         simulatedLidarTransform = GameObject.Find(lidarTransformId).transform;
+        driverState = DriverState.Ready;
+
     }
 
     public bool useNoAlloc;
@@ -33,6 +35,8 @@ public class SimLidar : Driver, ILidarDriver
     // Update is called once per frame
     protected override void Update()
     {
+        if (driverState != DriverState.Ready) { return; }
+
         base.Update();
 #if ROBOT
         worldHits.Clear();

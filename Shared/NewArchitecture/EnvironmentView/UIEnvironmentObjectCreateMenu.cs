@@ -48,7 +48,7 @@ public class UIEnvironmentObjectCreateMenu : MonoBehaviour
                     new DefaultPopup.PopupOption("Cancel",
                     delegate () {
                         return true;
-                    }),
+                    },  OptionPopupType.Cancel),
                     new DefaultPopup.PopupOption("Ok",
                         delegate () {
                             //        var createdObject = EnvironmentManager.main.activeEnvironment.CreateEnvironmentObject(SerializationUtility.FindType(createRequest.typeName),
@@ -57,7 +57,14 @@ public class UIEnvironmentObjectCreateMenu : MonoBehaviour
                             //createRequest.position,
                             //createRequest.rotation);
 
-                           var result = EnvironmentManager.main.activeEnvironment.CreateEnvironmentObject(type, configNameField.input.GetValue() as string, EnvironmentView.main.selectedComponent.gameObject.GetComponentInParent<EnvironmentMap>(),  EnvironmentView.main.mapCamera.transform.position, Quaternion.identity, 
+                            EnvironmentMap map = null;
+                            if(EnvironmentView.main.selectedComponent != null) {
+                                map = EnvironmentView.main.selectedComponent.gameObject.GetComponentInParent<EnvironmentMap>();
+                            }
+                            if(map == null) {
+                                map = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>();
+                            }
+                           var result = EnvironmentManager.main.activeEnvironment.CreateEnvironmentObject(type, configNameField.input.GetValue() as string, map,  EnvironmentView.main.mapCamera.transform.position, Quaternion.identity, 
                                delegate(RobotEnvironment.EnvironmentCommit commit, bool success) {
                                        Debug.Log("Commit was " + (success ? "success" : "fail"));
                                });
@@ -65,7 +72,7 @@ public class UIEnvironmentObjectCreateMenu : MonoBehaviour
                            EnvironmentView.main.Select(result);
                         
                         return true;
-                    })
+                    }, OptionPopupType.Accept)
                 });
             });
             contextMenu.AddOption(new ContextMenuData() {

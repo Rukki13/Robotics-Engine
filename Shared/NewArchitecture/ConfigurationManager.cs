@@ -42,6 +42,10 @@ public class ConfigurationManager : MonoBehaviour
         main = this;
         if (serialize) {
             serialize = false;
+            var transforms = configuration.GetComponentsInChildren<RobotTransform>();
+            for (int i = 0; i < transforms.Length; i++) {
+                transforms[i].parent = transforms[i].transform.parent?.GetComponent<RobotTransform>();
+            }
             //serialized = ConfigurationUtillity.SerializeConfiguration(configuration, typeof(Configurable), out serializedConfiguration);
             string serialized = ConfigurationUtillity.ToJson(ConfigurationUtillity.SerializeConfigurationV2(configuration.GetComponent<RobotTransform>(), typeof(Configurable)), typeof(Configurable));
             File.WriteAllText(Application.dataPath + "/testConfig.json", serialized);
@@ -89,25 +93,32 @@ public class ConfigurationManager : MonoBehaviour
 
 
         //Unload();
-        foreach (var item in EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>().Where(val => val.ownership == Ownership.Local)) {
-            Destroy(item.gameObject);
-        }
+        //foreach (var item in EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>().Where(val => val.ownership == Ownership.Local)) {
+        //    Destroy(item.gameObject);
+        //}
 
 
 
-        if (Application.isPlaying && Application.isEditor) {
-
+        if (Application.isPlaying && Application.isEditor && useEditorInstance) {
+            var transforms = configuration.GetComponentsInChildren<RobotTransform>();
+            for (int i = 0; i < transforms.Length; i++) {
+                transforms[i].parent = transforms[i].transform.parent?.GetComponent<RobotTransform>();
+            }
             instanceV2 = configuration.GetComponent<RobotConrigurationRoot>();
             instanceV2.gameObject.SetActive(true);
             configuration.GetComponentsInChildren<RobotComponent>();
             if (instanceV2.transform.parent == null) {
                 instanceV2.transform.parent = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>().transform;
             }
+            var existingRoots = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>();
+            var existingRoot = existingRoots.FirstOrDefault(val => val.ownerId == OwnerShipManager.OwnershipId);
 
-
-
+            //DeleteNonexistent(new List<string>(), existingRoot);
         } else {
             deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(File.ReadAllText(Application.dataPath + "/testConfig.json"));
+            var roots = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>();
+            var configRoot = roots.FirstOrDefault(val => val.ownerId == OwnerShipManager.OwnershipId);
+            //DeleteNonexistent(deserializedv2.Select(val => val.id).ToList(), configRoot);
             Dictionary<string, RobotComponent> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotComponent>().ToDictionary(key => key.id, val => val);
 
             instanceV2 = ConfigurationUtillity.InstantiateConfigurationV2(deserializedv2, referenceLookup);
@@ -121,6 +132,51 @@ public class ConfigurationManager : MonoBehaviour
         var components = instanceV2.GetComponentsInChildren<RobotComponent>();
         for (int i = 0; i < components.Length; i++) {
             components[i].ownerId = OwnerShipManager.OwnershipId;
+            components[i].SetDirty();
+        }
+    }
+
+
+    void DeleteNonexistent(List<string> existing, RobotConrigurationRoot root) {
+        if(root == null) {
+            return;
+        }
+        List<RobotComponent> deleted = new List<RobotComponent>();
+        if (root != null) {
+            var configobjects = root.GetComponentsInChildren<RobotComponent>().ToArray();
+            for (int i = 0; i < configobjects.Length; i++) {
+                var component = configobjects[i];
+                if (deserializedv2.FirstOrDefault(val => val.id == component.id) == null) {
+                    if (!deleted.Contains(component)) {
+                        deleted.Add(component);
+                    }
+                    if (component.GetType() == typeof(RobotTransform)) {
+                        var childComponents = component.GetComponentsInChildren<RobotComponent>();
+                        for (int j = 0; j < childComponents.Length; j++) {
+                            var childComponent = childComponents[j];
+                            if (!deleted.Contains(childComponent)) {
+                                deleted.Add(childComponent);
+                            }
+                        }
+                    }
+
+                }
+            }
+        }
+        if (deleted.Count > 0) {
+            Debug.Log("Destroy ConfigObjects: \n" + string.Join(",\n", deleted.Select(val => val.name + " " + val.GetType().Name + " " + val.id)));
+            List<string> deletedIds = deleted.Select(val => val.id).ToList();
+            for (int i = 0; i < deleted.Count; i++) {
+                if (deleted[i] != null) {
+                    if (deleted[i].GetType() == typeof(RobotTransform)) {
+                        Destroy(deleted[i].gameObject);
+                    } else {
+                        Destroy(deleted[i]);
+                    }
+                }
+            }
+
+            EnvironmentManager.main.activeEnvironment.Commit(new RobotEnvironment.EnvironmentCommit(new List<RobotComponent>(), deletedIds, OwnerShipManager.OwnershipId), null);
         }
     }
 

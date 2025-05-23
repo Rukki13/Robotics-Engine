@@ -383,6 +383,17 @@ public class SerializedComponent {
             if (!string.IsNullOrEmpty(parentId)) {
                 if (referenceLookup.TryGetValue(parentId, out var parent)) {
                     instance.transform.parent = parent.transform;
+                    ((RobotTransform)instance).parent = ((RobotTransform)parent);
+                }
+            }
+        } else {
+            if (!string.IsNullOrEmpty(parentId)) {
+                if (referenceLookup.TryGetValue(parentId, out var parent)) {
+                    var parentTransform= (RobotTransform)parent;
+                    if(parentTransform == null) {
+                        Debug.LogError("RobotTransform is null!");
+                    }
+                    instance._robotTransform = (RobotTransform)parent;
                 }
             }
         }
@@ -405,11 +416,15 @@ public class SerializedComponent {
                 }
             } else {
                 var propertyInfo = type.GetProperty(field.name);
-                try {
-                    propertyInfo.SetValue(instance, field.UnpackField(propertyInfo.PropertyType, referenceLookup));
-                } catch (Exception e) {
-                    Debug.LogException(e);
+
+                if(propertyInfo != null) {
+                    try {
+                        propertyInfo.SetValue(instance, field.UnpackField(propertyInfo.PropertyType, referenceLookup));
+                    } catch (Exception e) {
+                        Debug.LogException(e);
+                    }
                 }
+                
             }
             
         }
@@ -1156,6 +1171,9 @@ public static class ConfigurationUtillity
         }
         for (int i = 0; i < components.Count; i++) {
             components[i].InstantiateV2(referenceLookup, onlyOverrideFields);
+        }
+        for (int i = 0; i < components.Count; i++) {
+            components[i].UnpackParent(referenceLookup);
         }
         for (int i = 0; i < serializedComponents.Count; i++) {
             serializedComponents[i].UnpackFieldsV2(referenceLookup);

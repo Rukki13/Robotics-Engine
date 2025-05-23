@@ -8,8 +8,8 @@ using UnityEngine;
 
 public abstract class RobotComponent : MonoBehaviour {
 
-    protected RobotTransform _robotTransform;
-    public RobotTransform robotTransform { get { if (_robotTransform == null) { _robotTransform = GetComponent<RobotTransform>(); } return _robotTransform; } }
+    public RobotTransform _robotTransform;
+    public RobotTransform robotTransform { get { return _robotTransform; } }
 
 
     //public string environmentId;
@@ -34,6 +34,10 @@ public abstract class RobotComponent : MonoBehaviour {
     }
 
     public virtual void Initialize() {
+        _robotTransform = GetComponent<RobotTransform>();
+        if(_robotTransform == null) {
+            Debug.LogError("Could not find a robottransform attached!");
+        }
         _ownership = OwnerShipManager.GetOwnership(this);
         lastChange = DateTime.Now.Ticks;
 
@@ -70,8 +74,13 @@ public abstract class RobotComponent : MonoBehaviour {
             if (!isDirty) {
                 isDirty = true;
                 EnvironmentManager.main.activeEnvironment.dirtyComponents.Add(this);
+                try { OnSetDirty(); }catch(Exception e) { Debug.LogException(e); }
             }
         }
+    }
+
+    protected virtual void OnSetDirty() {
+
     }
 
 

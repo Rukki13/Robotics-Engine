@@ -7,6 +7,10 @@ using System;
 [DisallowMultipleComponent]
 public class RobotTransform : RobotComponent
 {
+
+    public Vector3 debugGlobalPos;
+    public bool debugBreak;
+
     [Configurable]
     public Vector3 localPosition;
     [Configurable]
@@ -26,13 +30,13 @@ public class RobotTransform : RobotComponent
         List<RobotComponent> parents = new List<RobotComponent>();
 
     }
-    protected void GetGlobalTransformation(out Vector3 globalPos, out Quaternion globalRot) {
+    public void GetGlobalTransformation(out Vector3 globalPos, out Quaternion globalRot) {
 
-        if(_parent == null) {
+        if(parent == null) {
             globalPos = localPosition;
             globalRot = localRotation;
         } else {
-            _parent.GetGlobalTransformation(out var parentPos, out var parentRot);
+            parent.GetGlobalTransformation(out var parentPos, out var parentRot);
             globalPos = parentPos + parentRot * localPosition;
             globalRot = parentRot * localRotation;
         }
@@ -41,7 +45,35 @@ public class RobotTransform : RobotComponent
 
 
     [Configurable]
-    public RobotTransform parent { get { return transform.parent?.GetComponent<RobotTransform>();  } set { transform.parent = value?.transform; } }
+    internal RobotTransform parent;
+
+    public void SetParent(RobotTransform newParent) {
+        GetGlobalTransformation(out var oldpos, out var oldrot);
+        var wm = localToWorldMatrix;
+        parent?._RemoveChild(this);
+        parent = newParent;
+
+        if(newParent != null) {
+            parent._AddChild(this);
+            Matrix4x4 pl2w = newParent.localToWorldMatrix;
+            Matrix4x4 newParentWorldToLocal = pl2w.inverse;
+
+            // Combine matrices: child's transform relative to new parent
+            Matrix4x4 localMatrix = newParentWorldToLocal * localToWorldMatrix;
+            newParent.GetGlobalTransformation(out var ppos, out var prot);
+
+            localPosition = Quaternion.Inverse(prot) * (oldpos - ppos);
+            localRotation = oldrot * Quaternion.Inverse(prot);
+
+            Debug.Log("Reparent new pos \n" + localPosition + "\n" + localToWorldMatrix.GetPosition() + "\n" + pl2w.GetPosition());
+        }
+
+        PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
+            transform.parent = newParent?.transform;
+            SetDirty();
+        });
+
+    }
 
 
     public RobotTransform() {
@@ -63,13 +95,21 @@ public class RobotTransform : RobotComponent
         if (transform.localRotation != localRotation) {
             transform.localRotation = localRotation;
         }
-      
+
+
+        if (debugBreak) {
+            debugBreak = false;
+        }
+        //GetGlobalTransformation(out debugGlobalPos, out _);
+
+
     }
 
     public override void Initialize() {
         base.Initialize();
         gameObject.name = name;
-        _parent = transform.parent?.GetComponent<RobotTransform>();
+        transform.parent = parent?.transform;
+        parent?._AddChild(this);
         transform.localPosition = localPosition;
         transform.localRotation = localRotation;
         for (int i = 0; i < transform.childCount; i++) {
@@ -90,7 +130,6 @@ public class RobotTransform : RobotComponent
 
         
     }
-    internal RobotTransform _parent;
     internal List<RobotTransform> _children = new List<RobotTransform>();
 
     internal List<RobotBehaviour> _components = new List<RobotBehaviour>();
@@ -99,7 +138,9 @@ public class RobotTransform : RobotComponent
     private object childdrenLock = new object();
     internal void _AddRobotComponent(RobotBehaviour component) {
         lock (componentsLock) {
-            _components.Add(component);
+            if (!_components.Contains(component)) {
+                _components.Add(component);
+            }
         }
     }
     internal void _RemoveRobotComponent(RobotBehaviour component) {
@@ -116,7 +157,9 @@ public class RobotTransform : RobotComponent
     }
     internal void _AddChild(RobotTransform child) {
         lock (childdrenLock) {
-            _children.Add(child);
+            if (!_children.Contains(this)) {
+                _children.Add(child);
+            }
         }
     }
 
@@ -145,8 +188,8 @@ public class RobotTransform : RobotComponent
         var result = FindComponent<T>();
 
         if (result == null) {
-            if (_parent != null) {
-                result = _parent._FindComponentInParents<T>();
+            if (parent != null) {
+                result = parent._FindComponentInParents<T>();
             }
         }
         return result;
@@ -154,7 +197,13 @@ public class RobotTransform : RobotComponent
 
 
 
-
+    public T FindComponentInChildren<T>() where T : RobotBehaviour {
+        var result = FindComponent<T>();
+        for (int i = 0; i < _children.Count && result == null; i++) {
+            result = _children[i].FindComponentInChildren<T>();
+        }
+        return result;
+    }
     public T[] FindComponentsInChildren<T>() where T : RobotBehaviour {
         return _FindComponentsInChildren<T>().ToArray();
     }
@@ -179,7 +228,7 @@ public class RobotTransform : RobotComponent
 
     protected override void OnDestroy() {
         base.OnDestroy();
-        _parent?._RemoveChild(this);
+        parent?._RemoveChild(this);
     }
 
 

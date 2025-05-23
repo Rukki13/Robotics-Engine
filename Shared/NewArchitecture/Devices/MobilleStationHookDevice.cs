@@ -1,0 +1,186 @@
+using System;
+using System.Threading;
+using UnityEngine;
+
+public class MobilleStationHookDevice : HookDevice {
+
+
+    [Persistent]
+    public EnvironmentMobileStation dockedMobileStation;
+
+
+
+    NavigationController navigation;
+
+    public override void Initialize() {
+        base.Initialize();
+        deviceState = DeviceState.Ready;
+
+
+        //Just for safety 
+        if(dockedMobileStation == null) {
+            dockedMobileStation = GetComponentInChildren<EnvironmentMobileStation>();
+        }
+        hookOpenPosition = new Transformation(robotTransform.position, robotTransform.rotation.eulerAngles);
+    }
+
+    [Persistent]
+    public Transformation hookOpenPosition;
+
+
+
+
+    bool _extended;
+    protected override void Update() {
+        base.Update();
+        if (deviceState != DeviceState.Ready) { return; }
+        if (driver.driverState != DriverState.Ready) { return; }
+
+
+        if (navigation == null) {
+            navigation = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform.FindComponentInChildren<NavigationController>();
+
+        }
+        if (extended) {
+            hookOpenPosition = new Transformation(robotTransform.position, robotTransform.rotation.eulerAngles);
+        }
+
+
+
+        if (dockedMobileStation != null) {
+
+            if (navigation != null) {
+                navigation.mask = (dockedMobileStation as IBoundsSupplier).bounds;
+            }
+            if (!extended) {
+                var root = robotTransform.FindComponentInParents<RobotConrigurationRoot>();
+                if ((hookOpenPosition.position - root.robotTransform.position).magnitude > 0.5f) {
+
+                    Debug.Log("Custom release Mobile station");
+                    var newParent = robotTransform.FindComponentInParents<EnvironmentMap>().robotTransform;
+                    dockedMobileStation.robotTransform.SetParent(newParent);
+                    dockedMobileStation.robotTransform.GetGlobalTransformation(out var oldpos, out var oldrot);
+
+                    newParent.GetGlobalTransformation(out var ppos, out var prot);
+                    dockedMobileStation.robotTransform.localPosition = Quaternion.Inverse(prot) * (oldpos - ppos);
+                    dockedMobileStation.robotTransform.localRotation = Quaternion.Euler(hookOpenPosition.rotation) * Quaternion.Inverse(prot);
+                    dockedMobileStation.robotTransform.localPosition.y = 0;
+
+                    dockedMobileStation.robotTransform.SetDirty();
+                    dockedMobileStation = null;
+                }
+            }
+        } else {
+            if (navigation != null) {
+                navigation.mask = new RobotBounds();
+
+            }
+
+        }
+    }
+
+
+
+    [ExportFunction("Dock MobileStation")]
+    public void DockMobileStation(EnvironmentMobileStation mobileStation) {
+       var navigation = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform.FindComponentInChildren<NavigationController>();
+        navigation.DockTo(mobileStation.marker, 10);
+        navigation.ClearDockedMarker();
+        SetExtended(true);
+        mobileStation.robotTransform.SetParent(this.robotTransform);
+        mobileStation.robotTransform.localPosition = mobileStation.marker.targetPosition.robotTransform.localPosition;
+        mobileStation.robotTransform.localPosition.y = -robotTransform.position.y;
+        mobileStation.robotTransform.localRotation = mobileStation.marker.targetPosition.robotTransform.localRotation;
+        mobileStation.robotTransform.SetDirty();
+        dockedMobileStation = mobileStation;
+        navigation.mask = (dockedMobileStation as IBoundsSupplier).bounds;
+
+
+    }
+
+    [ExportFunction("Unock MobileStation")]
+    public void UndockMobileStation() {
+        if (dockedMobileStation != null) {
+            float undockDist = dockedMobileStation.marker.entryPosition.robotTransform.localPosition.z - dockedMobileStation.marker.targetPosition.robotTransform.localPosition.z;
+            dockedMobileStation.robotTransform.SetParent(robotTransform.FindComponentInParents<EnvironmentMap>().robotTransform);
+            dockedMobileStation.robotTransform.localPosition.y = 0;
+            //dockedMobileStation.robotTransform.localRotation = root.robotTransform.localRotation;
+            dockedMobileStation.robotTransform.SetDirty();
+            dockedMobileStation = null;
+
+            SetExtended(false);
+            var navigation = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform.FindComponentInChildren<NavigationController>();
+            navigation.mask = new RobotBounds();
+            navigation.MoveRelative(undockDist);
+
+        }
+    }
+    [ExportFunction("Park MobileStation")]
+    public void ParkMobileStation(EnvironmentPosition targetPosition) {
+        if (dockedMobileStation != null) {
+            var navigation = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform.FindComponentInChildren<NavigationController>();
+            float undockDist = dockedMobileStation.marker.entryPosition.robotTransform.localPosition.z - dockedMobileStation.marker.targetPosition.robotTransform.localPosition.z;
+            navigation.MoveToCustom(new Transformation(targetPosition.robotTransform.position + targetPosition.robotTransform.rotation * (dockedMobileStation.marker.entryPosition.robotTransform.localPosition - dockedMobileStation.marker.targetPosition.robotTransform.localPosition), targetPosition.robotTransform.rotation.eulerAngles), 10);
+            navigation.MoveRelative(-undockDist);
+            UndockMobileStation();
+        }
+
+    }
+    
+
+}
+
+
+public class HookDevice : RobotDevice {
+
+    public IHookDriver hookDriver { get { return driver as IHookDriver; } }
+
+
+    [Realtime(Realtime.RealtimeLevel.Always)]
+    [RealtimeControll("Extend", ValueDisplayType.Slider)]
+    public bool extended;
+
+
+
+
+    public override void Initialize() {
+        base.Initialize();
+        deviceState = DeviceState.Ready;
+    }
+
+
+
+
+    protected override void Update() {
+        base.Update();
+        if (deviceState != DeviceState.Ready) { return; }
+        if (driver.driverState != DriverState.Ready) { return; }
+        if (ownership == Ownership.Local) {
+            extended = hookDriver.GetExtended();
+        }
+    }
+
+
+    [ExportFunction("SetExtended")]
+    public virtual void SetExtended(bool extended) {
+        hookDriver.SetExtended(extended);
+
+
+        System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
+        while(hookDriver.GetExtended() != extended) {
+            Thread.Sleep(10);
+            if(sw.ElapsedMilliseconds > 10_000) {
+                throw new Exception("Hook Set Extended " + extended + " timed out!");
+            }
+        }
+    }
+}
+
+
+public interface IHookDriver {
+
+    public void SetExtended(bool extended);
+    public bool GetExtended();
+
+
+}

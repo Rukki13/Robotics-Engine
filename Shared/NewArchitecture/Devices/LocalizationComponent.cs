@@ -29,16 +29,16 @@ public class LocalizationComponent : RobotDevice
 
         var map = root.GetComponentInParent<EnvironmentMap>();
         if (map == null) {
-            root.transform.parent = FindObjectOfType<EnvironmentMap>().transform;
+            root.robotTransform.SetParent(FindObjectOfType<EnvironmentMap>().robotTransform);
         }
-
+        deviceState = DeviceState.Ready;
 
         
     }
 
 
     public void Update() {
-
+        if (deviceState != DeviceState.Ready) { return; }
         if (useBlend) {
             blendPosition1 = Vector3.Lerp(blendPosition1, blendPosition, Time.deltaTime * 10);
             blendRotation1 = Quaternion.Lerp(blendRotation1, blendRotation, Time.deltaTime * 10);

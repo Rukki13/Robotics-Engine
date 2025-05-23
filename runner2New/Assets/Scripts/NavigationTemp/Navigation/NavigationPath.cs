@@ -25,7 +25,7 @@ namespace Navigation {
 
         public bool allowReplanning = true;
         public NavigationAgent agent;
-        public Navigation.NavigationAgent.Settings settings;
+        public Navigation.NavigationAgent.Settings settings = new NavigationAgent.Settings();
         public Vector2 targetPosition;
         public Vector2 targetDirection;
 

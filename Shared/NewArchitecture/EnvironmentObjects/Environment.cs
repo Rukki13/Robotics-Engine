@@ -140,10 +140,10 @@ public class RobotEnvironment : EnvironmentObject
                 }
             }
         }
-
-        for (int i = 0; i < commit.changes.Count; i++) {
+        var changesInitOrder = commit.changes.Select(val => val.instance).OrderBy(val => val.initializationOrder).ToArray();
+        for (int i = 0; i < changesInitOrder.Length; i++) {
             try {
-                commit.changes[i].instance.Initialize(); //todo mark changed comoponents as changed and initialize from update 
+                changesInitOrder[i].Initialize(); //todo mark changed comoponents as changed and initialize from update 
             } catch (Exception e) {
                 Debug.LogException(e);
             }
@@ -193,6 +193,13 @@ public class RobotEnvironment : EnvironmentObject
         robotTransform.localRotation = localRotation;
         result.name = name;
         var components = result.GetComponentsInChildren<RobotComponent>().OrderBy(val => val.initializationOrder).ToList();//result.GetComponentsInChildren<RobotComponent>().OrderBy(val => val.GetType().GetMethod(nameof(RobotComponent.Initialize)).GetCustomAttribute<InitializationOrder>()?.order).ToArray();
+
+        var transforms = components.Where(val => val.GetType() == typeof(RobotTransform)).Cast<RobotTransform>().ToArray();
+
+        for (int i = 0; i < transforms.Length; i++) {
+            var transform = transforms[i];
+            transform.parent = transform.parent.GetComponentInParent<RobotTransform>();
+        }
 
         for (int i = 0; i < components.Count; i++) {
             var component = components[i];

@@ -40,6 +40,11 @@ public class NavigationController : RobotController
     [Persistent]
     public EnvironmentMarker dockedMarker;
 
+
+    public RobotBounds mask;
+    [Configurable]
+    public RobotBounds minMask;
+
     protected override void OnEnable() {
         base.OnEnable();
 #if ROBOT
@@ -154,21 +159,38 @@ public class NavigationController : RobotController
     [ExportFunction("MoveTo")]
     public void MoveTo([ExportParameter("Target Position")] EnvironmentPosition environmentPosition, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true)]float timeout) {
 
-        
-
         MoveToCustom(new Transformation(environmentPosition.robotTransform.position, environmentPosition.robotTransform.rotation.eulerAngles), timeout);
+    }
+
+
+    [ExportFunction("MoveRelative")]
+    public void MoveRelative(float distance) {
+        var configRootTransform = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform;
+        MoveOnPath(new List<Vector2>() { configRootTransform.position.AsVector2(), (configRootTransform.position + (configRootTransform.rotation * Vector3.forward * distance)).AsVector2() }, distance < 0);
     }
 
     [ExportFunction("DockTo")]
     public void DockTo([ExportParameter("Target Marker")] EnvironmentMarker marker, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true)] float timeout) {
-
-
 #if ROBOT
-
         DockMarker(marker);
 #endif
     }
 
+    [ExportFunction("DockTo")]
+    public void Undock() {
+#if ROBOT
+        
+#endif
+    }
+
+
+    [ExportFunction("Clear Docked Marker")]
+    public void ClearDockedMarker() {
+
+#if ROBOT
+        dockedMarker = null;
+#endif
+    }
 
 
     public class GlobalPath {
@@ -183,6 +205,27 @@ public class NavigationController : RobotController
 
         }
     }
+
+    public void MoveOnPath(List<Vector2> positions, bool backward) {
+#if ROBOT
+        try {
+            CheckForChanges();
+            GlobalPath globalPath = new GlobalPath(positions.Select(val => val.AsVector3()).ToList());
+
+            globalPath.navigationPath = new Navigation.NavigationPath(positions[^1], agentSettings_RemoveAsap, positions, (positions[^1] - positions[^2]).normalized * (backward ? -1 : 1), false); //edgeDistances
+            globalPath.navigationPath.backward = backward;
+            pathPoints = globalPath.positions.Select(val => val.AsVector2()).ToList();
+
+            LocalPlanning(globalPath);
+        } finally {
+            pathPoints.Clear();
+
+        }
+
+#endif
+    }
+
+
     public void MoveToCustom(Transformation transformation, float timeout) {
 #if ROBOT
         try {
@@ -297,7 +340,7 @@ public class NavigationController : RobotController
                 //Check for obstacles and
                 List<Vector2> obstaclesInPath = new List<Vector2>();
                 float currentSearchDistance = 0;
-                for (int i = path.currentIndex; i < path.positions.Count - 1 && currentSearchDistance < (path.allowReplanning ? 5 : 1f); i++) {
+                for (int i = path.currentIndex; i < path.positions.Count - 1 && currentSearchDistance < (path.allowReplanning ? 3 : 1f); i++) {
 
                     Vector2 p0 = path.positions[i];
                     Vector2 p1 = path.positions[i + 1];
@@ -315,8 +358,13 @@ public class NavigationController : RobotController
                 }
 
                 //Replan if neccessary
-                if ((obstaclesInPath.Count > 0)) {
+                if (obstaclesInPath.Count > 0) {
                     drive.velocity = new Velocity2D(0, 0);
+
+                    if (!path.allowReplanning) {
+                        Thread.Sleep(10);
+                        continue;
+                    }
 
                     return false;
                 }
@@ -472,11 +520,19 @@ public class NavigationController : RobotController
 
 
         string markerName = "";
-        if (marker.GetType() == typeof(EnvironmentLVLMarker)) {
-            markerName = "lvl";
-        } else {
-            throw new NotImplementedException();
+
+
+        switch (marker) {
+            case EnvironmentLVLMarker lvl:
+                markerName = "lvl";
+                break;
+            case EnvironmentBarMarker lvl:
+                markerName = "bar";
+                break;
+            default:
+                throw new Exception("Marker Detection not found!");
         }
+       
 
         var drive = amr.drive as DifferentialDriveControler;
         var robotRootTransform = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform;
@@ -798,7 +854,7 @@ public class NavigationController : RobotController
 
 
 
-    public Navigation.NavigationAgent.Settings agentSettings_RemoveAsap;
+    public Navigation.NavigationAgent.Settings agentSettings_RemoveAsap = new Navigation.NavigationAgent.Settings();
 
 
 
@@ -878,7 +934,7 @@ public class NavigationController : RobotController
         }
 
         globalPath = new GlobalPath(corners.Select(val => val.AsVector3()).ToList());
-        globalPath.navigationPath =  new Navigation.NavigationPath(start.position.AsVector2(), agentSettings_RemoveAsap, corners, (Quaternion.Euler(target.rotation) * Vector3.forward).AsVector2(), false); //edgeDistances
+        globalPath.navigationPath =  new Navigation.NavigationPath(start.position.AsVector2(), agentSettings_RemoveAsap, corners, (Quaternion.Euler(target.rotation) * Vector3.forward).AsVector2(), true); //edgeDistances
 
         return true;
     }
@@ -902,105 +958,118 @@ public class NavigationController : RobotController
         if(activeMap == null) {
             return;
         }
+        try {
 
-        //Setup
-        int layermaskAll = ~0;
-        Bounds bounds = new Bounds(Vector3.zero, Vector3.one * 1000);
-        NavMeshBuildSettings settings = new NavMeshBuildSettings() { agentClimb = 0.2f, agentHeight = 2, agentSlope = 0.2f, minRegionArea = 0.1f };
-        settings.agentRadius = 0 ;
-        List<NavMeshBuildMarkup> markups = new List<NavMeshBuildMarkup>() {
+            stopObstacleTracking = true;
+            lock (staticObstacles) {
+                for (int i = 0; i < staticObstacles.Count; i++) {
+                    staticObstacles[i].Destroy();
+
+                    staticObstacles.Clear();
+                }
+            }
+
+            //Setup
+            int layermaskAll = ~0;
+            Bounds bounds = new Bounds(Vector3.zero, Vector3.one * 1000);
+            NavMeshBuildSettings settings = new NavMeshBuildSettings() { agentClimb = 0.2f, agentHeight = 2, agentSlope = 0.2f, minRegionArea = 0.1f };
+            settings.agentRadius = 0;
+            List<NavMeshBuildMarkup> markups = new List<NavMeshBuildMarkup>() {
                 new NavMeshBuildMarkup() { area = 0, ignoreFromBuild = false}
             };
-        List<NavMeshBuildSource> sources = new List<NavMeshBuildSource>();
-       
-        //NavMeshBuilder.CollectSources(buildRoot, layermaskAll, navMeshCollectGeometry, 0, markups, sources);
+            List<NavMeshBuildSource> sources = new List<NavMeshBuildSource>();
+
+            //NavMeshBuilder.CollectSources(buildRoot, layermaskAll, navMeshCollectGeometry, 0, markups, sources);
 
 
-        Debug.Log(settings.maxJumpAcrossDistance);
-        //Build Border Areas
-        Matrix4x4 transformation = activeMap.transform.localToWorldMatrix;
-        Mesh baseMesh = new Mesh();
-        baseMesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-        baseMesh.vertices = activeMap.mapMesh.vertices.Select(val => transformation.MultiplyPoint(val)).ToArray();
-        baseMesh.triangles = activeMap.mapMesh.triangles;
-        baseMesh.RecalculateBounds();
+            Debug.Log(settings.maxJumpAcrossDistance);
+            //Build Border Areas
+            Matrix4x4 transformation = activeMap.transform.localToWorldMatrix;
+            Mesh baseMesh = new Mesh();
+            baseMesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            baseMesh.vertices = activeMap.mapMesh.vertices.Select(val => transformation.MultiplyPoint(val)).ToArray();
+            baseMesh.triangles = activeMap.mapMesh.triangles;
+            baseMesh.RecalculateBounds();
 
 
-        var currentSource = new List<NavMeshBuildSource>() { new NavMeshBuildSource() { area = 3, shape = NavMeshBuildSourceShape.Mesh, sourceObject = baseMesh, size = baseMesh.bounds.size, transform = Matrix4x4.identity } };
+            var currentSource = new List<NavMeshBuildSource>() { new NavMeshBuildSource() { area = 3, shape = NavMeshBuildSourceShape.Mesh, sourceObject = baseMesh, size = baseMesh.bounds.size, transform = Matrix4x4.identity } };
 
 
-        int contranctSteps = Mathf.FloorToInt(navigationMapAgentRadius / 0.5f);
-        settings.agentRadius = 0.4f;
-        float contranctFrac = Mathf.Max(navigationMapAgentRadius % 0.5f -0.1f, 0);
-        if (contranctFrac > 0) {
-            contranctSteps += 1;
-        }
-        for (int i = 0; i < contranctSteps; i++) {
-            settings.agentRadius = (i == contranctSteps - 1 && contranctFrac > 0) ? contranctFrac : 0.4f;
+            int contranctSteps = Mathf.FloorToInt(navigationMapAgentRadius / 0.5f);
+            settings.agentRadius = 0.4f;
+            float contranctFrac = Mathf.Max(navigationMapAgentRadius % 0.5f - 0.1f, 0);
+            if (contranctFrac > 0) {
+                contranctSteps += 1;
+            }
+            for (int i = 0; i < contranctSteps; i++) {
+                settings.agentRadius = (i == contranctSteps - 1 && contranctFrac > 0) ? contranctFrac : 0.4f;
 
-            NavMeshData data = NavMeshBuilder.BuildNavMeshData(settings, currentSource, bounds, Vector3.zero, Quaternion.identity);
+                NavMeshData data = NavMeshBuilder.BuildNavMeshData(settings, currentSource, bounds, Vector3.zero, Quaternion.identity);
+                NavMesh.RemoveAllNavMeshData();
+                NavMesh.AddNavMeshData(data);
+                NavMeshTriangulation triangulation = NavMesh.CalculateTriangulation();
+
+                Mesh mesh = new Mesh();
+                mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.vertices = triangulation.vertices.Select(val => val.y < 0.2f ? new Vector3(val.x, 0, val.z) : Vector3.zero).ToArray();
+                mesh.triangles = triangulation.indices;
+                mesh.RecalculateBounds();
+
+
+                var meshSource = new NavMeshBuildSource() { area = 0, shape = NavMeshBuildSourceShape.Mesh, sourceObject = mesh, size = mesh.bounds.size, transform = Matrix4x4.identity };
+                currentSource = new List<NavMeshBuildSource>() { meshSource };
+            }
+
+
+
+
+            areaSources.Clear();
+            areaMeshes.Clear();
+
+
+            for (int i = 0; i < navMeshSettings.borderStepCount; i++) {
+                settings.agentRadius = navMeshSettings.borderStepSize * i;
+                NavMeshData data = NavMeshBuilder.BuildNavMeshData(settings, currentSource, bounds, Vector3.zero, Quaternion.identity);
+                NavMesh.RemoveAllNavMeshData();
+                NavMesh.AddNavMeshData(data);
+                NavMeshTriangulation triangulation = NavMesh.CalculateTriangulation();
+
+                Mesh mesh = new Mesh();
+                mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                mesh.vertices = triangulation.vertices.Select(val => val.y < 0.2f ? new Vector3(val.x, 0, val.z) : Vector3.zero).ToArray();
+                mesh.triangles = triangulation.indices;
+                mesh.RecalculateBounds();
+                areaMeshes.Add(mesh);
+                var meshSource = new NavMeshBuildSource() { area = 3 + i, shape = NavMeshBuildSourceShape.Mesh, sourceObject = mesh, size = mesh.bounds.size, transform = Matrix4x4.identity };
+                areaSources.Add(meshSource);
+                currentSource = new List<NavMeshBuildSource>() { meshSource };
+            }
+
+
+
+
+
+            for (int i = 0; i < navMeshSettings.borderStepCount; i++) {
+                NavMesh.SetAreaCost(i + 3, (navMeshSettings.borderStepCount - i) * navMeshSettings.borderStepCost);
+            }
+
+            areaSources.Clear();
+
+            for (int i = 0; i < navMeshSettings.borderStepCount; i++) {
+                areaSources.Add(new NavMeshBuildSource() { area = 3 + i, shape = NavMeshBuildSourceShape.Mesh, sourceObject = areaMeshes[i], size = areaMeshes[i].bounds.size, transform = Matrix4x4.identity });
+            }
+
+
+
+            settings = new NavMeshBuildSettings() { agentRadius = 0, agentClimb = 0.1f, agentHeight = 2, agentSlope = 0 };
+
+            //Bake Navigation Mesh
+            NavMeshData areaData = NavMeshBuilder.BuildNavMeshData(settings, areaSources, new Bounds(Vector3.zero, Vector3.one * 1000), Vector3.zero, Quaternion.identity);
             NavMesh.RemoveAllNavMeshData();
-            NavMesh.AddNavMeshData(data);
-            NavMeshTriangulation triangulation = NavMesh.CalculateTriangulation();
-        
-            Mesh mesh = new Mesh();
-            mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-            mesh.vertices = triangulation.vertices.Select(val => val.y < 0.2f ? new Vector3(val.x, 0, val.z) : Vector3.zero).ToArray();
-            mesh.triangles = triangulation.indices;
-            mesh.RecalculateBounds();
-
-
-            var meshSource = new NavMeshBuildSource() { area = 0, shape = NavMeshBuildSourceShape.Mesh, sourceObject = mesh, size = mesh.bounds.size, transform = Matrix4x4.identity };
-            currentSource = new List<NavMeshBuildSource>() { meshSource };
+            NavMesh.AddNavMeshData(areaData);
+        } finally {
+            stopObstacleTracking = false;
         }
-
-
-
-
-        areaSources.Clear();
-        areaMeshes.Clear();
-
-
-        for (int i = 0; i < navMeshSettings.borderStepCount; i++) {
-            settings.agentRadius = navMeshSettings.borderStepSize * i;
-            NavMeshData data = NavMeshBuilder.BuildNavMeshData(settings, currentSource, bounds, Vector3.zero, Quaternion.identity);
-            NavMesh.RemoveAllNavMeshData();
-            NavMesh.AddNavMeshData(data);
-            NavMeshTriangulation triangulation = NavMesh.CalculateTriangulation();
-
-            Mesh mesh = new Mesh();
-            mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-            mesh.vertices = triangulation.vertices.Select(val => val.y < 0.2f ? new Vector3(val.x, 0, val.z) : Vector3.zero).ToArray();
-            mesh.triangles = triangulation.indices;
-            mesh.RecalculateBounds();
-            areaMeshes.Add(mesh);
-            var meshSource = new NavMeshBuildSource() { area = 3 + i, shape = NavMeshBuildSourceShape.Mesh, sourceObject = mesh, size = mesh.bounds.size, transform = Matrix4x4.identity };
-            areaSources.Add(meshSource);
-            currentSource = new List<NavMeshBuildSource>() { meshSource };
-        }
-
-
-
-
-       
-        for (int i = 0; i < navMeshSettings.borderStepCount; i++) {
-            NavMesh.SetAreaCost(i + 3, (navMeshSettings.borderStepCount - i) * navMeshSettings.borderStepCost);
-        }
-
-        areaSources.Clear();
-
-        for (int i = 0; i < navMeshSettings.borderStepCount; i++) {
-            areaSources.Add(new NavMeshBuildSource() { area = 3 + i, shape = NavMeshBuildSourceShape.Mesh, sourceObject = areaMeshes[ i], size = areaMeshes[i].bounds.size, transform = Matrix4x4.identity });
-        }
-
-
-
-        settings = new NavMeshBuildSettings() { agentRadius = 0, agentClimb = 0.1f, agentHeight = 2, agentSlope = 0 };
-
-        //Bake Navigation Mesh
-        NavMeshData areaData = NavMeshBuilder.BuildNavMeshData(settings, areaSources, new Bounds(Vector3.zero, Vector3.one * 1000), Vector3.zero, Quaternion.identity);
-        NavMesh.RemoveAllNavMeshData();
-        NavMesh.AddNavMeshData(areaData);
 
     }
 
@@ -1076,13 +1145,23 @@ public class NavigationController : RobotController
     Transform obstacleRoot;
 
     Thread obstacleTrackingThread;
+    bool stopObstacleTracking = false;
     public void ObstackleTracking() {
 
 
         while (true) {
 
             try {
+                if (stopObstacleTracking) {
+                    lock (staticObstacles) {
+                        for (int i = 0; i < staticObstacles.Count; i++) {
+                            staticObstacles[i].Destroy();
 
+                            staticObstacles.Clear();
+                        }
+                    }
+                    Thread.Sleep(10);
+                }
 
 
                 var robotRootTransform = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform;
@@ -1099,6 +1178,18 @@ public class NavigationController : RobotController
                 float maxObstacleDistanceSqr = maxObstacleDistance * maxObstacleDistance;
                 laserPoints = laserPoints.Where(val => (navigationAgentPos - val).sqrMagnitude < maxObstacleDistanceSqr).ToList();
 
+
+                robotRootTransform.GetGlobalTransformation(out var pos, out var rot);
+                rot = Quaternion.Inverse(rot);
+
+                var currentMask = new RobotBounds();
+                currentMask.min = Vector3.Min(minMask.min, mask.min);
+                currentMask.max = Vector3.Max(minMask.max, mask.max);
+
+                laserPoints = laserPoints.Where(val => !currentMask.Contains2D((rot * (val.AsVector3() - pos)).AsVector2())).ToList();
+                for (int i = 0; i < laserPoints.Count-1; i++) {
+                    Debug.DrawLine(laserPoints[i].AsVector3(), laserPoints[i + 1].AsVector3(), Color.cyan);
+                }
                 Profiler.EndSample();
 
 
@@ -1162,7 +1253,7 @@ public class NavigationController : RobotController
                     }
                 }
                 for (int i = 0; i < staticObstacles.Count; i++) {
-                    if ((DateTime.Now - staticObstacles[i].lastSeen).TotalSeconds >= 5) {
+                    if ((DateTime.Now - staticObstacles[i].lastSeen).TotalSeconds >= 5 || currentMask.Contains2D((rot * (staticObstacles[i].position.AsVector3() - pos)).AsVector2())) {
                         staticObstacles[i].Destroy();
                         lock (staticObstacles) {
                             staticObstacles.RemoveAt(i);
@@ -1170,6 +1261,8 @@ public class NavigationController : RobotController
                         i--;
                     }
                 }
+
+
                 Profiler.EndSample();
 
                 for (int i = 0; i < staticObstacles.Count; i++) {
@@ -1179,7 +1272,7 @@ public class NavigationController : RobotController
 
                 for (int i = 0; i < lidarDevices.Count; i++) {
                     ApplyVisibilityMask(lidarDevices[i].robotTransform.position.AsVector2(),
-                    lidarDevices[i]._worldPoints);
+                    lidarDevices[i]._worldPoints.Where(val => !currentMask.Contains2D((rot * (val.AsVector3() - pos)).AsVector2())).ToList());
                 }
 
 
@@ -1258,7 +1351,7 @@ public class NavigationController : RobotController
             }
 
             for (int i = 0; i < laserMaskPositions.Length; i++) {
-                Navigation.NavigationDebug.DrawLine(laserPos + laserMaskPositions[i], laserPos + laserMaskPositions[(i + 1) % laserMaskPositions.Length], Color.red);
+                Navigation.NavigationDebug.DrawLine(laserPos + laserMaskPositions[i], laserPos + laserMaskPositions[(i + 1) % laserMaskPositions.Length], Color.green);
             }
         });
 

@@ -40,8 +40,10 @@ public class DifferentialDriveControler : DriveController {
     [Header("Settings")]
     public float wheelDistance;
     DateTime lastMaualMoveTime;
-    public void Start() {
-        wheelDistance = Vector3.Distance(leftWheel.transform.position, rightWheel.transform.position);
+    public override void Initialize() {
+        base.Initialize();
+   
+        wheelDistance = Vector3.Distance(leftWheel.robotTransform.position, rightWheel.robotTransform.position);
     }
 
     System.Diagnostics.Stopwatch manualMoveStopwatch = new System.Diagnostics.Stopwatch();

@@ -22,12 +22,12 @@ public class RealtimeToggleSlider : UICompnentRealtimeControllField<bool> {
                 new DefaultPopup.PopupOption("Cancel",
                 delegate () {
                     return true;
-                }),
+                },  OptionPopupType.Cancel),
                 new DefaultPopup.PopupOption("Ok",
                 delegate () {
                     StartCoroutine(SendCommand(value));
                     return true;
-                })
+                }, OptionPopupType.Accept)
             });
               
         }

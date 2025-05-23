@@ -14,6 +14,13 @@ public class LidarDevice : RobotDevice {
     //public List<Vector2> localPoints { get { return _localPoints.ToList(); } }
 
     public DateTime lastDataUpdate;
+
+
+    public override void Initialize() {
+        base.Initialize();
+        deviceState = DeviceState.Ready;
+    }
+
     public void SetWorldPoints(List<Vector2> points) {
         if (points != null && points.Count > 0) {
             this._worldPoints = points;
@@ -35,6 +42,7 @@ public class LidarDevice : RobotDevice {
     Matrix4x4 world2local;
 
     protected override void Update() {
+        if(deviceState != DeviceState.Ready) { return; }
         local2world = transform.localToWorldMatrix;
         world2local = transform.worldToLocalMatrix;
 

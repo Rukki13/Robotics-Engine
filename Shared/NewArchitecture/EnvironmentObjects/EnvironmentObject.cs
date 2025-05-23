@@ -33,6 +33,11 @@ public abstract class EnvironmentObject2D : EnvironmentObject {
         lastChange = DateTime.Now.Ticks;
         
     }
+
+    protected override void OnSetDirty() {
+        base.OnSetDirty();
+        robotTransform.SetDirty();
+    }
 }
 
 [Serializable]
@@ -50,6 +55,12 @@ public abstract class EnvironmentObject3D : EnvironmentObject {
         transform.name = id;
         transform.localPosition = position;
         transform.localRotation = Quaternion.Euler(rotation);
+    }
+
+
+    protected override void OnSetDirty() {
+        base.OnSetDirty();
+        robotTransform.SetDirty();
     }
 }
 
@@ -80,22 +91,6 @@ public abstract class EnvironmentMarker : EnvironmentObject2D {
 public  class MobileStationMarker : EnvironmentMarker {
 
     public MobileStationMarker() {
-    }
-    // Start is called before the first frame update
-    void Start() {
-
-    }
-
-    // Update is called once per frame
-    void Update() {
-
-    }
-}
-
-[EnvironmentObjectCreateMenuAttr("General/Charger")]
-public  class ChargerMarker : EnvironmentMarker {
-
-    public ChargerMarker() {
     }
     // Start is called before the first frame update
     void Start() {

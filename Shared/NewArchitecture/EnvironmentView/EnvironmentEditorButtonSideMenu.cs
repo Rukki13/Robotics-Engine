@@ -5,15 +5,27 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
+using UnityEngine.UI;
 using static RobotDevice;
 using static UnityEngine.GraphicsBuffer;
 
-public class EnvironmentObjectEditor : MonoBehaviour
+public class EnvironmentEditorButtonSideMenu : MonoBehaviour
 {
-    public static EnvironmentObjectEditor main;
+    public static EnvironmentEditorButtonSideMenu main;
     public RectTransform editMenu;
 
     public UIComponentConfiguration componentConfigurationPrefab;
+
+
+    public EnvironmentEditorButton buttonPrefab;
+
+
+    public List<EnvironmentEditorButton> currentButtons = new List<EnvironmentEditorButton>();
+
+     
+    
+
+
     private void Awake() {
         main = this;
     }
@@ -28,9 +40,13 @@ public class EnvironmentObjectEditor : MonoBehaviour
     {
         if (EnvironmentView.main.selectedComponent != null) {
             editMenu.gameObject.SetActive(true);
+            if (Input.GetKeyDown(KeyCode.Delete)) {
+                OnClickDelete();
+            }
         } else {
             editMenu.gameObject.SetActive(false);
         }
+
     }
     
 
@@ -43,12 +59,12 @@ public class EnvironmentObjectEditor : MonoBehaviour
             new DefaultPopup.PopupOption("Discard", delegate () {
 
                 return true;
-            }),
+            }, OptionPopupType.Cancel),
             new DefaultPopup.PopupOption("Save", delegate () {
                 configUI.ApplyValueToTarget(target);
                 target.SetDirty();
                 return true;
-            })
+            }, OptionPopupType.Accept)
         });
     }
     public void OnClickDelete() {
@@ -61,7 +77,7 @@ public class EnvironmentObjectEditor : MonoBehaviour
                 new DefaultPopup.PopupOption("Cancel",
                 delegate () {
                     return true;
-                }),
+                }, OptionPopupType.Cancel),
                 new DefaultPopup.PopupOption("Ok",
                 delegate () {
                     EnvironmentManager.main.activeEnvironment.DeleteEnvironmentObject(target as EnvironmentObject);
@@ -70,10 +86,30 @@ public class EnvironmentObjectEditor : MonoBehaviour
                     //});
                     return true;
 
-                }) 
+                },  OptionPopupType.Accept) 
         });
-
     }
 
+
+
+
+    public void RegisterEditors(List<CustomRobotEditor> customEditors) {
+        if(customEditors == null) { return; }
+        for (int i = 0; i < customEditors.Count; i++) {
+            var current = Instantiate(buttonPrefab, editMenu);
+            currentButtons.Add(current);
+            current.Initialize(customEditors[i]);
+
+        }
+    }
+
+
+
+    public void ClearEditors() {
+        for (int i = 0; i < currentButtons.Count; i++) {
+            Destroy(currentButtons[i].gameObject);
+        }
+        currentButtons.Clear();
+    }
 
 }

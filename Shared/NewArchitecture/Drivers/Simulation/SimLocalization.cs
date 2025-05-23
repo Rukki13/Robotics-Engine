@@ -75,12 +75,15 @@ public class SimLocalization : Driver, ILocalizationDriver {
     public override void Initialize() {
         base.Initialize();
         localizationTransform = GameObject.Find(localizationTransformId).transform;
+        driverState = DriverState.Ready;
     }
 
     // Update is called once per frame
-    void Update()
+    protected override void Update()
     {
 #if ROBOT
+        if (driverState != DriverState.Ready) { return; }
+
         localizationDevice.position = localizationTransform.localPosition;
         localizationDevice.rotation = localizationTransform.localRotation;
 

@@ -74,17 +74,78 @@ public class EnvironmentView : MonoBehaviour
     }
     bool potentialClick = false;
     Vector2 mouseDownPosition0;
-    public bool mouseDown0;
     Vector2 mouseDownPosition1;
-    public bool mouseDown1;
     Vector2 lastMousePosition;
     public System.DateTime lastMouseDown0;
     public System.DateTime lastMouseDown1;
-    public bool dragging0;
-    public bool dragging1;
-    public bool zooming;
+
+    [Serializable]
+    public class UIInput {
+        public bool primaryClick;
+        public bool primaryDown;
+        public bool primaryDrag;
+
+
+        public bool secondaryClick;
+        public bool secondaryDown;
+        public bool secondaryDrag;
+
+        public Vector2 mousePosition;
+        public Vector2 mouseDelta;
+
+        public Ray mouseRay;
+
+
+        public bool zooming;
+        public float zoomDelta;
+
+        public int clickCount;
+
+    }
+
+    public UIInput uiInput = new UIInput();
 
     public RobotTransfromHandleModel dragedHandle;
+
+
+    public CustomRobotEditor activeEditor;
+    public List<CustomRobotEditor> editors = new List<CustomRobotEditor>();
+
+
+    public void TryShowEditor(CustomRobotEditor customRobotEditor) {
+
+        if (TryHideActiveEditor()) {
+            activeEditor = Instantiate(customRobotEditor, viewImage.transform);
+            activeEditor.Show(selectedComponent);
+        }
+    }
+
+    public bool TryHideActiveEditor() {
+        if (activeEditor != null) {
+            if (activeEditor.RequestHide()) {
+                activeEditor.OnHide();
+                Destroy(activeEditor.gameObject);
+                activeEditor = null;
+            } else {
+                return false;
+            }
+        } 
+        return true;
+    }
+
+    public void ForceHideEditor() {
+        if (activeEditor != null) {
+            activeEditor.OnHide();
+            Destroy(activeEditor.gameObject);
+            activeEditor = null;
+        }
+    }
+
+
+
+    
+
+
     void HandleInput() {
 
         var eventData = new PointerEventData(EventSystem.current);
@@ -92,126 +153,226 @@ public class EnvironmentView : MonoBehaviour
         var results = new List<RaycastResult>();
         EventSystem.current.RaycastAll(eventData, results);
         bool hovering = results.Count > 0 && results[0].gameObject == viewImage.gameObject;
+        
+        uiInput.mousePosition = Input.mousePosition;
+        uiInput.mouseRay = mapCamera.ScreenPointToRay(uiInput.mousePosition - viewImage.rectTransform.GetWorldRect().position);
+        uiInput.mouseDelta = uiInput.mousePosition - lastMousePosition;
 
-        Vector2 mousePosition = Input.mousePosition;
-        Vector2 deltaMousePosition = mousePosition - lastMousePosition;
-        float zoomValue = 0;
-        bool click0 = false;
+        if(uiInput.mouseDelta != Vector2.zero) {
+            uiInput.clickCount = 0;
+        }
+
+        uiInput.primaryClick = false;
+        uiInput.secondaryClick = false;
+
         if (hovering) {
 
             if (Input.GetMouseButtonDown(0)) {
-                mouseDown0 = true;
+                uiInput.primaryDown = true;
                 mouseDownPosition0 = Input.mousePosition;
                 lastMouseDown0 = DateTime.Now;
             }
 
             if (Input.GetMouseButton(0)) {
-                if(mouseDown0 && !dragging0 && (((mouseDownPosition0 - mousePosition).magnitude > 1 && (DateTime.Now - lastMouseDown0).TotalSeconds > 0.1f) || (mouseDownPosition0 - mousePosition).magnitude > 10)) {
-                    dragging0 = true;
+                if(uiInput.primaryDown && !uiInput.primaryDrag && (((mouseDownPosition0 - uiInput.mousePosition).magnitude > 1 && (DateTime.Now - lastMouseDown0).TotalSeconds > 0.1f) || (mouseDownPosition0 - uiInput.mousePosition).magnitude > 10)) {
+                    uiInput.primaryDrag = true;
                     OnStartDragPrimary(mouseDownPosition0);
-                    deltaMousePosition = mousePosition - mouseDownPosition0;
+                    uiInput.mouseDelta = uiInput.mousePosition - mouseDownPosition0;
                 }
             }
 
-            if (Input.GetMouseButtonUp(0) && mouseDown0) {
-                if (!dragging0) {
-                    click0 = true;
+            if (Input.GetMouseButtonUp(0) && uiInput.primaryDown) {
+                if (!uiInput.primaryDrag) {
+                    uiInput.primaryClick = true;
                 }
             }
 
             if (Input.GetMouseButtonDown(1)) {
-                mouseDown1 = true;
+                uiInput.secondaryDown = true;
                 mouseDownPosition1 = Input.mousePosition;
                 lastMouseDown1 = DateTime.Now;
             }
 
             if (Input.GetMouseButton(1)) {
-                if (mouseDown1 && !dragging1 && (((mouseDownPosition1 - mousePosition).magnitude > 1 && (DateTime.Now - lastMouseDown1).TotalSeconds > 0.1f) || (mouseDownPosition1 - mousePosition).magnitude > 10)) {
-                    dragging1 = true;
+                if (uiInput.secondaryDown && !uiInput.secondaryDrag && (((mouseDownPosition1 - uiInput.mousePosition).magnitude > 1 && (DateTime.Now - lastMouseDown1).TotalSeconds > 0.1f) || (mouseDownPosition1 - uiInput.mousePosition).magnitude > 10)) {
+                    uiInput.secondaryDrag = true;
                     OnStartDragPrimary(mouseDownPosition1);
-                    deltaMousePosition = mousePosition - mouseDownPosition1;
+                    uiInput.mouseDelta = uiInput.mousePosition - mouseDownPosition1;
                 }
             }
 
-            if (Input.GetMouseButtonUp(1) && mouseDown1) {
-                if (!dragging1) {
-                    click0 = true;
+            if (Input.GetMouseButtonUp(1) && uiInput.secondaryDown) {
+                if (!uiInput.secondaryDrag) {
+                    uiInput.primaryClick = true;
                 }
             }
 
 
             if (Input.mouseScrollDelta.y != 0) {
-                zooming = true;
-                zoomValue = -Input.mouseScrollDelta.y * 0.1f;
+                uiInput.zooming = true;
+                uiInput.zoomDelta = Input.mouseScrollDelta.y;
             } else {
-                zooming = false;
+                uiInput.zooming = false;
+                uiInput.zoomDelta = 0;
             }
         }
 
-        if (zooming) {
-            OnZoom(zoomValue);
-        }
-        if (click0) {
-            OnClick();
+        if (uiInput.primaryClick) {
+            uiInput.clickCount++;
         }
 
-        if (dragging0) {
-            OnDragPrimary(deltaMousePosition);
+        bool used = false;
+        if(activeEditor != null) {
+            try {
+                used = activeEditor.OnInput(uiInput);
+            } catch(Exception e) {
+                Debug.LogException(e);
+                used = true;
+            }
         }
-        if (dragging1) {
-            OnDragSecondary(deltaMousePosition);
+        if (!used) {
+
+            if (uiInput.zooming) {
+                OnZoom(-uiInput.zoomDelta * 0.1f);
+            }
+            if (uiInput.primaryClick) {
+                OnClick();
+            }
+
+            if (uiInput.primaryDrag) {
+                OnDragPrimary(uiInput.mouseDelta);
+            }
+            if (uiInput.secondaryDrag) {
+                OnDragSecondary(uiInput.mouseDelta);
+            }
         }
+
+
         if (Input.GetMouseButtonUp(0)) {
-            mouseDown0 = false;
+            uiInput.primaryDown = false;
 
-            if (dragging0) {
+            if (uiInput.primaryDrag) {
                 if (dragedHandle != null) {
                     dragedHandle.OnEndDrag();
                 }
             }
-            dragging0 = false;
+            uiInput.primaryDrag = false;
             dragedHandle = null;
         }
 
         if (Input.GetMouseButtonUp(1)) {
-            mouseDown1 = false;
+            uiInput.secondaryDown = false;
 
-            if (dragging1) {
+            if (uiInput.secondaryDrag) {
                 
             }
-            dragging1 = false;
+            uiInput.secondaryDrag = false;
         }
 
-        lastMousePosition = mousePosition;
+        lastMousePosition = uiInput.mousePosition;
     }
     public void OnClick() {
-        var hits = Raycast(Input.mousePosition);
+
+       
+
+
+            var hits = Raycast(Input.mousePosition);
+
         //var handleHit = hits.Where(val => val.collider.transform.parent != null && val.collider.transform.parent.GetComponent<RobotTransfromHandleModel>() != null).OrderBy(val => val.distance).Select(val => val.collider.gameObject).FirstOrDefault();
         //if (handleHit != null) {
         //   
         //} else {
-        var componentHits = hits.Where(val => val.collider.gameObject.GetComponent<RobotComponent>() != null).OrderBy(val => val.distance).Select(val => val.collider.gameObject).ToArray();
-        RobotComponent newSelection = null;
+        var hitsGameobjects = hits.Where(val => val.collider.gameObject.GetComponent<RobotComponent>() != null).OrderBy(val => val.distance).Select(val => val.collider.gameObject).ToArray();
 
+
+
+        List<RobotComponent> componentHits = new List<RobotComponent>();
+        for (int i = 0; i < hitsGameobjects.Length; i++) {
+
+            RobotComponent currentComponent = GetClickedComponent(hitsGameobjects[i]);
+
+            if (currentComponent != null) {
+
+                if(hitsGameobjects.Length > 1 && currentComponent.GetType() == typeof(EnvironmentMap)) {
+                    continue;
+                }
+                
+
+                var root = GetClickedComponent(GetObjectRoot(currentComponent)?.gameObject);
+                if(root != null) {
+                    componentHits.Add(root);
+                }
+
+                componentHits.Add(currentComponent);
+
+            }
+        }
+        componentHits = componentHits.Distinct().OrderBy(val => GetHierarchyDepth(val)).ToList();
+        
+
+        RobotComponent newSelection = null;
         //componentHits = componentHits.Where(val => val.GetType() != typeof(RobotTransform)).ToArray();
-        if (componentHits.Length > 0) {
-            if (componentHits[0].GetComponent<RobotModel>() != null) {
-                newSelection = componentHits[0].GetComponent<RobotModel>().componentPointer;
-            }
-            if (newSelection == null) {
-                newSelection = componentHits[0].GetComponent<RobotBehaviour>();
-            }
-            if (newSelection == null) {
-                newSelection = componentHits[0].GetComponent<EnvironmentObject>();
-            }
-            if (newSelection == null) {
-                newSelection = componentHits[0].GetComponent<RobotTransform>();
-            }
+        if (componentHits.Count > 0) {
+            int hitIndex = (uiInput.clickCount - 1) % componentHits.Count;
+
+            newSelection = componentHits[hitIndex];
+            if (newSelection == selectedComponent) {
+                hitIndex = (hitIndex +1) % componentHits.Count;
+                newSelection = componentHits[hitIndex];
+            } 
+
+
+            //if (hitsGameobjects[hitIndex].GetComponent<RobotModel>() != null) {
+            //    newSelection = hitsGameobjects[hitIndex].GetComponent<RobotModel>().componentPointer;
+            //}
+            //if (newSelection == null) {
+            //    newSelection = hitsGameobjects[hitIndex].GetComponent<RobotBehaviour>();
+            //}
+            //if (newSelection == null) {
+            //    newSelection = hitsGameobjects[hitIndex].GetComponent<EnvironmentObject>();
+            //}
+            //if (newSelection == null) {
+            //    newSelection = hitsGameobjects[hitIndex].GetComponent<RobotTransform>();
+            //}
+            
             //newSelection = componentHits[0];
         }
         Select(newSelection);
         //}
 
+    }
+    RobotComponent GetClickedComponent(GameObject gameObject) {
+        RobotComponent currentComponent = null;
+        if (gameObject.GetComponent<RobotModel>() != null) {
+            currentComponent = gameObject.GetComponent<RobotModel>().componentPointer;
+        }
+        if (currentComponent == null) {
+            currentComponent = gameObject.GetComponent<RobotBehaviour>();
+        }
+        if (currentComponent == null) {
+            currentComponent = gameObject.GetComponent<EnvironmentObject>();
+        }
+        if (currentComponent == null) {
+            currentComponent = gameObject.GetComponent<RobotTransform>();
+        }
+        return currentComponent;
+    }
+
+    RobotTransform GetObjectRoot(RobotComponent component) {
+        var objectRoot = component.robotTransform;
+        while (objectRoot.parent.GetComponent<RobotEnvironment>() == null && objectRoot.parent.GetComponent<EnvironmentMap>() == null) {
+            objectRoot = objectRoot.parent;
+        }
+        return objectRoot;
+    }
+    int GetHierarchyDepth(RobotComponent component) {
+        int depth = 0;
+        var objectRoot = component.robotTransform;
+        while (objectRoot.parent.GetComponent<RobotEnvironment>() == null && objectRoot.parent.GetComponent<EnvironmentMap>() == null) {
+            objectRoot = objectRoot.parent;
+            depth++;
+        }
+        return depth;
     }
     public RaycastHit[] Raycast(Vector2 mousePosition) {
         return Raycast(mapCamera.ScreenPointToRay(mousePosition - viewImage.rectTransform.GetWorldRect().position));
@@ -320,12 +481,62 @@ public class EnvironmentView : MonoBehaviour
     
     public void Select(RobotComponent newSelection) {
         if (newSelection != selectedComponent) {
-            OnDeselectComponent(selectedComponent);
-            selectedComponent = newSelection;
-            OnSelectComponent();
+            if (TryHideActiveEditor()) {
+                //if(newSelection != null) {
+                //
+                //    var newSelectionRoot = newSelection.robotTransform;
+                //    while (newSelectionRoot.parent != null && newSelectionRoot.parent.GetComponent<EnvironmentMap>() == null) {
+                //        newSelectionRoot = newSelectionRoot.parent;
+                //    }
+                //
+                //    RobotTransform oldSelectionRoot = null;
+                //    if (selectedComponent != null) {
+                //        oldSelectionRoot = selectedComponent.robotTransform;
+                //        while (oldSelectionRoot.parent != null && oldSelectionRoot.parent.GetComponent<EnvironmentMap>() == null) {
+                //            oldSelectionRoot = oldSelectionRoot.parent;
+                //        }
+                //
+                //
+                //       
+                //    }
+                //
+                //
+                //    if (oldSelectionRoot != newSelectionRoot && uiInput.clickCount <= 1) {
+                //        var newModel = newSelectionRoot.GetComponent<RobotModel>();
+                //        newSelection = null;
+                //
+                //        if (newSelectionRoot.GetComponent<RobotModel>() != null) {
+                //            newSelection = newSelectionRoot.GetComponent<RobotModel>().componentPointer;
+                //        }
+                //        if (newSelection == null) {
+                //            newSelection = newSelectionRoot.GetComponent<RobotBehaviour>();
+                //        }
+                //        if (newSelection == null) {
+                //            newSelection = newSelectionRoot.GetComponent<EnvironmentObject>();
+                //        }
+                //        if (newSelection == null) {
+                //            newSelection = newSelectionRoot.GetComponent<RobotTransform>();
+                //        }
+                //    }
+                //
+                //}
+
+
+               
+
+
+                OnDeselectComponent(selectedComponent);
+                selectedComponent = newSelection;
+                OnSelectComponent();
+            }
+           
         }
     }
+
+
+   
     public void OnSelectComponent() {
+
         if (selectedComponent == null) {
             selectionPath.transform.parent.gameObject.SetActive(false);
         } else {
@@ -341,6 +552,10 @@ public class EnvironmentView : MonoBehaviour
             
             selectionPath.text = string.Join(" > ", parents.Select(val => typeof(EnvironmentObject).IsAssignableFrom(val.GetType()) ? ((EnvironmentObject)val).name : val.id).Reverse());
             selectionPath.transform.parent.gameObject.SetActive(true);
+
+
+            EnvironmentEditorButtonSideMenu.main.RegisterEditors(editors.Where(val => val.IsValidFor(selectedComponent)).ToList());
+
 
             //instead do onselect of robotmodel and use unityevents
             var handle = selectedComponent.GetComponent<RobotTransformHandle>();
@@ -364,6 +579,7 @@ public class EnvironmentView : MonoBehaviour
             }catch(Exception e) {
                 Debug.LogException(e);
             }
+            EnvironmentEditorButtonSideMenu.main.ClearEditors();
             var handle = oldSelection.GetComponent<RobotTransformHandle>();
             
             if (handle != null) {

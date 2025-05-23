@@ -20,7 +20,14 @@ public class BatteryDevice : RobotDevice {
     public BatteryChargeInfo batteryCharge;
 
 
+    public override void Initialize() {
+        base.Initialize();
+        deviceState = DeviceState.Ready;
+    }
     protected override void Update() {
+
+        if(deviceState != DeviceState.Ready) { return; }
+        if(driver.driverState != DriverState.Ready) { return; }
         base.Update();
         batteryCharge = batteryDriver.GetBatteryChargeInfo();
     }

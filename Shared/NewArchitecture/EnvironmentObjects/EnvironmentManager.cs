@@ -142,7 +142,8 @@ public class EnvironmentManager : MonoBehaviour
         yield return null;
         if(ConfigurationManager.main != null) {
             ConfigurationManager.main.InstantiateOrOverride();
-            activeEnvironment.WriteCommit(new EnvironmentCommit(activeEnvironment.GetComponentsInChildren<RobotComponent>().ToList(), new List<string>(), OwnerShipManager.OwnershipId));
+            yield return null;
+            //activeEnvironment.WriteCommit(new EnvironmentCommit(activeEnvironment.GetComponentsInChildren<RobotComponent>().ToList(), new List<string>(), OwnerShipManager.OwnershipId));
         }
         yield return null;
         ConfigurationUtillity.InitializeComponents(activeEnvironment.transform);
