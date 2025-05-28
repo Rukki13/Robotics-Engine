@@ -19,10 +19,10 @@ public class RobotEnvironment : EnvironmentObject
     public long commitState;
 
 
-    public List<RobotComponent> dirtyComponents = new List<RobotComponent>();
+    public List<RobotObject> dirtyObjects = new List<RobotObject>();
     public List<string> dirtyDeletedComponents = new List<string>();
 
-    public List<RobotComponent> DEBUG_CommitComponents =new List<RobotComponent>();
+    public List<RobotObject> DEBUG_CommitObjects =new List<RobotObject>();
     public bool DEBUG_Commit;
 
     public override void Initialize() {
@@ -35,7 +35,7 @@ public class RobotEnvironment : EnvironmentObject
     public void Update() {
         if (DEBUG_Commit) {
             DEBUG_Commit = false;
-            Commit(new EnvironmentCommit(DEBUG_CommitComponents, new List<string>(), OwnerShipManager.OwnershipId), delegate (EnvironmentCommit commit, bool success) {
+            Commit(new EnvironmentCommit(DEBUG_CommitObjects, new List<string>(), OwnerShipManager.OwnershipId), delegate (EnvironmentCommit commit, bool success) {
                 Debug.Log("DEBUG commit " + (success ? "success" : "fail"));
             });
         }
@@ -45,17 +45,17 @@ public class RobotEnvironment : EnvironmentObject
 
     private void LateUpdate() {
         EnvironmentCommit dirtyCommit = null;
-        lock (dirtyComponents) {
-            if (dirtyComponents.Count > 0 || dirtyDeletedComponents.Count > 0) {
-                for (int i = 0; i < dirtyComponents.Count; i++) {
-                    var dirtyComponent = dirtyComponents[i];
+        lock (dirtyObjects) {
+            if (dirtyObjects.Count > 0 || dirtyDeletedComponents.Count > 0) {
+                for (int i = 0; i < dirtyObjects.Count; i++) {
+                    var dirtyComponent = dirtyObjects[i];
                     dirtyComponent.isDirty = false;
                 }
-                dirtyCommit = new EnvironmentCommit(dirtyComponents, dirtyDeletedComponents, OwnerShipManager.OwnershipId);
+                dirtyCommit = new EnvironmentCommit(dirtyObjects, dirtyDeletedComponents, OwnerShipManager.OwnershipId);
 
 
                 dirtyDeletedComponents.Clear();
-                dirtyComponents.Clear();
+                dirtyObjects.Clear();
             }
         }
         if (dirtyCommit != null) {
@@ -108,25 +108,26 @@ public class RobotEnvironment : EnvironmentObject
         environment.name = environmentInfo.name;
         
         var defaultMap = environment.CreateEnvironmentObject(typeof(EnvironmentMap), "DefaultMap", environment, Vector3.zero, Quaternion.identity, null); 
-        //defaultMap.transform.parent = environment.transform;
+        defaultMap.GetComponent<RobotTransform>().parent = robotTransform;
+        defaultMap.transform.parent = robotTransform.transform;
         return environment;
     }
 
-    public RobotComponent FindComponentById(string id) {
-        return GetComponentsInChildren<RobotComponent>().FirstOrDefault(val => val.id == id);
+    public RobotObject FindComponentById(string id) {
+        return GetComponentsInChildren<RobotObject>().FirstOrDefault(val => val.id == id);
     }
     public EnvironmentObject FindEnvironmentObjectById(string id) {
         return GetComponentsInChildren<EnvironmentObject>().FirstOrDefault(val => val.id == id);
     }
 
     public void ApplyCommitChangesToLoadedEnvironment(EnvironmentCommit commit) {
-        Dictionary<string, RobotComponent> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotComponent>().ToDictionary(key => key.id, val => val);//todo make constant tracked dictionary
+        Dictionary<string, RobotObject> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotObject>().ToDictionary(key => key.id, val => val);//todo make constant tracked dictionary
 
         ConfigurationUtillity.InstantiateConfigurationV2(commit.changes, referenceLookup);
 
 
         for (int i = 0; i < commit.delete.Count; i++) {
-            if (referenceLookup.TryGetValue(commit.delete[i], out RobotComponent current)) {
+            if (referenceLookup.TryGetValue(commit.delete[i], out RobotObject current)) {
                 bool isRobotTransform = current as RobotTransform != null;
 
                 try {
@@ -192,18 +193,22 @@ public class RobotEnvironment : EnvironmentObject
         robotTransform.localPosition = localPosition;
         robotTransform.localRotation = localRotation;
         result.name = name;
-        var components = result.GetComponentsInChildren<RobotComponent>().OrderBy(val => val.initializationOrder).ToList();//result.GetComponentsInChildren<RobotComponent>().OrderBy(val => val.GetType().GetMethod(nameof(RobotComponent.Initialize)).GetCustomAttribute<InitializationOrder>()?.order).ToArray();
+        var components = result.GetComponentsInChildren<RobotObject>().OrderBy(val => val.initializationOrder).ToList();//result.GetComponentsInChildren<RobotComponent>().OrderBy(val => val.GetType().GetMethod(nameof(RobotComponent.Initialize)).GetCustomAttribute<InitializationOrder>()?.order).ToArray();
 
         var transforms = components.Where(val => val.GetType() == typeof(RobotTransform)).Cast<RobotTransform>().ToArray();
 
         for (int i = 0; i < transforms.Length; i++) {
             var transform = transforms[i];
-            transform.parent = transform.parent.GetComponentInParent<RobotTransform>();
+            if(transform.transform.parent == null) {
+                transform.parent = parent.robotTransform;
+            } else {
+                transform.parent = transform.transform.parent.GetComponentInParent<RobotTransform>();
+            }
         }
 
         for (int i = 0; i < components.Count; i++) {
             var component = components[i];
-            component.ownerId = ownerId;
+            component.ownerId = OwnerShipManager.OwnershipId;
         }
 
         for (int i = 0; i < components.Count; i++) {
@@ -217,8 +222,8 @@ public class RobotEnvironment : EnvironmentObject
     }
 
     public void DeleteEnvironmentObject(EnvironmentObject environmentObject) {
-        var recursive = environmentObject.GetComponentsInChildren<RobotComponent>();
-        Commit(new EnvironmentCommit(new List<RobotComponent>(), environmentObject.GetComponentsInChildren<RobotComponent>().Select(val => val.id).ToList(), OwnerShipManager.OwnershipId), null);
+        var recursive = environmentObject.GetComponentsInChildren<RobotObject>();
+        Commit(new EnvironmentCommit(new List<RobotObject>(), environmentObject.GetComponentsInChildren<RobotObject>().Select(val => val.id).ToList(), OwnerShipManager.OwnershipId), null);
     }
 
 
@@ -377,7 +382,7 @@ public class RobotEnvironment : EnvironmentObject
                 Debug.LogError($"Failed to load component file {componentFilePath}");
             }
         }
-        ConfigurationUtillity.InstantiateConfigurationV2(serializedComponents, new Dictionary<string, RobotComponent>());
+        ConfigurationUtillity.InstantiateConfigurationV2(serializedComponents, new Dictionary<string, RobotObject>());
         
         var environment = serializedComponents.First(val => val.instance.GetType() == typeof(RobotEnvironment)).instance as RobotEnvironment;
         string[] commitFilePaths = Directory.GetFiles(environmentInfo.commitPath, "*.json");
@@ -394,7 +399,7 @@ public class RobotEnvironment : EnvironmentObject
 
         List<SerializedComponent> serializedComponents = commit.changes;
 
-        ConfigurationUtillity.InstantiateConfigurationV2(serializedComponents, new Dictionary<string, RobotComponent>());
+        ConfigurationUtillity.InstantiateConfigurationV2(serializedComponents, new Dictionary<string, RobotObject>());
 
         var environment = serializedComponents.First(val => val.instance.GetType() == typeof(RobotEnvironment)).instance as RobotEnvironment;
 
@@ -451,7 +456,7 @@ public class RobotEnvironment : EnvironmentObject
         
 
         public EnvironmentCommit() { }
-        public EnvironmentCommit(List<RobotComponent> modified_created, List<string> deleted, string origin) {
+        public EnvironmentCommit(List<RobotObject> modified_created, List<string> deleted, string origin) {
             this.origin = origin;
             for (int i = 0; i < modified_created.Count; i++) {
 
@@ -605,7 +610,7 @@ public class RobotEnvironment : EnvironmentObject
         }
 
         public void OverrideChanges(EnvironmentObject[] environmentObjects) {
-            Dictionary<string, RobotComponent> referenceLookup = new Dictionary<string, RobotComponent>();
+            Dictionary<string, RobotObject> referenceLookup = new Dictionary<string, RobotObject>();
             for (int i = 0; i < environmentObjects.Length; i++) {
                 referenceLookup.Add(environmentObjects[i].id, environmentObjects[i]);
             }

@@ -30,9 +30,16 @@ public class UIProgramParameter : MonoBehaviour {
     public ParameterInfo parameterInfo;
     public bool collapsible = true;
 
-    public void Initialize(ParameterInfo parameter) {
+    public Button setDefaultValueButton;
+    public string componentName;
+    public void Initialize(string componentName, ParameterInfo parameter) {
         parameterInfo = parameter;
+        this.componentName = componentName;
         var attr = parameterInfo.GetCustomAttribute<ExportParameter>();
+
+        if (attr != null && !string.IsNullOrEmpty(attr.realtimeParameterName)) {
+            setDefaultValueButton.gameObject.SetActive(true);
+        }
 
         if (parameterInfo.ParameterType == typeof(ProgramVariableReference)) {
             isOutParameter = true;
@@ -82,6 +89,13 @@ public class UIProgramParameter : MonoBehaviour {
             }
         }
     }
+
+
+    public void SetDefaultValue() {
+        CreateInlineDefine();
+    }
+
+
     public void CreateInlineDefine() {
         ClearContent();
         if (allowInlineDefine) {
@@ -90,8 +104,7 @@ public class UIProgramParameter : MonoBehaviour {
             try {
                 var attr = parameterInfo.GetCustomAttribute<ExportParameter>();
                 if (attr != null && !string.IsNullOrEmpty(attr.realtimeParameterName)) {
-                    var compName = GetComponentInParent<UIProgramBlock>().componentName;
-                    var component = ProgramEditor.main.connectedRobot?.GetComponentsInChildren<RobotBehaviour>().FirstOrDefault(val => val.name == compName);
+                    var component = ProgramEditor.main.connectedRobot?.GetComponentsInChildren<RobotBehaviour>().FirstOrDefault(val => val.name == componentName);
                     if(component != null) {
                         var varinfo  = VarInfo.Create(component.GetType(), attr.realtimeParameterName, BindingFlags.Public | BindingFlags.Instance);
                         defaultValue = varinfo.GetValue(component);
@@ -199,14 +212,19 @@ public class UIProgramParameter : MonoBehaviour {
         return result;
     }
 
-    public virtual void Unpack(ProgramParameter parameter) {
+    public virtual void Unpack(string componentName, ProgramParameter parameter) {
         parameterInfo = parameter.parameterInfo;
+        this.componentName = componentName;
         var attr = parameter.parameterInfo.GetCustomAttribute<ExportParameter>();
         if (attr != null) {
             name.text = attr.name;
             GetComponent<LayoutElement>().flow = attr.flow;
         } else {
             name.text = parameter.parameterInfo.Name;
+        }
+
+        if (attr != null && !string.IsNullOrEmpty(attr.realtimeParameterName)) {
+            setDefaultValueButton.gameObject.SetActive(true);
         }
         if (parameter.value != null) {
 

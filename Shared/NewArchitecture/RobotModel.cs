@@ -7,10 +7,13 @@ public class RobotModel : RobotBehaviour {
     [Configurable]
     public bool selectable;
     [Configurable]
-    public RobotComponent componentPointer;
+    public RobotBehaviour componentPointer;
 
     public override void Initialize() {
         base.Initialize();
+        if(mesh == null) {
+            return;
+        }
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
         var meshFilter = GetComponent<MeshFilter>();

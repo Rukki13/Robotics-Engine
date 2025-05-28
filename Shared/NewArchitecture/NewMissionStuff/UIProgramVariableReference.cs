@@ -102,7 +102,7 @@ public class ProgramVariableReference : ProgramInstruction {
                 if (variable == null) {
                     var callstackList = context.callStackLookup[Thread.CurrentThread.ManagedThreadId].ToList();
                     RobotProgram program = null;
-                    for (int i = callstackList.Count - 2; i >= 0 && program != null; i--) {
+                    for (int i = callstackList.Count - 1; i >= 0 && program == null; i--) {
                         program = callstackList[i] as RobotProgram;
                     }
                     variable = program.localVariables.First(val => val.name == name && val.type == type);
@@ -133,7 +133,7 @@ public class ProgramVariableReference : ProgramInstruction {
                 if (variable == null) {
                     var callstackList = context.callStackLookup[Thread.CurrentThread.ManagedThreadId].ToList();
                     RobotProgram program = null;
-                    for (int i = callstackList.Count - 2; i >= 0 && program != null; i--) {
+                    for (int i = callstackList.Count - 1; i >= 0 && program == null; i--) {
                         program = callstackList[i] as RobotProgram;
                     }
                     variable = program.localVariables.First(val => val.name == name && val.type == type);

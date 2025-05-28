@@ -18,7 +18,7 @@ using UnityEditor.PackageManager;
 using static SimArm;
 
 
-public class RebelDriver : Driver, IArmDriver{
+public class RebelDriver : Driver, IArmDriver, IDIODriver {
     public CRIClient cri;
     // Start is called before the first frame update
     [Configurable]
@@ -29,6 +29,8 @@ public class RebelDriver : Driver, IArmDriver{
     // Update is called once per frame
     protected override void Update() {
         if (ownership == Ownership.Local) {
+
+
             if (setMotionMode) {
                 setMotionMode = false;
                 cri.SetMotionMode(mode);
@@ -205,6 +207,10 @@ public class RebelDriver : Driver, IArmDriver{
         cri.STOP = true;
         Debug.Log("Rebel Stop");
     }
+    [ExportFunction("SetOutput")]
+    void IDIODriver.SetOutput(int index, bool value) {
+        cri.SetOutput(index, value);
+    }
 }
 
 
@@ -231,6 +237,10 @@ namespace CRI {
         public float[] jogValues = new float[9];
 
         public bool STOP;
+
+
+        public bool[] debugOutputs;
+        public bool setDebutOutputs;
 
 
         public void Connect(string ipAddress, int port = 3920, int aliveInterval = 20) {
@@ -452,8 +462,23 @@ namespace CRI {
             if (jogMode != status.mode) {
                 SetMotionMode(jogMode);
             }
+
+
+            if (setDebutOutputs) {
+                setDebutOutputs = false;
+                for (int i = 0; i < debugOutputs.Length; i++) {
+                    SetOutput(i, debugOutputs[i]);
+                }
+            }
+
             string message = string.Format("CRISTART {0:D4} ALIVEJOG " + string.Join(' ', jogValues) + " CRIEND", _counter++);
             SendRawMessage(message);
+
+           
+        }
+
+        public void SetOutput(int index, bool value) {
+            SendCommand($"DOUT {index} {(value ? "true" : "false")}");
         }
 
         private void SendCommand(string commandName) {
@@ -466,17 +491,21 @@ namespace CRI {
         }
 
         private void SendRawMessage(string message) {
-            if (!IsConnected || _stream == null)
-                return;
+            lock (socketLock) {
+                if (!IsConnected || _stream == null)
+                    return;
 
-            byte[] data = Encoding.ASCII.GetBytes(message + "\n");
-            try {
-                _stream.Write(data, 0, data.Length);
-            } catch {
-                _running = false;
-                IsConnected = false;
+                byte[] data = Encoding.ASCII.GetBytes(message + "\n");
+                try {
+                    _stream.Write(data, 0, data.Length);
+                } catch {
+                    _running = false;
+                    IsConnected = false;
+                }
             }
         }
+
+        public object socketLock = new object();
     }
 
 
@@ -520,8 +549,8 @@ namespace CRI {
         public float[] posCartRobot = new float[6];
         public float[] posCartPlatform = new float[3];
         public float overrideVal;
-        public int din;
-        public int dout;
+        public bool[] din = new bool[64];
+        public bool[] dout = new bool[64];
         public ESTOP estop;
         public int supply;
         public int currentAll;
@@ -569,11 +598,11 @@ namespace CRI {
                         break;
 
                     case "DIN":
-                        din = int.Parse(tokens[++i]);
+                         HexStringToBoolArray(tokens[++i], din);
                         break;
 
                     case "DOUT":
-                        dout = int.Parse(tokens[++i]);
+                        HexStringToBoolArray(tokens[++i], dout);
                         break;
 
                     case "ESTOP":
@@ -630,9 +659,23 @@ namespace CRI {
                 }
             }
         }
+
+        static void HexStringToBoolArray(string hex, bool[] bits) {
+
+            int index = bits.Length -1;
+            foreach (char c in hex) {
+                int value = Convert.ToInt32(c.ToString(), 16); // Convert hex char to int
+                for (int j = 3; j >= 0; j--) // Extract each bit (MSB to LSB)
+                {
+                    bits[index] = ((value & (1 << j)) != 0);
+                    index--;
+                }
+            }
+            for (int i = index; i >= 0; i--) {
+                bits[i] = false;
+            }
+        }
     }
-
-
 
     public enum ExecutionMessageType {
         Acknowledge,

@@ -27,7 +27,7 @@ public class OwnerShipManager : MonoBehaviour
 
     public static readonly string emptyGuid = Guid.Empty.ToString();
 
-    public static Ownership GetOwnership(RobotComponent component) {
+    public static Ownership GetOwnership(RobotObject component) {
         if (string.IsNullOrWhiteSpace(component.ownerId)) {
             return Ownership.Undefined;
         } else if (component.ownerId == emptyGuid) {

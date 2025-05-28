@@ -208,7 +208,9 @@ public class ArmDevice : RobotDevice {
     }
 
     [ExportFunction("Joint Move")]
-    public void JointMove(float speed, float blend, [ExportParameter("", realtimeParameterName = nameof(jointAngles) )] JointAngles jointAngles) {
+    public void JointMove([ExportParameter("Speed", detail = true, flow = LayoutElement.Flow.Break)] float speed, 
+        [ExportParameter("Blend", detail = true, flow = LayoutElement.Flow.Break)]float blend, 
+        [ExportParameter("Joints", flow = LayoutElement.Flow.Break, realtimeParameterName = nameof(jointAngles), detail = true )] JointAngles jointAngles) {
         armDriver.MoveJoints(jointAngles.ToArray(), speed, 1);
     }
 }

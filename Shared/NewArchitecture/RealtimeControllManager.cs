@@ -106,7 +106,7 @@ public class RealtimeControllManager : MonoBehaviour
     public List<RealtimeComponentFields> realtimeComponents = new List<RealtimeComponentFields>();
     [Serializable]
     public class RealtimeComponentFields {
-        public RobotComponent component;
+        public RobotBehaviour component;
         public List<RealtimeComponentField> realtimeFields = new List<RealtimeComponentField>();
         public class RealtimeComponentField {
             public Realtime.RealtimeLevel level;
@@ -141,7 +141,7 @@ public class RealtimeControllManager : MonoBehaviour
         }
 
 
-        public RealtimeComponentFields(RobotComponent component, FieldInfo[] fieldInfos) {
+        public RealtimeComponentFields(RobotBehaviour component, FieldInfo[] fieldInfos) {
             this.component = component;
             for (int i = 0; i < fieldInfos.Length; i++) {
                 var field = fieldInfos[i];
@@ -151,7 +151,7 @@ public class RealtimeControllManager : MonoBehaviour
 
         //public Dictionary<Realtime.RealtimeLevel, List<FieldInfo>> 
 
-        public static bool TryCreate(RobotComponent component, out RealtimeComponentFields realtimeComponentFields) {
+        public static bool TryCreate(RobotBehaviour component, out RealtimeComponentFields realtimeComponentFields) {
 
             var type = component.GetType();
 
@@ -173,7 +173,7 @@ public class RealtimeControllManager : MonoBehaviour
     }
 
 
-    public void AddRealtimeInfo(RobotComponent component) {
+    public void AddRealtimeInfo(RobotBehaviour component) {
         lock (realtimeComponents) {
             if (realtimeComponents.FirstOrDefault(val => val.component == component) == null) {
                 if (RealtimeComponentFields.TryCreate(component, out var realtimeComponentFields)) {
@@ -183,7 +183,7 @@ public class RealtimeControllManager : MonoBehaviour
         }
     }
 
-    public void RemoveFromRealtimeInfo(RobotComponent component) {
+    public void RemoveFromRealtimeInfo(RobotObject component) {
         lock (realtimeComponents) {
             int index = realtimeComponents.FindIndex(val => val.component == component);
             if (index > -1) {

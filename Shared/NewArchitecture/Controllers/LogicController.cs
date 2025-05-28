@@ -163,7 +163,7 @@ public class LogicController : RobotController {
 
         });
         
-        lock (context.activeThreads) {
+        lock (ProgramController.threadsLock) {
             context.activeThreads.Add(t1);
             context.activeThreads.Add(t2);
         }
@@ -195,7 +195,7 @@ public class LogicController : RobotController {
         } finally {
             try {  t1.Abort(); } catch { }
             try { t2.Abort(); } catch { }
-            lock (context.activeThreads) {
+            lock (ProgramController.threadsLock) {
                 context.activeThreads.Remove(t1);
                 context.activeThreads.Remove(t2);
             }

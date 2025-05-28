@@ -9,18 +9,18 @@ public abstract class CustomRobotEditor : MonoBehaviour {
     public virtual Type targetType { get { return null; } }
 
 
-    public bool IsValidFor(RobotComponent queryComponent) {
+    public bool IsValidFor(RobotBehaviour queryComponent) {
         return targetType.IsAssignableFrom(queryComponent.GetType());
     }
 
 
-    public RobotComponent _target;
+    public RobotBehaviour _target;
     public virtual bool OnInput(EnvironmentView.UIInput input) {
 
         return false;
     }
 
-    public void Show(RobotComponent target) {
+    public void Show(RobotBehaviour target) {
         _target = target;
         OnShow();
     }
@@ -36,7 +36,7 @@ public abstract class CustomRobotEditor : MonoBehaviour {
 
 
 }
-public abstract class CustomRobotEditor<T> : CustomRobotEditor where T : RobotComponent {
+public abstract class CustomRobotEditor<T> : CustomRobotEditor where T : RobotBehaviour {
 
     public override Type targetType { get { return typeof(T); } }
 

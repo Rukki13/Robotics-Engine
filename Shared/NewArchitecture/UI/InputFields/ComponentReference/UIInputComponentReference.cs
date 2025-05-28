@@ -10,7 +10,7 @@ public class UIInputComponentReference : UIInput {
     public TMPro.TMP_Text selectionName;
     public ContextMenu contextMenu;
 
-    public RobotComponent value;
+    public RobotBehaviour value;
     
     public override void Initialize(Type type, IUIFieldLabel label) {
         base.Initialize(type, label);
@@ -20,7 +20,7 @@ public class UIInputComponentReference : UIInput {
         contextMenu.options.Clear();
         var options = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren(type);
         for (int i = 0; i < options.Length; i++) {
-            var option = options[i] as RobotComponent;
+            var option = options[i] as RobotBehaviour;
             var action = new UnityEvent();
             action.AddListener(delegate () {
                 SetValue(option);
@@ -29,7 +29,7 @@ public class UIInputComponentReference : UIInput {
         }
     }
 
-    public void SetValue(RobotComponent value) {
+    public void SetValue(RobotBehaviour value) {
         this.value = value;
         if(value != null) {
             selectionName.text = value.name;
@@ -41,7 +41,7 @@ public class UIInputComponentReference : UIInput {
     }
 
     public override void SetValue(object value) {
-        this.value = value as RobotComponent;
+        this.value = value as RobotBehaviour;
         if (this.value == null) {
             selectionName.text = "Null";
         } else {

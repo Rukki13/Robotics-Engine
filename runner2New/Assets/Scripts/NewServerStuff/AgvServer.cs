@@ -156,27 +156,27 @@ public class AgvServer : MonoBehaviour
         }
         return new HttpResponse<string>() { result = "" };
     }
-    public HttpResponse<string> GetRealtimeInfo() {
-        try {
-            string configuration = "";
-            bool done = false;
-            AddPlayerLoopRequest(delegate () {
-                try {
-                    configuration = ConfigurationUtillity.SerializeConfiguration(ConfigurationManager.main.instance.transform, typeof(Realtime), out _);
-                } catch (Exception e) {
-                    Debug.LogException(e);
-                }
-                done = true;
-            });
-            while (!done) {
-                Thread.Sleep(1);
-            }
-            return new HttpResponse<string>() { result = configuration };
-        } catch (Exception e) {
-            Debug.LogException(e);
-        }
-        return new HttpResponse<string>() { result = "" };
-    }
+    //public HttpResponse<string> GetRealtimeInfo() {
+    //    try {
+    //        string configuration = "";
+    //        bool done = false;
+    //        AddPlayerLoopRequest(delegate () {
+    //            try {
+    //                configuration = ConfigurationUtillity.SerializeConfiguration(ConfigurationManager.main.instance.transform, typeof(Realtime), out _);
+    //            } catch (Exception e) {
+    //                Debug.LogException(e);
+    //            }
+    //            done = true;
+    //        });
+    //        while (!done) {
+    //            Thread.Sleep(1);
+    //        }
+    //        return new HttpResponse<string>() { result = configuration };
+    //    } catch (Exception e) {
+    //        Debug.LogException(e);
+    //    }
+    //    return new HttpResponse<string>() { result = "" };
+    //}
 
     public HttpResponse<string> GetEnvironmentChanges(long lastStateTime) {
         try {

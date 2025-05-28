@@ -71,7 +71,7 @@ public class UIInputs : MonoBehaviour
 
     public UIInput GetInputPrefab(Type type, ValueDisplayType displayType) {
         UIInput result = null;
-        if (typeof(RobotComponent).IsAssignableFrom(type)) {
+        if (typeof(RobotBehaviour).IsAssignableFrom(type)) {
             result = componentReferenceField;
         } else if (type.IsArray) {
             result = arrayField;

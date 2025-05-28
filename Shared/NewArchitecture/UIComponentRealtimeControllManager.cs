@@ -26,7 +26,7 @@ public class UIComponentRealtimeControllManager : MonoBehaviour
 
     public IEnumerator Initialize() {
         RobotConrigurationRoot configurationRoot = GameObject.FindObjectOfType<RobotConrigurationRoot>();
-        var components = configurationRoot.GetComponentsInChildren<RobotComponent>().Where(val => val.controllable == true).ToArray();
+        var components = configurationRoot.GetComponentsInChildren<RobotBehaviour>().Where(val => val.controllable == true).ToArray();
         for (int i = 0; i < components.Length; i++) {
             var component = components[i];
             var customController = realtimeControllFieldPrefabs.FirstOrDefault(val => val.GetType().BaseType.GenericTypeArguments[0] == component.GetType());

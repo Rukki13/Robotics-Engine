@@ -13,6 +13,7 @@ using Unity.Properties;
 using UnityEngine;
 using UnityEngine.Analytics;
 using UnityEngine.Events;
+using WebSocketSharp;
 
 
 
@@ -147,10 +148,10 @@ public class SerializedField {
             typeInfos.Add(type, typeInfo);
         }
 
-        if (typeof(RobotComponent).IsAssignableFrom(type)) {
+        if (typeof(RobotObject).IsAssignableFrom(type)) {
             serializeType = SerializeType.reference;
 
-            var reference = value as RobotComponent;
+            var reference = value as RobotObject;
             serializedValue = reference != null ? reference.id : null;
 
         } else if (typeInfo.parseMethod != null) {
@@ -207,10 +208,10 @@ public class SerializedField {
     }
 
 
-    public object UnpackField(Type type, Dictionary<string, RobotComponent> referenceLookup) {
+    public object UnpackField(Type type, Dictionary<string, RobotObject> referenceLookup) {
         try {
 
-            if (typeof(RobotComponent).IsAssignableFrom(type)) {
+            if (typeof(RobotObject).IsAssignableFrom(type)) {
                 serializeType = SerializeType.reference;
                 if (!string.IsNullOrEmpty(serializedValue)) {
                     value = referenceLookup[serializedValue];
@@ -344,13 +345,13 @@ public class SerializedComponent {
 
     public List<SerializedField> fields = new List<SerializedField>();
 
-    public RobotComponent instance;
+    public RobotObject instance;
 
 
     public SerializedComponent() { }
 
-    public void Instantiate(Transform parent, Dictionary<string, RobotComponent> referenceLookup) {
-        instance = parent.gameObject.AddComponent(type) as RobotComponent;
+    public void Instantiate(Transform parent, Dictionary<string, RobotObject> referenceLookup) {
+        instance = parent.gameObject.AddComponent(type) as RobotObject;
         instance.id = id;
         instance.ownerId = ownerId;
         instance.controllable = controllable;
@@ -358,14 +359,14 @@ public class SerializedComponent {
         referenceLookup.Add(id, instance);
     }
 
-    public void InstantiateV2(Dictionary<string, RobotComponent> referenceLookup, bool onlyOverrideFields = false) {
+    public void InstantiateV2(Dictionary<string, RobotObject> referenceLookup, bool onlyOverrideFields = false) {
         
         if (!referenceLookup.TryGetValue(id, out instance)) {
             if (!onlyOverrideFields) {
                 if (type == typeof(RobotTransform)) {
                     instance = new GameObject(id).AddComponent<RobotTransform>();
                 } else {
-                    instance = referenceLookup[parentId].gameObject.AddComponent(type) as RobotComponent;
+                    instance = referenceLookup[parentId].gameObject.AddComponent(type) as RobotObject;
                 }
                 referenceLookup.Add(id, instance);
             }
@@ -378,7 +379,7 @@ public class SerializedComponent {
         }
     }
 
-    public void UnpackParent(Dictionary<string, RobotComponent> referenceLookup) {
+    public void UnpackParent(Dictionary<string, RobotObject> referenceLookup) {
         if (type == typeof(RobotTransform)) {
             if (!string.IsNullOrEmpty(parentId)) {
                 if (referenceLookup.TryGetValue(parentId, out var parent)) {
@@ -398,7 +399,7 @@ public class SerializedComponent {
             }
         }
     }
-    public void UnpackFieldsV2(Dictionary<string, RobotComponent> referenceLookup) {
+    public void UnpackFieldsV2(Dictionary<string, RobotObject> referenceLookup) {
 
         if (instance == null) {
             referenceLookup.TryGetValue(id, out instance);
@@ -435,7 +436,7 @@ public class SerializedComponent {
 
     }
 
-    public void UnpackFields(Dictionary<string, RobotComponent> referenceLookup) {
+    public void UnpackFields(Dictionary<string, RobotObject> referenceLookup) {
 
         if(instance == null) {
             referenceLookup.TryGetValue(id, out instance);
@@ -450,7 +451,7 @@ public class SerializedComponent {
             }
         }
     }
-    public SerializedComponent(RobotComponent component, Type filter) {
+    public SerializedComponent(RobotObject component, Type filter) {
         id = component.id;
         type = component.GetType();
         controllable = component.controllable;
@@ -482,7 +483,7 @@ public class SerializedComponent {
             reader.Read();
             switch (fieldName) {
                 case "type":
-                    type = typeof(RobotComponent).Assembly.GetType(reader.Value as string);
+                    type = typeof(RobotObject).Assembly.GetType(reader.Value as string);
                     break;
                 case "ownerId":
                     ownerId = reader.Value as string;
@@ -656,16 +657,16 @@ public class SerializedTransform {
         name = transform.gameObject.name;
         localPosition = transform.localPosition;
         localRotation = transform.localRotation;
-        var _components = transform.GetComponents(typeof(RobotComponent));
+        var _components = transform.GetComponents(typeof(RobotObject));
         for (int i = 0; i < _components.Length; i++) {
-            components.Add(new SerializedComponent(_components[i] as RobotComponent, filter));
+            components.Add(new SerializedComponent(_components[i] as RobotObject, filter));
         }
         for (int i = 0; i < transform.childCount; i++) {
             var currentChild = transform.GetChild(i);
             if (currentChild.gameObject.name.StartsWith("_")) {
                 continue;
             } 
-            if (onlyEnvironmentObjects && currentChild.GetComponents<RobotComponent>().FirstOrDefault(val => !typeof(EnvironmentObject).IsAssignableFrom(val.GetType()) && !typeof(RobotModel).IsAssignableFrom(val.GetType())) != null) {
+            if (onlyEnvironmentObjects && currentChild.GetComponents<RobotObject>().FirstOrDefault(val => !typeof(EnvironmentObject).IsAssignableFrom(val.GetType()) && !typeof(RobotModel).IsAssignableFrom(val.GetType())) != null) {
                 continue;
             }
             children.Add(new SerializedTransform(currentChild, filter, onlyEnvironmentObjects));
@@ -686,7 +687,7 @@ public class SerializedTransform {
     }
     public Transform Instantiate(Transform parent) {
 
-        Dictionary<string, RobotComponent> referenceLookup = new Dictionary<string, RobotComponent>();
+        Dictionary<string, RobotObject> referenceLookup = new Dictionary<string, RobotObject>();
 
         Instantiate(parent, referenceLookup);
         UnpackFields(referenceLookup);
@@ -694,15 +695,15 @@ public class SerializedTransform {
     }
     public Transform Override(Transform original) {
 
-        Dictionary<string, RobotComponent> referenceLookup = new Dictionary<string, RobotComponent>();
-        var components = original.GetComponentsInChildren<RobotComponent>();
+        Dictionary<string, RobotObject> referenceLookup = new Dictionary<string, RobotObject>();
+        var components = original.GetComponentsInChildren<RobotObject>();
         for (int i = 0; i < components.Length; i++) {
             referenceLookup.Add(components[i].id, components[i]);
         }
         UnpackFields(referenceLookup);
         return instance;
     }
-    private void Instantiate(Transform parent, Dictionary<string, RobotComponent> referenceLookup) {
+    private void Instantiate(Transform parent, Dictionary<string, RobotObject> referenceLookup) {
         instance = new GameObject(name).transform;
         instance.parent = parent;
         instance.localPosition = localPosition;
@@ -714,7 +715,7 @@ public class SerializedTransform {
             children[i].Instantiate(instance, referenceLookup);
         }
     }
-    private void UnpackFields(Dictionary<string, RobotComponent> referenceLookup) {
+    private void UnpackFields(Dictionary<string, RobotObject> referenceLookup) {
 
         for (int i = 0; i < components.Count; i++) {
             components[i].UnpackFields(referenceLookup);
@@ -811,7 +812,7 @@ public static class ConfigurationUtillity
 
 
     public static void InitializeComponents(Transform root) {
-        var components = root.GetComponentsInChildren<RobotComponent>();
+        var components = root.GetComponentsInChildren<RobotObject>();
         components = components.OrderBy(val => val.initializationOrder).ToArray();// .OrderBy(val => val.GetType().GetMethod(nameof(RobotComponent.Initialize)).GetCustomAttribute<InitializationOrder>()?.order).ToArray();
         for (int i = 0; i < components.Length; i++) {
             try {
@@ -864,17 +865,16 @@ public static class ConfigurationUtillity
 
         if(filter == typeof(Realtime)) {
             return result.Where(val => val.fields.Count > 0).ToArray();
-
         } else {
             return result;
 
         }
     }
 
-    public static List<SerializedComponent> SerializeConfigurationV2(List<RobotComponent> components, Type filter, bool onlyEnvironmentObjects = false) {
+    public static List<SerializedComponent> SerializeConfigurationV2(List<RobotObject> components, Type filter, bool onlyEnvironmentObjects = false) {
 
-        List<RobotComponent> robotTransforms = new List<RobotComponent>();
-        List<RobotComponent> robotBehaviours = new List<RobotComponent>();
+        List<RobotObject> robotTransforms = new List<RobotObject>();
+        List<RobotObject> robotBehaviours = new List<RobotObject>();
 
         for (int i = 0; i < components.Count; i++) {
             var current = components[i];
@@ -934,7 +934,7 @@ public static class ConfigurationUtillity
 
         }
     }
-    public static SerializedComponent SerializeComponentV3(RobotComponent component, Type filter) {
+    public static SerializedComponent SerializeComponentV3(RobotObject component, Type filter) {
 
         var result = new SerializedComponent();
         if (component.GetType() == typeof(RobotTransform)) {
@@ -995,7 +995,7 @@ public static class ConfigurationUtillity
         return result;
     }
 
-    public static SerializedComponent SerializeComponentV2(RobotComponent component, Type filter) {
+    public static SerializedComponent SerializeComponentV2(RobotObject component, Type filter) {
 
         var result = new SerializedComponent();
         if(component.GetType() == typeof(RobotTransform)) {
@@ -1145,7 +1145,7 @@ public static class ConfigurationUtillity
         return result;
     }
 
-    public static RobotComponent InstantiateConfigurationV2(List<SerializedComponent> serializedComponents, Dictionary<string, RobotComponent> referenceLookup, bool onlyOverrideFields = false) {
+    public static RobotObject InstantiateConfigurationV2(List<SerializedComponent> serializedComponents, Dictionary<string, RobotObject> referenceLookup, bool onlyOverrideFields = false) {
 
         if(serializedComponents.Count == 0) {
             return null;
@@ -1339,6 +1339,9 @@ public static class SerializationUtility {
     }
 
     public static string SerializeMesh(Mesh mesh) {
+        if(mesh == null) {
+            return "";
+        }
         Vector3[] verts = mesh.vertices;
         Color32[] cols = mesh.colors32;
         if(cols.Length != verts.Length) {
@@ -1365,6 +1368,10 @@ public static class SerializationUtility {
         return hex.ToString();
     }
     public static Mesh DeserializeMesh(string hex) {
+        if (string.IsNullOrWhiteSpace(hex)) {
+            return null;
+        }
+
         int byteLength = hex.Length / 2;
         byte[] bytes = new byte[byteLength];
         for (int i = 0; i < byteLength; i++) {

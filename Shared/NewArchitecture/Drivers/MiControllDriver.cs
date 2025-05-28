@@ -229,8 +229,9 @@ public class MiControllDriver : Driver, IMotorDriver, IIODriver {
         }
     }
 
-
+    [Configurable]
     public CanMasterDevice canBus;
+    [Configurable]
     public ushort nodeId;
 
     public Status status;

@@ -7,7 +7,7 @@ public class RealtimeJoystick : UICompnentRealtimeControllField<Vector2>
 {   
 
     public Joystick joystick;
-    public override void Initialize(RobotComponent component, FieldInfo field) {
+    public override void Initialize(RobotBehaviour component, FieldInfo field) {
         base.Initialize(component, field);
     }
 

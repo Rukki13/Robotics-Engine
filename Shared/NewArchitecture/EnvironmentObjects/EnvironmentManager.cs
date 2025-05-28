@@ -157,7 +157,7 @@ public class EnvironmentManager : MonoBehaviour
     void CreateEnvironment(EnvironmentInfo environmentInfo) {
         var environment = RobotEnvironment.CreateDefault(environmentInfo);
         RobotEnvironment.Init(environmentInfo);
-        var commit = new EnvironmentCommit(environment.GetComponentsInChildren<RobotComponent>().ToList(), new List<string>(), OwnerShipManager.OwnershipId);
+        var commit = new EnvironmentCommit(environment.GetComponentsInChildren<RobotObject>().ToList(), new List<string>(), OwnerShipManager.OwnershipId);
         environment.WriteCommit(commit);
 
         Destroy(environment.gameObject);
@@ -297,7 +297,7 @@ public class EnvironmentManager : MonoBehaviour
         }
 
         public void OverrideChanges(EnvironmentObject[] environmentObjects) {
-            Dictionary<string, RobotComponent> referenceLookup = new Dictionary<string, RobotComponent>();
+            Dictionary<string, RobotObject> referenceLookup = new Dictionary<string, RobotObject>();
             for (int i = 0; i < environmentObjects.Length; i++) {
                 referenceLookup.Add(environmentObjects[i].id, environmentObjects[i]);
             }

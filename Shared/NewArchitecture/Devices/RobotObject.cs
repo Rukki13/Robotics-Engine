@@ -6,32 +6,41 @@ using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
-public abstract class RobotComponent : MonoBehaviour {
+
+public abstract class RobotObject : MonoBehaviour {
 
     public RobotTransform _robotTransform;
     public RobotTransform robotTransform { get { return _robotTransform; } }
 
 
-    //public string environmentId;
-    [Configurable(permissionLevel = Configurable.PermissionLevel.Developer)]
-    public string ownerId;
-    [SerializeField]
-    private Ownership _ownership;
-    public Ownership ownership { get { _ownership = OwnerShipManager.GetOwnership(this); return _ownership == Ownership.Undefined ? throw new Exception("Ownership not defined!") : _ownership; } }
+    [Configurable]
+    public string name;
+
     public string id = Guid.NewGuid().ToString();
 
 
-    [Configurable]
-    public string name;
+    [Configurable(permissionLevel = Configurable.PermissionLevel.Developer)]
+    public string ownerId;
+
+    [SerializeField]
+    private Ownership _ownership;
+    public Ownership ownership { get { _ownership = OwnerShipManager.GetOwnership(this); return _ownership == Ownership.Undefined ? throw new Exception("Ownership not defined!") : _ownership; } }
+    
+
+
     [Configurable]
     public long lastChange;
     public bool controllable = true;
     public bool configurable = true;
     [Configurable(permissionLevel = Configurable.PermissionLevel.Developer)]
     public int initializationOrder;
-    public RobotComponent() {
+
+
+    public RobotObject() {
         id = GetType().FullName + Guid.NewGuid().ToString();
+        name = GetType().Name;
     }
+
 
     public virtual void Initialize() {
         _robotTransform = GetComponent<RobotTransform>();
@@ -41,27 +50,14 @@ public abstract class RobotComponent : MonoBehaviour {
         _ownership = OwnerShipManager.GetOwnership(this);
         lastChange = DateTime.Now.Ticks;
 
-        RealtimeControllManager.main?.AddRealtimeInfo(this);
 
-
-
-    }
-
-    protected virtual void Update() {
-
-    }
-
-    protected virtual void OnEnable() {
         var persistentFields = this.GetType().GetFields().Where(val => val.GetCustomAttribute(typeof(Persistent)) != null).ToArray();
-        //todo load persistent values
-
+        //todo load persistent values But in configuartionmanager
     }
-
 
 
     protected virtual void OnDisable() {
         RealtimeControllManager.main?.RemoveFromRealtimeInfo(this);
-
     }
 
     public virtual void OnReltimeUpdate() {
@@ -70,10 +66,10 @@ public abstract class RobotComponent : MonoBehaviour {
 
     public bool isDirty;
     public virtual void SetDirty() {
-        lock (EnvironmentManager.main.activeEnvironment.dirtyComponents) {
+        lock (EnvironmentManager.main.activeEnvironment.dirtyObjects) {
             if (!isDirty) {
                 isDirty = true;
-                EnvironmentManager.main.activeEnvironment.dirtyComponents.Add(this);
+                EnvironmentManager.main.activeEnvironment.dirtyObjects.Add(this);
                 try { OnSetDirty(); }catch(Exception e) { Debug.LogException(e); }
             }
         }
@@ -84,6 +80,13 @@ public abstract class RobotComponent : MonoBehaviour {
     }
 
 
+    protected virtual void Update() {
+
+    }
+
+    protected virtual void OnEnable() {
+
+    }
 
     protected virtual void OnDestroy() {
 
@@ -96,16 +99,15 @@ public abstract class RobotComponent : MonoBehaviour {
 }
 
 
-public abstract class RobotBehaviour : RobotComponent {
-
-
-
+public abstract class RobotBehaviour : RobotObject {
 
 
     public override void Initialize() {
         base.Initialize();
         _robotTransform = GetComponent<RobotTransform>();
         _robotTransform._AddRobotComponent(this);
+        RealtimeControllManager.main?.AddRealtimeInfo(this);
+
     }
 
     protected override void OnDestroy() {
@@ -118,8 +120,6 @@ public abstract class RobotBehaviour : RobotComponent {
     public virtual void StopExecution() {
 
     }
-
-
 }
 
 public class RobotDevice : RobotBehaviour {
@@ -135,8 +135,6 @@ public class RobotDevice : RobotBehaviour {
         Ready,
         Fault,
     }
-
-
 
 
 

@@ -63,7 +63,7 @@ public class SimLocalization : Driver, ILocalizationDriver {
         map.size = mapRect.size;
         map.Initialize();
 
-        EnvironmentManager.main.activeEnvironment.Commit(new EnvironmentCommit(new List<RobotComponent>() { map.GetComponent<RobotTransform>(), map }, new List<string>(), OwnerShipManager.OwnershipId), delegate (EnvironmentCommit commit, bool success) {
+        EnvironmentManager.main.activeEnvironment.Commit(new EnvironmentCommit(new List<RobotObject>() { map.GetComponent<RobotTransform>(), map }, new List<string>(), OwnerShipManager.OwnershipId), delegate (EnvironmentCommit commit, bool success) {
             Debug.Log("DEBUG commit " + (success ? "success" : "fail"));
         });
     }

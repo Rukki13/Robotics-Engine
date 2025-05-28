@@ -5,7 +5,7 @@ using System.Linq;
 using UnityEngine;
 
 public class RobotConrigurationRoot : RobotBehaviour {
-    Dictionary<string, RobotComponent> referenceLookup;
+    Dictionary<string, RobotObject> referenceLookup;
     
 
     public RobotConrigurationRoot() {
@@ -13,8 +13,8 @@ public class RobotConrigurationRoot : RobotBehaviour {
     }
     public override void Initialize() {
         base.Initialize();
-        if(ownership == Ownership.Remote) {
-        referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotComponent>().ToDictionary(key => key.id, val => val);//todo make constant tracked dictionary in evnironment
+        if(ownership != Ownership.Local) {
+            referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotObject>().ToDictionary(key => key.id, val => val);//todo make constant tracked dictionary in evnironment
             StartCoroutine(UpdateRealtimeInfo());
         }
     }
@@ -38,10 +38,10 @@ public class RobotConrigurationRoot : RobotBehaviour {
                     }
                 });
 
-                var allEnvObjects = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotComponent>();
-                for (int i = 0; i < allEnvObjects.Length; i++) {
+                var allChildComponents = robotTransform.FindComponentsInChildren<RobotBehaviour>();
+                for (int i = 0; i < allChildComponents.Length; i++) {
                     try {
-                        allEnvObjects[i].OnReltimeUpdate();
+                        allChildComponents[i].OnReltimeUpdate();
                     }catch(Exception e) {
                         Debug.LogException(e);
                     }

@@ -20,6 +20,7 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
 
 
 #if ROBOT
+    [Configurable]
     public CanMasterDevice canBus;
     [LogParameter]
 

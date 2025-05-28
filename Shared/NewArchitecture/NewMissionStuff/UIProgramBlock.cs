@@ -67,7 +67,7 @@ public class UIProgramBlock : MonoBehaviour {
             }
             uiParameters.Add(uiParameter);
 
-            uiParameter.Initialize(parameter);
+            uiParameter.Initialize(componentName, parameter);
         }
     }
     public void ShowDetails() {
@@ -123,7 +123,7 @@ public class UIProgramBlock : MonoBehaviour {
         ////    component = ProgramEditor.main.components.First(val => val.fields.FirstOrDefault(val => val.name == name).serializedValue == programFunction.componentId);
         for (int i = 0; i < ProgramEditor.main.components.Count; i++) {
             try {
-                if (ProgramEditor.main.components[i].fields.FirstOrDefault(val => val.name == nameof(RobotComponent.name)).serializedValue == programFunction.componentName) {
+                if (ProgramEditor.main.components[i].fields.FirstOrDefault(val => val.name == nameof(RobotBehaviour.name)).serializedValue == programFunction.componentName) {
                     component = ProgramEditor.main.components[i];
                     break;
                 }
@@ -159,10 +159,10 @@ public class UIProgramBlock : MonoBehaviour {
             uiParameters.Add(uiParameter);
 
             if (programParameter == null) {
-                uiParameter.Initialize(parameter);
+                uiParameter.Initialize(componentName, parameter);
             } else {
                 programParameter.parameterInfo = parameter;
-                uiParameter.Unpack(programParameter);
+                uiParameter.Unpack(componentName, programParameter);
             }
 
         }

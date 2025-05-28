@@ -282,14 +282,14 @@ public class EnvironmentView : MonoBehaviour
         //if (handleHit != null) {
         //   
         //} else {
-        var hitsGameobjects = hits.Where(val => val.collider.gameObject.GetComponent<RobotComponent>() != null).OrderBy(val => val.distance).Select(val => val.collider.gameObject).ToArray();
+        var hitsGameobjects = hits.Where(val => val.collider.gameObject.GetComponent<RobotBehaviour>() != null).OrderBy(val => val.distance).Select(val => val.collider.gameObject).ToArray();
 
 
 
-        List<RobotComponent> componentHits = new List<RobotComponent>();
+        List<RobotBehaviour> componentHits = new List<RobotBehaviour>();
         for (int i = 0; i < hitsGameobjects.Length; i++) {
 
-            RobotComponent currentComponent = GetClickedComponent(hitsGameobjects[i]);
+            RobotBehaviour currentComponent = GetClickedComponent(hitsGameobjects[i]);
 
             if (currentComponent != null) {
 
@@ -310,7 +310,7 @@ public class EnvironmentView : MonoBehaviour
         componentHits = componentHits.Distinct().OrderBy(val => GetHierarchyDepth(val)).ToList();
         
 
-        RobotComponent newSelection = null;
+        RobotBehaviour newSelection = null;
         //componentHits = componentHits.Where(val => val.GetType() != typeof(RobotTransform)).ToArray();
         if (componentHits.Count > 0) {
             int hitIndex = (uiInput.clickCount - 1) % componentHits.Count;
@@ -341,8 +341,8 @@ public class EnvironmentView : MonoBehaviour
         //}
 
     }
-    RobotComponent GetClickedComponent(GameObject gameObject) {
-        RobotComponent currentComponent = null;
+    RobotBehaviour GetClickedComponent(GameObject gameObject) {
+        RobotBehaviour currentComponent = null;
         if (gameObject.GetComponent<RobotModel>() != null) {
             currentComponent = gameObject.GetComponent<RobotModel>().componentPointer;
         }
@@ -352,20 +352,17 @@ public class EnvironmentView : MonoBehaviour
         if (currentComponent == null) {
             currentComponent = gameObject.GetComponent<EnvironmentObject>();
         }
-        if (currentComponent == null) {
-            currentComponent = gameObject.GetComponent<RobotTransform>();
-        }
         return currentComponent;
     }
 
-    RobotTransform GetObjectRoot(RobotComponent component) {
+    RobotTransform GetObjectRoot(RobotObject component) {
         var objectRoot = component.robotTransform;
         while (objectRoot.parent.GetComponent<RobotEnvironment>() == null && objectRoot.parent.GetComponent<EnvironmentMap>() == null) {
             objectRoot = objectRoot.parent;
         }
         return objectRoot;
     }
-    int GetHierarchyDepth(RobotComponent component) {
+    int GetHierarchyDepth(RobotObject component) {
         int depth = 0;
         var objectRoot = component.robotTransform;
         while (objectRoot.parent.GetComponent<RobotEnvironment>() == null && objectRoot.parent.GetComponent<EnvironmentMap>() == null) {
@@ -476,10 +473,10 @@ public class EnvironmentView : MonoBehaviour
     }
 
 
-    public RobotComponent selectedComponent;
+    public RobotBehaviour selectedComponent;
 
     
-    public void Select(RobotComponent newSelection) {
+    public void Select(RobotBehaviour newSelection) {
         if (newSelection != selectedComponent) {
             if (TryHideActiveEditor()) {
                 //if(newSelection != null) {
@@ -540,13 +537,13 @@ public class EnvironmentView : MonoBehaviour
         if (selectedComponent == null) {
             selectionPath.transform.parent.gameObject.SetActive(false);
         } else {
-            RobotComponent currentParent = selectedComponent;
-            List<RobotComponent> parents = new List<RobotComponent>();
+            RobotObject currentParent = selectedComponent;
+            List<RobotObject> parents = new List<RobotObject>();
             while(currentParent != null && currentParent.GetType() != typeof(RobotEnvironment)) {
                 parents.Add(currentParent);
                 currentParent = currentParent.transform.parent?.GetComponent<RobotBehaviour>();
                 if(currentParent == null) {
-                    currentParent = currentParent.transform.parent?.GetComponent<RobotComponent>();
+                    currentParent = currentParent.transform.parent?.GetComponent<RobotObject>();
                 }
             }
             
@@ -572,7 +569,7 @@ public class EnvironmentView : MonoBehaviour
         }
     }
 
-    public void OnDeselectComponent(RobotComponent oldSelection) {
+    public void OnDeselectComponent(RobotObject oldSelection) {
         if(oldSelection != null) {
             try {
                 oldSelection.GetComponent<RobotModel>()?.onDeSlectEvent.Invoke();

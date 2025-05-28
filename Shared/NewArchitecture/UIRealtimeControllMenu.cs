@@ -7,11 +7,11 @@ using UnityEngine;
 public class UIRealtimeControllMenu : MonoBehaviour
 {
     public TMPro.TMP_Text componentName;
-    public RobotComponent component;
+    public RobotBehaviour component;
     public RectTransform functionsContainer;
     public RectTransform expandInicator;
 
-    public virtual void Initialize(RobotComponent component) {
+    public virtual void Initialize(RobotBehaviour component) {
         this.component = component;
         componentName.text = component.name;
 

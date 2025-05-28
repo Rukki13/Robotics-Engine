@@ -103,7 +103,7 @@ public class ProgramController : RobotController , IProgramControll {
     public static Dictionary<int, ProgramController> contextLookup = new Dictionary<int, ProgramController>();
     public Dictionary<int, Stack<ProgramInstruction>> callStackLookup = new Dictionary<int, Stack<ProgramInstruction>>();
     public List<Thread> activeThreads = new List<Thread>();
-
+    public static object threadsLock = new object();
     [RealtimeControll("OnlyStep", ValueDisplayType.Default)]
     public bool onlyStep;
     [RealtimeControll("Step", ValueDisplayType.Default)]
@@ -186,7 +186,8 @@ public class ProgramController : RobotController , IProgramControll {
     }
     public override void StopExecution() {
         base.StopExecution();
-        lock (activeThreads) {
+        lock (threadsLock) {
+            queue.Clear();
             for (int i = 0; i < activeThreads.Count; i++) {
                 try {
                     activeThreads[i].Abort();
@@ -255,7 +256,7 @@ public class ProgramController : RobotController , IProgramControll {
             } finally {
                 activeProgram = null;
                 activeProgramName = "";
-                lock (activeThreads) {
+                lock (threadsLock) {
                     activeThreads.Remove(t);
                 }
                 sampler.End();
@@ -265,7 +266,7 @@ public class ProgramController : RobotController , IProgramControll {
 
 
         });
-        lock (activeThreads) {
+        lock (threadsLock) {
             activeThreads.Add(t);
         }
 
@@ -328,21 +329,21 @@ public class ProgramController : RobotController , IProgramControll {
 public abstract class ProgramInstruction {
 
 
-    public ProgramController context;
+    public ProgramController context { get { return ProgramController.contextLookup[Thread.CurrentThread.ManagedThreadId]; } }
 
     public object ExecuteInstruction() {
         //Enter Callstack
-        this.context = ProgramController.contextLookup[Thread.CurrentThread.ManagedThreadId];
-        var callStack = context.callStackLookup[Thread.CurrentThread.ManagedThreadId];
+        var _context = context;
+        var callStack = _context.callStackLookup[Thread.CurrentThread.ManagedThreadId];
         callStack.Push(this);
         try {
 
             //Wait for Debugger Step
-            if (context.onlyStep) {
-                while (!context.doStep) {
+            if (_context.onlyStep) {
+                while (!_context.doStep) {
                     Thread.Sleep(1);
                 }
-                context.doStep = false;
+                _context.doStep = false;
             }
 
 

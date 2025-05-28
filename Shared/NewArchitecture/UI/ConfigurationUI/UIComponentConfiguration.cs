@@ -8,10 +8,10 @@ using UnityEngine;
 public class UIComponentConfiguration : MonoBehaviour, IUIFieldLabel {
 
     public UIFieldConfiguration fieldPrefab;
-    public RobotComponent component;
+    public RobotBehaviour component;
 
     public List<UIFieldConfiguration> fields = new List<UIFieldConfiguration>();
-    public void Initalize(RobotComponent component) {
+    public void Initalize(RobotBehaviour component) {
         this.component = component;
         Type type = component.GetType();
         var varInfos = type.GetFields().Where(val => val.GetCustomAttribute<Configurable>() != null).Select(field => VarInfo.Create(field)).

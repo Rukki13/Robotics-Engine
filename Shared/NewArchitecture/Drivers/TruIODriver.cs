@@ -14,8 +14,9 @@ public class TruIODriver : Driver, IIODriver, ICanDriver, ILightDriver {
     public void UpdateLight(int address, int offset, int count, Color[] colors) {
         throw new System.NotImplementedException();
     }
-
+    [Configurable]
     public string ip;
+    [Configurable]
     public int port;
     TcpClient client;
     NetworkStream stream;

@@ -43,7 +43,7 @@ public class UIEnvironmentObjectCreateMenu : MonoBehaviour
                 var createType = type;
                 var popup = PopupManager.main.GetDefaultPopup();
                 var configNameField =  Instantiate(UIPrefabs.main.configField, popup.container);
-                configNameField.Initialize(VarInfo.Create(typeof(RobotComponent).GetField(nameof(RobotComponent.name))));
+                configNameField.Initialize(VarInfo.Create(typeof(RobotObject).GetField(nameof(RobotObject.name))));
                 popup.Show("Create new " + path[1], "", new List<DefaultPopup.PopupOption>{
                     new DefaultPopup.PopupOption("Cancel",
                     delegate () {

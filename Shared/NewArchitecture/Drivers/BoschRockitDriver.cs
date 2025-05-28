@@ -236,16 +236,18 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver {
         if (sessionIdServer != "") {
             sessionIdClient = LoginClientSession();
 
-            //TestRequest();
-            StartReadingPose();
-            StartOdometryThread();
-            StartReadingVisualization();
-            //StartMapDatagram();
-            TurnOnLocalization();
+           
 
         } else {
-            throw new Exception("Please Check Bosch Software. Could not send RPC request to localization server");
+           // throw new Exception("Please Check Bosch Software. Could not send RPC request to localization server");
+            Debug.LogError("Please Check Bosch Software. Could not send RPC request to localization server");
         }
+        //TestRequest();
+        StartReadingPose();
+        StartOdometryThread();
+        StartReadingVisualization();
+        //StartMapDatagram();
+        TurnOnLocalization();
     }
 
     private void OperationThread() {

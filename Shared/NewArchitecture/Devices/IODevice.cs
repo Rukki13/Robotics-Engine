@@ -3,13 +3,14 @@ using System.Collections;
 using UnityEngine;
 
 public class IODevice : RobotDevice {
-    public IIODriver ioDriver { get { return driver as IIODriver; } }
+    public IDIODriver ioDriver { get { return driver as IDIODriver; } }
 
-    public bool[] pinsIn;
-    public bool[] pinsOut;
+    public bool[] dIn;
+    public bool[] dOut;
 
     [ExportFunction("SetOutput")]
     public void SetOutput(int index, bool value) {
+        ioDriver.SetOutput(index, value);
     }
     
     [ExportFunction("GetInput")]
@@ -32,7 +33,7 @@ public class InputPinAddress {
     public IODevice ioDevice;
     [Configurable]
     public int index;
-    public bool value { get { return ioDevice.pinsIn[index]; } }
+    public bool value { get { return ioDevice.dIn[index]; } }
 }
 [Serializable]
 public class OutputPinAddress {
@@ -40,5 +41,11 @@ public class OutputPinAddress {
     public IODevice ioDevice;
     [Configurable]
     public int index;
-    public bool value { get { return ioDevice.pinsOut[index]; } set { ioDevice.pinsOut[index] = value; } }
+    public bool value { get { return ioDevice.dOut[index]; } set { ioDevice.dOut[index] = value; } }
+}
+
+public interface IDIODriver : IDriver {
+    public void SetOutput(int index, bool value);
+
+
 }

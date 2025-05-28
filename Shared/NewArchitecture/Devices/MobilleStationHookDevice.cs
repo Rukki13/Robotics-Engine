@@ -59,9 +59,11 @@ public class MobilleStationHookDevice : HookDevice {
                     Debug.Log("Custom release Mobile station");
                     var newParent = robotTransform.FindComponentInParents<EnvironmentMap>().robotTransform;
                     dockedMobileStation.robotTransform.SetParent(newParent);
-                    dockedMobileStation.robotTransform.GetGlobalTransformation(out var oldpos, out var oldrot);
+                    var oldpos = newParent.position;
+                    var oldrot = newParent.rotation;
 
-                    newParent.GetGlobalTransformation(out var ppos, out var prot);
+                    var ppos = newParent.position;
+                    var prot = newParent.rotation;
                     dockedMobileStation.robotTransform.localPosition = Quaternion.Inverse(prot) * (oldpos - ppos);
                     dockedMobileStation.robotTransform.localRotation = Quaternion.Euler(hookOpenPosition.rotation) * Quaternion.Inverse(prot);
                     dockedMobileStation.robotTransform.localPosition.y = 0;

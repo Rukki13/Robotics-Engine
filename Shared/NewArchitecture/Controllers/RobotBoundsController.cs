@@ -119,7 +119,7 @@ public class RobotBoundsController : RobotController, IBoundsSupplier {
             for (int i = 0; i < boundsSuppliers.Length; i++) {
                 var current = boundsSuppliers[i];
                 var verts = GetCubeVerts(current.bounds.min, current.bounds.max);
-                var component = boundsSuppliers[i] as RobotComponent;
+                var component = boundsSuppliers[i] as RobotObject;
                 Vector3 relPos = Vector3.zero;
                 Quaternion relRot = Quaternion.identity;
                 if (component != this) {

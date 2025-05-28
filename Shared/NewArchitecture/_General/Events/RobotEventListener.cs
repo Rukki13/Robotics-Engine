@@ -5,7 +5,7 @@ using UnityEngine;
 
 [Serializable]
 public class RobotEventListenerBase {
-    public RobotComponent target;
+    public RobotObject target;
     public string methodName;
 
     public  void Invoke() {

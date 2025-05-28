@@ -7,12 +7,12 @@ public abstract class UICompnentRealtimeControllField : MonoBehaviour {
     public TMPro.TMP_Text title;
     public ValueDisplayType displayType;
     public FieldInfo fieldInfo;
-    public RobotComponent component;
+    public RobotBehaviour component;
     public Type fieldType;
     public string fielName;
     public bool isRealtime;
     public Realtime realtimeAttribute;
-    public virtual void Initialize(RobotComponent component, FieldInfo field) {
+    public virtual void Initialize(RobotBehaviour component, FieldInfo field) {
         this.component = component;
         this.fieldInfo = field;
         this.fieldType = field.FieldType;
@@ -24,7 +24,7 @@ public abstract class UICompnentRealtimeControllField : MonoBehaviour {
 }
 public abstract class UICompnentRealtimeControllField<T> : UICompnentRealtimeControllField {
     
-    public override void Initialize(RobotComponent component, FieldInfo field) {
+    public override void Initialize(RobotBehaviour component, FieldInfo field) {
         base.Initialize(component, field);
         if(fieldType != typeof(T)) {
             Debug.LogError($"Wrong type for realtime controll {component.id} {component.GetType().FullName} expected type {nameof(T)} got {fieldType}");

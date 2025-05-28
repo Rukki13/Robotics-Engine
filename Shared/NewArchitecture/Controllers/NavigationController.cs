@@ -1179,7 +1179,8 @@ public class NavigationController : RobotController
                 laserPoints = laserPoints.Where(val => (navigationAgentPos - val).sqrMagnitude < maxObstacleDistanceSqr).ToList();
 
 
-                robotRootTransform.GetGlobalTransformation(out var pos, out var rot);
+                var pos = robotRootTransform.position;
+                var rot = robotRootTransform.rotation;
                 rot = Quaternion.Inverse(rot);
 
                 var currentMask = new RobotBounds();

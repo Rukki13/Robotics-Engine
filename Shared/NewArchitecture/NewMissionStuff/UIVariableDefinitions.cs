@@ -20,7 +20,7 @@ public class UIVariableDefinitions : MonoBehaviour {
     public TMPro.TMP_Dropdown newTypeDropdown;
     public RectTransform variablesContainer;
 
-    public void LoadTypes(List<RobotComponent> components) {
+    public void LoadTypes(List<RobotBehaviour> components) {
         //TODO get exposed types and add to allowedTypes
     }
 
