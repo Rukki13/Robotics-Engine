@@ -14,44 +14,49 @@ public class LightDevice : RobotDevice {
     public int offset;
     [Configurable]
     public int count;
+    [Configurable]
     public Color[] lights;
-    public bool isDirty;
 
-
-    
-
-    private void OnEnable() {
+    object lightLock = new object();
+    public override void Initialize() {
+        base.Initialize();
+        deviceState = DeviceState.Ready;
         lights = new Color[count];
     }
+    protected override void OnEnable() {
+        base.OnEnable();
+    }
+    protected override void Update() {
+        base.Update();
+        if(deviceState != DeviceState.Ready) { return; }
 
+        lightDriver.UpdateLight(address, offset, count, lights);
+    }
     public void RemoveLayer(LightLayer layer) {
         layers.Remove(layer);
     }
   
     public void SetColor(Color newColor, int layer = 0) {
-        lock (lights) {
-
-
+        lock (lightLock) {
             for (int i = 0; i < lights.Length; i++) {
                 lights[i] = newColor;
             }
-            isDirty = true;
         }
     }
 
     public void SetColors(List<Color> newColors, int layer = 0) {
-        lock (lights) {
+        lock (lightLock) {
             for (int i = 0; i < lights.Length && i < newColors.Count; i++) {
                 lights[i] = newColors[i];
             }
-            isDirty = true;
         }
     }
+
     [Serializable]
     public class LightLayer {
         public int layerZ;
+        public Color baseColor = Color.clear;
         public List<Color> colors = new List<Color>();
-
     }
 }
 public interface ILightDriver : IDriver {

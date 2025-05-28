@@ -29,7 +29,9 @@ public class RealtimeToggleSlider : UICompnentRealtimeControllField<bool> {
                     return true;
                 }, OptionPopupType.Accept)
             });
-              
+
+        } else {
+            StartCoroutine(SendCommand(value));
         }
     }
 

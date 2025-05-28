@@ -8,17 +8,16 @@ public class IOEmergencyStopDriver : Driver, IEmergencyStopDriver
     [Configurable]
     public EmergencyStopDevice emergencyStopDevice;
 
-    public List<EmergencyStopPin> pins = new List<EmergencyStopPin>();
+    [Configurable]
+    public InputPinAddress emergencyActive;
 
-    public class EmergencyStopPin {
-        public InputPinAddress pin;
-        public string message;
-        public IOPinActivation activation;
+    [Configurable]
+    public InputPinAddress emergencyStopButton;
 
-        public bool IsTriggered { get { return pin.value ? activation == IOPinActivation.NormalyClosed : activation == IOPinActivation.NormalyOpen; } }
-    }
 
     void Update() {
+        emergencyStopDevice.emergencyActive = emergencyActive.value;
+        emergencyStopDevice.emergencyButtonPressed = emergencyStopButton.value;
         //var errors = pins.Where(val => val.IsTriggered).Select(val => new RobotDevice.ComponentError("", val.message)).ToList();
         //if(errors.Count > 0) {
         //    emergencyStopDevice.state = RobotDevice.DeviceState.SwitchOnDisabled;

@@ -8,8 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-public class TruIODriver : Driver, IIODriver, ICanDriver, ILightDriver {
-    [field: SerializeField] public List<IODevice> ios { get; set; }
+public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
   
     public void UpdateLight(int address, int offset, int count, Color[] colors) {
         throw new System.NotImplementedException();
@@ -228,6 +227,16 @@ public class TruIODriver : Driver, IIODriver, ICanDriver, ILightDriver {
 #endif
     //Can
     public ICanDriver.BaudRate baudRate { get { return _baudRate; } set { _baudRate = value; /*todo set baud in device*/ } }
+
+    
+    bool[] IDIODriver.inputs { get { return inputs; } }
+
+    bool[] IDIODriver.outputs { get { return outputs; } }
+
+    public bool[] inputs;
+    public bool[] outputs;
+
+
     public ICanDriver.BaudRate _baudRate;
     Action<CanMessage> canMessageEvent;
     void ICanDriver.SetReceiveEvent(Action<CanMessage> onMessage) {
@@ -237,5 +246,9 @@ public class TruIODriver : Driver, IIODriver, ICanDriver, ILightDriver {
 #if ROBOT
         Write("wc", request.ToBytes());
 #endif
+    }
+
+    void IDIODriver.SetOutput(int index, bool value) {
+        throw new NotImplementedException();
     }
 }

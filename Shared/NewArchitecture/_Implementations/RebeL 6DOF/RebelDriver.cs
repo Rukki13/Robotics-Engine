@@ -106,6 +106,8 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver {
 
     string[] IArmDriver.programNames => throw new NotImplementedException();
 
+    public bool[] inputs { get { return cri.status.din; } }
+    public bool[] outputs { get { return cri.status.dout; } }
 
     bool initialized;
     public override void Initialize() {
@@ -207,7 +209,6 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver {
         cri.STOP = true;
         Debug.Log("Rebel Stop");
     }
-    [ExportFunction("SetOutput")]
     void IDIODriver.SetOutput(int index, bool value) {
         cri.SetOutput(index, value);
     }

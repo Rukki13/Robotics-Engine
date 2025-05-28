@@ -3,14 +3,43 @@ using System.Collections;
 using UnityEngine;
 
 public class IODevice : RobotDevice {
-    public IDIODriver ioDriver { get { return driver as IDIODriver; } }
 
+
+    
+    public IDIODriver ioDriver { get { return driver as IDIODriver; } }
+    [Configurable]
+    public int inputOffset;
+
+    [Configurable]
     public bool[] dIn;
+
+    [Configurable]
+    public int outputOffset;
+    [Configurable]
     public bool[] dOut;
+
+    public override void Initialize() {
+        base.Initialize();
+        deviceState = DeviceState.Initializing;
+    }
+    protected override void Update() {
+        base.Update();
+
+        if(driver.driverState != DriverState.Ready) { return; }
+        deviceState = DeviceState.Ready;
+        for (int i = 0; i < dIn.Length; i++) {
+            dIn[i] = ioDriver.inputs[i + inputOffset];
+        }
+
+        for (int i = 0; i < dOut.Length; i++) {
+           ioDriver.outputs[i + outputOffset] = dOut[i];
+        }
+    }
 
     [ExportFunction("SetOutput")]
     public void SetOutput(int index, bool value) {
-        ioDriver.SetOutput(index, value);
+        dOut[index] = value;
+        ioDriver.SetOutput(index + outputOffset, value);
     }
     
     [ExportFunction("GetInput")]
@@ -33,7 +62,11 @@ public class InputPinAddress {
     public IODevice ioDevice;
     [Configurable]
     public int index;
-    public bool value { get { return ioDevice.dIn[index]; } }
+
+    [Configurable]
+    public bool invert;
+
+    public bool value { get { return invert ? !ioDevice.dIn[index] : ioDevice.dIn[index]; } }
 }
 [Serializable]
 public class OutputPinAddress {
@@ -41,11 +74,15 @@ public class OutputPinAddress {
     public IODevice ioDevice;
     [Configurable]
     public int index;
-    public bool value { get { return ioDevice.dOut[index]; } set { ioDevice.dOut[index] = value; } }
+    [Configurable]
+    public bool invert;
+    public bool value { get { return invert ? !ioDevice.dOut[index] : ioDevice.dOut[index]; } set { ioDevice.dOut[index] = invert ? !value : value; } }
 }
 
 public interface IDIODriver : IDriver {
     public void SetOutput(int index, bool value);
+    public bool[] inputs { get; }
+    public bool[] outputs { get; }
 
 
 }

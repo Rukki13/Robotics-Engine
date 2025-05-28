@@ -16,7 +16,7 @@ public class ConfigurationManager : MonoBehaviour
     public bool instantiate;
 
 
-    public List<SerializedComponent> deserializedv2;
+     List<SerializedComponent> deserializedv2;
 
     public RobotObject instanceV2;
 

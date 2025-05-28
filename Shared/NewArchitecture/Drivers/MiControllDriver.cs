@@ -5,10 +5,18 @@ using UnityEditor.Hardware;
 using UnityEngine;
 using UnityEngine.Assertions.Comparers;
 
-public class MiControllDriver : Driver, IMotorDriver, IIODriver {
+public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
 
     public List<IODevice> ios { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
 
+    bool[] IDIODriver.inputs { get { return inputs; } }
+
+    bool[] IDIODriver.outputs { get { return outputs; } }
+
+
+    void IDIODriver.SetOutput(int index, bool value) {
+        outputs[index] = value;
+    }
 
     public bool[] inputs = new bool[16];
     public bool[] outputs = new bool[8];
@@ -650,6 +658,7 @@ public class MiControllDriver : Driver, IMotorDriver, IIODriver {
         canBus.WriteSdo(nodeId, DEV_Cmd, DeviceCommand.CMD_ClearError);
 
     }
+
 
 #endif
 }

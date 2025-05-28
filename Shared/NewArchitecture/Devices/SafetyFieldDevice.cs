@@ -3,28 +3,37 @@ using UnityEngine;
 
 public class SafetyFieldDevice : RobotDevice
 {
+
+    public ISafetyFieldDriver safetyFieldDriver { get { return driver as ISafetyFieldDriver; } }
+
     [Configurable]
     public RobotBounds bounds;
 
     [Realtime(Realtime.RealtimeLevel.Always)]
     [RealtimeControll("Enabled", ValueDisplayType.Slider, delayCutoff = 0.3f)]
-    public bool active { get { return _active; } set { _active = value; } }
-    public bool _active;
+    public bool active;
 
 
 
     [Realtime(Realtime.RealtimeLevel.Always)]
     public bool triggered;
 
+
+    
+
+
+
     [ExportFunction("Enable")]
     public void Enable() {
-
+        active = true;
+        safetyFieldDriver.Enable();
     }
 
 
     [ExportFunction("Disable")]
     public void Disable(){
-
+        active = false;
+        safetyFieldDriver.Disable();
     }
 
 
@@ -48,10 +57,17 @@ public class SafetyFieldDevice : RobotDevice
     }
 
 
-    private void Update() {
-        if(deviceState == DeviceState.Ready) {
-            meshRenderer.enabled = _active;
+    protected override void Update() {
+        base.Update();
+        if (deviceState == DeviceState.Ready) {
+            meshRenderer.enabled = active;
         }
+        if (active) {
+            safetyFieldDriver.Enable();
+        } else {
+            safetyFieldDriver.Disable();
+        }
+
     }
 
 
