@@ -10,6 +10,6 @@ namespace Dryve
 
         public Request() { }
 
-        public virtual void Execute(DryveController dryve) { }
+        public virtual void Execute(DryveControl dryve) { }
     }
 }

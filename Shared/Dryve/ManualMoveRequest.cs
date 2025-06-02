@@ -3,16 +3,16 @@ using UnityEngine;
 
 namespace Dryve
 {
-    public partial class DryveController
+    public partial class DryveControl
     {
         public class ManualMoveRequest : GoToPositionRequest
         {
-            public ManualMoveRequest(DryveController dryve, float velocity, float acceleration, float deceleration) : base(dryve, velocity > 0 ? dryve.settings.minMaxPosition.x : dryve.settings.minMaxPosition.y, Mathf.Min(Mathf.Abs(velocity), dryve.settings.positioningMaxVelocity), acceleration, deceleration)
+            public ManualMoveRequest(DryveControl dryve, float velocity, float acceleration, float deceleration) : base(dryve, velocity > 0 ? dryve.settings.minMaxPosition.x : dryve.settings.minMaxPosition.y, Mathf.Min(Mathf.Abs(velocity), dryve.settings.positioningMaxVelocity), acceleration, deceleration)
             {
                 handle = new ManualMoveRequestHandle(velocity);
             }
 
-            public override void Execute(DryveController dryve)
+            public override void Execute(DryveControl dryve)
             {
                 dryve.absolutePositioningState = AbsolutPositioningState.None;
                 base.Execute(dryve);

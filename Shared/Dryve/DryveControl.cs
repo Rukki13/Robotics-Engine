@@ -1,13 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using Dryve.Lowlevel;
 using UnityEngine;
 
 namespace Dryve
 {
-    public partial class DryveController : MonoBehaviour
+    public partial class DryveControl : Driver, ILinearAxisDriver
     {
         public enum SettingAction { LoadFromDryve, OverwriteOnDryve }
 
@@ -53,9 +52,13 @@ namespace Dryve
 
         public void Update()
         {
-            if (settings.autoConnect && (workerThread == null || !workerThread.IsAlive))
+
+            if (ownership == Ownership.Local)
             {
-                Run();
+                if (settings.autoConnect && (workerThread == null || !workerThread.IsAlive))
+                {
+                    Run();
+                }
             }
         }
 
@@ -95,10 +98,10 @@ namespace Dryve
 
                 if (settings.siUnitExponent == SIUnit_Exponent.unset)
                 {
-                    settings.siUnitExponent = SIUnit_Exponent.m0_000_01; 
+                    settings.siUnitExponent = SIUnit_Exponent.m0_000_01;
                     Debug.LogError($"Linear SIUnitFallback {settings.siUnitExponent}");
                 }
-                
+
                 //Fallback
                 dryveLowLevel?.Shutdown();
                 dryveLowLevel = new DryveConnection(settings.ip, settings.port, settings.siUnitExponent);
@@ -267,7 +270,7 @@ namespace Dryve
                 dryveLowLevel.Set(Commands.ControlWord, (ControllWord)StateCommand.EnableOperation);
 
                 homingState = HomingState.NotStarted_or_Interupted;
-                while (homingState != HomingState.Success) 
+                while (homingState != HomingState.Success)
                 {
                     UpdateStatus();
                     if (homingState == HomingState.Success)
@@ -286,7 +289,7 @@ namespace Dryve
                     }
 
                     Thread.Sleep(10);
-                } 
+                }
 
                 ChangeMode(Mode.None);
             }
@@ -439,6 +442,11 @@ namespace Dryve
                     Thread.Sleep(100);
                 }
             }
+        }
+
+        void ILinearAxisDriver.GotoPosition(float bla)
+        {
+            throw new NotImplementedException();
         }
     }
 }

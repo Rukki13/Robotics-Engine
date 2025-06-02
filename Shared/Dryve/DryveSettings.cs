@@ -14,7 +14,7 @@ namespace Dryve
         public int port = 502;
 
         [Header("General")]
-        public DryveController.SettingAction generalSettingAction;
+        public DryveControl.SettingAction generalSettingAction;
 
         public SIUnit_Exponent siUnitExponent = SIUnit_Exponent.m0_000_01;
 

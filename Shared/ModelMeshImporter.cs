@@ -12,14 +12,8 @@ public class ModelMeshImporter : MonoBehaviour
     public Mesh resultMesh;
     public bool asdf;
     public bool import;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
 
-    }
-
-    // Update is called once per frame
-    void Update()
+    private void Update()
     {
         if (asdf)
         {

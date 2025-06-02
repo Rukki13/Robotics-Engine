@@ -25,7 +25,7 @@ public class ErrorPopupInstruction : MonoBehaviour
     }
 
 
-    public void Update(MissionEntry order) {
+    public void PopUpdate(MissionEntry order) {
         this.missionOrder = order;
         
         if (order.status == MissionStatus.Error) {

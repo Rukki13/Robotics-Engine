@@ -3,7 +3,7 @@ using Dryve.Lowlevel;
 using UnityEngine;
 
 namespace Dryve
-{    public partial class DryveController
+{    public partial class DryveControl
     {
         [Serializable]
         public class GoToPositionRequest : Request
@@ -16,7 +16,7 @@ namespace Dryve
 
             public float startingPosition;
 
-            public GoToPositionRequest(DryveController dryve, float targetPosition, float velocity, float acceleration, float deceleration) : base()
+            public GoToPositionRequest(DryveControl dryve, float targetPosition, float velocity, float acceleration, float deceleration) : base()
             {
                 handle = new RequestHandle();
                 this.velocity = Mathf.Max(0, velocity);
@@ -27,7 +27,7 @@ namespace Dryve
                 Debug.Log($"{targetPosition} {velocity} {acceleration} {deceleration} {startingPosition}");
             }
 
-            public override void Execute(DryveController dryve)
+            public override void Execute(DryveControl dryve)
             {
                 //Abort stuff
                 if (handle.Aborted)
