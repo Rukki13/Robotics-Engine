@@ -14,7 +14,6 @@ using System.Security.Cryptography;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
-using static ProgramFunction;
 using static UIProgramBlock;
 
 public class UIProgramParameter : MonoBehaviour {
@@ -58,8 +57,6 @@ public class UIProgramParameter : MonoBehaviour {
         } else {
             name.text = parameterInfo.Name;
         }
-       
-        
     }
     public void Initialize(Type type, string name) {
         SetType(type);

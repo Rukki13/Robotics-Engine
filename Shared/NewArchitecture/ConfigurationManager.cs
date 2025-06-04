@@ -7,8 +7,7 @@ using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 [ExecuteInEditMode]
-public class ConfigurationManager : MonoBehaviour
-{
+public class ConfigurationManager : MonoBehaviour {
     public static ConfigurationManager main;
     public Transform configuration;
     public bool serialize;
@@ -79,7 +78,7 @@ public class ConfigurationManager : MonoBehaviour
         instanceV2 = null;
     }
 
-    public void InstantiateOrOverride() {
+    public IEnumerator InstantiateOrOverride() {
 
         if (Application.isPlaying && Application.isEditor && useEditorInstance) {
             var transforms = configuration.GetComponentsInChildren<RobotTransform>();
@@ -104,7 +103,7 @@ public class ConfigurationManager : MonoBehaviour
 
             instanceV2 = ConfigurationUtillity.InstantiateConfigurationV2(deserializedv2, referenceLookup);
         }
-
+        yield return null;
         if(instanceV2.transform.parent == null) {
             instanceV2.transform.parent = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>().transform;
         }
@@ -160,7 +159,8 @@ public class ConfigurationManager : MonoBehaviour
             List<string> deletedIds = deleted.Select(val => val.id).ToList();
             for (int i = 0; i < deleted.Count; i++) {
                 if (deleted[i] != null) {
-                    if (deleted[i].GetType() == typeof(RobotTransform)) {
+                    if (deleted[i].GetType() == typeof(RobotTransform)) { 
+                        deleted[i].transform.parent = null;
                         Destroy(deleted[i].gameObject);
                     } else {
                         Destroy(deleted[i]);

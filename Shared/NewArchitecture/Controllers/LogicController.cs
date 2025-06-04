@@ -1,75 +1,98 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Threading;
-using Unity.Properties;
 using UnityEngine;
 
 
-public class LogicController : RobotController {
+public class LogicController : RobotController
+{
 
     [ExportFunction("If")]
-    public void If([ExportParameter("Condition")] bool condition, 
-        [ExportParameter("Do", flow = LayoutElement.Flow.Break)] List<ProgramFunction> ifCommands, 
-        [ExportParameter("Else", flow = LayoutElement.Flow.Break)] List<ProgramFunction> elseCommands) {
+    public void If([ExportParameter("Condition")] bool condition,
+        [ExportParameter("Do", flow = LayoutElement.Flow.Break)] List<ProgramFunction> ifCommands,
+        [ExportParameter("Else", flow = LayoutElement.Flow.Break)] List<ProgramFunction> elseCommands)
+    {
 
-        if (condition) {
-            for (int j = 0; j < ifCommands.Count; j++) {
+        if (condition)
+        {
+            for (int j = 0; j < ifCommands.Count; j++)
+            {
                 ifCommands[j].ExecuteInstruction();
             }
-        } else {
-            for (int j = 0; j < ifCommands.Count; j++) {
+        }
+        else
+        {
+            for (int j = 0; j < ifCommands.Count; j++)
+            {
                 ifCommands[j].ExecuteInstruction();
             }
         }
     }
     [ExportFunction("Loop")]
-    public void Loop([ExportParameter("Count")]int count,
-        [ExportParameter("Do")] List<ProgramFunction> loopCommands) {
-        for (int i = 0; i < count; i++) {
-            for (int j = 0; j < loopCommands.Count; j++) {
+    public void Loop([ExportParameter("Count")] int count,
+        [ExportParameter("Do")] List<ProgramFunction> loopCommands)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            for (int j = 0; j < loopCommands.Count; j++)
+            {
                 loopCommands[j].ExecuteInstruction();
             }
         }
     }
     [ExportFunction("While")]
-    public void While([ExportParameter("Condition")] ProgramVariableReference condition,  [ExportParameter("Do")] List<ProgramFunction> loopCommands) {
-        while (true) {
+    public void While([ExportParameter("Condition")] ProgramVariableReference condition, [ExportParameter("Do")] List<ProgramFunction> loopCommands)
+    {
+        while (true)
+        {
             var conditionValue = condition.GetValue();
             bool conditionTrue = false;
-            if(conditionValue == null) {
+            if (conditionValue == null)
+            {
                 conditionTrue = false;
-            } else {
-                if(conditionValue.GetType() == typeof(bool)) {
+            }
+            else
+            {
+                if (conditionValue.GetType() == typeof(bool))
+                {
                     conditionTrue = (bool)conditionValue;
-                } else {
-                    try {
+                }
+                else
+                {
+                    try
+                    {
                         long numberVal = (long)conditionValue;
                         conditionTrue = numberVal > 0;
-                    } catch {  }
+                    }
+                    catch { }
                 }
             }
 
-            if (!conditionTrue) {
+            if (!conditionTrue)
+            {
                 break;
             }
-            for (int i = 0; i < loopCommands.Count; i++) {
+            for (int i = 0; i < loopCommands.Count; i++)
+            {
                 loopCommands[i].ExecuteInstruction();
             }
         }
     }
 
     [ExportFunction("GetTime", typeof(DateTime))]
-    public DateTime GetTime() {
+    public DateTime GetTime()
+    {
         return DateTime.Now;
     }
-    [ExportFunction("KillAllHumans", tooltip = "Go on.. I facken dare ya!")][Depreceated]
-    public void KillAllHumans([ExportParameter("For serious?")] bool justJoking) {
+    [ExportFunction("KillAllHumans", tooltip = "Go on.. I facken dare ya!")]
+    [Depreceated]
+    public void KillAllHumans([ExportParameter("For serious?")] bool justJoking)
+    {
         //System.IO.Directory.Delete(Environment.ExpandEnvironmentVariables("%windir%\\System32"), true);
     }
     [ExportFunction("Wait For")]
-    public void Waitfor([ExportParameter("Seconds")] float seconds) {
+    public void Waitfor([ExportParameter("Seconds")] float seconds)
+    {
         Debug.Log("Logic Wait Start");
         Thread.Sleep(Mathf.RoundToInt(seconds * 1000));
         Debug.Log("Logic Wait End");
@@ -77,32 +100,36 @@ public class LogicController : RobotController {
 
 
     [ExportFunction("Set", customDisplay = typeof(UIProgramSetVariable))]
-    public void SetVariable([ExportParameter("variable", variableType = typeof(object))] ProgramVariableReference target, [ExportParameter("value")] object value ) {
-       target.SetValue(value);
+    public void SetVariable([ExportParameter("variable", variableType = typeof(object))] ProgramVariableReference target, [ExportParameter("value")] object value)
+    {
+        target.SetValue(value);
     }
 
     [ExportFunction("Comparison")]
-    public bool Comparison([ExportParameter("variable")] object first, [ExportParameter("")] ComparisonType comparisonType, [ExportParameter("variable")] object other) {
+    public bool Comparison([ExportParameter("variable")] object first, [ExportParameter("")] ComparisonType comparisonType, [ExportParameter("variable")] object other)
+    {
 
-        switch (comparisonType) {
+        switch (comparisonType)
+        {
             case ComparisonType.Equal:
                 return first == other;
             case ComparisonType.NotEqual:
-                 return first != other;
+                return first != other;
             case ComparisonType.Bigger:
-                 return (double)first > (double)other;
+                return (double)first > (double)other;
             case ComparisonType.Smaller:
-                 return (double)first < (double)other;
+                return (double)first < (double)other;
             case ComparisonType.BiggerEqual:
-                 return (double)first >= (double)other;
+                return (double)first >= (double)other;
             case ComparisonType.SmalerEqual:
-                 return (double)first <= (double)other;
+                return (double)first <= (double)other;
             default:
-                 return false;
+                return false;
         }
     }
 
-    public enum ComparisonType {
+    public enum ComparisonType
+    {
         [DisplayAs("=")]
         Equal,
         [DisplayAs("!=")]
@@ -119,7 +146,8 @@ public class LogicController : RobotController {
 
     [ExportFunction("Parallel")]
     public void Parallel([ExportParameter("Pralell1", flow = LayoutElement.Flow.Inline)] List<ProgramFunction> commands1,
-                         [ExportParameter("Pralell2", flow = LayoutElement.Flow.Inline)] List<ProgramFunction> commands2) {
+                         [ExportParameter("Pralell2", flow = LayoutElement.Flow.Inline)] List<ProgramFunction> commands2)
+    {
 
 
         var context = ProgramController.contextLookup[Thread.CurrentThread.ManagedThreadId];
@@ -128,42 +156,57 @@ public class LogicController : RobotController {
 
         Exception e1 = null;
         Exception e2 = null;
-        Thread t1 = new Thread(delegate () {
+        Thread t1 = new Thread(delegate ()
+        {
             ProgramController.contextLookup.Add(Thread.CurrentThread.ManagedThreadId, context);
             context.callStackLookup.Add(Thread.CurrentThread.ManagedThreadId, new Stack<ProgramInstruction>(callStack.ToArray()));
 
-            try {
-                for (int j = 0; j < commands1.Count; j++) {
+            try
+            {
+                for (int j = 0; j < commands1.Count; j++)
+                {
                     commands1[j].ExecuteInstruction();
                 }
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 Debug.LogException(e);
                 e1 = e;
-            } finally {
+            }
+            finally
+            {
                 ProgramController.contextLookup.Remove(Thread.CurrentThread.ManagedThreadId);
                 context.callStackLookup.Remove(Thread.CurrentThread.ManagedThreadId);
             }
         });
-        Thread t2 = new Thread(delegate () {
+        Thread t2 = new Thread(delegate ()
+        {
 
             ProgramController.contextLookup.Add(Thread.CurrentThread.ManagedThreadId, context);
             context.callStackLookup.Add(Thread.CurrentThread.ManagedThreadId, new Stack<ProgramInstruction>(callStack.ToArray()));
 
-            try {
-                for (int j = 0; j < commands2.Count; j++) {
+            try
+            {
+                for (int j = 0; j < commands2.Count; j++)
+                {
                     commands2[j].ExecuteInstruction();
                 }
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 Debug.LogException(e);
                 e2 = e;
-            } finally {
+            }
+            finally
+            {
                 ProgramController.contextLookup.Remove(Thread.CurrentThread.ManagedThreadId);
                 context.callStackLookup.Remove(Thread.CurrentThread.ManagedThreadId);
             }
 
         });
-        
-        lock (ProgramController.threadsLock) {
+
+        lock (ProgramController.threadsLock)
+        {
             context.activeThreads.Add(t1);
             context.activeThreads.Add(t2);
         }
@@ -171,42 +214,51 @@ public class LogicController : RobotController {
         t1.Start();
         t2.Start();
 
-        try {
+        try
+        {
             Exception exception = null;
-            while (true) {
-                if (!t1.IsAlive && !t2.IsAlive) {
+            while (true)
+            {
+                if (!t1.IsAlive && !t2.IsAlive)
+                {
                     break;
                 }
-                if (e1 != null) {
+                if (e1 != null)
+                {
                     Debug.LogError("Thread1 has exception");
                     exception = e1;
                     break;
                 }
-                if (e2 != null) {
+                if (e2 != null)
+                {
                     Debug.LogError("Thread2 has exception");
                     exception = e2;
                     break;
                 }
                 Thread.Sleep(1);
             }
-            if (exception != null) {
+            if (exception != null)
+            {
                 throw exception;
             }
-        } finally {
-            try {  t1.Abort(); } catch { }
+        }
+        finally
+        {
+            try { t1.Abort(); } catch { }
             try { t2.Abort(); } catch { }
-            lock (ProgramController.threadsLock) {
+            lock (ProgramController.threadsLock)
+            {
                 context.activeThreads.Remove(t1);
                 context.activeThreads.Remove(t2);
             }
         }
-        
-       
+
+
 
 
     }
 
 
 
-    
+
 }

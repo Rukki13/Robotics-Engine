@@ -83,7 +83,7 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
                             ClearError();
                             UpdateErrorRegister();
                             Debug.LogError("miControlRight" + error);
-                            driverState = DriverState.Fault;
+                            operationState = OperationState.Fault;
                         } else {
                             error = DeviceError.None;
                         }
@@ -118,9 +118,9 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
                         }
                         iocounter++;
 
-                        driverState = DriverState.Ready;
+                        operationState = OperationState.Ready;
                     } catch(Exception e) {
-                        driverState = DriverState.Fault;
+                        operationState = OperationState.Fault;
                         Debug.LogException(e);
                     }
 
@@ -160,11 +160,11 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
         return bools;
     }
     public void InitializeMotor() {
-        driverState = DriverState.Connecting;
-        while (canBus.deviceState != RobotDevice.DeviceState.Ready) {
+        operationState = OperationState.Connecting;
+        while (canBus.operationState != OperationState.Ready) {
             System.Threading.Thread.Sleep(100);
         }
-        driverState = DriverState.Initializing;
+        operationState = OperationState.Initializing;
         while (true) {
             try {
                 //canBus.WriteSdo(nodeId, MPU_Autostart, true);

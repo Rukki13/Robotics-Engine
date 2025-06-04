@@ -141,7 +141,7 @@ public class EnvironmentManager : MonoBehaviour
         }
         yield return null;
         if(ConfigurationManager.main != null) {
-            ConfigurationManager.main.InstantiateOrOverride();
+            yield return ConfigurationManager.main.InstantiateOrOverride();
             yield return null;
             //activeEnvironment.WriteCommit(new EnvironmentCommit(activeEnvironment.GetComponentsInChildren<RobotComponent>().ToList(), new List<string>(), OwnerShipManager.OwnershipId));
         }

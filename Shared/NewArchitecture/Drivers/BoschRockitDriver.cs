@@ -228,7 +228,7 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver {
 
 
     public void StartLocalization() {
-        driverState = DriverState.Initializing;
+        operationState = OperationState.Initializing;
         // boschIp = ROSConfig.main.MasterIP;  // assumes that ROS master runs on on same machine as localization docker containers
         //boschIp = localizationIP;  // assumes that ROS master runs on on same machine as localization docker containers
         Debug.Log("start localization");
@@ -267,7 +267,7 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver {
 
 
                         MapNameOnBosch = GetNameActiveMap();
-                        driverState = DriverState.Ready;
+                        operationState = OperationState.Ready;
 
                     } catch (Exception e) {
                         Debug.LogException(e);
@@ -277,10 +277,10 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver {
 
             }catch(ThreadAbortException e) {
                 EndLocalization();
-            driverState = DriverState.Off;
+            operationState = OperationState.Off;
                 return;
             } catch (Exception e) {
-            driverState = DriverState.Fault;
+            operationState = OperationState.Fault;
 
             Debug.LogException(e);
             }

@@ -14,7 +14,7 @@ public class RealtimeProgramControll : UICompnentRealtimeControllField<ProgramCo
     public TMPro.TMP_Text activeProgramName;
     public ContextMenu AddMissionToQueue;
     IProgramControll programControll;
-    public override void Initialize(RobotBehaviour component, FieldInfo field) {
+    public override void Initialize(RobotBehaviour component, VarInfo field) {
         base.Initialize(component, field);
         programControll = component as IProgramControll;
     }

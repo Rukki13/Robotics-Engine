@@ -816,8 +816,9 @@ public static class ConfigurationUtillity
         components = components.OrderBy(val => val.initializationOrder).ToArray();// .OrderBy(val => val.GetType().GetMethod(nameof(RobotComponent.Initialize)).GetCustomAttribute<InitializationOrder>()?.order).ToArray();
         for (int i = 0; i < components.Length; i++) {
             try {
-                components[i].Initialize();
-            }catch(Exception e) {
+                var currentComponent = components[i];
+                currentComponent.Initialize();
+            } catch(Exception e) {
                 Debug.LogException(e);
             }
         }

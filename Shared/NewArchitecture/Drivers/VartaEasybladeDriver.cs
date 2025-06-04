@@ -158,8 +158,8 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
     bool logTimers = true;
      void UpdateValues() {
         try {
-            while(canBus.deviceState != RobotDevice.DeviceState.Ready) {
-                driverState = DriverState.Connecting;
+            while(canBus.operationState != OperationState.Ready) {
+                operationState = OperationState.Connecting;
                 Thread.Sleep(10);
             }
 
@@ -176,9 +176,9 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
             if (shutdown) {
                 canBus.WriteSdo(nodeId, setDeepSleeDevice, DeepSleepDeviceCommand.Shutdown);
             }
-            driverState = DriverState.Ready;
+            operationState = OperationState.Ready;
         }catch(Exception e) {
-            driverState = DriverState.Fault;
+            operationState = OperationState.Fault;
             Debug.LogException(e);
         }
     }

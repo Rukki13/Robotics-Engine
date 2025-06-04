@@ -20,7 +20,7 @@ public class LightDevice : RobotDevice {
     object lightLock = new object();
     public override void Initialize() {
         base.Initialize();
-        deviceState = DeviceState.Ready;
+        operationState = OperationState.Ready;
         lights = new Color[count];
     }
     protected override void OnEnable() {
@@ -28,7 +28,7 @@ public class LightDevice : RobotDevice {
     }
     protected override void Update() {
         base.Update();
-        if(deviceState != DeviceState.Ready) { return; }
+        if(operationState != OperationState.Ready) { return; }
 
         lightDriver.UpdateLight(address, offset, count, lights);
     }

@@ -11,7 +11,7 @@ public class SimMotor : Driver, IMotorDriver {
     public override void Initialize() {
         base.Initialize();
         hingeJoint = FindObjectsOfType<HingeJoint>().FirstOrDefault(val => val.gameObject.name == hingeId);
-        driverState = DriverState.Ready;
+        operationState = OperationState.Ready;
 
     }
 

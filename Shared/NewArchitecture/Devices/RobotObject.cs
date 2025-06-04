@@ -7,10 +7,21 @@ using System.Reflection;
 using UnityEngine;
 
 
+public enum OperationState {
+    Off,
+    Connecting,
+    Initializing,
+    Ready,
+    Fault,
+}
 public abstract class RobotObject : MonoBehaviour {
 
     public RobotTransform _robotTransform;
     public RobotTransform robotTransform { get { return _robotTransform; } }
+
+    [SerializeField]
+    protected OperationState _operationState;
+    public OperationState operationState { get { return _operationState; } protected set { _operationState = value; } }
 
 
     [Configurable]
@@ -127,15 +138,6 @@ public class RobotDevice : RobotBehaviour {
 
     [Configurable]
     public Driver driver;
-
-    public DeviceState deviceState;
-    public enum DeviceState {
-        Off,
-        Initializing,
-        Ready,
-        Fault,
-    }
-
 
 
     public List<ComponentError> errors = new List<ComponentError>();

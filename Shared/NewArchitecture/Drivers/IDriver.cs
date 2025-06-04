@@ -8,12 +8,6 @@ using UnityEngine;
 
 public abstract class Driver : RobotBehaviour, IDriver {
 
-    DriverState IDriver.state { get { return _driverState; } }
-    [SerializeField]
-    protected DriverState _driverState;
-    public DriverState driverState { get { return _driverState; } protected set { _driverState = value; } }
-
-
     Action routine;
     int interval;
     protected void StartAsyncRoutine(int interval, Action routine) {
@@ -53,16 +47,9 @@ public abstract class Driver : RobotBehaviour, IDriver {
    
 }
 
-public enum DriverState {
-    Off,
-    Connecting,
-    Initializing,
-    Ready,
-    Fault,
-}
 public interface IDriver 
 {
-    public DriverState state { get; }
+    public OperationState state { get { return (this as RobotObject).operationState; } }
 
 
 }
@@ -73,5 +60,4 @@ public interface ILidarDriver : IDriver {
 
 
 }
-
 

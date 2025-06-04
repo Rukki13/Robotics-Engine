@@ -7,7 +7,7 @@ public class SimSafetyFieldDriver : Driver, ISafetyFieldDriver
 
     public override void Initialize() {
         base.Initialize();
-        driverState = DriverState.Ready;
+        operationState = OperationState.Ready;
     }
 
     void ISafetyFieldDriver.Disable() {

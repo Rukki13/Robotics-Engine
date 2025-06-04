@@ -13,13 +13,13 @@ public class MotorDevice : RobotDevice {
 
     public override void Initialize() {
         base.Initialize();
-        deviceState = DeviceState.Ready;
+        operationState = OperationState.Ready;
     }
 
     protected override void Update() {
         base.Update();
-        if (deviceState != DeviceState.Ready) { return; }
-        if (driver.driverState != DriverState.Ready) { return; }
+        if (operationState != OperationState.Ready) { return; }
+        if (driver.operationState != OperationState.Ready) { return; }
 
 #if ROBOT
         motorDriver.SetRPM(targetRPM);

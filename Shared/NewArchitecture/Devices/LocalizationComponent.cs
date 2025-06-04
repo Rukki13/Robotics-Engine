@@ -31,14 +31,14 @@ public class LocalizationComponent : RobotDevice
         if (map == null) {
             root.robotTransform.SetParent(FindObjectOfType<EnvironmentMap>().robotTransform);
         }
-        deviceState = DeviceState.Ready;
+        operationState = OperationState.Ready;
 
         
     }
 
 
     public void Update() {
-        if (deviceState != DeviceState.Ready) { return; }
+        if (operationState != OperationState.Ready) { return; }
         if (useBlend) {
             blendPosition1 = Vector3.Lerp(blendPosition1, blendPosition, Time.deltaTime * 10);
             blendRotation1 = Quaternion.Lerp(blendRotation1, blendRotation, Time.deltaTime * 10);

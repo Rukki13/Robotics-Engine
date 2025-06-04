@@ -1,24 +1,17 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Globalization;
-using UnityEngine;
-using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
-using System.Linq;
 using CRI;
-using System.Net;
-using UnityEditor.Experimental.GraphView;
-using UnityEditor.PackageManager;
-using static SimArm;
+using UnityEngine;
 
 
-public class RebelDriver : Driver, IArmDriver, IDIODriver {
+public class RebelDriver : Driver, IArmDriver, IDIODriver
+{
     public CRIClient cri;
     // Start is called before the first frame update
     [Configurable]
@@ -27,36 +20,45 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver {
     public bool setMotionMode;
     public MotionMode mode;
     // Update is called once per frame
-    protected override void Update() {
-        if (ownership == Ownership.Local) {
+    protected override void Update()
+    {
+        if (ownership == Ownership.Local)
+        {
 
 
-            if (setMotionMode) {
+            if (setMotionMode)
+            {
                 setMotionMode = false;
                 cri.SetMotionMode(mode);
             }
 
-            if (moveJoint) {
+            if (moveJoint)
+            {
                 moveJoint = false;
-                Thread t = new Thread(delegate () {
+                Thread t = new Thread(delegate ()
+                {
                     Debug.Log("Start Joint Move");
                     cri.MoveJointBlocking(jointTarget, new float[3], relative, 10);
                     Debug.Log("End Joint Move");
                 });
                 t.Start();
             }
-            if (moveCart) {
+            if (moveCart)
+            {
                 moveCart = false;
-                Thread t = new Thread(delegate () {
+                Thread t = new Thread(delegate ()
+                {
                     Debug.Log("Start Cart Move");
                     cri.MoveCartesianBlocking(cartTarget, new float[3], relative, tool, 10);
                     Debug.Log("End Cart Move");
                 });
                 t.Start();
             }
-            if (playProgram) {
+            if (playProgram)
+            {
                 playProgram = false;
-                Thread t = new Thread(delegate () {
+                Thread t = new Thread(delegate ()
+                {
                     Debug.Log("Start Program");
                     cri.ExecuteProgramBlocking(programName, CRI.ReplayMode.Single);
                     Debug.Log("End Program");
@@ -64,20 +66,23 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver {
                 t.Start();
             }
 
-            if (pause) {
+            if (pause)
+            {
                 pause = false;
                 cri.PauseProgram();
             }
 
 
-            if (unpause) {
+            if (unpause)
+            {
                 unpause = false;
                 cri.ContinueProgram();
             }
 
 
 
-            for (int i = 0; i < 6; i++) {
+            for (int i = 0; i < 6; i++)
+            {
                 arm._jointAngles[i] = -cri.status.posJointCurrent[i];
             }
             arm._tcpTransformation = new Transformation(new Vector3(cri.status.posCartRobot[0], cri.status.posCartRobot[1], cri.status.posCartRobot[2]), new Vector3(cri.status.posCartRobot[3], cri.status.posCartRobot[4], cri.status.posCartRobot[5]));
@@ -100,7 +105,7 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver {
 
 
 
-    
+
     [Configurable]
     public string ip;
 
@@ -110,9 +115,11 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver {
     public bool[] outputs { get { return cri.status.dout; } }
 
     bool initialized;
-    public override void Initialize() {
+    public override void Initialize()
+    {
         base.Initialize();
-        if (ownership == Ownership.Local) {
+        if (ownership == Ownership.Local)
+        {
             cri = new CRIClient();
             cri.Connect(ip);
         }
@@ -120,54 +127,65 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver {
     }
 
 
-    
-    protected override void OnDestroy  () {
+
+    protected override void OnDestroy()
+    {
         base.OnDestroy();
-        if (initialized) {
-            if (ownership == Ownership.Local) {
+        if (initialized)
+        {
+            if (ownership == Ownership.Local)
+            {
                 cri.Disconnect();
             }
         }
     }
 
 
-    public List<string> ListPrograms() {
+    public List<string> ListPrograms()
+    {
         return cri.programList.ProgramNames.ToList();
     }
 
 
-    public override void StopExecution() {
+    public override void StopExecution()
+    {
         base.StopExecution();
         ((IArmDriver)this).Stop();
     }
 
 
-    public void MoveJoints(float[] angles, float angularVelocity, float angularAcceleration) {
+    public void MoveJoints(float[] angles, float angularVelocity, float angularAcceleration)
+    {
         cri.MoveJointBlocking(angles.Select(val => -val).ToArray(), new float[3], false, angularVelocity * 100);
     }
-    public void MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocits, float accelerationLinear, float accelerationAngular) {
+    public void MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocits, float accelerationLinear, float accelerationAngular)
+    {
         cri.MoveCartesianBlocking(new float[] { position.x, position.y, position.z, rotation.x, rotation.y, rotation.z }, new float[3], false, false, linearVelocity);
     }
 
 
-    void IArmDriver.JogJoints(float[] angularVelocities, float angularAcceleration) {
+    void IArmDriver.JogJoints(float[] angularVelocities, float angularAcceleration)
+    {
         cri.jogMode = MotionMode.Joint;
         cri.jogValues = angularVelocities.Select(val => -val).ToArray();
     }
 
-    void IArmDriver.JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular) {
+    void IArmDriver.JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular)
+    {
         Debug.Log("JogCartTcpasdf" + angularVelocity);
         cri.jogMode = MotionMode.CartBase;
-        cri.jogValues = new float[] { linearVelocity.x * 1000, linearVelocity.z * 1000, linearVelocity.y * 1000, angularVelocity.y,  angularVelocity.z , angularVelocity.x };
+        cri.jogValues = new float[] { linearVelocity.x * 1000, linearVelocity.z * 1000, linearVelocity.y * 1000, angularVelocity.y, angularVelocity.z, angularVelocity.x };
     }
 
-    void IArmDriver.JogJointsTarget(float[] targetAngles, float angularVelocity, float angularAcceleration) {
+    void IArmDriver.JogJointsTarget(float[] targetAngles, float angularVelocity, float angularAcceleration)
+    {
         cri.jogMode = MotionMode.Joint;
         Debug.Log("targetAngles " + string.Join(",", targetAngles));
         cri.jogValues = targetAngles.Select((val, index) => (-val - cri.status.posJointCurrent[index])).ToArray();
     }
 
-    void IArmDriver.JogCartesianTarget(Vector3 targetPosition, Vector3 targetRotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular) {
+    void IArmDriver.JogCartesianTarget(Vector3 targetPosition, Vector3 targetRotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
+    {
         var currentTransformation = cri.status.posCartRobot;
         Vector3 linearVel = targetPosition - new Vector3(currentTransformation[0], currentTransformation[1], currentTransformation[2]) / 1000;
         //jogangularVelocity = (Quaternion.Inverse(Quaternion.Euler(iKSolver.rot)) * Quaternion.Euler(targetRotation)).eulerAngles;
@@ -184,41 +202,50 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver {
         cri.jogValues = new float[] { linearVel.x, linearVel.y, linearVel.z, angularVel.x, angularVel.y, angularVel.z };
     }
 
-    void IArmDriver.MoveJoints(float[] angles, float angularVelocity, float angularAcceleration) {
+    void IArmDriver.MoveJoints(float[] angles, float angularVelocity, float angularAcceleration)
+    {
         cri.MoveJointBlocking(angles.Select(val => -val).ToArray(), new float[3], false, angularVelocity * 100);
     }
 
-    void IArmDriver.MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular) {
+    void IArmDriver.MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
+    {
         cri.MoveCartesianBlocking(new float[] { position.x, position.y, position.z, rotation.x, rotation.y, rotation.z }, new float[3], false, false, linearVelocity);
     }
 
-    void IArmDriver.PlayProgram(string programName) {
+    void IArmDriver.PlayProgram(string programName)
+    {
         cri.ExecuteProgramBlocking(programName, CRI.ReplayMode.Single);
     }
 
-    void IArmDriver.Pause() {
+    void IArmDriver.Pause()
+    {
         throw new NotImplementedException();
     }
 
-    void IArmDriver.Continue() {
+    void IArmDriver.Continue()
+    {
         throw new NotImplementedException();
     }
 
-    void IArmDriver.Stop() {
+    void IArmDriver.Stop()
+    {
         cri.jogValues = new float[6];
         cri.STOP = true;
         Debug.Log("Rebel Stop");
     }
-    void IDIODriver.SetOutput(int index, bool value) {
+    void IDIODriver.SetOutput(int index, bool value)
+    {
         cri.SetOutput(index, value);
     }
 }
 
 
-namespace CRI {
+namespace CRI
+{
 
     [Serializable]
-    public class CRIClient {
+    public class CRIClient
+    {
         private TcpClient _client;
         private NetworkStream _stream;
         private Thread _operationThread;
@@ -244,7 +271,8 @@ namespace CRI {
         public bool setDebutOutputs;
 
 
-        public void Connect(string ipAddress, int port = 3920, int aliveInterval = 20) {
+        public void Connect(string ipAddress, int port = 3920, int aliveInterval = 20)
+        {
             if (IsConnected)
                 return;
 
@@ -255,8 +283,10 @@ namespace CRI {
         }
 
 
-        private void MainLoop(string ipAddress, int port, int aliveInterval) {
-            try {
+        private void MainLoop(string ipAddress, int port, int aliveInterval)
+        {
+            try
+            {
                 _client = new TcpClient();
                 _client.ReceiveTimeout = 1000;
                 _client.SendTimeout = 1000;
@@ -278,27 +308,36 @@ namespace CRI {
                 SendCommand("Enable");
                 Thread.Sleep(100);
                 SendCommand("ReferenceAllJoints");
-                while (_running) {
+                while (_running)
+                {
                     SendJogMessage();
                     Thread.Sleep(_aliveIntervalMs);
                 }
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 _running = false;
                 Debug.LogException(e);
                 IsConnected = false;
             }
         }
 
-        private void ReceiveLoop() {
+        private void ReceiveLoop()
+        {
             StreamReader reader = new StreamReader(_stream, Encoding.ASCII);
-            try {
-                while (_running && _client.Connected) {
+            try
+            {
+                while (_running && _client.Connected)
+                {
                     string line = reader.ReadLine();
-                    if (!string.IsNullOrWhiteSpace(line)) {
+                    if (!string.IsNullOrWhiteSpace(line))
+                    {
                         HandleMessage(line.Trim());
                     }
                 }
-            } catch (IOException) {
+            }
+            catch (IOException)
+            {
                 // Disconnected
                 _running = false;
                 IsConnected = false;
@@ -306,7 +345,8 @@ namespace CRI {
         }
 
 
-        public void Disconnect() {
+        public void Disconnect()
+        {
             if (!IsConnected)
                 return;
 
@@ -325,9 +365,11 @@ namespace CRI {
             IsConnected = false;
         }
 
-        public void SetMotionMode(MotionMode mode) {
+        public void SetMotionMode(MotionMode mode)
+        {
             string cmd;
-            switch (mode) {
+            switch (mode)
+            {
                 case MotionMode.Joint: cmd = "MotionTypeJoint"; break;
                 case MotionMode.CartBase: cmd = "MotionTypeCartBase"; break;
                 case MotionMode.CartTool: cmd = "MotionTypeCartTool"; break;
@@ -342,7 +384,8 @@ namespace CRI {
         private bool _motionError;
         private string _motionErrorMessage;
         private ManualResetEvent _motionAccEvent = new ManualResetEvent(false);
-        public void MoveJointBlocking(float[] jointValues, float[] externalValues, bool relative, float velocityPercent) {
+        public void MoveJointBlocking(float[] jointValues, float[] externalValues, bool relative, float velocityPercent)
+        {
             if (jointValues.Length != 6 || externalValues.Length != 3)
                 throw new ArgumentException("Expected 6 joint and 3 external values");
 
@@ -352,7 +395,8 @@ namespace CRI {
             ExecuteBlockingCommand(cmd);
         }
 
-        public void MoveCartesianBlocking(float[] xyzabc, float[] externalValues, bool relative, bool useTool, float velocity) {
+        public void MoveCartesianBlocking(float[] xyzabc, float[] externalValues, bool relative, bool useTool, float velocity)
+        {
             if (xyzabc.Length != 6 || externalValues.Length != 3)
                 throw new ArgumentException("Expected 6 cartesian and 3 external values");
 
@@ -368,14 +412,17 @@ namespace CRI {
             ExecuteBlockingCommand(cmd);
         }
 
-        public void PauseProgram() {
+        public void PauseProgram()
+        {
             SendCommand($"PauseProgram");
         }
-        public void ContinueProgram() {
+        public void ContinueProgram()
+        {
             SendCommand($"StartProgram");
         }
 
-        public void ExecuteProgramBlocking(string programName, ReplayMode replayMode) {
+        public void ExecuteProgramBlocking(string programName, ReplayMode replayMode)
+        {
             _motionFinishedEvent.Reset();
             _motionError = false;
             _motionErrorMessage = null;
@@ -385,7 +432,8 @@ namespace CRI {
             SendCommand("ProgramReplayMode " + (int)replayMode);
             SendCommand("StartProgram");
 
-            if (!_motionAccEvent.WaitOne(1000)) {
+            if (!_motionAccEvent.WaitOne(1000))
+            {
                 throw new TimeoutException("Program Failed to get Accept");
             }
 
@@ -397,18 +445,21 @@ namespace CRI {
 
 
 
-        public void StopMotion() {
+        public void StopMotion()
+        {
             SendCommand("Move Stop");
         }
 
-        private void ExecuteBlockingCommand(string command) {
+        private void ExecuteBlockingCommand(string command)
+        {
             _motionFinishedEvent.Reset();
             _motionError = false;
             _motionErrorMessage = null;
 
             SendCommand(command);
 
-            if (!_motionAccEvent.WaitOne(1000)) {
+            if (!_motionAccEvent.WaitOne(1000))
+            {
                 throw new TimeoutException("Program Failed to get Accept");
             }
 
@@ -424,50 +475,71 @@ namespace CRI {
 
 
 
-        private void HandleMessage(string message) {
-            try {
-               // Debug.Log("Received: " + message);
+        private void HandleMessage(string message)
+        {
+            try
+            {
+                // Debug.Log("Received: " + message);
                 if (message.Contains(" STATUS "))
                     status.ParseStatusMessage(message);
-                else if (message.Contains(" INFO ")) {
-                    if (message.Contains(" INFO Version ")) {
+                else if (message.Contains(" INFO "))
+                {
+                    if (message.Contains(" INFO Version "))
+                    {
                         versionInfo.Parse(message);
-                    } else if (message.Contains(" INFO ProjectInfo ")) {
+                    }
+                    else if (message.Contains(" INFO ProjectInfo "))
+                    {
                         projectInfo.Parse(message);
-                    } else if (message.Contains("INFO FileList")) {
+                    }
+                    else if (message.Contains("INFO FileList"))
+                    {
                         programList.Parse(message);
                     }
-                } else if (message.Contains(" RUNSTATE "))
+                }
+                else if (message.Contains(" RUNSTATE "))
                     runstate.Parse(message);
-                else if (message.Contains(" EXECEND ")) {
+                else if (message.Contains(" EXECEND "))
+                {
                     _motionFinishedEvent.Set();
-                } else if (message.Contains(" EXECERROR ")) {
+                }
+                else if (message.Contains(" EXECERROR "))
+                {
                     _motionError = true;
                     _motionErrorMessage = message;
                     _motionFinishedEvent.Set();
-                } else if (message.Contains(" EXECACK ")) {
+                }
+                else if (message.Contains(" EXECACK "))
+                {
                     _motionAccEvent.Set();
                 }
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 Debug.LogException(e);
             }
         }
 
-        private void SendJogMessage() {
-            if (STOP) {
+        private void SendJogMessage()
+        {
+            if (STOP)
+            {
                 STOP = false;
                 StopMotion();
                 Debug.Log("RebelStop2");
             }
 
-            if (jogMode != status.mode) {
+            if (jogMode != status.mode)
+            {
                 SetMotionMode(jogMode);
             }
 
 
-            if (setDebutOutputs) {
+            if (setDebutOutputs)
+            {
                 setDebutOutputs = false;
-                for (int i = 0; i < debugOutputs.Length; i++) {
+                for (int i = 0; i < debugOutputs.Length; i++)
+                {
                     SetOutput(i, debugOutputs[i]);
                 }
             }
@@ -475,31 +547,39 @@ namespace CRI {
             string message = string.Format("CRISTART {0:D4} ALIVEJOG " + string.Join(' ', jogValues) + " CRIEND", _counter++);
             SendRawMessage(message);
 
-           
+
         }
 
-        public void SetOutput(int index, bool value) {
+        public void SetOutput(int index, bool value)
+        {
             SendCommand($"DOUT {index} {(value ? "true" : "false")}");
         }
 
-        private void SendCommand(string commandName) {
+        private void SendCommand(string commandName)
+        {
             string message = string.Format("CRISTART {0:D4} CMD {1} CRIEND", _counter++, commandName);
             SendRawMessage(message);
         }
-        private void SendInfoCommand(string commandName) {
+        private void SendInfoCommand(string commandName)
+        {
             string message = string.Format("CRISTART {0:D4} INFO {1} CRIEND", _counter++, commandName);
             SendRawMessage(message);
         }
 
-        private void SendRawMessage(string message) {
-            lock (socketLock) {
+        private void SendRawMessage(string message)
+        {
+            lock (socketLock)
+            {
                 if (!IsConnected || _stream == null)
                     return;
 
                 byte[] data = Encoding.ASCII.GetBytes(message + "\n");
-                try {
+                try
+                {
                     _stream.Write(data, 0, data.Length);
-                } catch {
+                }
+                catch
+                {
                     _running = false;
                     IsConnected = false;
                 }
@@ -514,7 +594,8 @@ namespace CRI {
 
     public enum MotionMode { Joint, CartBase, CartTool, Platform, FSM }
     public enum ESTOP { Unknown = 0, EstopOnly = 1, MainRelayOnly = 2, OK = 3 }
-    public enum KINSTATE {
+    public enum KINSTATE
+    {
         NoError = 0,
         JointLimitMin = 13,
         JointLimitMax = 14,
@@ -524,14 +605,16 @@ namespace CRI {
         BoxLimit = 30,
         MotionNotAllowed = 99
     }
-    public enum OPMODE {
+    public enum OPMODE
+    {
         NotEnabled = -1,
         Auto = 0,
         Manual = 1,
         Locked = 2
     }
     [Flags]
-    public enum ErrorFlags {
+    public enum ErrorFlags
+    {
         None = 0,
         OverTemp = 1 << 0,
         LowSupply = 1 << 1,
@@ -543,7 +626,8 @@ namespace CRI {
         DriverError = 1 << 7
     }
     [Serializable]
-    public class Status {
+    public class Status
+    {
         public MotionMode mode;
         public float[] posJointSetpoint = new float[16];
         public float[] posJointCurrent = new float[16];
@@ -566,10 +650,13 @@ namespace CRI {
         public string frameRobotName;
         public float[] frameRobot = new float[6];
 
-        public void ParseStatusMessage(string message) {
+        public void ParseStatusMessage(string message)
+        {
             var tokens = message.Replace("CRISTART", "").Replace("CRIEND", "").Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            for (int i = 0; i < tokens.Length; i++) {
-                switch (tokens[i]) {
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                switch (tokens[i])
+                {
                     case "MODE":
                         mode = (MotionMode)Enum.Parse(typeof(MotionMode), tokens[++i], true);
                         break;
@@ -599,7 +686,7 @@ namespace CRI {
                         break;
 
                     case "DIN":
-                         HexStringToBoolArray(tokens[++i], din);
+                        HexStringToBoolArray(tokens[++i], din);
                         break;
 
                     case "DOUT":
@@ -626,10 +713,14 @@ namespace CRI {
                     case "ERROR":
                         combinedError = tokens[++i];
                         jointErrors.Clear();
-                        for (int j = 0; j < 16; j++) {
-                            if (byte.TryParse(tokens[++i], out byte result)) {
+                        for (int j = 0; j < 16; j++)
+                        {
+                            if (byte.TryParse(tokens[++i], out byte result))
+                            {
                                 jointErrorCodes[j] = result;
-                            } else {
+                            }
+                            else
+                            {
                                 jointErrorCodes[j] = 0;
                             }
                             jointErrors.Add((ErrorFlags)jointErrorCodes[j]);
@@ -661,10 +752,12 @@ namespace CRI {
             }
         }
 
-        static void HexStringToBoolArray(string hex, bool[] bits) {
+        static void HexStringToBoolArray(string hex, bool[] bits)
+        {
 
-            int index = bits.Length -1;
-            foreach (char c in hex) {
+            int index = bits.Length - 1;
+            foreach (char c in hex)
+            {
                 int value = Convert.ToInt32(c.ToString(), 16); // Convert hex char to int
                 for (int j = 3; j >= 0; j--) // Extract each bit (MSB to LSB)
                 {
@@ -672,20 +765,23 @@ namespace CRI {
                     index--;
                 }
             }
-            for (int i = index; i >= 0; i--) {
+            for (int i = index; i >= 0; i--)
+            {
                 bits[i] = false;
             }
         }
     }
 
-    public enum ExecutionMessageType {
+    public enum ExecutionMessageType
+    {
         Acknowledge,
         Pause,
         End,
         Error
     }
 
-    public enum ExecutionEndReason {
+    public enum ExecutionEndReason
+    {
         None,
         Plan,
         User,
@@ -694,7 +790,8 @@ namespace CRI {
     }
 
     [Serializable]
-    public class ProgramExecutionInfo {
+    public class ProgramExecutionInfo
+    {
         public ExecutionMessageType messageType;
         public int commandNumber;
         public int programNumber;
@@ -702,13 +799,15 @@ namespace CRI {
         public ExecutionEndReason endReason = ExecutionEndReason.None; // Only for EXECEND
         public string errorDescription; // Only for EXECERROR or EXECEND when reason is "Error"
 
-        public void Parse(string message) {
+        public void Parse(string message)
+        {
             var tokens = message.Replace("CRISTART", "").Replace("CRIEND", "").Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (tokens.Length < 5) return;
 
             string typeToken = tokens[1];
 
-            switch (typeToken) {
+            switch (typeToken)
+            {
                 case "EXECACK":
                     messageType = ExecutionMessageType.Acknowledge;
                     break;
@@ -729,7 +828,8 @@ namespace CRI {
             programNumber = int.Parse(tokens[3]);
             programName = tokens[4];
 
-            if (messageType == ExecutionMessageType.End && tokens.Length > 5) {
+            if (messageType == ExecutionMessageType.End && tokens.Length > 5)
+            {
                 string reasonStr = tokens[5].ToUpperInvariant();
                 if (Enum.TryParse(typeof(ExecutionEndReason), reasonStr, true, out var reasonResult))
                     endReason = (ExecutionEndReason)reasonResult;
@@ -740,25 +840,29 @@ namespace CRI {
                     errorDescription = string.Join(" ", tokens, 6, tokens.Length - 6);
             }
 
-            if (messageType == ExecutionMessageType.Error && tokens.Length > 5) {
+            if (messageType == ExecutionMessageType.Error && tokens.Length > 5)
+            {
                 errorDescription = string.Join(" ", tokens, 5, tokens.Length - 5);
             }
         }
     }
 
 
-    public enum RunStateType {
+    public enum RunStateType
+    {
         Main,
         Logic
     }
 
-    public enum ProgramRunState {
+    public enum ProgramRunState
+    {
         Stopped = 0,
         Paused = 1,
         Running = 2
     }
 
-    public enum ReplayMode {
+    public enum ReplayMode
+    {
         Single = 0,
         Repeat = 1,
         Step = 2,
@@ -767,7 +871,8 @@ namespace CRI {
 
 
     [Serializable]
-    public class RunStateInfo {
+    public class RunStateInfo
+    {
         public RunStateType type;
         public string mainProgram;
         public string currentProgram;
@@ -776,7 +881,8 @@ namespace CRI {
         public ProgramRunState runState;
         public ReplayMode replayMode;
 
-        public void Parse(string message) {
+        public void Parse(string message)
+        {
             var tokens = message.Replace("CRISTART", "").Replace("CRIEND", "").Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (tokens.Length < 9 || tokens[1] != "RUNSTATE")
                 return;
@@ -801,11 +907,13 @@ namespace CRI {
 
 
     [Serializable]
-    public class ProjectInfo {
+    public class ProjectInfo
+    {
         public string robotName;
         public string configAuthor;
 
-        public void Parse(string message) {
+        public void Parse(string message)
+        {
 
 
             // Strip CRISTART/CRIEND and split by quotes to extract strings
@@ -819,11 +927,13 @@ namespace CRI {
 
     }
     [Serializable]
-    public class VersionInfo {
+    public class VersionInfo
+    {
         public string softwareName;
         public int protocolVersion;
 
-        public void Parse(string message) {
+        public void Parse(string message)
+        {
             if (string.IsNullOrWhiteSpace(message) || !message.Contains("INFO Version"))
                 throw new ArgumentException("Invalid VersionInfo message.");
 
@@ -844,14 +954,18 @@ namespace CRI {
 
 
     [Serializable]
-    public class ProgramList {
+    public class ProgramList
+    {
         public List<string> ProgramNames = new List<string>();
 
-        public void Parse(string message) {
+        public void Parse(string message)
+        {
             ProgramNames.Clear();
             var tokens = message.Replace("CRISTART", "").Replace("CRIEND", "").Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            if (tokens.Length >= 3 && tokens[1] == "INFO" && tokens[2] == "FileList" && tokens[3] == "Programs") {
-                for (int i = 4; i < tokens.Length; i++) {
+            if (tokens.Length >= 3 && tokens[1] == "INFO" && tokens[2] == "FileList" && tokens[3] == "Programs")
+            {
+                for (int i = 4; i < tokens.Length; i++)
+                {
                     ProgramNames.Add(tokens[i].Trim('"').Replace("Programs/", ""));
                 }
             }

@@ -10,7 +10,7 @@ public class SimBatteryDriver : Driver, IBatteryDriver {
 
     public override void Initialize() {
         base.Initialize();
-        driverState = DriverState.Ready;
+        operationState = OperationState.Ready;
     }
 
     BatteryChargeInfo IBatteryDriver.GetBatteryChargeInfo() {

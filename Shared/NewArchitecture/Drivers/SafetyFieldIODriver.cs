@@ -11,7 +11,7 @@ public class SafetyFieldIODriver : Driver, ISafetyFieldDriver {
 
     public override void Initialize() {
         base.Initialize();
-        driverState = DriverState.Ready;
+        operationState = OperationState.Ready;
     }
     protected override void Update() {
         base.Update();

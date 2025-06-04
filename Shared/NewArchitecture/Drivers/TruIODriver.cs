@@ -38,7 +38,7 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
 
     public override void Initialize() {
         try {
-            _driverState = DriverState.Connecting;
+            operationState = OperationState.Connecting;
             base.Initialize();
             AddListener("rc", delegate (byte[] payload) {
                 canMessageEvent?.Invoke(new CanMessage(payload));
@@ -48,7 +48,7 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
             connectionTask = Task.Run(() => ConnectionTask(cancellationToken));
 
         } catch(Exception e) {
-            _driverState = DriverState.Fault;
+            operationState = OperationState.Fault;
             Debug.LogException(e);
         }
     }
@@ -86,7 +86,7 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
                 client.SendTimeout = 1500;
                 stream = client.GetStream();
                 clientConnected = true;
-                _driverState = DriverState.Ready;
+                operationState = OperationState.Ready;
                 while (!token.IsCancellationRequested) {
                     (var method, var payload) = await Read(token);
                     if (method == null) { continue; }
@@ -104,7 +104,7 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
                 }
 
             } catch (Exception e) {
-                _driverState = DriverState.Fault;
+                operationState = OperationState.Fault;
                 Debug.LogException(e);
             } finally {
                 client?.Close();

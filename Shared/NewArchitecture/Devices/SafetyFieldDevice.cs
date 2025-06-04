@@ -43,7 +43,7 @@ public class SafetyFieldDevice : RobotDevice
     public MeshRenderer meshRenderer;
     public override void Initialize() {
         base.Initialize();
-        deviceState = DeviceState.Ready;
+        operationState = OperationState.Ready;
         var mesh = CreateCubeMesh(bounds.min, bounds.max, new Color(1, 0, 0, 0.05f));
         if (meshRenderer == null) {
             meshRenderer = gameObject.AddComponent<MeshRenderer>();
@@ -59,7 +59,7 @@ public class SafetyFieldDevice : RobotDevice
 
     protected override void Update() {
         base.Update();
-        if (deviceState == DeviceState.Ready) {
+        if (operationState == OperationState.Ready) {
             meshRenderer.enabled = active;
         }
         if (active) {

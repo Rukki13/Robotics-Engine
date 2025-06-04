@@ -34,7 +34,7 @@ public class CanMasterDevice : RobotDevice
 
     public override void Initialize() {
         base.Initialize();
-        deviceState = DeviceState.Initializing;
+        operationState = OperationState.Initializing;
         canDriver.SetReceiveEvent(ProcessMessage);
     }
     
@@ -124,21 +124,21 @@ public class CanMasterDevice : RobotDevice
     private List<CanSdoRequest> requestQueue = new List<CanSdoRequest>();
 
     protected override void Update() {
-        switch (driver.driverState) {
-            case DriverState.Off:
-                deviceState = DeviceState.Initializing;
+        switch (driver.operationState) {
+            case OperationState.Off:
+                operationState = OperationState.Initializing;
                 break;
-            case DriverState.Connecting:
-                deviceState = DeviceState.Initializing;
+            case OperationState.Connecting:
+                operationState = OperationState.Initializing;
                 break;
-            case DriverState.Initializing:
-                deviceState = DeviceState.Initializing;
+            case OperationState.Initializing:
+                operationState = OperationState.Initializing;
                 break;
-            case DriverState.Ready:
-                deviceState = DeviceState.Ready;
+            case OperationState.Ready:
+                operationState = OperationState.Ready;
                 break;
-            case DriverState.Fault:
-                deviceState = DeviceState.Fault;
+            case OperationState.Fault:
+                operationState = OperationState.Fault;
                 break;
             default:
                 break;

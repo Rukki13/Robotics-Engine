@@ -103,7 +103,7 @@ public class ButtonAppManager : MonoBehaviour
                     if (orders.Count > 0) {
                         orderInstanceUI.gameObject.SetActive(true);
                         orderInstanceUI.Initialize(orders[0]);
-                        errorInstructionPopup.Update(orders[0]);
+                        errorInstructionPopup.PopUpdate(orders[0]);
                     } else {
                         orderInstanceUI.gameObject.SetActive(false);
                         errorInstructionPopup.gameObject.SetActive(false);
