@@ -66,7 +66,6 @@ public class EpsonDriver : MonoBehaviour, IArmDriver
 
         Task connectTask = Task.Run(() =>
         {
-
             while (!connected && !_connectionCancel.IsCancellationRequested)
             {
                 _socket = new(endpoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp)
@@ -638,9 +637,23 @@ public class EpsonDriver : MonoBehaviour, IArmDriver
     {
         while (enumerator.MoveNext())
         {
-            if (enumerator.Current is WaitForSecondsRealtime unityWait)
+            if (enumerator.Current is WaitForSeconds)
             {
-                Thread.Sleep((int)(unityWait.waitTime * 1000));
+                throw new Exception($"WaitForSeconds not supported. Use WaitForSecondsRealtime.");
+            }
+            else if (enumerator.Current is WaitForSecondsRealtime unityWaitRt)
+            {
+                Thread.Sleep((int)(unityWaitRt.waitTime * 1000));
+            }
+            else if (enumerator.Current is WaitForEndOfFrame)
+            {
+                // Let's just assume 60 FPS
+                Thread.Sleep(16);
+            }
+            else if (enumerator.Current is WaitForFixedUpdate)
+            {
+                // Let's just assume 60 FPS and hope for the best
+                Thread.Sleep(16);
             }
             else if (enumerator.Current is CustomYieldInstruction unityYield)
             {
@@ -648,6 +661,10 @@ public class EpsonDriver : MonoBehaviour, IArmDriver
                 {
                     Thread.Sleep(1);
                 }
+            }
+            else if (enumerator.Current is IEnumerator ienum)
+            {
+                ExecuteEnumerator(ienum);
             }
             else
             {
