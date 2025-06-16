@@ -47,12 +47,12 @@ public class EpsonDriver : Driver, IArmDriver {
 
     bool connected = false;
 
-
+    Thread operationThread;
     public override void Initialize() {
         base.Initialize();
         if(ownership == Ownership.Local) {
-            StartCoroutine(OpenConnection());
-
+            operationThread = new Thread(OpenConnection);
+            operationThread.Start();
         }
 
     }
@@ -62,10 +62,13 @@ public class EpsonDriver : Driver, IArmDriver {
             armDevice._tcpTransformation = tcpPosition;
         }
     }
-
-    private void OnApplicationQuit()
+    
+    protected override void OnApplicationQuit()
     {
-        CloseConnection();
+        if (ownership == Ownership.Local) {
+
+            CloseConnection();
+        }
     }
 
     public bool isConnected
@@ -73,85 +76,70 @@ public class EpsonDriver : Driver, IArmDriver {
         get { return connected; }
     }
 
-    private IEnumerator OpenConnection()
+    private void OpenConnection()
     {
         IPEndPoint endpoint = new(IPAddress.Parse(_epsonIp), _epsonRemotePort);
 
         Debug.Log($"Epson Trying to connect to {endpoint}");
 
-        Task connectTask = Task.Run(() =>
-        {
+        while (!connected && !_connectionCancel.IsCancellationRequested) {
+            _socket = new(endpoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp) {
+                SendTimeout = 500,
+                ReceiveTimeout = 500
+            };
 
-            while (!connected && !_connectionCancel.IsCancellationRequested)
-            {
-                _socket = new(endpoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp)
-                {
-                    SendTimeout = 500,
-                    ReceiveTimeout = 500
-                };
-
-                IAsyncResult result = _socket.BeginConnect(endpoint, null, null);
-                result.AsyncWaitHandle.WaitOne(TimeSpan.FromMilliseconds(250), true);
-                if (_socket.Connected)
-                {
-                    _socket.EndConnect(result);
-                    connected = true;
-                }
-                else
-                {
-                    try { _socket.Close(); } catch { }
-                }
+            IAsyncResult result = _socket.BeginConnect(endpoint, null, null);
+            result.AsyncWaitHandle.WaitOne(TimeSpan.FromMilliseconds(250), true);
+            if (_socket.Connected) {
+                _socket.EndConnect(result);
+                connected = true;
+            } else {
+                try { _socket.Close(); } catch { }
             }
-        }, _connectionCancel.Token);
-
-        yield return new WaitUntil(() => { return connectTask.IsCompleted; });
+        }
 
         Debug.Log($"Connected to {endpoint}");
 
         StartSendTask();
 
-        yield return Login();
+        Login();
         //yield return ResetError();
 
-        string currentRobot = null;
-        yield return GetCurrentRobot((r) => { currentRobot = r; });
+        string currentRobot = GetCurrentRobot();
 
         if (currentRobot != _robotIndex)
         {
             Debug.LogError($"Current robot is {currentRobot}, not {_robotIndex}");
         }
 
-        yield return TurnMotorsOn();
-        yield return SetPower(Power.High);
+        TurnMotorsOn();
+        SetPower(Power.High);
 
-        StartCoroutine(StatusLoop());
+
+        StatusLoop();
     }
 
-    public IEnumerator ResetError()
+    public void ResetError()
     {
-        string answer = string.Empty;
-        yield return SendMessage((s) => { answer = s; }, "Reset");
+        SendMessage("Reset");
         Debug.Log($"Reset error");
     }
 
-    public IEnumerator GetCurrentRobot(Action<string> resultCb)
+    public string GetCurrentRobot()
     {
-        string answer = string.Empty;
-        yield return SendMessage((s) => { answer = s; }, "GetCurRobot");
+        string answer = SendMessage("GetCurRobot");
 
         string[] split = answer.Split(',');
-        resultCb(split[1]);
+        return split[1];
     }
 
-    public IEnumerator GetCurrentBasePosition(Action<EpsonPosition> resultCb, bool throwException = true)
+    public EpsonPosition? GetCurrentBasePosition(bool throwException = true)
     {
-        string answer = string.Empty;
-        yield return SendMessage((s) => { answer = s; }, "Execute", $"\"Print RealPos\"");
-
+        string answer = SendMessage("Execute", $"\"Print RealPos\"");
         try
         {
             string[] split = answer.Split(',');
-            resultCb(ParsePosition(split[1]));
+            return ParsePosition(split[1]);
         }
         catch (Exception ex)
         {
@@ -163,18 +151,19 @@ public class EpsonDriver : Driver, IArmDriver {
             {
                 Debug.LogError($"Could not parse position message \"{answer}\": {ex}");
             }
+
+            return null;
         }
     }
 
-    public IEnumerator GetCurrentLocalPosition(Action<EpsonPosition> resultCb)
+    public EpsonPosition GetCurrentLocalPosition()
     {
-        string answer = string.Empty;
-        yield return SendMessage((s) => { answer = s; }, $"Print RealPos @{_localCoordinatesIndex}");
+        string answer = SendMessage($"Print RealPos @{_localCoordinatesIndex}");
 
         try
         {
             string[] split = answer.Split(',');
-            resultCb(ParsePosition(split[1]));
+            return ParsePosition(split[1]);
         }
         catch (Exception ex)
         {
@@ -200,28 +189,29 @@ public class EpsonDriver : Driver, IArmDriver {
         });
     }
 
-    public IEnumerator TurnMotorsOn()
+    public void TurnMotorsOn()
     {
-        yield return SendMessage(null, "SetMotorsOn", _robotIndex);
+        SendMessage("SetMotorsOn", _robotIndex);
         Debug.Log($"Turned motor on");
-        yield return new WaitForSecondsRealtime(1.0f);
+        Thread.Sleep(1);
     }
 
-    public IEnumerator TurnMotorsOff()
+    public void TurnMotorsOff()
     {
-        yield return SendMessage(null, "SetMotorsOff", _robotIndex);
+        SendMessage("SetMotorsOff", _robotIndex);
         Debug.Log($"Turned motor off");
+        Thread.Sleep(1);
     }
 
-    public IEnumerator SetPower(Power power)
+    public void SetPower(Power power)
     {
-        yield return SendMessage(null, "Execute", $"\"Power {power}\"");
+        SendMessage("Execute", $"\"Power {power}\"");
         Debug.Log($"Set Power to {power}");
     }
 
-    public IEnumerator MoveToLocalCoordinate(EpsonPosition position, MoveType moveType)
+    public void MoveToLocalCoordinate(EpsonPosition position, MoveType moveType)
     {
-        yield return SendMessage(null, "Execute", $"\"" +
+        SendMessage("Execute", $"\"" +
             $"{_targetPointName} = XY(" +
             $"{position.translation.x:F4}, {position.translation.y:F4}, {position.translation.z:F4}, " +
             $"{position.rotation.x:F4}, {position.rotation.y:F4}, {position.rotation.z:F4}" +
@@ -237,17 +227,14 @@ public class EpsonDriver : Driver, IArmDriver {
         string rot = string.Empty;
         if (moveType == MoveType.Tcp)
         {
-            EpsonPosition pos = new();
-            yield return GetCurrentBasePosition((p) => { pos = p; });
-            if ((pos.translation - position.translation).magnitude < 0.001f)
+            EpsonPosition? pos = GetCurrentBasePosition() ?? throw new Exception("Could not get position");
+            if ((pos.Value.translation - position.translation).magnitude < 0.001f)
             {
                 rot = $" ROT";
             }
         }
 
-        string answer = null;
-        yield return SendMessage((s) => { answer = s; }, "Execute",
-            $"\"{moveCommand} {_targetPointName} /{_localCoordinatesIndex}{rot}\"");
+        string answer = SendMessage("Execute", $"\"{moveCommand} {_targetPointName} /{_localCoordinatesIndex}{rot}\"");
 
         if (answer.StartsWith("!"))
         {
@@ -257,9 +244,9 @@ public class EpsonDriver : Driver, IArmDriver {
         Debug.Log($"Moved to local {position} with move type {moveType}");
     }
 
-    public IEnumerator MoveToBaseCoordinate(EpsonPosition position, MoveType moveType, bool throwException = true, string AccelerationFrame = null)
+    public void MoveToBaseCoordinate(EpsonPosition position, MoveType moveType, bool throwException = true, string AccelerationFrame = null)
     {
-        yield return SendMessage(null, "Execute", $"\"" +
+        SendMessage("Execute", $"\"" +
             $"{_targetPointName} = XY(" +
             $"{position.translation.x:F4}, {position.translation.y:F4}, {position.translation.z:F4}, " +
             $"{position.rotation.x:F4}, {position.rotation.y:F4}, {position.rotation.z:F4}" +
@@ -285,18 +272,15 @@ public class EpsonDriver : Driver, IArmDriver {
             }
             else
             {
-                EpsonPosition pos = new();
-                yield return GetCurrentBasePosition((p) => { pos = p; });
-                if ((pos.translation - position.translation).magnitude < 0.001f)
+                EpsonPosition? pos = GetCurrentBasePosition() ?? throw new Exception("Could not get position");
+                if ((pos.Value.translation - position.translation).magnitude < 0.001f)
                 {
                     rot = $" ROT";
                 }
             }
         }
 
-        string answer = null;
-        yield return SendMessage((s) => { answer = s; }, "Execute",
-            $"\"{moveCommand} {_targetPointName}{rot}\"");
+        string answer = SendMessage("Execute", $"\"{moveCommand} {_targetPointName}{rot}\"");
 
         if (answer.StartsWith("!"))
         {
@@ -314,10 +298,8 @@ public class EpsonDriver : Driver, IArmDriver {
         Debug.Log($"Moved to {position} with move type {moveType} answer: {answer}");
     }
 
-    public IEnumerator SetTcpSpeed(float speed_mm_per_s)
+    public void SetTcpSpeed(float speed_mm_per_s)
     {
-        yield return null;
-        yield return 1;
         if (speed_mm_per_s < 0.1f)
         {
             throw new ArgumentException($"Minimum speed is 0.1 mm/s");
@@ -328,13 +310,13 @@ public class EpsonDriver : Driver, IArmDriver {
             throw new ArgumentException($"Maximum speed is 2000 mm/s");
         }
 
-        yield return SendMessage(null, "Execute", $"\"SpeedS {speed_mm_per_s:F4}\"");
+        SendMessage("Execute", $"\"SpeedS {speed_mm_per_s:F4}\"");
 
         Debug.Log($"Set tcp speed to {speed_mm_per_s}mm/s");
     }
 
     // Note that this setting is only used for movements which only change the tcp orientation, without any linear motion
-    public IEnumerator SetTcpRotationSpeed(float speed_mm_per_s)
+    public void SetTcpRotationSpeed(float speed_mm_per_s)
     {
         if (speed_mm_per_s < 0.1f)
         {
@@ -346,17 +328,17 @@ public class EpsonDriver : Driver, IArmDriver {
             throw new ArgumentException($"Maximum tcp rotation speed is 1000 mm/s");
         }
 
-        yield return SendMessage(null, "Execute", $"\"SpeedR {speed_mm_per_s:F4}\"");
+        SendMessage("Execute", $"\"SpeedR {speed_mm_per_s:F4}\"");
 
         Debug.Log($"Set tcp rotation speed to {speed_mm_per_s}mm/s");
     }
 
-    public IEnumerator SetTcpAccel(float accel_mm_per_s2)
+    public void SetTcpAccel(float accel_mm_per_s2)
     {
-        yield return SetTcpAccel(accel_mm_per_s2, accel_mm_per_s2);
+        SetTcpAccel(accel_mm_per_s2, accel_mm_per_s2);
     }
 
-    public IEnumerator SetTcpAccel(float accel_mm_per_s2, float decel_mm_per_s2)
+    public void SetTcpAccel(float accel_mm_per_s2, float decel_mm_per_s2)
     {
         if (accel_mm_per_s2 < 0.1f || decel_mm_per_s2 < 0.1f)
         {
@@ -368,19 +350,19 @@ public class EpsonDriver : Driver, IArmDriver {
             throw new ArgumentException($"Maximum acceleration is 10000 mm/s^2");
         }
 
-        yield return SendMessage(null, "Execute", $"\"AccelS {accel_mm_per_s2:F4}, {decel_mm_per_s2:F4}\"");
+        SendMessage("Execute", $"\"AccelS {accel_mm_per_s2:F4}, {decel_mm_per_s2:F4}\"");
 
         Debug.Log($"Set tcp acceleration to {accel_mm_per_s2}mm/s^2 and deceleration to {decel_mm_per_s2}mm/s^2");
     }
 
     // Note that this setting is only used for movements which only change the tcp orientation, without any linear motion
-    public IEnumerator SetTcpRotationAccel(float accel_mm_per_s2)
+    public void SetTcpRotationAccel(float accel_mm_per_s2)
     {
-        yield return SetTcpRotationAccel(accel_mm_per_s2, accel_mm_per_s2);
+        SetTcpRotationAccel(accel_mm_per_s2, accel_mm_per_s2);
     }
 
     // Note that this setting is only used for movements which only change the tcp orientation, without any linear motion
-    public IEnumerator SetTcpRotationAccel(float accel_mm_per_s2, float decel_mm_per_s2)
+    public void SetTcpRotationAccel(float accel_mm_per_s2, float decel_mm_per_s2)
     {
         if (accel_mm_per_s2 < 0.1f || decel_mm_per_s2 < 0.1f)
         {
@@ -392,12 +374,12 @@ public class EpsonDriver : Driver, IArmDriver {
             throw new ArgumentException($"Maximum rotation acceleration is 1000 mm/s^2");
         }
 
-        yield return SendMessage(null, "Execute", $"\"AccelR {accel_mm_per_s2:F4}, {decel_mm_per_s2:F4}\"");
+        SendMessage("Execute", $"\"AccelR {accel_mm_per_s2:F4}, {decel_mm_per_s2:F4}\"");
 
         Debug.Log($"Set tcp rotation acceleration to {accel_mm_per_s2}mm/s^2 and deceleration to {decel_mm_per_s2}mm/s^2");
     }
 
-    public IEnumerator SetJointSpeed(int speedPercent)
+    public void SetJointSpeed(int speedPercent)
     {
         if (speedPercent < 1)
         {
@@ -409,17 +391,17 @@ public class EpsonDriver : Driver, IArmDriver {
             throw new ArgumentException($"Maximum speed is 100%");
         }
 
-        yield return SendMessage(null, "Execute", $"\"Speed {speedPercent}\"");
+        SendMessage("Execute", $"\"Speed {speedPercent}\"");
 
         Debug.Log($"Set joint speed to {speedPercent}%");
     }
 
-    public IEnumerator SetJointAccel(int accelerationPercent)
+    public void SetJointAccel(int accelerationPercent)
     {
-        yield return SetJointAccel(accelerationPercent, accelerationPercent);
+        SetJointAccel(accelerationPercent, accelerationPercent);
     }
 
-    public IEnumerator SetJointAccel(int accelerationPercent, int decelerationPercent)
+    public void SetJointAccel(int accelerationPercent, int decelerationPercent)
     {
         if (accelerationPercent < 1 || decelerationPercent < 1)
         {
@@ -431,67 +413,58 @@ public class EpsonDriver : Driver, IArmDriver {
             throw new ArgumentException($"Maximum acceleration is 100%");
         }
 
-        yield return SendMessage(null, "Execute", $"\"Accel {accelerationPercent}, {decelerationPercent}\"");
+        SendMessage("Execute", $"\"Accel {accelerationPercent}, {decelerationPercent}\"");
 
         Debug.Log($"Set joint acceleration to {accelerationPercent}% and deceleration to {decelerationPercent}%");
     }
 
-    public IEnumerator ConfigureTool(Vector3 translation, Vector3 rotation)
+    public void ConfigureTool(Vector3 translation, Vector3 rotation)
     {
-        yield return SendMessage(null, "Execute", $"\"" +
-            $"TLSet {_toolIndex}, XY(" +
-            $"{translation.x:F4}, {translation.y:F4}, {translation.z:F4}, " +
-            $"{rotation.x:F4}, {rotation.y:F4}, {rotation.z:F4}" +
-            $")\"");
-        yield return SendMessage(null, "Execute", $"\"Tool {_toolIndex}\"");
+        SendMessage("Execute", $"\"" +
+           $"TLSet {_toolIndex}, XY(" +
+           $"{translation.x:F4}, {translation.y:F4}, {translation.z:F4}, " +
+           $"{rotation.x:F4}, {rotation.y:F4}, {rotation.z:F4}" +
+           $")\"");
+        SendMessage("Execute", $"\"Tool {_toolIndex}\"");
 
         Debug.Log($"Configured tool to {translation:F4}/{rotation:F4}");
     }
 
-    public IEnumerator SetLocalCoordinateOrigin(Vector3 translationFromBase, Vector3 rotation)
+    public void SetLocalCoordinateOrigin(Vector3 translationFromBase, Vector3 rotation)
     {
-        yield return SendMessage(null, "Execute", $"\"" +
-            $"{_localCoordinateOriginName} = XY(" +
-            $"{translationFromBase.x:F4}, {translationFromBase.y:F4}, {translationFromBase.z:F4}, " +
-            $"{rotation.x:F4}, {rotation.y:F4}, {rotation.z:F4}" +
-            $")\"");
-        yield return SendMessage(null, "Execute",
-            $"\"Local {_localCoordinatesIndex}, {_localCoordinateOriginName}\"");
+        SendMessage("Execute", $"\"" +
+          $"{_localCoordinateOriginName} = XY(" +
+          $"{translationFromBase.x:F4}, {translationFromBase.y:F4}, {translationFromBase.z:F4}, " +
+          $"{rotation.x:F4}, {rotation.y:F4}, {rotation.z:F4}" +
+          $")\"");
+        SendMessage("Execute",
+          $"\"Local {_localCoordinatesIndex}, {_localCoordinateOriginName}\"");
 
         Debug.Log($"Placed the origin of the local coordinate system at {translationFromBase:F4}{rotation:F4}");
     }
 
-    private IEnumerator Login()
+    private void Login()
     {
-        string answer = string.Empty;
-        yield return SendMessage((s) => { answer = s; }, "Login", "");
-        //Debug.Log($"Login answer: {answer}");
+        SendMessage("Login", "");
     }
 
-    private IEnumerator StatusLoop()
+    private void StatusLoop()
     {
-        string status = string.Empty;
+        EpsonPosition? pos;
         while (true)
         {
-            yield return SendMessage((s) => { status = s; }, "GetStatus");
-            _status = new EpsonStatus(status);
-            EpsonPosition pos = new();
-            yield return GetCurrentBasePosition((p) => { pos = p; });
-            tcpPosition = new Transformation(pos.translation * 0.001f, pos.rotation);
-            yield return new WaitForSecondsRealtime(0.1f);
-
+            _status = new EpsonStatus(SendMessage("GetStatus"));
+            pos = GetCurrentBasePosition() ?? throw new Exception("Could not get position");
+            tcpPosition = new Transformation(pos.Value.translation * 0.001f, pos.Value.rotation);
+            Thread.Sleep(10);
         }
     }
 
-    public IEnumerator SendMessage(Action<string> resultCb, string command, params string[] parameters)
+    public string SendMessage(string command, params string[] parameters)
     {
         Task<string> sendTask = SendMessageTask(command, parameters);
-        yield return 2;
-        //yield return new WaitUntil(() => { return sendTask.IsCompleted; });
-        while (!sendTask.IsCompleted) {
-            yield return true;
-        }
-        resultCb?.Invoke(sendTask.Result);
+
+        return sendTask.Result;
     }
 
     public Task<string> SendMessageTask(string command, params string[] parameters)
@@ -534,10 +507,11 @@ public class EpsonDriver : Driver, IArmDriver {
 
     private void CloseConnection()
     {
-        StartCoroutine(SendMessage(null, "Logout"));
+        
         Thread.Sleep(TimeSpan.FromMilliseconds(100));
         _connectionCancel.Cancel();
         StopSendTask();
+        operationThread?.Abort();
         try
         {
             _socket.Close();
@@ -590,7 +564,20 @@ public class EpsonDriver : Driver, IArmDriver {
                 }
                 await Task.Delay(sendTaskWait);
             }
+            {
+                    byte[] buffer = new byte[1024];
 
+                    _socket.Send(_encoding.GetBytes("Logout"));
+                    int received = await _socket.ReceiveAsync(buffer, SocketFlags.None, token);
+
+                    if (received > 0) {
+                        byte[] resp = new byte[received];
+                        Array.Copy(buffer, 0, resp, 0, received);
+                        
+                    } else {
+                        Debug.LogError($"Robot closed connection.");
+                    }
+            }
             Debug.Log($"Stopped {sendTaskName} task");
         }, token);
     }
@@ -640,11 +627,12 @@ public class EpsonDriver : Driver, IArmDriver {
 
     void IArmDriver.MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
     {
-        ExecuteEnumerator(SetTcpSpeed(linearVelocity * 1000));
-        ExecuteEnumerator(SetTcpRotationSpeed(angularVelocity * 1000));
-        ExecuteEnumerator(SetTcpAccel(accelerationLinear * 1000));
-        ExecuteEnumerator(SetTcpRotationAccel(accelerationAngular * 1000));
-        ExecuteEnumerator(MoveToBaseCoordinate(new(position * 1000, rotation), MoveType.Tcp));
+        ResetError();
+        SetTcpSpeed(linearVelocity * 1000);
+        SetTcpRotationSpeed(angularVelocity);
+        SetTcpAccel(accelerationLinear * 1000);
+        SetTcpRotationAccel(accelerationAngular);
+        MoveToBaseCoordinate(new(position * 1000, rotation), MoveType.Tcp);
     }
 
     void IArmDriver.PlayProgram(string programName)
@@ -654,67 +642,38 @@ public class EpsonDriver : Driver, IArmDriver {
 
     void IArmDriver.Pause()
     {
-        ExecuteEnumerator(SendMessage((s) => { Debug.Log($"Epson Pause: {s}"); }, "Pause"));
+        string answer = SendMessage("Pause");
+        Debug.Log($"Epson Pause: {answer}");
     }
 
     void IArmDriver.Continue()
     {
-        ExecuteEnumerator(SendMessage((s) => { Debug.Log($"Epson Continue: {s}"); }, "Continue"));
+        string answer = SendMessage("Continue");
+        Debug.Log($"Epson Continue: {answer}");
     }
 
     void IArmDriver.Stop()
     {
-        ExecuteEnumerator(SendMessage((s) => { Debug.Log($"Epson Abort: {s}");  }, "Abort"));
+        string answer = SendMessage("Abort");
+        Debug.Log($"Epson Abort: {answer}");
     }
 
-    private void ExecuteEnumerator(IEnumerator enumerator)
-    {
-
-            while (enumerator.MoveNext()) {
-            var current = enumerator.Current;
-                if (enumerator.Current is CustomYieldInstruction unityYield) {
-                    while (unityYield.keepWaiting) {
-                        Thread.Sleep(1);
-                    }
-                } else {
-                    //throw new Exception("Strange Coroutine (not Unity?)");
-                }
-            }
-
-    }
-
-    public static void RunCoroutineInThread(IEnumerator routine) {
-        try {
-            while (routine.MoveNext()) {
-                var current = routine.Current;
-
-                // Optional sleep if yielding an int (ms)
-                if (current is int waitMs) {
-                    Thread.Sleep(waitMs);
-                }
-
-                // Extend this block for custom yield handling if needed.
-            }
-        } catch (Exception ex) {
-            Console.WriteLine($"Coroutine execution error: {ex}");
-        }
-    }
 
     [Serializable]
-    public readonly struct EpsonStatus
+    public  struct EpsonStatus
     {
-        public readonly bool test;
-        public readonly bool teach;
-        public readonly bool auto;
-        public readonly bool warning;
-        public readonly bool sError;
-        public readonly bool safeguard;
-        public readonly bool eStop;
-        public readonly bool error;
-        public readonly bool paused;
-        public readonly bool running;
-        public readonly bool ready;
-        public readonly string errorCode;
+        public  bool test;
+        public  bool teach;
+        public  bool auto;
+        public  bool warning;
+        public  bool sError;
+        public  bool safeguard;
+        public  bool eStop;
+        public  bool error;
+        public  bool paused;
+        public  bool running;
+        public  bool ready;
+        public  string errorCode;
 
         public EpsonStatus(string getStatusResponse)
         {

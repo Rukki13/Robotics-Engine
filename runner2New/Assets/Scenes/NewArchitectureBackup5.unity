@@ -3644,7 +3644,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &343400559
 Transform:
   m_ObjectHideFlags: 0
@@ -3742,6 +3742,19 @@ MonoBehaviour:
   armDevice: {fileID: 0}
   _epsonIp: 192.168.0.10
   _epsonRemotePort: 5000
+  _status:
+    test: 0
+    teach: 0
+    auto: 0
+    warning: 0
+    sError: 0
+    safeguard: 0
+    eStop: 0
+    error: 0
+    paused: 0
+    running: 0
+    ready: 0
+    errorCode: 
   tcpPosition:
     translation: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
@@ -9482,7 +9495,7 @@ MonoBehaviour:
   configurable: 1
   initializationOrder: 0
   isDirty: 0
-  driver: {fileID: 0}
+  driver: {fileID: 887437543}
   errors: []
   jogLinearVelocity: 0.1
   jogLinearAcceleration: 0.1
@@ -9544,9 +9557,22 @@ MonoBehaviour:
   configurable: 0
   initializationOrder: 0
   isDirty: 0
-  armDevice: {fileID: 0}
+  armDevice: {fileID: 887437542}
   _epsonIp: 192.168.0.20
   _epsonRemotePort: 5000
+  _status:
+    test: 0
+    teach: 0
+    auto: 0
+    warning: 0
+    sError: 0
+    safeguard: 0
+    eStop: 0
+    error: 0
+    paused: 0
+    running: 0
+    ready: 0
+    errorCode: 
   tcpPosition:
     translation: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
