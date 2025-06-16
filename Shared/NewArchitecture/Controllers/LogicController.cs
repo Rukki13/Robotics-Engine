@@ -105,6 +105,11 @@ public class LogicController : RobotController
         target.SetValue(value);
     }
 
+    [ExportFunction("Increment")]
+    public void Increment([ExportParameter("variable", variableType = typeof(object))] ProgramVariableReference target, [ExportParameter("value")] object value) {
+        target.SetValue(value);
+    }
+
     [ExportFunction("Comparison")]
     public bool Comparison([ExportParameter("variable")] object first, [ExportParameter("")] ComparisonType comparisonType, [ExportParameter("variable")] object other)
     {
