@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-public class EpsonDriver : MonoBehaviour, IArmDriver {
+public class EpsonDriver : Driver, IArmDriver {
     [SerializeField] private string _epsonIp;  
     [SerializeField] private int _epsonRemotePort;
 

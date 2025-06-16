@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Dryve
 {
-    public partial class DryveControl : Driver, ILinearAxisDriver
+    public partial class DryveControl : Driver, ILinearAxisDriver, IDIODriver
     {
 
         [Configurable]
@@ -67,6 +67,12 @@ namespace Dryve
         ManualMoveRequestHandle manualMoveHandle;
         JogCommand ILinearAxisDriver.velocityJog { set { if (value.velocity != 0) { if (manualMoveHandle == null || manualMoveHandle.isDone) { manualMoveHandle = ManualMove(value.velocity); } } else { manualMoveHandle.Abort(); manualMoveHandle = null;  } } }// lock (jogCmdLock) { jogCmd = value; }  } }// ;
         JogCommand ILinearAxisDriver.positionJog { set { lock (jogCmdLock) { jogCmd = value; } } }
+
+        bool[] IDIODriver.inputs { get { return _inputs; } }
+
+        public bool[] _outputs = new bool[5];
+        public bool[] _inputs = new bool[10];
+        bool[] IDIODriver.outputs { get { return _outputs; } }
 
         void ILinearAxisDriver.GotoPosition(float targetPosition) {
             var handle = GoToPosition(targetPosition);
@@ -201,6 +207,14 @@ namespace Dryve
 
 
 
+        }
+        public RequestHandle GoToRelative(float targetPosition, float velocity = float.NaN, float acceleration = float.NaN, float deceleration = float.NaN) {
+            GoToRelativeRequest request = new(this, targetPosition,
+                                                  Mathf.Clamp(!float.IsNaN(velocity) ? velocity : settings.positioningVelocity, 0, settings.positioningMaxVelocity),
+                                                  !float.IsNaN(acceleration) ? acceleration : settings.positioningAccelleration,
+                                                  !float.IsNaN(deceleration) ? deceleration : settings.positioningDeceleration);
+            requestQueue.Enqueue(request);
+            return request.handle;
         }
 
         public ManualMoveRequestHandle ManualMove(float velocity = float.NaN, float acceleration = float.NaN, float deceleration = float.NaN)
@@ -383,10 +397,10 @@ namespace Dryve
         bool jogging;
         private void WorkerThread()
         {
-            //Debug.Log("Asdf 1");
-            //Debug.Log("Debug digitalOutputsBitmask " + dryveLowLevel.Get(Commands.digitalOutputsBitmask));
-            //dryveLowLevel.Set(Commands.digitalOutputsBitmask, (uint)7936);
-            //Debug.Log("Asdf 2");
+            Debug.Log("Asdf 1");
+            Debug.Log("Debug digitalOutputsBitmask " + dryveLowLevel.Get(Commands.digitalOutputsBitmask));
+            dryveLowLevel.Set(Commands.digitalOutputsBitmask, ConvertOutputsToBitmask(new bool[] { true, true, true, true, true }));
+            Debug.Log("Asdf 2");
 
 
             try {
@@ -582,5 +596,24 @@ namespace Dryve
             }
         }
 
+        void IDIODriver.SetOutput(int index, bool value) {
+            _outputs[index] = value;
+            Debug.Log("SetOutputs " + ConvertOutputsToBitmask(_outputs));
+            dryveLowLevel.Set(Commands.digitalOutputs, ConvertOutputsToBitmask(_outputs));
+        }
+
+        public static uint ConvertOutputsToBitmask(bool[] outputs) {
+            if (outputs == null || outputs.Length != 5)
+                throw new ArgumentException("Input must be a bool array of length 5.");
+
+            uint result = 0;
+            for (int i = 0; i < 5; i++) {
+                if (outputs[i]) {
+                    result |= (1u << (16 + i));
+                }
+            }
+
+            return result;
+        }
     }
 }
