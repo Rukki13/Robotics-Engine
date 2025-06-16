@@ -93,7 +93,7 @@ public class SimLocalization : Driver, ILocalizationDriver {
     }
 
     public void SetSeedPosition(Transformation transformation) {
-        localizationTransform.localPosition = transformation.position;
+        localizationTransform.localPosition = transformation.translation;
         localizationTransform.localRotation = Quaternion.Euler(transformation.rotation);
     }
 }

@@ -7,7 +7,6 @@ using System.Runtime.InteropServices;
 using TMPro;
 using UnityEngine;
 using static ProgramEditor;
-using static UnityEditor.Progress;
 
 public class VariableSelectionPopup : MonoBehaviour
 {

@@ -280,7 +280,6 @@ namespace Dryve
             Debug.Log("Initializing Dryve...");
             ChangeMode(Mode.None);
             ExecuteStateCommand(StateCommand.Halt);
-
             switch (settings.generalSettingAction)
             {
                 case SettingAction.OverwriteOnDryve:
@@ -384,6 +383,11 @@ namespace Dryve
         bool jogging;
         private void WorkerThread()
         {
+            //Debug.Log("Asdf 1");
+            //Debug.Log("Debug digitalOutputsBitmask " + dryveLowLevel.Get(Commands.digitalOutputsBitmask));
+            //dryveLowLevel.Set(Commands.digitalOutputsBitmask, (uint)7936);
+            //Debug.Log("Asdf 2");
+
 
             try {
                 ExecuteStateCommand(StateCommand.Halt);

@@ -54,7 +54,7 @@ public class MobilleStationHookDevice : HookDevice {
             }
             if (!extended) {
                 var root = robotTransform.FindComponentInParents<RobotConrigurationRoot>();
-                if ((hookOpenPosition.position - root.robotTransform.position).magnitude > 0.5f) {
+                if ((hookOpenPosition.translation - root.robotTransform.position).magnitude > 0.5f) {
 
                     Debug.Log("Custom release Mobile station");
                     var newParent = robotTransform.FindComponentInParents<EnvironmentMap>().robotTransform;

@@ -45,10 +45,10 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver {
     void ILocalizationDriver.SetSeedPosition(Transformation seedTransformation) {
 #if ROBOT
         var w2l = robotTransform.FindComponentInParents<EnvironmentMap>().robotTransform.worldToLocalMatrix;
-        var local = w2l * Matrix4x4.TRS(seedTransformation.position, Quaternion.Euler(seedTransformation.rotation), Vector3.one);
+        var local = w2l * Matrix4x4.TRS(seedTransformation.translation, Quaternion.Euler(seedTransformation.rotation), Vector3.one);
 
         seedTransformation = new Transformation(local.GetPosition(), local.rotation.eulerAngles);
-        SetLocalizationSeed(new Pose2D() { x = seedTransformation.position.x, y = seedTransformation.position.z, a = ConvertUnityAngleToBoschAngle(seedTransformation.rotation.y) }, true);
+        SetLocalizationSeed(new Pose2D() { x = seedTransformation.translation.x, y = seedTransformation.translation.z, a = ConvertUnityAngleToBoschAngle(seedTransformation.rotation.y) }, true);
 #endif
     }
 

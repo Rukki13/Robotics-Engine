@@ -1,3 +1,5 @@
+#if UNITY_EDITOR
+
 using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
@@ -131,3 +133,4 @@ public class RobotEventDrawer : PropertyDrawer {
         return enm.Current;
     }
 }
+#endif

@@ -9,7 +9,6 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Reflection;
 using UnityEngine.Profiling;
-using UnityEditor.PackageManager.UI;
 
 [Serializable]
 public class ProgramControll {

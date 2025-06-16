@@ -3,14 +3,13 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using UnityEngine;
-using static UnityEditor.Progress;
 
 
 public abstract class RealtimeControllCommand {
     public string componentId;
     public string fieldName;
     public long sendTime;
-
+    
     public static RealtimeControllCommand Deserialize(string serialized) {
         int seperatorIndex = serialized.IndexOf('|');
         string typeName = serialized.Substring(0, seperatorIndex);
@@ -22,7 +21,13 @@ public abstract class RealtimeControllCommand {
 
 
     public abstract string Serialize();
-    public abstract void Apply();
+    public abstract object GetValue();
+    public abstract string GetIdentifier();
+    public abstract object GetDefaultValue();
+
+
+
+
 }
 
 [Serializable]
@@ -37,40 +42,27 @@ public class RealtimeControllCommand<T> : RealtimeControllCommand {
         sendTime = DateTime.Now.Ticks + TimeSync.syncTimeOffset;
     }
 
-    public override void Apply() {
-        var component = (RobotBehaviour)EnvironmentManager.main.activeEnvironment.GetComponentsInChildren(typeof(RobotBehaviour)).FirstOrDefault(val => ((RobotBehaviour)val).id == componentId);
-        if(component == null) {
-            Debug.LogError("Could not find component with id " + componentId);
-            return;
+    public override object GetDefaultValue() {
+        if (typeof(T).IsClass) {
+            return Activator.CreateInstance(typeof(T));
+        } else {
+            return default(T);
         }
-        if (!component.controllable) {
-            Debug.LogError("Component with id " + componentId + " is disabled for realtimecontroll");
-            return;
-        }
+    }
 
-        var varInfo = VarInfo.Create(component.GetType(), fieldName);
+    public override string GetIdentifier() {
+        return componentId + "." + fieldName;
+    }
 
-        if (varInfo == null) {
-            Debug.LogError("Could not find field with name " + fieldName + " on component " + componentId + " with type " + component.GetType());
-            return;
-        }
-
-        RealtimeControll attr = varInfo.GetCustomAttribute<RealtimeControll>();
-        if (attr == null) {
-            Debug.LogError("field with name " + fieldName + " on component " + componentId + " with type " + component.GetType() + " is not realtimecontrollable");
-            return;
-        }
-
-
-        if(attr.delayCutoff > 0 && (DateTime.Now - new DateTime(sendTime)).TotalSeconds > attr.delayCutoff) {
-            Debug.LogError("delay to big");
-            return;
-        }
-
-        varInfo.SetValue(component, value);
+    public override object GetValue() {
+        return value;
     }
 
     public override string Serialize() {
         return typeof(T).FullName + "|" + JsonUtility.ToJson(this);
     }
+
+
+
+
 }

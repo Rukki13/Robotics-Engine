@@ -1,3 +1,4 @@
+#if UNITY_EDITOR 
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.Linq;
@@ -73,3 +74,4 @@ public class ModelGenerator : MonoBehaviour
 
     }
 }
+#endif

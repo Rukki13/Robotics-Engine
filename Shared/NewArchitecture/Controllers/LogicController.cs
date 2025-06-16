@@ -252,10 +252,6 @@ public class LogicController : RobotController
                 context.activeThreads.Remove(t2);
             }
         }
-
-
-
-
     }
 
 

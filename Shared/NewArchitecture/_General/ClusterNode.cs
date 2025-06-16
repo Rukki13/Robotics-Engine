@@ -8,15 +8,8 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
 using System.Collections;
-using Newtonsoft.Json.Linq;
-using UnityEditor.AssetImporters;
-using Newtonsoft.Json;
-using UnityEngine.XR;
-using UnityEditorInternal;
 
-using System.Security.Principal;
 using System.Collections.Specialized;
-using System.Web;
 using UnityEngine.Profiling;
 
 

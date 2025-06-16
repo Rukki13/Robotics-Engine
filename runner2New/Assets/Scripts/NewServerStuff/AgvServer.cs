@@ -11,13 +11,7 @@ using System.Reflection;
 using System.Threading;
 using System.Web;
 using TruMirManager;
-using UnityEditor.VersionControl;
 using UnityEngine;
-using UnityEngine.Networking;
-using UnityEngine.UIElements;
-using UnityEngine.XR;
-using static MapManager;
-using static MarkerDetection;
 using static TruMirManager.MIRMainController;
 
 public class AgvServer : MonoBehaviour
@@ -90,7 +84,7 @@ public class AgvServer : MonoBehaviour
 
     public HttpResponse<bool> RealtimeCommand(string postdata) {
         //Debug.Log("Realtime " + postdata);
-        RealtimeControllManager.main.AddRealtimeCommand(RealtimeControllCommand.Deserialize(postdata));
+        RealtimeControllManager.main.HandleRealtimeCommand(RealtimeControllCommand.Deserialize(postdata));
         return new HttpResponse<bool>() { result = false };
     }
     public HttpResponse<List<DiscoveredNodeInfo>> GetClusterNodes() {

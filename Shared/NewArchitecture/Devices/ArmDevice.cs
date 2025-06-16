@@ -100,7 +100,7 @@ public class ArmDevice : RobotDevice {
 
 
     [RealtimeControll("Linear Jog Velocity", ValueDisplayType.None, delayCutoff = 0.3f)]
-    public Transformation tcpVelocity { get { return _tcpVelocity; } set { if (ownership == Ownership.Local) { jogType = JogType.CartVel; jogStopwatch.Restart(); armDriver.JogCartesian(value.position, value.rotation, jogLinearAcceleration, jogAngularAcceleration); } else { _tcpVelocity = value; } } }
+    public Transformation tcpVelocity { get { return _tcpVelocity; } set { if (ownership == Ownership.Local) { jogType = JogType.CartVel; jogStopwatch.Restart(); armDriver.JogCartesian(value.translation, value.rotation, jogLinearAcceleration, jogAngularAcceleration); } else { _tcpVelocity = value; } } }
     [Realtime(Realtime.RealtimeLevel.Always)]
     public Transformation _tcpVelocity;
 
@@ -114,6 +114,9 @@ public class ArmDevice : RobotDevice {
 
     [Configurable(permissionLevel = Configurable.PermissionLevel.Developer)]
     public List<ArmJointDevice> joints;
+
+    [Realtime(Realtime.RealtimeLevel.Always)]
+    public List<string> availablePrograms;
 
     JogType jogType;
     enum JogType {
@@ -141,7 +144,7 @@ public class ArmDevice : RobotDevice {
                     case JogType.CartVel:
                         break;
                     case JogType.CartTarget:
-                        armDriver.JogCartesianTarget(targetTransformation.position, targetTransformation.rotation, jogLinearVelocity, jogAngularVelocity, jogLinearAcceleration, jogAngularAcceleration);
+                        armDriver.JogCartesianTarget(targetTransformation.translation, targetTransformation.rotation, jogLinearVelocity, jogAngularVelocity, jogLinearAcceleration, jogAngularAcceleration);
                         break;
                     default:
                         break;
@@ -204,7 +207,7 @@ public class ArmDevice : RobotDevice {
     [ExportFunction("Linear Move")]
     public void MoveCartesian([ExportParameter("Speed")] float speed, [ExportParameter("Blend")] float blend, 
         [ExportParameter("", realtimeParameterName = nameof(tcpTransformation))] Transformation position) {
-        armDriver.MoveCartesian(position.position, position.rotation, speed, 1, 1, 1);
+        armDriver.MoveCartesian(position.translation, position.rotation, speed, 1, 1, 1);
     }
 
     [ExportFunction("Joint Move")]
@@ -213,6 +216,13 @@ public class ArmDevice : RobotDevice {
         [ExportParameter("Joints", flow = LayoutElement.Flow.Break, realtimeParameterName = nameof(jointAngles), detail = true )] JointAngles jointAngles) {
         armDriver.MoveJoints(jointAngles.ToArray(), speed, 1);
     }
+
+
+    [ExportFunction("Play Program")]
+    public void PlayProgram([ExportParameter("Name", ExportParameter.DisplayType.Dropdown, flow = LayoutElement.Flow.Inline, realtimeParameterName = nameof(availablePrograms))] string programName) {
+        
+    }
+
 }
 
 

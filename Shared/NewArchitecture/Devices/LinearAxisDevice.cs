@@ -76,12 +76,17 @@ public class LinearAxisDevice : RobotDevice
     [ExportFunction("Goto")]
     public void MoveTo(float pos)
     {
-        linearAxisDriver.GotoPosition(pos);
+        linearAxisDriver.GotoPosition(Mathf.Clamp(pos, limits.min, limits.max));
     }
 
     [ExportFunction("Reference")]
     public void Reference() {
         linearAxisDriver.Homing();
+    }
+
+    [ExportFunction("GetPosition")]
+    public float GetPosition() {
+        return position;
     }
 
     protected override void Update() {

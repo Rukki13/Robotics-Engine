@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
-using UnityEditor.PackageManager;
 using UnityEngine;
 
 public class RealtimeControllManager : MonoBehaviour
@@ -16,8 +15,6 @@ public class RealtimeControllManager : MonoBehaviour
     }
 
    
-   
-
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start() {
@@ -33,30 +30,76 @@ public class RealtimeControllManager : MonoBehaviour
         Debug.Log(serialized);
     }
 
-    public List<RealtimeControllCommand> newCommands = new List<RealtimeControllCommand>();
-    public void AddRealtimeCommand(RealtimeControllCommand cmd) {
-        lock (newCommands) {
-            newCommands.Add(cmd);
-        }
-    }
-
-
-    // Update is called once per frame
-    void Update()
-    {
-        lock (newCommands) {
-            for (int i = 0; i < newCommands.Count; i++) {
-                newCommands[i].Apply();
+    void Update() {
+        lock (delayCutoffCmds) {
+            for (int i = 0; i < delayCutoffCmds.Count; i++) {
+                var handle = delayCutoffCmds.ElementAt(i).Value;
+                if(DateTime.Now > handle.timeout) {
+                    handle.varInfo.SetValue(handle.behavior, handle.cmd.GetDefaultValue());
+                    delayCutoffCmds.Remove(delayCutoffCmds.ElementAt(i).Key);
+                    i--;
+                }
             }
-            newCommands.Clear();
         }
     }
 
 
 
 
+    object delayCutoffLock = new object();
+    Dictionary<string, DelayCutoffHandle> delayCutoffCmds = new Dictionary<string, DelayCutoffHandle>();
+    class DelayCutoffHandle {
+        public RealtimeControllCommand cmd;
+        public RobotBehaviour behavior;
+        public VarInfo varInfo;
+        public DateTime timeout;
+    }
 
 
+    public void HandleRealtimeCommand(RealtimeControllCommand cmd) {
+
+        var behavior = (RobotBehaviour)EnvironmentManager.main.activeEnvironment.robotTransform.FindComponentsInChildren<RobotBehaviour>().FirstOrDefault(val => ((RobotBehaviour)val).id == cmd.componentId);
+        if (behavior == null) {
+            Debug.LogError("Could not find component with id " + cmd.componentId);
+            return;
+        }
+        if (!behavior.controllable) {
+            Debug.LogError("Component with id " + cmd.componentId + " is disabled for realtimecontroll");
+            return;
+        }
+
+        var varInfo = VarInfo.Create(behavior.GetType(), cmd.fieldName);
+
+        if (varInfo == null) {
+            Debug.LogError("Could not find field with name " + cmd.fieldName + " on component " + cmd.componentId + " with type " + behavior.GetType());
+            return;
+        }
+
+        RealtimeControll attr = varInfo.GetCustomAttribute<RealtimeControll>();
+        if (attr == null) {
+            Debug.LogError("field with name " + cmd.fieldName + " on component " + cmd.componentId + " with type " + behavior.GetType() + " is not realtimecontrollable");
+            return;
+        }
+
+
+        if (attr.delayCutoff > 0 && (DateTime.Now - new DateTime(cmd.sendTime)).TotalSeconds > attr.delayCutoff) {
+            Debug.LogError("delay to big");
+            lock (delayCutoffLock) {
+                var id = cmd.GetIdentifier();
+                
+                if (!delayCutoffCmds.TryGetValue(id, out var handle)){
+                    handle = new DelayCutoffHandle();
+                    handle.varInfo = varInfo;
+                    handle.timeout = DateTime.Now + TimeSpan.FromSeconds(attr.delayCutoff);
+                }
+                handle.cmd = cmd;
+                handle.behavior = behavior;
+            }
+            return;
+        }
+
+        varInfo.SetValue(behavior, cmd.GetValue());
+    }
 
 
 

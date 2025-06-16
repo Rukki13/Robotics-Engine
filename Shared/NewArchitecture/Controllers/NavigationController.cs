@@ -236,7 +236,7 @@ public class NavigationController : RobotController
 
 
 
-            Debug.Log("Moving to " + transformation.position);
+            Debug.Log("Moving to " + transformation.translation);
 
 
             System.Diagnostics.Stopwatch stopwatch = new System.Diagnostics.Stopwatch();
@@ -876,7 +876,7 @@ public class NavigationController : RobotController
         Matrix4x4 mapToWorld = Matrix4x4.TRS(activeMap.robotTransform.localPosition, activeMap.robotTransform.localRotation, Vector3.one);
 
 
-        NavMesh.CalculatePath(start.position, target.position, NavMesh.AllAreas, navMeshPath);
+        NavMesh.CalculatePath(start.translation, target.translation, NavMesh.AllAreas, navMeshPath);
 
         Debug.Log("GOTO 1: " + navMeshPath.status);
         if (navMeshPath.status != NavMeshPathStatus.PathComplete) {
@@ -934,7 +934,7 @@ public class NavigationController : RobotController
         }
 
         globalPath = new GlobalPath(corners.Select(val => val.AsVector3()).ToList());
-        globalPath.navigationPath =  new Navigation.NavigationPath(start.position.AsVector2(), agentSettings_RemoveAsap, corners, (Quaternion.Euler(target.rotation) * Vector3.forward).AsVector2(), true); //edgeDistances
+        globalPath.navigationPath =  new Navigation.NavigationPath(start.translation.AsVector2(), agentSettings_RemoveAsap, corners, (Quaternion.Euler(target.rotation) * Vector3.forward).AsVector2(), true); //edgeDistances
 
         return true;
     }

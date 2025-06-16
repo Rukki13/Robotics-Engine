@@ -16,8 +16,8 @@ public class AppStartup : MonoBehaviour
 
     IEnumerator Initialize() {
 
-        Debug.Log("PlayerSettings.gcIncremental" + PlayerSettings.gcIncremental);
-        PlayerSettings.gcIncremental = true;
+        //Debug.Log("PlayerSettings.gcIncremental" + PlayerSettings.gcIncremental);
+        //PlayerSettings.gcIncremental = true;
 #if ROBOT
 
         yield return PlayerLoopActionManager.main.Initialize();

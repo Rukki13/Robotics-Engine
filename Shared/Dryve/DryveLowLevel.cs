@@ -533,6 +533,11 @@ namespace Dryve.Lowlevel
 
         public static readonly SDO_SI<int, Void> positionActualValue = new SDO_SI<int, Void>(0x6064);
         public static readonly SDO_SI<int, Void> velocityActualValue = new SDO_SI<int, Void>(0x606C);
+
+        public static readonly SDO<uint, uint> digitalOutputs = new SDO<uint, uint>(0x60FE,1);
+        public static readonly SDO<uint, uint> digitalOutputsBitmask = new SDO<uint, uint>(0x60FE,2);
+
+
     }
 
 
