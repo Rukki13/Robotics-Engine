@@ -95,6 +95,7 @@ public class EpsonDriver : Driver, IArmDriver {
                 connected = true;
             } else {
                 try { _socket.Close(); } catch { }
+
             }
         }
 
@@ -658,6 +659,45 @@ public class EpsonDriver : Driver, IArmDriver {
         Debug.Log($"Epson Abort: {answer}");
     }
 
+    private void ExecuteEnumerator(IEnumerator enumerator)
+    {
+        while (enumerator.MoveNext())
+        {
+            if (enumerator.Current is WaitForSeconds)
+            {
+                throw new Exception($"WaitForSeconds not supported. Use WaitForSecondsRealtime.");
+            }
+            else if (enumerator.Current is WaitForSecondsRealtime unityWaitRt)
+            {
+                Thread.Sleep((int)(unityWaitRt.waitTime * 1000));
+            }
+            else if (enumerator.Current is WaitForEndOfFrame)
+            {
+                // Let's just assume 60 FPS
+                Thread.Sleep(16);
+            }
+            else if (enumerator.Current is WaitForFixedUpdate)
+            {
+                // Let's just assume 60 FPS and hope for the best
+                Thread.Sleep(16);
+            }
+            else if (enumerator.Current is CustomYieldInstruction unityYield)
+            {
+                while (unityYield.keepWaiting)
+                {
+                    Thread.Sleep(1);
+                }
+            }
+            else if (enumerator.Current is IEnumerator ienum)
+            {
+                ExecuteEnumerator(ienum);
+            }
+            else
+            {
+                throw new Exception($"Strange Coroutine (not Unity?). Type: {enumerator.Current.GetType()}");
+            }
+        }
+    }
 
     [Serializable]
     public  struct EpsonStatus
