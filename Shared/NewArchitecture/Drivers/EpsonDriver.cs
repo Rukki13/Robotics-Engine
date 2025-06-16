@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -479,7 +480,7 @@ public class EpsonDriver : Driver, IArmDriver {
         {
             msg = $"${command},{string.Join(" ", parameters)}\r\n";
         }
-        Debug.Log(msg);
+
         string response = null;
         _msgQueue.Enqueue((msg, (r) => { response = r; }));
 
