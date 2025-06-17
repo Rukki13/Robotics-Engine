@@ -670,17 +670,25 @@ public class EpsonDriver : Driver, IArmDriver
 
     void IArmDriver.Stop()
     {
-        string answer1 = SendMessage("Abort");
-        string answer2 = SendMessage("Stop");
-        Debug.Log($"Epson Abort/Stop: {answer1}/{answer2}");
+        JustStop();
     }
 
     public override void StopExecution()
     {
         base.StopExecution();
+        JustStop();
+    }
+
+    private void JustStop()
+    {
         string answer1 = SendMessage("Abort");
         string answer2 = SendMessage("Stop");
-        Debug.Log($"Epson StopExecution Abort/Stop: {answer1}/{answer2}");
+        Debug.Log($"Epson Abort/Stop: {answer1}/{answer2}");
+
+        // This does not abort the motion :(
+        //string answer3 = SendMessage("Execute", $"\"AbortMotion {_robotIndex}\"");
+        //Debug.Log($"Epson AbortMotion: {answer3}");
+        ResetError();
     }
 
     private void ExecuteEnumerator(IEnumerator enumerator)
