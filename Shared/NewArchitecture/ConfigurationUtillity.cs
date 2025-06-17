@@ -176,7 +176,7 @@ public class SerializedField {
             } else if (type.IsArray || type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(List<>))) {
                 serializeType = SerializedField.SerializeType.array;
                 var array = value as IList;
-                var baseType = type.IsArray ? type.BaseType : type.GenericTypeArguments[0];
+                var baseType = type.IsArray ? type.GetElementType() : type.GenericTypeArguments[0];
 
                 if (array != null) {
                     for (int i = 0; i < array.Count; i++) {
@@ -252,7 +252,7 @@ public class SerializedField {
                     }
 
                     var array = value as IList;
-                    var baseType = type.IsArray ? type.BaseType : type.GenericTypeArguments[0];
+                    var baseType = type.IsArray ? type.GetElementType() : type.GenericTypeArguments[0];
 
                     if (array != null) {
                         for (int i = 0; i < childFields.Count; i++) {
@@ -273,17 +273,21 @@ public class SerializedField {
                     }
                 } else {
                     {
+                        try {
 
-                        value = Activator.CreateInstance(type);
+                            value = Activator.CreateInstance(type);
 
-                        for (int i = 0; i < childFields.Count; i++) {
-                            var childField = childFields[i];
-                            var fieldInfo = type.GetField(childField.name);
-                            try {
-                                fieldInfo.SetValue(value, childField.UnpackField(fieldInfo.FieldType, referenceLookup));
-                            } catch (Exception e) {
-                                Debug.LogException(e);
+                            for (int i = 0; i < childFields.Count; i++) {
+                                var childField = childFields[i];
+                                var fieldInfo = type.GetField(childField.name);
+                                try {
+                                    fieldInfo.SetValue(value, childField.UnpackField(fieldInfo.FieldType, referenceLookup));
+                                } catch (Exception e) {
+                                    Debug.LogException(e);
+                                }
                             }
+                        }catch(Exception e) {
+                            Debug.LogException(e);
                         }
                     }
                 }
