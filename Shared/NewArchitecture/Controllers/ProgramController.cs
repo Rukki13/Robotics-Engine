@@ -299,8 +299,8 @@ public class ProgramController : RobotController , IProgramControll {
     }
 
     [ExportFunction("Log")]
-    public void Log([ExportParameter("Message")] string message) {
-        Debug.Log(message);
+    public void Log([ExportParameter("Message")] object message) {
+        Debug.Log(message?.ToString());
     }
     [ExportFunction("Throw Error")]
     public void ThrowError([ExportParameter("Message")] string message) {

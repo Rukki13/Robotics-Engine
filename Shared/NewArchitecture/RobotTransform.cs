@@ -59,7 +59,7 @@ public class RobotTransform : RobotObject
 
 
 
-    [Configurable]
+    //[Configurable]
     internal RobotTransform parent;
 
     public void SetParent(RobotTransform newParent) {
