@@ -409,6 +409,7 @@ namespace Dryve.Lowlevel
         public readonly ushort index;
         public readonly byte subIndex;
         public readonly Type dataType;
+
         public SDO(ushort index, byte subIndex = 0x0)
         {
             this.index = index;
@@ -467,17 +468,14 @@ namespace Dryve.Lowlevel
         public float ReversePrecision(R data, float siUnitPrecisionMultiplier)
         {
             float siValue = Convert.ToSingle(data) * siUnitPrecisionMultiplier;
-
             return siValue;
         }
     }
 
-
-
     public class Void { }
+
     public static class Commands
     {
-
         public static readonly SDO<Void, ControllWord> ControlWord = new SDO<Void, ControllWord>(0x6040);
         public static readonly SDO<Void, StateCommand> ControlStatus = new SDO<Void, StateCommand>(0x6040);
 
@@ -506,7 +504,6 @@ namespace Dryve.Lowlevel
         public static readonly SDO<Void, HomingMethod> HomingMethod = new SDO<Void, HomingMethod>(0x6098);
         public static readonly SDO_SI<Void, int> HomingOffset = new SDO_SI<Void, int>(0x607C);
 
-
         public static readonly SDO_SI<int, int> PositionRangeLimitMin = new SDO_SI<int, int>(0x607B, 0x01);
         public static readonly SDO_SI<int, int> PositionRangeLimitMax = new SDO_SI<int, int>(0x607B, 0x02);
 
@@ -517,11 +514,8 @@ namespace Dryve.Lowlevel
 
         public static readonly SDO<bool, Void> isReferenced = new SDO<bool, Void>(0x2014);
 
-
-
         public static readonly SDO<ushort, Void> MotorCurrentActualValue = new SDO<ushort, Void>(0x2000, 0x01);
         public static readonly SDO<float, Void> controllerTemperature = new SDO<float, Void>(0x2013);
-
 
         public static readonly SDO_SI<int, int> targetPosition = new SDO_SI<int, int>(0x607A);
         public static readonly SDO_SI<uint, uint> profileVelocity = new SDO_SI<uint, uint>(0x6081);
@@ -534,10 +528,8 @@ namespace Dryve.Lowlevel
         public static readonly SDO_SI<int, Void> positionActualValue = new SDO_SI<int, Void>(0x6064);
         public static readonly SDO_SI<int, Void> velocityActualValue = new SDO_SI<int, Void>(0x606C);
 
-        public static readonly SDO<uint, uint> digitalOutputs = new SDO<uint, uint>(0x60FE,1);
-        public static readonly SDO<uint, uint> digitalOutputsBitmask = new SDO<uint, uint>(0x60FE,2);
-
-
+        public static readonly SDO<uint, uint> digitalOutputs = new SDO<uint, uint>(0x60FE, 1);
+        public static readonly SDO<uint, uint> digitalOutputsBitmask = new SDO<uint, uint>(0x60FE, 2);
     }
 
 
@@ -588,7 +580,6 @@ namespace Dryve.Lowlevel
 
     public class RequestTelegram : Telegram
     {
-
         public RequestTelegram(ushort sdoIndex, byte subIndex, int dataByteCount) : this(sdoIndex, subIndex)
         {
             //Read Telegram
@@ -611,7 +602,7 @@ namespace Dryve.Lowlevel
             functioCode = 43;
             meiType = 13;
 
-            this.objectIndex = sdoIndex;
+            objectIndex = sdoIndex;
             this.subIndex = subIndex;
         }
 
@@ -730,13 +721,12 @@ namespace Dryve.Lowlevel
         public string ip;
         public int port;
         private Socket socket;
-        private  object communicationLock = new object();
+        private object communicationLock = new object();
         private bool _precisionSet = false;
         public bool precisionSet { get { return _precisionSet; } }
         //Precision
         private SIUnit_Exponent siUnit;
         private float precisionMultiplier;
-
 
         private static class ProtectedCommands
         {//Be verry carefull with these

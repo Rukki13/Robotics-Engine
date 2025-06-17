@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -9,12 +8,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-public class EpsonDriver : Driver, IArmDriver {
-
+public class EpsonDriver : Driver, IArmDriver
+{
     [Configurable]
     public ArmDevice armDevice;
     [Configurable]
-    public string _epsonIp;  
+    public string _epsonIp;
     [Configurable]
     public int _epsonRemotePort;
 
@@ -45,36 +44,37 @@ public class EpsonDriver : Driver, IArmDriver {
     private readonly string _robotIndex = "1";
 
     string[] IArmDriver.programNames => throw new NotImplementedException();
-
     bool connected = false;
-
     Thread operationThread;
-    public override void Initialize() {
-        base.Initialize();
-        if(ownership == Ownership.Local) {
-            operationThread = new Thread(OpenConnection);
-            operationThread.Start();
-        }
 
-    }
-    protected override void Update() {
+    public bool isConnected { get { return connected; } }
+
+    protected override void Update()
+    {
         base.Update();
-        if (ownership == Ownership.Local) {
+        if (ownership == Ownership.Local)
+        {
             armDevice._tcpTransformation = tcpPosition;
         }
     }
-    
+
     protected override void OnApplicationQuit()
     {
-        if (ownership == Ownership.Local) {
+        if (ownership == Ownership.Local)
+        {
 
             CloseConnection();
         }
     }
 
-    public bool isConnected
+    public override void Initialize()
     {
-        get { return connected; }
+        base.Initialize();
+        if (ownership == Ownership.Local)
+        {
+            operationThread = new Thread(OpenConnection);
+            operationThread.Start();
+        }
     }
 
     private void OpenConnection()
@@ -83,24 +83,28 @@ public class EpsonDriver : Driver, IArmDriver {
 
         Debug.Log($"Epson Trying to connect to {endpoint}");
 
-        while (!connected && !_connectionCancel.IsCancellationRequested) {
-            _socket = new(endpoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp) {
+        while (!connected && !_connectionCancel.IsCancellationRequested)
+        {
+            _socket = new(endpoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp)
+            {
                 SendTimeout = 500,
                 ReceiveTimeout = 500
             };
 
             IAsyncResult result = _socket.BeginConnect(endpoint, null, null);
             result.AsyncWaitHandle.WaitOne(TimeSpan.FromMilliseconds(250), true);
-            if (_socket.Connected) {
+            if (_socket.Connected)
+            {
                 _socket.EndConnect(result);
                 connected = true;
-            } else {
+            }
+            else
+            {
                 try { _socket.Close(); } catch { }
-
             }
         }
 
-        Debug.Log($"Connected to {endpoint}");
+        Debug.Log($"Epson: Connected to {endpoint}");
 
         StartSendTask();
 
@@ -111,7 +115,7 @@ public class EpsonDriver : Driver, IArmDriver {
 
         if (currentRobot != _robotIndex)
         {
-            Debug.LogError($"Current robot is {currentRobot}, not {_robotIndex}");
+            Debug.LogError($"Epson: Current robot is {currentRobot}, not {_robotIndex}");
         }
 
         TurnMotorsOn();
@@ -124,7 +128,7 @@ public class EpsonDriver : Driver, IArmDriver {
     public void ResetError()
     {
         SendMessage("Reset");
-        Debug.Log($"Reset error");
+        Debug.Log($"Epson: Reset error");
     }
 
     public string GetCurrentRobot()
@@ -147,11 +151,11 @@ public class EpsonDriver : Driver, IArmDriver {
         {
             if (throwException)
             {
-                throw new Exception($"Could not parse position message \"{answer}\": {ex}");
+                throw new Exception($"Epson: Could not parse position message \"{answer}\": {ex}");
             }
             else
             {
-                Debug.LogError($"Could not parse position message \"{answer}\": {ex}");
+                Debug.LogError($"Epson: Could not parse position message \"{answer}\": {ex}");
             }
 
             return null;
@@ -169,7 +173,7 @@ public class EpsonDriver : Driver, IArmDriver {
         }
         catch (Exception ex)
         {
-            throw new Exception($"Could not parse position message \"{answer}\": {ex}");
+            throw new Exception($"Epson: Could not parse position message \"{answer}\": {ex}");
         }
     }
 
@@ -194,21 +198,21 @@ public class EpsonDriver : Driver, IArmDriver {
     public void TurnMotorsOn()
     {
         SendMessage("SetMotorsOn", _robotIndex);
-        Debug.Log($"Turned motor on");
+        Debug.Log($"Epson: Turned motor on");
         Thread.Sleep(1);
     }
 
     public void TurnMotorsOff()
     {
         SendMessage("SetMotorsOff", _robotIndex);
-        Debug.Log($"Turned motor off");
+        Debug.Log($"Epson: Turned motor off");
         Thread.Sleep(1);
     }
 
     public void SetPower(Power power)
     {
         SendMessage("Execute", $"\"Power {power}\"");
-        Debug.Log($"Set Power to {power}");
+        Debug.Log($"Epson: Set Power to {power}");
     }
 
     public void MoveToLocalCoordinate(EpsonPosition position, MoveType moveType)
@@ -229,7 +233,7 @@ public class EpsonDriver : Driver, IArmDriver {
         string rot = string.Empty;
         if (moveType == MoveType.Tcp)
         {
-            EpsonPosition? pos = GetCurrentBasePosition() ?? throw new Exception("Could not get position");
+            EpsonPosition? pos = GetCurrentBasePosition() ?? throw new Exception("Epson: Could not get position");
             if ((pos.Value.translation - position.translation).magnitude < 0.001f)
             {
                 rot = $" ROT";
@@ -240,10 +244,10 @@ public class EpsonDriver : Driver, IArmDriver {
 
         if (answer.StartsWith("!"))
         {
-            throw new Exception($"Robot refused to execute movment to {position} with move type {moveType}");
+            throw new Exception($"Epson: Robot refused to execute movment to {position} with move type {moveType}");
         }
 
-        Debug.Log($"Moved to local {position} with move type {moveType}");
+        Debug.Log($"Epson: Moved to local {position} with move type {moveType}");
     }
 
     public void MoveToBaseCoordinate(EpsonPosition position, MoveType moveType, bool throwException = true, string AccelerationFrame = null)
@@ -288,33 +292,33 @@ public class EpsonDriver : Driver, IArmDriver {
         {
             if (throwException)
             {
-                throw new Exception($"Robot refused to execute movment to {position} with Move Type {moveType}");
+                throw new Exception($"Epson: Robot refused to execute movment to {position} with Move Type {moveType}");
 
             }
             else
             {
-                Debug.LogError($"Robot refused to execute movment to {position} with Move Type {moveType}");
+                Debug.LogError($"Epson: Robot refused to execute movment to {position} with Move Type {moveType}");
 
             }
         }
-        Debug.Log($"Moved to {position} with move type {moveType} answer: {answer}");
+        Debug.Log($"Epson: Moved to {position} with move type {moveType} answer: {answer}");
     }
 
     public void SetTcpSpeed(float speed_mm_per_s)
     {
         if (speed_mm_per_s < 0.1f)
         {
-            throw new ArgumentException($"Minimum speed is 0.1 mm/s");
+            throw new ArgumentException($"Epson: Minimum speed is 0.1 mm/s");
         }
 
         if (speed_mm_per_s > 2000)
         {
-            throw new ArgumentException($"Maximum speed is 2000 mm/s");
+            throw new ArgumentException($"Epson: Maximum speed is 2000 mm/s");
         }
 
         SendMessage("Execute", $"\"SpeedS {speed_mm_per_s:F4}\"");
 
-        Debug.Log($"Set tcp speed to {speed_mm_per_s}mm/s");
+        Debug.Log($"Epson: Set tcp speed to {speed_mm_per_s}mm/s");
     }
 
     // Note that this setting is only used for movements which only change the tcp orientation, without any linear motion
@@ -322,17 +326,17 @@ public class EpsonDriver : Driver, IArmDriver {
     {
         if (speed_mm_per_s < 0.1f)
         {
-            throw new ArgumentException($"Minimum tcp rotation speed is 0.1 mm/s");
+            throw new ArgumentException($"Epson: Minimum tcp rotation speed is 0.1 mm/s");
         }
 
         if (speed_mm_per_s > 1000)
         {
-            throw new ArgumentException($"Maximum tcp rotation speed is 1000 mm/s");
+            throw new ArgumentException($"Epson: Maximum tcp rotation speed is 1000 mm/s");
         }
 
         SendMessage("Execute", $"\"SpeedR {speed_mm_per_s:F4}\"");
 
-        Debug.Log($"Set tcp rotation speed to {speed_mm_per_s}mm/s");
+        Debug.Log($"Epson: Set tcp rotation speed to {speed_mm_per_s}mm/s");
     }
 
     public void SetTcpAccel(float accel_mm_per_s2)
@@ -344,17 +348,17 @@ public class EpsonDriver : Driver, IArmDriver {
     {
         if (accel_mm_per_s2 < 0.1f || decel_mm_per_s2 < 0.1f)
         {
-            throw new ArgumentException($"Minimum acceleration is 0.1 mm/s^2");
+            throw new ArgumentException($"Epson: Minimum acceleration is 0.1 mm/s^2");
         }
 
         if (accel_mm_per_s2 > 10000 || decel_mm_per_s2 > 10000)
         {
-            throw new ArgumentException($"Maximum acceleration is 10000 mm/s^2");
+            throw new ArgumentException($"Epson: Maximum acceleration is 10000 mm/s^2");
         }
 
         SendMessage("Execute", $"\"AccelS {accel_mm_per_s2:F4}, {decel_mm_per_s2:F4}\"");
 
-        Debug.Log($"Set tcp acceleration to {accel_mm_per_s2}mm/s^2 and deceleration to {decel_mm_per_s2}mm/s^2");
+        Debug.Log($"Epson: Set tcp acceleration to {accel_mm_per_s2}mm/s^2 and deceleration to {decel_mm_per_s2}mm/s^2");
     }
 
     // Note that this setting is only used for movements which only change the tcp orientation, without any linear motion
@@ -368,34 +372,34 @@ public class EpsonDriver : Driver, IArmDriver {
     {
         if (accel_mm_per_s2 < 0.1f || decel_mm_per_s2 < 0.1f)
         {
-            throw new ArgumentException($"Minimum rotation acceleration is 0.1 mm/s^2");
+            throw new ArgumentException($"Epson: Minimum rotation acceleration is 0.1 mm/s^2");
         }
 
         if (accel_mm_per_s2 > 1000 || decel_mm_per_s2 > 1000)
         {
-            throw new ArgumentException($"Maximum rotation acceleration is 1000 mm/s^2");
+            throw new ArgumentException($"Epson: Maximum rotation acceleration is 1000 mm/s^2");
         }
 
         SendMessage("Execute", $"\"AccelR {accel_mm_per_s2:F4}, {decel_mm_per_s2:F4}\"");
 
-        Debug.Log($"Set tcp rotation acceleration to {accel_mm_per_s2}mm/s^2 and deceleration to {decel_mm_per_s2}mm/s^2");
+        Debug.Log($"Epson: Set tcp rotation acceleration to {accel_mm_per_s2}mm/s^2 and deceleration to {decel_mm_per_s2}mm/s^2");
     }
 
     public void SetJointSpeed(int speedPercent)
     {
         if (speedPercent < 1)
         {
-            throw new ArgumentException($"Minimum speed is 1%");
+            throw new ArgumentException($"Epson: Minimum speed is 1%");
         }
 
         if (speedPercent > 100)
         {
-            throw new ArgumentException($"Maximum speed is 100%");
+            throw new ArgumentException($"Epson: Maximum speed is 100%");
         }
 
         SendMessage("Execute", $"\"Speed {speedPercent}\"");
 
-        Debug.Log($"Set joint speed to {speedPercent}%");
+        Debug.Log($"Epson: Set joint speed to {speedPercent}%");
     }
 
     public void SetJointAccel(int accelerationPercent)
@@ -407,17 +411,17 @@ public class EpsonDriver : Driver, IArmDriver {
     {
         if (accelerationPercent < 1 || decelerationPercent < 1)
         {
-            throw new ArgumentException($"Minimum acceleration is 1%");
+            throw new ArgumentException($"Epson: Minimum acceleration is 1%");
         }
 
         if (accelerationPercent > 100 || decelerationPercent > 100)
         {
-            throw new ArgumentException($"Maximum acceleration is 100%");
+            throw new ArgumentException($"Epson: Maximum acceleration is 100%");
         }
 
         SendMessage("Execute", $"\"Accel {accelerationPercent}, {decelerationPercent}\"");
 
-        Debug.Log($"Set joint acceleration to {accelerationPercent}% and deceleration to {decelerationPercent}%");
+        Debug.Log($"Epson: Set joint acceleration to {accelerationPercent}% and deceleration to {decelerationPercent}%");
     }
 
     public void ConfigureTool(Vector3 translation, Vector3 rotation)
@@ -429,7 +433,7 @@ public class EpsonDriver : Driver, IArmDriver {
            $")\"");
         SendMessage("Execute", $"\"Tool {_toolIndex}\"");
 
-        Debug.Log($"Configured tool to {translation:F4}/{rotation:F4}");
+        Debug.Log($"Epson: Configured tool to {translation:F4}/{rotation:F4}");
     }
 
     public void SetLocalCoordinateOrigin(Vector3 translationFromBase, Vector3 rotation)
@@ -442,7 +446,7 @@ public class EpsonDriver : Driver, IArmDriver {
         SendMessage("Execute",
           $"\"Local {_localCoordinatesIndex}, {_localCoordinateOriginName}\"");
 
-        Debug.Log($"Placed the origin of the local coordinate system at {translationFromBase:F4}{rotation:F4}");
+        Debug.Log($"Epson: Placed the origin of the local coordinate system at {translationFromBase:F4}{rotation:F4}");
     }
 
     private void Login()
@@ -495,12 +499,12 @@ public class EpsonDriver : Driver, IArmDriver {
             }
             catch (Exception ex)
             {
-                Debug.LogError($"Problem while waiting for response to \"{msg}\": {ex}");
+                Debug.LogError($"Epson: Problem while waiting for response to \"{msg}\": {ex}");
             }
 
             if (response.StartsWith("!"))
             {
-                Debug.LogError($"Robot answered \"{response}\" to \"{msg.Replace("\r", "").Replace("\n", "").Trim()}\"");
+                Debug.LogError($"Epson: Robot answered \"{response}\" to \"{msg.Replace("\r", "").Replace("\n", "").Trim()}\"");
             }
 
             return response;
@@ -509,7 +513,7 @@ public class EpsonDriver : Driver, IArmDriver {
 
     private void CloseConnection()
     {
-        
+
         Thread.Sleep(TimeSpan.FromMilliseconds(100));
         _connectionCancel.Cancel();
         StopSendTask();
@@ -528,7 +532,7 @@ public class EpsonDriver : Driver, IArmDriver {
 
         sendTask = Task.Run(async () =>
         {
-            Debug.Log($"Starting {sendTaskName} task");
+            Debug.Log($"Epson: Starting {sendTaskName} task");
 
             while (!token.IsCancellationRequested)
             {
@@ -555,32 +559,35 @@ public class EpsonDriver : Driver, IArmDriver {
                         }
                         else
                         {
-                            Debug.LogError($"Robot closed connection.");
+                            Debug.LogError($"Epson: Robot closed connection.");
                             break;
                         }
                     }
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogError($"Error is Send Task: {ex}");
+                    Debug.LogError($"Epson: Error is Send Task: {ex}");
                 }
                 await Task.Delay(sendTaskWait);
             }
             {
-                    byte[] buffer = new byte[1024];
+                byte[] buffer = new byte[1024];
 
-                    _socket.Send(_encoding.GetBytes("Logout"));
-                    int received = await _socket.ReceiveAsync(buffer, SocketFlags.None, token);
+                _socket.Send(_encoding.GetBytes("Logout"));
+                int received = await _socket.ReceiveAsync(buffer, SocketFlags.None, token);
 
-                    if (received > 0) {
-                        byte[] resp = new byte[received];
-                        Array.Copy(buffer, 0, resp, 0, received);
-                        
-                    } else {
-                        Debug.LogError($"Robot closed connection.");
-                    }
+                if (received > 0)
+                {
+                    byte[] resp = new byte[received];
+                    Array.Copy(buffer, 0, resp, 0, received);
+                    Debug.Log($"Epson: Logout: {_encoding.GetString(resp).Replace("\r", "").Replace("\n", "").Trim()}");
+                }
+                else
+                {
+                    Debug.LogError($"Epson: Robot closed connection.");
+                }
             }
-            Debug.Log($"Stopped {sendTaskName} task");
+            Debug.Log($"Epson: Stopped {sendTaskName} task");
         }, token);
     }
 
@@ -590,10 +597,10 @@ public class EpsonDriver : Driver, IArmDriver {
 
         if (sendTask != null)
         {
-            bool success = sendTask.Wait(TimeSpan.FromMilliseconds(sendTaskWait.TotalMilliseconds * 10));
+            bool success = sendTask.Wait(TimeSpan.FromMilliseconds(2000));
             if (!success)
             {
-                Debug.LogError($"{sendTaskName} task did not finish.");
+                Debug.LogError($"Epson: {sendTaskName} task did not finish.");
             }
             sendTask = null;
         }
@@ -656,8 +663,9 @@ public class EpsonDriver : Driver, IArmDriver {
 
     void IArmDriver.Stop()
     {
-        string answer = SendMessage("Abort");
-        Debug.Log($"Epson Abort: {answer}");
+        string answer1 = SendMessage("Abort");
+        string answer2 = SendMessage("Stop");
+        Debug.Log($"Epson Abort/Stop: {answer1}/{answer2}");
     }
 
     private void ExecuteEnumerator(IEnumerator enumerator)
@@ -701,20 +709,20 @@ public class EpsonDriver : Driver, IArmDriver {
     }
 
     [Serializable]
-    public  struct EpsonStatus
+    public struct EpsonStatus
     {
-        public  bool test;
-        public  bool teach;
-        public  bool auto;
-        public  bool warning;
-        public  bool sError;
-        public  bool safeguard;
-        public  bool eStop;
-        public  bool error;
-        public  bool paused;
-        public  bool running;
-        public  bool ready;
-        public  string errorCode;
+        public bool test;
+        public bool teach;
+        public bool auto;
+        public bool warning;
+        public bool sError;
+        public bool safeguard;
+        public bool eStop;
+        public bool error;
+        public bool paused;
+        public bool running;
+        public bool ready;
+        public string errorCode;
 
         public EpsonStatus(string getStatusResponse)
         {
@@ -740,7 +748,7 @@ public class EpsonDriver : Driver, IArmDriver {
             }
             catch (Exception ex)
             {
-                Debug.LogError($"Bad status message: \"{getStatusResponse}\"; Problem: {ex}");
+                Debug.LogError($"Epson: Bad status message: \"{getStatusResponse}\"; Problem: {ex}");
 
                 test = false;
                 teach = false;
@@ -757,7 +765,7 @@ public class EpsonDriver : Driver, IArmDriver {
             }
         }
 
-        public override string ToString()
+        public override readonly string ToString()
         {
             return $"" +
                 $"Test: {test} -- " +

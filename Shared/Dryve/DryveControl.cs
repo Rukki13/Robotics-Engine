@@ -8,13 +8,8 @@ namespace Dryve
 {
     public partial class DryveControl : Driver, ILinearAxisDriver, IDIODriver
     {
-
         [Configurable]
-
         public LinearAxisDevice axisDevice;
-
-
-
 
         public enum SettingAction { LoadFromDryve, OverwriteOnDryve }
         [Configurable]
@@ -55,7 +50,6 @@ namespace Dryve
         public bool QuickStopActive { get { return quickStop; } }
         public bool HasFault { get { return state == State.Fault || state == State.FaultReactionActive; } }
 
-
         [SerializeField]
         private ThreadSaveRequestQueue requestQueue = new();//Using list because Queue<> is not visible in inspector
 
@@ -65,7 +59,7 @@ namespace Dryve
         JogCommand? jogCmd;
 
         ManualMoveRequestHandle manualMoveHandle;
-        JogCommand ILinearAxisDriver.velocityJog { set { if (value.velocity != 0) { if (manualMoveHandle == null || manualMoveHandle.isDone) { manualMoveHandle = ManualMove(value.velocity); } } else { manualMoveHandle.Abort(); manualMoveHandle = null;  } } }// lock (jogCmdLock) { jogCmd = value; }  } }// ;
+        JogCommand ILinearAxisDriver.velocityJog { set { if (value.velocity != 0) { if (manualMoveHandle == null || manualMoveHandle.isDone) { manualMoveHandle = ManualMove(value.velocity); } } else { manualMoveHandle.Abort(); manualMoveHandle = null; } } }// lock (jogCmdLock) { jogCmd = value; }  } }// ;
         JogCommand ILinearAxisDriver.positionJog { set { lock (jogCmdLock) { jogCmd = value; } } }
 
         bool[] IDIODriver.inputs { get { return _inputs; } }
@@ -74,9 +68,32 @@ namespace Dryve
         public bool[] _inputs = new bool[10];
         bool[] IDIODriver.outputs { get { return _outputs; } }
 
-        void ILinearAxisDriver.GotoPosition(float targetPosition) {
+        bool jogging;
+
+        protected override void Update()
+        {
+
+            if (ownership == Ownership.Local)
+            {
+                if (settings.autoConnect && (workerThread == null || !workerThread.IsAlive))
+                {
+                    Run();
+                }
+            }
+        }
+
+        protected override void OnApplicationQuit()
+        {
+            workerThread?.Abort();
+            Thread stopThread = new(OnStop);
+            stopThread.Start();
+        }
+
+        void ILinearAxisDriver.GotoPosition(float targetPosition)
+        {
             var handle = GoToPosition(targetPosition);
-            while (!handle.isDone) {
+            while (!handle.isDone)
+            {
                 Thread.Sleep(1);
             }
 
@@ -114,29 +131,9 @@ namespace Dryve
             //}
         }
 
-        void ILinearAxisDriver.Homing() {
+        void ILinearAxisDriver.Homing()
+        {
             Homing(true);
-        }
-
-
-
-        protected override void Update()
-        {
-
-            if (ownership == Ownership.Local)
-            {
-                if (settings.autoConnect && (workerThread == null || !workerThread.IsAlive))
-                {
-                    Run();
-                }
-            }
-        }
-
-        protected override void OnApplicationQuit()
-        {
-            workerThread?.Abort();
-            Thread stopThread = new(OnStop);
-            stopThread.Start();
         }
 
         public void QuickStop()
@@ -184,7 +181,8 @@ namespace Dryve
                 Debug.LogError("Dryve already Running!");
             }
         }
-        public override void StopExecution() {
+        public override void StopExecution()
+        {
             base.StopExecution();
             //dryveLowLevel.Set(Commands.ControlWord, (ControllWord)StateCommand.QuickStop, 5);
             AbortAllRequests();
@@ -203,12 +201,10 @@ namespace Dryve
                                                   !float.IsNaN(deceleration) ? deceleration : settings.positioningDeceleration);
             requestQueue.Enqueue(request);
             return request.handle;
-
-
-
-
         }
-        public RequestHandle GoToRelative(float targetPosition, float velocity = float.NaN, float acceleration = float.NaN, float deceleration = float.NaN) {
+
+        public RequestHandle GoToRelative(float targetPosition, float velocity = float.NaN, float acceleration = float.NaN, float deceleration = float.NaN)
+        {
             GoToRelativeRequest request = new(this, targetPosition,
                                                   Mathf.Clamp(!float.IsNaN(velocity) ? velocity : settings.positioningVelocity, 0, settings.positioningMaxVelocity),
                                                   !float.IsNaN(acceleration) ? acceleration : settings.positioningAccelleration,
@@ -392,9 +388,6 @@ namespace Dryve
             }
         }
 
-
-
-        bool jogging;
         private void WorkerThread()
         {
             Debug.Log("Asdf 1");
@@ -402,12 +395,13 @@ namespace Dryve
             dryveLowLevel.Set(Commands.digitalOutputsBitmask, ConvertOutputsToBitmask(new bool[] { true, true, true, true, true }));
             Debug.Log("Asdf 2");
 
-
-            try {
+            try
+            {
                 ExecuteStateCommand(StateCommand.Halt);
                 ChangeMode(Mode.None);
-
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 Debug.LogException(e);
             }
             while (true)
@@ -469,33 +463,37 @@ namespace Dryve
                             }
                             JogCommand jogasdf = new();
                             bool jog = false;
-                            lock (jogCmdLock) {
-                                if(jogCmd != null) {
+                            lock (jogCmdLock)
+                            {
+                                if (jogCmd != null)
+                                {
                                     jog = true;
                                     jogasdf = jogCmd.Value;
                                     jogCmd = null;
                                 }
                             }
-                            if (jog) {
-                                Debug.Log("Jog" + jogasdf.velocity +  " " + Mathf.Min(Mathf.Abs(jogasdf.velocity * settings.positioningVelocity), settings.positioningMaxVelocity));
+                            if (jog)
+                            {
+                                Debug.Log("Jog" + jogasdf.velocity + " " + Mathf.Min(Mathf.Abs(jogasdf.velocity * settings.positioningVelocity), settings.positioningMaxVelocity));
                                 ChangeMode(Mode.ProfilePosition);
-                                if(jogasdf.velocity == 0) {
+                                if (jogasdf.velocity == 0)
+                                {
                                     ExecuteStateCommand(StateCommand.Halt);
                                     ChangeMode(Mode.None);
                                     jogging = false;
-                                } else {
-                                    if (!jogging) {
+                                }
+                                else
+                                {
+                                    if (!jogging)
+                                    {
                                         dryveLowLevel.Set(Commands.profileVelocity, settings.positioningVelocity);
                                         dryveLowLevel.Set(Commands.profileAcceleration, settings.positioningAccelleration);
                                         dryveLowLevel.Set(Commands.profileDeceleration, settings.positioningDeceleration);
-
-
 
                                         dryveLowLevel.Set(Commands.ControlWord, (ControllWord)StateCommand.EnableOperation);
                                         dryveLowLevel.Set(Commands.ControlWord, (ControllWord)StateCommand.Start);
 
                                         dryveLowLevel.Set(Commands.ControlWord, (ControllWord)StateCommand.EnableOperation);
-
                                     }
                                     float velocity = Mathf.Min(Mathf.Abs(jogasdf.velocity * settings.positioningVelocity), settings.positioningMaxVelocity);
 
@@ -506,7 +504,6 @@ namespace Dryve
                                     dryveLowLevel.Set(Commands.ControlWord, (ControllWord)StateCommand.EnableOperation);
                                     jogging = true;
                                 }
-
                             }
 
                             //Work through requestQueue
@@ -537,7 +534,6 @@ namespace Dryve
                             if (!quickStop)
                             {
                                 ExecuteStateCommand(StateCommand.FaultReset);  // => OperationEnabled
-
                                 ExecuteStateCommand(StateCommand.EnableOperation);  // => OperationEnabled
                             }
                             break;
@@ -586,7 +582,6 @@ namespace Dryve
                             Thread.Sleep(10);
                             break;
                     }
-
                 }
                 catch (Exception e)
                 {
@@ -596,19 +591,23 @@ namespace Dryve
             }
         }
 
-        void IDIODriver.SetOutput(int index, bool value) {
+        void IDIODriver.SetOutput(int index, bool value)
+        {
             _outputs[index] = value;
             Debug.Log("SetOutputs " + ConvertOutputsToBitmask(_outputs));
             dryveLowLevel.Set(Commands.digitalOutputs, ConvertOutputsToBitmask(_outputs));
         }
 
-        public static uint ConvertOutputsToBitmask(bool[] outputs) {
+        public static uint ConvertOutputsToBitmask(bool[] outputs)
+        {
             if (outputs == null || outputs.Length != 5)
                 throw new ArgumentException("Input must be a bool array of length 5.");
 
             uint result = 0;
-            for (int i = 0; i < 5; i++) {
-                if (outputs[i]) {
+            for (int i = 0; i < 5; i++)
+            {
+                if (outputs[i])
+                {
                     result |= (1u << (16 + i));
                 }
             }

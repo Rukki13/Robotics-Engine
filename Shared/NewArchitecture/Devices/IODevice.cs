@@ -1,11 +1,7 @@
 using System;
-using System.Collections;
-using UnityEngine;
 
-public class IODevice : RobotDevice {
-
-
-    
+public class IODevice : RobotDevice
+{
     public IDIODriver ioDriver { get { return driver as IDIODriver; } }
     [Configurable]
     public int inputOffset;
@@ -18,46 +14,58 @@ public class IODevice : RobotDevice {
     [Configurable]
     public bool[] dOut;
 
-    public override void Initialize() {
+    public override void Initialize()
+    {
         base.Initialize();
         operationState = OperationState.Initializing;
     }
-    protected override void Update() {
+
+    protected override void Update()
+    {
         base.Update();
 
-        if(driver.operationState != OperationState.Ready) { return; }
+        if (driver.operationState != OperationState.Ready) { return; }
         operationState = OperationState.Ready;
-        for (int i = 0; i < dIn.Length; i++) {
+        for (int i = 0; i < dIn.Length; i++)
+        {
             dIn[i] = ioDriver.inputs[i + inputOffset];
         }
 
-        for (int i = 0; i < dOut.Length; i++) {
-           ioDriver.outputs[i + outputOffset] = dOut[i];
+        for (int i = 0; i < dOut.Length; i++)
+        {
+            ioDriver.outputs[i + outputOffset] = dOut[i];
         }
     }
 
     [ExportFunction("SetOutput")]
-    public void SetOutput(int index, bool value) {
+    public void SetOutput(int index, bool value)
+    {
         dOut[index] = value;
         ioDriver.SetOutput(index + outputOffset, value);
     }
-    
+
     [ExportFunction("GetInput")]
-    public bool GetInput(int index) {
+    public bool GetInput(int index)
+    {
         return false;
     }
+
     [ExportFunction("GetInputWithOutVar")]
-    public void GetInputWithOutVar(int index, [ExportParameter("Out Value", variableType = typeof(bool))] ProgramVariableReference var) {
-      
+    public void GetInputWithOutVar(int index, [ExportParameter("Out Value", variableType = typeof(bool))] ProgramVariableReference var)
+    {
+
     }
 
 }
-public enum IOPinActivation {
+public enum IOPinActivation
+{
     NormalyClosed,
     NormalyOpen,
 }
+
 [Serializable]
-public class InputPinAddress {
+public class InputPinAddress
+{
     [Configurable]
     public IODevice ioDevice;
     [Configurable]
@@ -68,8 +76,10 @@ public class InputPinAddress {
 
     public bool value { get { return invert ? !ioDevice.dIn[index] : ioDevice.dIn[index]; } }
 }
+
 [Serializable]
-public class OutputPinAddress {
+public class OutputPinAddress
+{
     [Configurable]
     public IODevice ioDevice;
     [Configurable]
@@ -79,10 +89,9 @@ public class OutputPinAddress {
     public bool value { get { return invert ? !ioDevice.dOut[index] : ioDevice.dOut[index]; } set { ioDevice.dOut[index] = invert ? !value : value; } }
 }
 
-public interface IDIODriver : IDriver {
+public interface IDIODriver : IDriver
+{
     public void SetOutput(int index, bool value);
     public bool[] inputs { get; }
     public bool[] outputs { get; }
-
-
 }

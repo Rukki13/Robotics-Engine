@@ -1,22 +1,23 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 
 
 [Serializable]
-public struct JogCommand {
+public struct JogCommand
+{
     public float position;
     public float velocity;
     public float acceleration;
 
-    public JogCommand(float velocity, float acceleration) : this() {
+    public JogCommand(float velocity, float acceleration) : this()
+    {
         this.velocity = velocity;
         this.acceleration = acceleration;
     }
 
-    public JogCommand(float position, float velocity, float acceleration) {
+    public JogCommand(float position, float velocity, float acceleration)
+    {
         this.position = position;
         this.velocity = velocity;
         this.acceleration = acceleration;
@@ -27,32 +28,35 @@ public struct JogCommand {
 
 
 [Serializable]
-public class JogControll {
+public class JogControll
+{
     public float value;
     public Range2D limits;
     public float target;
 
-    public JogControll(float value, Range2D limits) {
+    public JogControll(float value, Range2D limits)
+    {
         this.value = value;
         this.limits = limits;
-        this.target = target;
+        //this.target = target;
     }
 
-    public JogControll(float target) {
+    public JogControll(float target)
+    {
         this.target = target;
     }
 }
+
 [Serializable]
-public struct Range2D {
+public struct Range2D
+{
     public float min;
     public float max;
 }
 
 public class LinearAxisDevice : RobotDevice
 {
-    public ILinearAxisDriver linearAxisDriver { get {  return driver as ILinearAxisDriver; } }
-
-
+    public ILinearAxisDriver linearAxisDriver { get { return driver as ILinearAxisDriver; } }
 
     [Realtime(Realtime.RealtimeLevel.Always)]
     public float position;
@@ -63,15 +67,10 @@ public class LinearAxisDevice : RobotDevice
     [Configurable]
     public Range2D limits;
 
-
-
     [RealtimeControll("Jog", ValueDisplayType.Default, delayCutoff = 0.3f)]
-    public JogControll jog { get { return new JogControll(position, limits); } set { if (ownership == Ownership.Local) { linearAxisDriver.velocityJog = new JogCommand(value.target, 1); jogStopwatch.Restart();  } } }
-
+    public JogControll jog { get { return new JogControll(position, limits); } set { if (ownership == Ownership.Local) { linearAxisDriver.velocityJog = new JogCommand(value.target, 1); jogStopwatch.Restart(); } } }
 
     System.Diagnostics.Stopwatch jogStopwatch = new System.Diagnostics.Stopwatch();
-
-
 
     [ExportFunction("Goto")]
     public void MoveTo(float pos)
@@ -80,21 +79,26 @@ public class LinearAxisDevice : RobotDevice
     }
 
     [ExportFunction("Reference")]
-    public void Reference() {
+    public void Reference()
+    {
         linearAxisDriver.Homing();
     }
 
     [ExportFunction("GetPosition")]
-    public float GetPosition() {
+    public float GetPosition()
+    {
         return position;
     }
 
-    protected override void Update() {
+    protected override void Update()
+    {
         base.Update();
         robotTransform.localPosition = position * axis;
 
-        if (jogStopwatch.IsRunning) {
-            if (jogStopwatch.ElapsedMilliseconds > 300) {
+        if (jogStopwatch.IsRunning)
+        {
+            if (jogStopwatch.ElapsedMilliseconds > 300)
+            {
                 jogStopwatch.Stop();
                 linearAxisDriver.velocityJog = new JogCommand();
             }
@@ -102,13 +106,12 @@ public class LinearAxisDevice : RobotDevice
     }
 }
 
-public interface ILinearAxisDriver {
-
+public interface ILinearAxisDriver
+{
     public JogCommand velocityJog { set; }
     public JogCommand positionJog { set; }
 
     void Homing();
 
     void GotoPosition(float bla);
-
 }
