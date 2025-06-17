@@ -120,7 +120,7 @@ public class EpsonDriver : Driver, IArmDriver
 
         TurnMotorsOn();
         SetPower(Power.High);
-
+        SetSpeedFactor(100);
 
         StatusLoop();
     }
@@ -213,6 +213,13 @@ public class EpsonDriver : Driver, IArmDriver
     {
         SendMessage("Execute", $"\"Power {power}\"");
         Debug.Log($"Epson: Set Power to {power}");
+    }
+
+    // Percentage of max value.
+    public void SetSpeedFactor(int speedFactor)
+    {
+        SendMessage("Execute", $"\"SpeedFactor {speedFactor}\"");
+        Debug.Log($"Epson: Set SpeedFactor to {speedFactor}");
     }
 
     public void MoveToLocalCoordinate(EpsonPosition position, MoveType moveType)
@@ -666,6 +673,14 @@ public class EpsonDriver : Driver, IArmDriver
         string answer1 = SendMessage("Abort");
         string answer2 = SendMessage("Stop");
         Debug.Log($"Epson Abort/Stop: {answer1}/{answer2}");
+    }
+
+    public override void StopExecution()
+    {
+        base.StopExecution();
+        string answer1 = SendMessage("Abort");
+        string answer2 = SendMessage("Stop");
+        Debug.Log($"Epson StopExecution Abort/Stop: {answer1}/{answer2}");
     }
 
     private void ExecuteEnumerator(IEnumerator enumerator)
