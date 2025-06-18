@@ -109,7 +109,7 @@ public class EpsonDriver : Driver, IArmDriver
         StartSendTask();
 
         Login();
-        //yield return ResetError();
+        ResetError();
 
         string currentRobot = GetCurrentRobot();
 
@@ -623,7 +623,17 @@ public class EpsonDriver : Driver, IArmDriver
 
     void IArmDriver.JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular)
     {
-        throw new NotImplementedException();
+        Transformation current = tcpPosition;
+
+        current.translation.x += linearVelocity.x / 100.0f;
+        current.translation.y += linearVelocity.y / 100.0f;
+        current.translation.z += linearVelocity.z / 100.0f;
+
+        current.rotation.x += angularVelocity.x / 100.0f;
+        current.rotation.y += angularVelocity.y / 100.0f;
+        current.rotation.z += angularVelocity.z / 100.0f;
+
+        ((IArmDriver)this).MoveCartesian(current.translation, current.rotation, linearVelocity.magnitude, angularVelocity.magnitude, accelerationLinear, accelerationAngular);
     }
 
     void IArmDriver.JogJointsTarget(float[] targetAngles, float angularVelocity, float angularAcceleration)
