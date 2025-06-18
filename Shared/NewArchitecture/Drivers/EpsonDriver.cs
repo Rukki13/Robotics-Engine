@@ -222,6 +222,104 @@ public class EpsonDriver : Driver, IArmDriver
         Debug.Log($"Epson: Set SpeedFactor to {speedFactor}");
     }
 
+    /// <summary>
+    /// There are different settings for Low and High Power modes. Max torque for High Power cannot be set to a lower value than
+    /// max torque for Low Power. If you try that, the robot just sets the High Power values equal to the Low Power 
+    /// values, instead of what you specified.
+    /// <para/>
+    /// If you use this, you might also want to turn on <see cref="SetLimitTorqueStop"/>.
+    /// <para/>
+    /// Note that this setting is reset to 100% when an error is reset.
+    /// </summary>
+    /// <param name="torquePercentage"></param>
+    /// <param name="lowPower"></param>
+    /// <exception cref="ArgumentException"></exception>
+    public void SetTorqueLimit(int torquePercentage, bool lowPower = false)
+    {
+        if (torquePercentage < 5)
+        {
+            throw new ArgumentException($"Epson: Torque is given as percentage (must be above 5%).");
+        }
+
+        if (torquePercentage > 100)
+        {
+            throw new ArgumentException($"Epson: Torque is given as percentage.");
+        }
+
+        if (lowPower)
+        {
+            SendMessage("Execute", $"\"LimitTorqueLP {torquePercentage}\"");
+            Debug.Log($"Epson: Set LimitTorqueLP to {torquePercentage}");
+        }
+        else
+        {
+            SendMessage("Execute", $"\"LimitTorque {torquePercentage}\"");
+            Debug.Log($"Epson: Set LimitTorque to {torquePercentage}");
+        }
+    }
+
+    public int[] GetTorqueLimit(bool lowPower = false, bool throwException = true)
+    {
+        string cmd = $"\"LimitTorque{(lowPower ? "LP" : "")}\"";
+        string answer = SendMessage("Execute", cmd);
+
+        try
+        {
+            int startIdx = answer.IndexOf('\"') + 1;
+            int stopIdx = answer.LastIndexOf('\"');
+
+            string subs = answer.Substring(startIdx, stopIdx - startIdx);
+
+            string[] split = subs.Split(',');
+
+            if (split.Length != 4 && split.Length != 6)
+            {
+                if (throwException)
+                {
+                    throw new Exception($"Epson: Could not parse {cmd} message \"{answer}\". Wrong number of elements.");
+                }
+                else
+                {
+                    Debug.LogError($"Epson: Could not parse {cmd} message \"{answer}\". Wrong number of elements.");
+                }
+
+                return null;
+            }
+
+            int[] result = new int[split.Length];
+            for (int i = 0; i < result.Length; i++)
+            {
+                result[i] = int.Parse(split[i]);
+            }
+            return result;
+        }
+        catch (Exception ex)
+        {
+            if (throwException)
+            {
+                throw new Exception($"Epson: Could not parse {cmd} message \"{answer}\": {ex}");
+            }
+            else
+            {
+                Debug.LogError($"Epson: Could not parse {cmd} message \"{answer}\": {ex}");
+            }
+
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Turn this on to stop when the max torque is reached.
+    /// </summary>
+    /// <param name="on"></param>
+    /// <param name="lowPower"></param>
+    public void SetLimitTorqueStop(bool on, bool lowPower = false)
+    {
+        string cmd = $"\"LimitTorqueStop{(lowPower ? "LP" : "")} {(on? "On" : "Off")}\"";
+        string answer = SendMessage("Execute", cmd);
+        Debug.Log($"Epson: {cmd} -> {answer}");
+    }
+
     public void MoveToLocalCoordinate(EpsonPosition position, MoveType moveType)
     {
         SendMessage("Execute", $"\"" +
@@ -654,6 +752,10 @@ public class EpsonDriver : Driver, IArmDriver
     void IArmDriver.MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
     {
         ResetError();
+
+        SetTorqueLimit(50);
+        SetLimitTorqueStop(true);
+
         SetTcpSpeed(linearVelocity * 1000);
         SetTcpRotationSpeed(angularVelocity);
         SetTcpAccel(accelerationLinear * 1000);
