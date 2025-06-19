@@ -100,6 +100,38 @@ public class ProgramController : RobotController , IProgramControll {
 
 
     public static Dictionary<int, ProgramController> contextLookup = new Dictionary<int, ProgramController>();
+    public static object contextLock = new object();
+    public static ProgramController GetContext(int threadId) {
+        lock (contextLock) {
+            return contextLookup[threadId];
+        }
+    }
+    public static void AddContext(int threadId, ProgramController context) {
+        lock (contextLock) {
+            contextLookup.Add(threadId, context);
+        }
+    }
+    public static void RemoveContext(int threadId) {
+        lock (contextLock) {
+            contextLookup.Remove(threadId);
+        }
+    }
+    public static ProgramController GetCallStack(int threadId) {
+        lock (contextLock) {
+            return contextLookup[threadId];
+        }
+    }
+    public static void AddCallStack(int threadId, ProgramController context) {
+        lock (contextLock) {
+            contextLookup.Add(threadId, context);
+        }
+    }
+    public static void RemoveCallStack(int threadId) {
+        lock (contextLock) {
+            contextLookup.Remove(threadId);
+        }
+    }
+
     public Dictionary<int, Stack<ProgramInstruction>> callStackLookup = new Dictionary<int, Stack<ProgramInstruction>>();
     public List<Thread> activeThreads = new List<Thread>();
     public static object threadsLock = new object();
@@ -246,13 +278,20 @@ public class ProgramController : RobotController , IProgramControll {
             Profiler.BeginThreadProfiling("MyThreads", "Program Thread " + program.name);
             sampler.Begin();
 
-            ProgramController.contextLookup.Add(Thread.CurrentThread.ManagedThreadId, this);
-            this.callStackLookup.Add(Thread.CurrentThread.ManagedThreadId, new Stack<ProgramInstruction>());
+            ProgramController.AddContext(Thread.CurrentThread.ManagedThreadId, this);
+            Stack<ProgramInstruction> callStack;
+            lock (ProgramController.contextLock) {
+                this.callStackLookup.Add(Thread.CurrentThread.ManagedThreadId, new Stack<ProgramInstruction>());
+                //callStack = this.callStackLookup[Thread.CurrentThread.ManagedThreadId];
+            }
+
+
             try {
                 program.ExecuteInstruction();
             } catch (Exception e) {
                 Debug.LogException(e);
             } finally {
+                ProgramController.RemoveContext(Thread.CurrentThread.ManagedThreadId);
                 activeProgram = null;
                 activeProgramName = "";
                 lock (threadsLock) {
@@ -333,7 +372,10 @@ public abstract class ProgramInstruction {
     public object ExecuteInstruction() {
         //Enter Callstack
         var _context = context;
-        var callStack = _context.callStackLookup[Thread.CurrentThread.ManagedThreadId];
+        Stack<ProgramInstruction> callStack;
+        lock (ProgramController.contextLock) {
+            callStack = context.callStackLookup[Thread.CurrentThread.ManagedThreadId];
+        }
         callStack.Push(this);
         try {
 

@@ -42,12 +42,12 @@ public class AgvServer : MonoBehaviour
 
     public IEnumerator Initialize() {
         Awake();
-        if (File.Exists(dataPath + "agvInfo.json")) {
-            this.agvInfo = JsonUtility.FromJson<AgvInfo>(File.ReadAllText(dataPath + "agvInfo.json"));
-        } else {
-            agvInfo = new AgvInfo(Guid.NewGuid().ToString(), "TruRunner", "-", false);
-            File.WriteAllText(dataPath + "agvInfo.json", JsonUtility.ToJson(agvInfo));
-        }
+        //if (File.Exists(dataPath + "agvInfo.json")) {
+        //    this.agvInfo = JsonUtility.FromJson<AgvInfo>(File.ReadAllText(dataPath + "agvInfo.json"));
+        //} else {
+        //    agvInfo = new AgvInfo(Guid.NewGuid().ToString(), "TruRunner", "-", false);
+        //    File.WriteAllText(dataPath + "agvInfo.json", JsonUtility.ToJson(agvInfo));
+        //}
         yield return null;
     }
     private void Update() {

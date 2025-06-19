@@ -1,0 +1,56 @@
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+public class Slider : MonoBehaviour, IDragHandler, IPointerDownHandler, IPointerUpHandler
+{
+    public RectTransform background;
+    public RectTransform handle;
+    public float handleRange = 100f;
+
+    float input = 0f;
+    float smoothInput = 0f;
+    float inputVelocity = 0f;
+    public float smoothTime = 0.1f;
+
+    public float Value => input;
+
+    void Start()
+    {
+        handle.anchoredPosition = new Vector2(input * handleRange, 0f);
+    }
+
+    void Update()
+    {
+        smoothInput = Mathf.SmoothDamp(smoothInput, input, ref inputVelocity, smoothTime);
+        handle.anchoredPosition = new Vector2(smoothInput * handleRange, 0f);
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        OnDrag(eventData);
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+        Vector2 pos;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(background, eventData.position, eventData.pressEventCamera, out pos);
+        pos.x = Mathf.Clamp(pos.x, -handleRange, handleRange);
+        input = pos.x / handleRange;
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        input = 0f;
+    }
+
+#if UNITY_EDITOR
+    void OnDrawGizmos()
+    {
+        if (background == null) return;
+        Handles.color = Color.red;
+    }
+#endif
+}

@@ -110,7 +110,7 @@ public class ConfigurationManager : MonoBehaviour {
             deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(File.ReadAllText(Application.dataPath + "/testConfig.json"));
             var roots = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>();
             var configRoot = roots.FirstOrDefault(val => val.ownerId == OwnerShipManager.OwnershipId);
-            //DeleteNonexistent(deserializedv2.Select(val => val.id).ToList(), configRoot);
+            DeleteNonexistent(deserializedv2.Select(val => val.id).ToList(), configRoot);
             Dictionary<string, RobotObject> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotObject>().ToDictionary(key => key.id, val => val);
 
             instanceV2 = ConfigurationUtillity.InstantiateConfigurationV2(deserializedv2, referenceLookup);
@@ -118,6 +118,7 @@ public class ConfigurationManager : MonoBehaviour {
         yield return null;
         if(instanceV2.transform.parent == null) {
             instanceV2.transform.parent = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>().transform;
+            instanceV2.GetComponent<RobotTransform>().parent = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>().GetComponent<RobotTransform>();
         }
 
 

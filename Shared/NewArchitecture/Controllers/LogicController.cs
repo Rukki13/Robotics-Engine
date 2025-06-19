@@ -155,41 +155,42 @@ public class LogicController : RobotController
     {
 
 
-        var context = ProgramController.contextLookup[Thread.CurrentThread.ManagedThreadId];
-        var callStack = context.callStackLookup[Thread.CurrentThread.ManagedThreadId];
-
+        var context = ProgramController.GetContext(Thread.CurrentThread.ManagedThreadId);
+        Stack<ProgramInstruction> callStack;
+        lock (ProgramController.contextLock) {
+            callStack = context.callStackLookup[Thread.CurrentThread.ManagedThreadId];
+        }
 
         Exception e1 = null;
         Exception e2 = null;
         Thread t1 = new Thread(delegate ()
         {
-            ProgramController.contextLookup.Add(Thread.CurrentThread.ManagedThreadId, context);
-            context.callStackLookup.Add(Thread.CurrentThread.ManagedThreadId, new Stack<ProgramInstruction>(callStack.ToArray()));
-
-            try
-            {
-                for (int j = 0; j < commands1.Count; j++)
-                {
+            ProgramController.AddContext(Thread.CurrentThread.ManagedThreadId, context);
+            lock (ProgramController.contextLock) {
+                context.callStackLookup.Add(Thread.CurrentThread.ManagedThreadId, new Stack<ProgramInstruction>(callStack.ToArray()));
+            }
+            Debug.Log("Context add Thread " + Thread.CurrentThread.ManagedThreadId);
+            try {
+                for (int j = 0; j < commands1.Count; j++) {
                     commands1[j].ExecuteInstruction();
                 }
-            }
-            catch (Exception e)
-            {
+            } catch (Exception e) {
                 Debug.LogException(e);
                 e1 = e;
-            }
-            finally
-            {
-                ProgramController.contextLookup.Remove(Thread.CurrentThread.ManagedThreadId);
-                context.callStackLookup.Remove(Thread.CurrentThread.ManagedThreadId);
+            } finally {
+                ProgramController.RemoveContext(Thread.CurrentThread.ManagedThreadId);
+                lock (ProgramController.contextLock) {
+                    context.callStackLookup.Remove(Thread.CurrentThread.ManagedThreadId);
+                }
             }
         });
         Thread t2 = new Thread(delegate ()
         {
 
-            ProgramController.contextLookup.Add(Thread.CurrentThread.ManagedThreadId, context);
-            context.callStackLookup.Add(Thread.CurrentThread.ManagedThreadId, new Stack<ProgramInstruction>(callStack.ToArray()));
-
+            ProgramController.AddContext(Thread.CurrentThread.ManagedThreadId, context);
+            lock (ProgramController.contextLock) {
+                context.callStackLookup.Add(Thread.CurrentThread.ManagedThreadId, new Stack<ProgramInstruction>(callStack.ToArray()));
+            }
             try
             {
                 for (int j = 0; j < commands2.Count; j++)
@@ -204,8 +205,10 @@ public class LogicController : RobotController
             }
             finally
             {
-                ProgramController.contextLookup.Remove(Thread.CurrentThread.ManagedThreadId);
+                    ProgramController.RemoveContext(Thread.CurrentThread.ManagedThreadId);
+                lock (ProgramController.contextLock) {
                 context.callStackLookup.Remove(Thread.CurrentThread.ManagedThreadId);
+                }
             }
 
         });
