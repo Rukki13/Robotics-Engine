@@ -27,7 +27,7 @@ public class CustomMapEditor : CustomRobotEditor<EnvironmentMap> {
     public Toggle eraseToggle;
     public Button saveButton;
 
-    public Slider radiusSlider;
+    public UnityEngine.UI.Slider radiusSlider;
 
     public void ClickSave() {
         RenderTexture.active = editingTexture;

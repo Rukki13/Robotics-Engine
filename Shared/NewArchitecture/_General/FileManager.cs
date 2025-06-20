@@ -78,7 +78,13 @@ public class FileManager : MonoBehaviour
         return File.ReadAllText(AbsolutePath(path));
     }
     public void SaveFile(string path, string content) {
-        File.WriteAllText(AbsolutePath(path), content);
+
+        var absolutePath = AbsolutePath(path);
+        var dirName = Path.GetDirectoryName(absolutePath);
+        if (!Directory.Exists(dirName)) {
+            Directory.CreateDirectory(dirName);
+        }
+        File.WriteAllText(absolutePath, content);
         for (int i = 0; i < watchers.Count; i++) {
             watchers[i].changes = true;
         }

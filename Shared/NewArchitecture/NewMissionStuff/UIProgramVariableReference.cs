@@ -1,6 +1,7 @@
 using Newtonsoft.Json;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -100,7 +101,10 @@ public class ProgramVariableReference : ProgramInstruction {
         switch (variableType) {
             case VariableType.local:
                 if (variable == null) {
-                    var callstackList = context.callStackLookup[Thread.CurrentThread.ManagedThreadId].ToList();
+                    List<ProgramInstruction> callstackList;
+                    lock (ProgramController.contextLock) {
+                        callstackList = context.callStackLookup[Thread.CurrentThread.ManagedThreadId].ToList();
+                    }
                     RobotProgram program = null;
                     for (int i = callstackList.Count - 1; i >= 0 && program == null; i--) {
                         program = callstackList[i] as RobotProgram;
@@ -131,7 +135,11 @@ public class ProgramVariableReference : ProgramInstruction {
         switch (variableType) {
             case VariableType.local:
                 if (variable == null) {
-                    var callstackList = context.callStackLookup[Thread.CurrentThread.ManagedThreadId].ToList();
+                    //var callstackList = context.callStackLookup[Thread.CurrentThread.ManagedThreadId].ToList();
+                    List<ProgramInstruction> callstackList;
+                    lock (ProgramController.contextLock) {
+                        callstackList = context.callStackLookup[Thread.CurrentThread.ManagedThreadId].ToList();
+                    }
                     RobotProgram program = null;
                     for (int i = callstackList.Count - 1; i >= 0 && program == null; i--) {
                         program = callstackList[i] as RobotProgram;

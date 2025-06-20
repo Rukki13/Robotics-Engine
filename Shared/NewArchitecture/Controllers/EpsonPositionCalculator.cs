@@ -33,9 +33,9 @@ new(-0.362192f,0.285090f), // in m
 new(-0.320817f,0.214906f), // in m
 new(-0.320748f,0.260516f), // in m
 new(-0.320678f,0.306125f), // in m
-new(-0.282117f,0.192205f), // in m
-new(-0.282959f,0.238580f), // in m
-new(-0.283802f,0.284955f), // in m
+new(-0.282117f + 0.002f,0.192205f), // in m
+new(-0.282959f + 0.002f,0.238580f), // in m
+new(-0.283802f + 0.004f,0.284955f), // in m
 };
     private static readonly List<Vector2> special = new() {
 new(-0.230207f, 0.511066f), // in m -- conveyor pickup
@@ -107,19 +107,56 @@ new(-0.533711f,  0.063098f), // in m -- Button D (back)
 
         return new Transformation(new(pos.x, pos.y, height), new(gripperAngle, 0, 0));
     }
-
+//    5	asdfg	0.510986	-0.406691	0.547409	91.381	-0.359	179.664	0	0	0	0	1	1	1	0	0	0	0	0	0	
+//6	sdfg	0.510986	-0.406691	0.513878	91.381	-0.359	179.664	0	0	0	0	1	1	1	0	0	0	0	0	0	
 
     [ExportFunction("ASDF")]
     public Transformation ASDF(int index)
     {
         return new Transformation[] {
-        new Transformation(new Vector3(387.787f, 506.423f, 688.856f) * 0.001f, new Vector3(90.49f,- 0.5f,    179.661f)),
+        //new Transformation(new Vector3(387.787f, 506.423f, 688.856f) * 0.001f, new Vector3(90.49f,- 0.5f,    179.661f)),
+        new Transformation(new Vector3(389.068f, 506.729f, 720f) * 0.001f, new Vector3(91.384f, - 0.5f,    179.661f))  ,
         new Transformation(new Vector3(389.068f, 506.729f, 688.113f) * 0.001f, new Vector3(91.384f, - 0.5f,    179.661f))  ,
+        new Transformation(new Vector3(389.068f, 506.729f, 720f) * 0.001f, new Vector3(91.384f, - 0.5f,    179.661f))  ,
 
 
+        //new Transformation(new Vector3(648.923f, 502.103f, 688.856f) * 0.001f, new Vector3(91.383f, - 0.5f,    179.66f)),
+        //new Transformation(new Vector3(648.923f, 502.103f, 688.856f) * 0.001f, new Vector3(0, - 0.5f,    179.66f)) ,
+        //new Transformation(new Vector3(648.923f, 502.103f, 688.856f) * 0.001f, new Vector3(- 89.078f, - 0.5f,    179.66f)) ,
+        //
+        //
+        //new Transformation(new Vector3(649.973f, 502.101f, 564.268f) * 0.001f, new Vector3(91.384f, - 0.5f,    179.66f))   ,
+        //new Transformation(new Vector3(609.937f, 502.101f, 564.268f) * 0.001f, new Vector3(91.383f, - 0.5f,    179.66f))   ,
+        //new Transformation(new Vector3(648.923f, 502.103f, 564.269f) * 0.001f, new Vector3(- 89.078f, - 0.5f,    179.66f)) ,
+
+
+        new Transformation(new Vector3(649.973f, 502.103f, 720f) * 0.001f, new Vector3(91.383f, - 0.5f,    179.66f)),
         new Transformation(new Vector3(649.973f, 502.101f, 564.268f) * 0.001f, new Vector3(91.384f, - 0.5f,    179.66f))   ,
+        new Transformation(new Vector3(649.973f, 502.103f, 720f) * 0.001f, new Vector3(91.383f, - 0.5f,    179.66f)),
+
+        new Transformation(new Vector3(609.937f, 502.103f, 720f) * 0.001f, new Vector3(91.383f, - 0.5f,    179.66f)),
         new Transformation(new Vector3(609.937f, 502.101f, 564.268f) * 0.001f, new Vector3(91.383f, - 0.5f,    179.66f))   ,
+        new Transformation(new Vector3(609.937f, 502.103f, 720f) * 0.001f, new Vector3(91.383f, - 0.5f,    179.66f)),
+
+        //new Transformation(new Vector3(648.923f, 502.103f, 720f) * 0.001f, new Vector3(91.383f, - 0.5f,    179.66f)),
+        new Transformation(new Vector3(609.937f, 502.103f, 720f) * 0.001f, new Vector3(0, - 0.5f,    179.66f)) ,
+        new Transformation(new Vector3(609.937f, 502.103f, 720f) * 0.001f, new Vector3(-89.078f, - 0.5f,    179.66f)) ,
+        new Transformation(new Vector3(648.923f, 502.103f, 720f) * 0.001f, new Vector3(-89.078f, - 0.5f,    179.66f)) ,
+        //new Transformation(new Vector3(648.923f, 502.103f, 720f) * 0.001f, new Vector3(- 89.078f, - 0.5f,    179.66f)) ,
+        
         new Transformation(new Vector3(648.923f, 502.103f, 564.269f) * 0.001f, new Vector3(- 89.078f, - 0.5f,    179.66f)) ,
+
+        new Transformation(new Vector3(648.923f, 502.103f, 720f) * 0.001f, new Vector3(-89.078f, - 0.5f,    179.66f)) ,
+        new Transformation(new Vector3(648.923f, 502.103f, 720f) * 0.001f, new Vector3(0, - 0.5f,    179.66f)) ,
+        //new Transformation(new Vector3(648.923f, 502.103f, 720f) * 0.001f, new Vector3(91.383f, - 0.5f,    179.66f)),
+
+
+
+        new Transformation(new Vector3(389.068f, 506.729f, 720f) * 0.001f, new Vector3(91.384f, - 0.5f,    179.661f))  ,
+
+
+
+        //new Transformation(new Vector3(648.923f, 502.103f, 564.269f) * 0.001f, new Vector3(- 89.078f, - 0.5f,    179.66f)) ,
         }[index];
     }
 }

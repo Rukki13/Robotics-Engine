@@ -206,8 +206,8 @@ public class ArmDevice : RobotDevice {
     }
     [ExportFunction("Linear Move")]
     public void MoveCartesian([ExportParameter("Speed")] float speed, [ExportParameter("Blend")] float blend, 
-        [ExportParameter("", realtimeParameterName = nameof(tcpTransformation))] Transformation position) {
-        armDriver.MoveCartesian(position.translation, position.rotation, speed, 1, 1, 1);
+        [ExportParameter("", realtimeParameterName = nameof(tcpTransformation), detail = true)] Transformation position) {
+        armDriver.MoveCartesian(position.translation, position.rotation, speed, 0.1f,speed, 0.1f);
     }
 
     [ExportFunction("Joint Move")]

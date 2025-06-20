@@ -78,6 +78,12 @@ public class LinearAxisDevice : RobotDevice
         linearAxisDriver.GotoPosition(Mathf.Clamp(pos, limits.min, limits.max));
     }
 
+
+    [ExportFunction("GotoRelative")]
+    public void MoveToRelative(float pos) {
+        linearAxisDriver.GotoPositionRelative(pos);
+    }
+
     [ExportFunction("Reference")]
     public void Reference()
     {
@@ -114,4 +120,5 @@ public interface ILinearAxisDriver
     void Homing();
 
     void GotoPosition(float bla);
+    void GotoPositionRelative(float bla);
 }

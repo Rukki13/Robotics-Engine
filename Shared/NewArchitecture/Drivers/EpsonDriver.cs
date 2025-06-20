@@ -384,7 +384,7 @@ public class EpsonDriver : Driver, IArmDriver
             else
             {
                 EpsonPosition? pos = GetCurrentBasePosition() ?? throw new Exception("Could not get position");
-                if ((pos.Value.translation - position.translation).magnitude < 0.001f)
+                if ((pos.Value.translation - position.translation).magnitude < 0.1f)
                 {
                     rot = $" ROT";
                 }
@@ -564,10 +564,14 @@ public class EpsonDriver : Driver, IArmDriver
         EpsonPosition? pos;
         while (true)
         {
-            _status = new EpsonStatus(SendMessage("GetStatus"));
-            pos = GetCurrentBasePosition() ?? throw new Exception("Could not get position");
-            tcpPosition = new Transformation(pos.Value.translation * 0.001f, pos.Value.rotation);
-            Thread.Sleep(10);
+           try {
+                _status = new EpsonStatus(SendMessage("GetStatus"));
+                pos = GetCurrentBasePosition() ?? throw new Exception("Could not get position");
+                tcpPosition = new Transformation(pos.Value.translation * 0.001f, pos.Value.rotation);
+                Thread.Sleep(10);
+            }catch(Exception e) {
+                Debug.LogException(e);
+            }
         }
     }
 
@@ -757,9 +761,9 @@ public class EpsonDriver : Driver, IArmDriver
         SetLimitTorqueStop(true);
 
         SetTcpSpeed(linearVelocity * 1000);
-        SetTcpRotationSpeed(angularVelocity);
+        SetTcpRotationSpeed(angularVelocity * 360);
         SetTcpAccel(accelerationLinear * 1000);
-        SetTcpRotationAccel(accelerationAngular);
+        SetTcpRotationAccel(accelerationAngular * 360);
         MoveToBaseCoordinate(new(position * 1000, rotation), MoveType.Tcp);
     }
 

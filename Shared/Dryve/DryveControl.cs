@@ -133,8 +133,14 @@ namespace Dryve
             //}
         }
 
-        void ILinearAxisDriver.Homing()
-        {
+        void ILinearAxisDriver.GotoPositionRelative(float targetPosition) {
+            var handle = GoToRelative(targetPosition);
+            while (!handle.isDone) {
+                Thread.Sleep(1);
+            }
+        }
+        void ILinearAxisDriver.Homing() {
+
             Homing(true);
         }
 

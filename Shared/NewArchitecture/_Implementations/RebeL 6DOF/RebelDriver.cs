@@ -305,9 +305,15 @@ namespace CRI
                 SendInfoCommand("GetProjectInfo");
                 SendCommand("ListFiles Programs");
 
-                SendCommand("Enable");
-                Thread.Sleep(100);
-                SendCommand("ReferenceAllJoints");
+                //SendCommand("Enable");
+                //Thread.Sleep(100);
+                //SendCommand("ReferenceAllJoints");
+
+                //for (int i = 0; i < 6; i++) {
+                //    SendCommand("ReferenceSingleJoint " + i);
+                //    Thread.Sleep(1000);
+                //
+                //}
                 while (_running)
                 {
                     SendJogMessage();
@@ -570,6 +576,8 @@ namespace CRI
         {
             lock (socketLock)
             {
+                //Debug.Log("Rebel Message: " + message);
+
                 if (!IsConnected || _stream == null)
                     return;
 
