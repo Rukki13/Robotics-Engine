@@ -49,6 +49,8 @@ public class EpsonDriver : Driver, IArmDriver
 
     public bool isConnected { get { return connected; } }
 
+    private readonly object _sendReceiveLock = new();
+
     protected override void Update()
     {
         base.Update();
@@ -246,16 +248,9 @@ public class EpsonDriver : Driver, IArmDriver
             throw new ArgumentException($"Epson: Torque is given as percentage.");
         }
 
-        if (lowPower)
-        {
-            SendMessage("Execute", $"\"LimitTorqueLP {torquePercentage}\"");
-            Debug.Log($"Epson: Set LimitTorqueLP to {torquePercentage}");
-        }
-        else
-        {
-            SendMessage("Execute", $"\"LimitTorque {torquePercentage}\"");
-            Debug.Log($"Epson: Set LimitTorque to {torquePercentage}");
-        }
+        string cmd = $"\"LimitTorque{(lowPower ? "LP" : "")} {torquePercentage}\"";
+        string answer = SendMessage("Execute", cmd);
+        Debug.Log($"Epson: Set LimitTorque{(lowPower ? "LP" : "")} to {torquePercentage} -> {answer}");
     }
 
     public int[] GetTorqueLimit(bool lowPower = false, bool throwException = true)
@@ -315,7 +310,7 @@ public class EpsonDriver : Driver, IArmDriver
     /// <param name="lowPower"></param>
     public void SetLimitTorqueStop(bool on, bool lowPower = false)
     {
-        string cmd = $"\"LimitTorqueStop{(lowPower ? "LP" : "")} {(on? "On" : "Off")}\"";
+        string cmd = $"\"LimitTorqueStop{(lowPower ? "LP" : "")} {(on ? "On" : "Off")}\"";
         string answer = SendMessage("Execute", cmd);
         Debug.Log($"Epson: {cmd} -> {answer}");
     }
@@ -562,17 +557,42 @@ public class EpsonDriver : Driver, IArmDriver
     private void StatusLoop()
     {
         EpsonPosition? pos;
+        Debug.Log("Epson: Starting status loop");
         while (true)
         {
-           try {
+            try
+            {
                 _status = new EpsonStatus(SendMessage("GetStatus"));
                 pos = GetCurrentBasePosition() ?? throw new Exception("Could not get position");
                 tcpPosition = new Transformation(pos.Value.translation * 0.001f, pos.Value.rotation);
                 Thread.Sleep(10);
-            }catch(Exception e) {
+            }
+            // BS: Without this catch, stopping the program caused around half a million (+- 100000) exceptions to be thrown,
+            // which meant that the log file for that run was always 2+GB big.
+            catch (AggregateException agEx) 
+            {
+                foreach (Exception ex in agEx.Flatten().InnerExceptions)
+                {
+                    if (ex is TaskCanceledException)
+                    {
+                        break;
+                    }
+                    else
+                    {
+                        Debug.LogException(ex);
+                    }
+                }
+            }
+            catch (TaskCanceledException)
+            {
+                break;
+            }
+            catch (Exception e)
+            {
                 Debug.LogException(e);
             }
         }
+        Debug.Log("Epson: Stopped status loop");
     }
 
     public string SendMessage(string command, params string[] parameters)
@@ -652,8 +672,14 @@ public class EpsonDriver : Driver, IArmDriver
                     {
                         byte[] buffer = new byte[1024];
 
-                        _socket.Send(_encoding.GetBytes(msg.msg));
-                        int received = await _socket.ReceiveAsync(buffer, SocketFlags.None, token);
+                        //_socket.Send(_encoding.GetBytes(msg.msg));
+                        //int received = await _socket.ReceiveAsync(buffer, SocketFlags.None, token);
+                        int received;
+                        lock (_sendReceiveLock)
+                        {
+                            _socket.Send(_encoding.GetBytes(msg.msg));
+                            received = _socket.ReceiveAsync(buffer, SocketFlags.None, token).Result;
+                        }
 
                         if (received > 0)
                         {

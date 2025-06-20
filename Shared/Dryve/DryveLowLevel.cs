@@ -829,9 +829,21 @@ namespace Dryve.Lowlevel
                         int received = socket.Receive(answerBytes, 24, SocketFlags.None);
                         answerBytes = answerBytes.Take(received).ToArray();
 
-                        ResponseTelegram responseTelegram = new ResponseTelegram(answerBytes, requestTelegram.functioCode);
-                        return responseTelegram;
-
+                        try
+                        {
+                            ResponseTelegram responseTelegram = new ResponseTelegram(answerBytes, requestTelegram.functioCode);
+                            return responseTelegram;
+                        }
+                        catch (SDOCommunicationException sdoEx)
+                        {
+                            Debug.LogError($"{sdoEx.GetType()} in response to 0x{requestTelegram.objectIndex:X}.{requestTelegram.subIndex:X}");
+                            throw sdoEx;
+                        }
+                        catch (DataTelegramException dtEx)
+                        {
+                            Debug.LogError($"{dtEx.GetType()} in response to 0x{requestTelegram.objectIndex:X}.{requestTelegram.subIndex:X}");
+                            throw dtEx;
+                        }
                     }
                     catch (SocketException e)
                     {
