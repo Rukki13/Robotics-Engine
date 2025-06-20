@@ -3,6 +3,9 @@ using UnityEngine.UI;
 
 public class UISelector : MonoBehaviour
 {
+    public Color selected;
+    public Color off = Color.white;
+
     public Image[] selectedLines;
     public GameObject[] panels;
     public Toggle[] toggles;
@@ -27,7 +30,7 @@ public class UISelector : MonoBehaviour
         {
             bool isActive = i == activeIndex;
             panels[i].SetActive(isActive);
-            selectedLines[i].gameObject.SetActive(isActive);
+            selectedLines[i].color = isActive ? selected : off;
         }
     }
 }
