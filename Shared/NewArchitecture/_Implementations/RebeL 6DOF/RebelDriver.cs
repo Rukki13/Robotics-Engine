@@ -177,7 +177,7 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
     void IArmDriver.JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular)
     {
         Debug.Log("JogCartTcpasdf" + angularVelocity);
-        cri.jogMode = MotionMode.CartBase;
+        cri.jogMode = MotionMode.CartTool;
         cri.jogValues = new float[] { linearVelocity.x * 1000, linearVelocity.z * 1000, linearVelocity.y * 1000, angularVelocity.y, angularVelocity.z, angularVelocity.x };
     }
 

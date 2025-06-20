@@ -22,8 +22,8 @@ public class UICartManual : MonoBehaviour
     Coroutine cartCorotuine;
     // Update is called once per frame
     void Update() {
-        trans.translation = new Vector3(xyLin.input.x, xyLin.input.y, zLin.Value) * 0.2f;
-        trans.rotation = new Vector3(xyRot.input.x, xyRot.input.y, zRot.Value) * 100;
+        trans.translation = new Vector3(xyLin.input.y, zLin.Value, xyLin.input.x) * 0.2f;
+        trans.rotation = new Vector3(xyRot.input.x, zRot.Value, xyRot.input.y) * 100;
         if (arm == null) {
             arm = FindObjectsOfType<ArmDevice>().FirstOrDefault(val => val.name.ToLower().Contains(armName));
             return;
@@ -48,4 +48,5 @@ public class UICartManual : MonoBehaviour
         }
         yield return AgvClient.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(arm.id, nameof(ArmDevice.tcpVelocity), new Transformation()));
     }
+
 }
