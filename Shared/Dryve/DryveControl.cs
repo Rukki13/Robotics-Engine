@@ -70,6 +70,8 @@ namespace Dryve
 
         bool jogging;
 
+        private readonly TimeSpan faultResetWaitingTime = TimeSpan.FromSeconds(1);
+
         protected override void Update()
         {
 
@@ -313,6 +315,7 @@ namespace Dryve
                     settings.feedConstantShaftRevolutions = dryveLowLevel.Get(Commands.FeedConstantShaftRevolutions);
                     settings.gearRatio.y = (int)dryveLowLevel.Get(Commands.GearRatioDrivingShaftRevolutions);
                     settings.gearRatio.x = (int)dryveLowLevel.Get(Commands.GearRatioMotorShaftRevolutions);
+                    //settings.homingMethod = dryveLowLevel.Get(Commands.HomingMethod);
 
                     settings.minMaxPosition.x = dryveLowLevel.Get(Commands.PositionRangeLimitMin);
                     settings.minMaxPosition.y = dryveLowLevel.Get(Commands.PositionRangeLimitMax);
@@ -404,6 +407,10 @@ namespace Dryve
             {
                 Debug.LogException(e);
             }
+
+            bool waitingForFaultReset = false;
+            DateTime waitingForFaultResetSince = DateTime.Now;
+
             while (true)
             {
                 try
@@ -544,18 +551,40 @@ namespace Dryve
                             if (faultReset)
                             {
                                 faultReset = false;
+                                waitingForFaultReset = false;
                                 ExecuteStateCommand(StateCommand.QuickStop);
                                 ExecuteStateCommand(StateCommand.FaultReset);  // => OperationEnabled
                                 break;
                             }
                             else
                             {
-                                Debug.Log("Waiting for the Fault to be Reset");
-                                Thread.Sleep(1);
+                                // BS: It can happen that we have a fault, but faultReset is never set to true.
+                                // This 'if' is a workaround for that.
+                                if (waitingForFaultReset)
+                                {
+                                    if (DateTime.Now - waitingForFaultResetSince > faultResetWaitingTime)
+                                    {
+                                        Debug.Log($"Fault was not reset after {faultResetWaitingTime.TotalSeconds}s. Trying again.");
+                                        faultReset = true;
+                                        waitingForFaultReset = false;
+                                    }
+                                }
+                                else
+                                {
+                                    waitingForFaultReset = true;
+                                    waitingForFaultResetSince = DateTime.Now;
+
+                                    Debug.Log("Waiting for the Fault to be Reset");
+                                    Thread.Sleep(1);
+                                }
                             }
 
                             //Update error information
-                            errorRegister = dryveLowLevel.Get(Commands.ErrorRegister);
+
+                            //errorRegister = dryveLowLevel.Get(Commands.ErrorRegister);  
+                            // BS: This throws a SDOCommunicationException with Object_does_not_exist_in_the_object_dictionary. The requested object
+                            // is 0x1001.0 which actually does exist. Confusing. Did not look into it further.
+
                             int errorHistorySize = dryveLowLevel.Get(Commands.PreDefinedErrorField_ErrorCount);
                             if (errorHistorySize > 0)
                             {
@@ -568,6 +597,11 @@ namespace Dryve
                                     errorCodeHistory.Add(dryveLowLevel.Get(Commands.PreDefinedErrorField[i]));
                                 }
                             }
+
+                            // FIXME: Something around here does not work. There is a fault, but the errorCode variable is
+                            // always 0 (No Error). This means that faultReset is never set to true, and the fault is
+                            // never reset.
+                            // Might be connected to the failing dryveLowLevel.Get(Commands.ErrorRegister) call above.
 
                             //AutoResetFault
                             if (settings.autoFaultResetErrors.Contains(errorCode))
