@@ -19,6 +19,9 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
 
     public bool setMotionMode;
     public MotionMode mode;
+    [Configurable]
+    public int startupDelay;
+
     // Update is called once per frame
     protected override void Update()
     {
@@ -121,6 +124,7 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
         if (ownership == Ownership.Local)
         {
             cri = new CRIClient();
+            cri.startupDelay = startupDelay;
             cri.Connect(ip);
         }
         initialized = true;
@@ -246,6 +250,8 @@ namespace CRI
     [Serializable]
     public class CRIClient
     {
+        public int startupDelay;
+
         private TcpClient _client;
         private NetworkStream _stream;
         private Thread _operationThread;
@@ -287,6 +293,7 @@ namespace CRI
         {
             try
             {
+                Thread.Sleep(startupDelay);
                 _client = new TcpClient();
                 _client.ReceiveTimeout = 1000;
                 _client.SendTimeout = 1000;
@@ -305,7 +312,7 @@ namespace CRI
                 SendInfoCommand("GetProjectInfo");
                 SendCommand("ListFiles Programs");
 
-                //SendCommand("Enable");
+                SendCommand("Enable");
                 //Thread.Sleep(100);
                 //SendCommand("ReferenceAllJoints");
 

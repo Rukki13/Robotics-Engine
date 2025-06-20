@@ -43,7 +43,7 @@ public class SimArm : Driver, IArmDriver {
     public void JogJoints(float[] angularVelocities, float accelerationAngular) {
         jog = true;
         linearJog = false;
-        jogangularVelocities = angularVelocities;
+        jogangularVelocities = angularVelocities.Concat(new float[3]).ToArray();
     }
 
 

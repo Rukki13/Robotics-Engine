@@ -12,6 +12,8 @@ public class OrbitCamera : MonoBehaviour
 
     float x = 0f, y = 0f;
 
+
+
     void Start()
     {
         Vector3 angles = transform.eulerAngles;
@@ -21,7 +23,13 @@ public class OrbitCamera : MonoBehaviour
 
     void LateUpdate()
     {
-        if ((Input.touchCount == 1 && !IsTouchOverUI()) || (Input.GetMouseButton(0) ))
+
+        if(target == null) {
+            target = FindObjectOfType<RobotConrigurationRoot>()?.transform;
+            return;
+        }
+
+        if ((Input.touchCount == 1 && !IsTouchOverUI()) || (Input.GetMouseButton(0) && !EventSystem.current.IsPointerOverGameObject()))
         {
             Vector2 delta = Input.touchCount == 1 ? Input.touches[0].deltaPosition : new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y"));
             x += delta.x * xSpeed * Time.deltaTime;
@@ -37,7 +45,6 @@ public class OrbitCamera : MonoBehaviour
 
     bool IsTouchOverUI()
     {
-        return true;
         if (Input.touchCount > 0)
             return EventSystem.current.IsPointerOverGameObject(Input.GetTouch(0).fingerId);
         return false;

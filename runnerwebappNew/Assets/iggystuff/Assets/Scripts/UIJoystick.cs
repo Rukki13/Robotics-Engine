@@ -10,7 +10,7 @@ public class UIJoystick : MonoBehaviour, IDragHandler, IPointerDownHandler, IPoi
     public RectTransform handle;
     public float handleRange = 100f;
 
-    Vector2 input = Vector2.zero;
+    public Vector2 input = Vector2.zero;
     Vector2 center = Vector2.zero;
 
     public float smoothTime = 0.1f;
