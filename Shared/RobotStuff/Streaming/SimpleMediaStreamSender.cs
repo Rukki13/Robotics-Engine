@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+#if !UNITY_WEBGL
 using Unity.WebRTC;
 using UnityEngine;
 using UnityEngine.UI;
@@ -156,3 +157,4 @@ public class SimpleMediaStreamSender : MonoBehaviour {
         yield return remoteDescOp;
     }
 }
+#endif

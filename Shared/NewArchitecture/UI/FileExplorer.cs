@@ -130,7 +130,7 @@ public class FileExplorer : MonoBehaviour
 
 
     public void OnClickFolder(FileInformation folderInfo) {
-        StartCoroutine(_ShowDirectory(Path.Combine(currentPath, folderInfo.name)));
+        StartCoroutine(_ShowDirectory(Path.Combine(currentPath, folderInfo.name).Replace('\\', '/')));
     }
 
     public void Refresh() {
@@ -169,7 +169,7 @@ public class FileExplorer : MonoBehaviour
     }
 
     string AssemblePath() {
-        return Path.Combine(currentPath, fileNameInput.text + "." + fileTypeDropdown.options[fileTypeDropdown.value].text);
+        return Path.Combine(currentPath, fileNameInput.text + "." + fileTypeDropdown.options[fileTypeDropdown.value].text).Replace('\\', '/');
     }
 
     public IEnumerator _OnClickOk() {

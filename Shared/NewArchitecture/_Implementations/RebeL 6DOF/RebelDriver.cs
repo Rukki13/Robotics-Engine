@@ -904,12 +904,18 @@ namespace CRI
 
             // Determine type
             string typeStr = tokens[2].ToUpperInvariant();
-            if (typeStr == "MAIN")
+            if (typeStr == "MAIN") {
                 type = RunStateType.Main;
-            else if (typeStr == "LOGIC")
+
+            } else if (typeStr == "LOGIC") {
                 type = RunStateType.Logic;
-            else
-                throw new ArgumentException("Invalid RUNSTATE type: " + typeStr);
+
+            } else if(typeStr == "MISSION") {
+
+            } else {
+                        throw new ArgumentException("Invalid RUNSTATE type: " + typeStr);
+
+                    }
 
             mainProgram = tokens[3];
             currentProgram = tokens[4];

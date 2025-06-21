@@ -91,7 +91,7 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
                     (var method, var payload) = await Read(token);
                     if (method == null) { continue; }
 
-                    Debug.Log(method + " " + payload);
+                    //Debug.Log(method + " " + payload);
                     try {
                         lock (callbacks) {
                             if (callbacks.TryGetValue(method, out var callback)) {

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+#if !UNITY_WEBGL
 using Unity.WebRTC;
 using UnityEngine;
 using UnityEngine.UI;
@@ -149,3 +150,4 @@ public class SimpleMediaStreamReceiver : MonoBehaviour
         ws.Send("ANSWER!" + answerSessionDesc.ConvertToJSON());
     }
 }
+#endif

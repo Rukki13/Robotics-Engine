@@ -39,7 +39,7 @@ public class Cluster : MonoBehaviour {
     public DiscoveredNodeInfo DEBUG_Middleman;
 
     public static int DiscoveryPort = 42069;
-    public static int ApiPort = 8080;
+    public static int ApiPort = 42024;
 
 
     public string currentCommitId;

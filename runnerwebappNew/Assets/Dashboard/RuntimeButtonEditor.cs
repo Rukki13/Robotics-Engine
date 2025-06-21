@@ -6,7 +6,7 @@ using System.IO;
 using TMPro;
 using UnityEditor;
 using SFB;
-
+using System.Linq;
 public class RuntimeButtonEditor : MonoBehaviour
 {
     public bool editMode;
@@ -62,6 +62,7 @@ public class RuntimeButtonEditor : MonoBehaviour
 
     public void OpenButtonPanel(ButtonData data = null)
     {
+        programDropdown.options = (EnvironmentManager.main.activeEnvironment.GetComponentInChildren<ProgramController>() as IProgramControll).AvailablePrograms().Select(val => new TMP_Dropdown.OptionData(val)).ToList();
         infoPanel.SetActive(true); 
         if(data!= null)
         {
