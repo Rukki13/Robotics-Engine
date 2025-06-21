@@ -47,7 +47,8 @@ public class WizardButton : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         {
             Debug.Log("Load Program " + data.functionData);
             editor.MoveImageYToButton(rectTransform.localPosition.y);
-            (EnvironmentManager.main.activeEnvironment.GetComponentInChildren<ProgramController>() as IProgramControll).AddProgramToQueueByName(data.functionData);
+            Debug.Log(data.picturepath);
+            UIManager.main.ShowPicture(data.picturepath);
             //TODO
         }
     }

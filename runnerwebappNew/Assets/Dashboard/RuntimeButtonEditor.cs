@@ -5,7 +5,7 @@ using System.Collections;
 using System.IO;
 using TMPro;
 using UnityEditor;
-using System.Linq;
+using SFB;
 
 public class RuntimeButtonEditor : MonoBehaviour
 {
@@ -18,6 +18,8 @@ public class RuntimeButtonEditor : MonoBehaviour
     public TMP_InputField xInput;
     public TMP_InputField yInput;
     public TMP_InputField colorInput;
+    public TMP_InputField picturePath;
+    public Button browsePicture;
     public Image colorpreview;
     public TMP_Dropdown programDropdown;
     public Toggle editToggle;
@@ -49,6 +51,7 @@ public class RuntimeButtonEditor : MonoBehaviour
         undoButton.onClick.AddListener(UndoDrag);
         colorInput.onEndEdit.AddListener((s) => UpdatePreviewImage());
         editToggle.onValueChanged.AddListener((on)=> EnableEdit(on));
+        browsePicture.onClick.AddListener(BrowsePicture);
     }
 
     void EnableEdit(bool on)
@@ -59,8 +62,6 @@ public class RuntimeButtonEditor : MonoBehaviour
 
     public void OpenButtonPanel(ButtonData data = null)
     {
-        programDropdown.options = (EnvironmentManager.main.activeEnvironment.GetComponentInChildren<ProgramController>() as IProgramControll).AvailablePrograms().Select(val => new TMP_Dropdown.OptionData(val)).ToList();
-
         infoPanel.SetActive(true); 
         if(data!= null)
         {
@@ -79,6 +80,7 @@ public class RuntimeButtonEditor : MonoBehaviour
         colorInput.text = "#" + ColorUtility.ToHtmlStringRGB(data.color);
         colorpreview.color = data.color;
         programDropdown.value = programDropdown.options.FindIndex(o => o.text == data.functionData);
+        picturePath.text = data.picturepath;
     }
 
     void UpdatePreviewImage()
@@ -96,6 +98,7 @@ public class RuntimeButtonEditor : MonoBehaviour
         Vector2 size = new Vector2(float.Parse(widthInput.text), float.Parse(heightInput.text));
         Vector2 pos = new Vector2(float.Parse(xInput.text), float.Parse(yInput.text));
         string programName = programDropdown.options[programDropdown.value].text;
+        string picPath = picturePath.text;
         Color color;
         ColorUtility.TryParseHtmlString(colorInput.text, out color);
 
@@ -121,7 +124,8 @@ public class RuntimeButtonEditor : MonoBehaviour
             position = pos,
             size = size,
             functionData = programName,
-            color = color
+            color = color,
+            picturepath = picPath
         };
 
         buttonObj.GetComponent<WizardButton>().Init(data);
@@ -158,6 +162,16 @@ public class RuntimeButtonEditor : MonoBehaviour
                 data.position = newPos;
                 SaveButtons();
             }
+        }
+    }
+
+    public void BrowsePicture()
+    {
+        var extension = new ExtensionFilter("Image Files", "jpg", "png");
+        var paths = StandaloneFileBrowser.OpenFilePanel("Select Image", "", new ExtensionFilter[] { extension }, false);
+        if (paths.Length > 0)
+        {
+            picturePath.text = paths[0].Replace("\\", "\\\\").Replace("\t", "\\t").Replace("\n", "\\n").Replace("\r", "\\r");
         }
     }
 
@@ -208,6 +222,7 @@ public class RuntimeButtonEditor : MonoBehaviour
         float currentSpeed = 0f;
         float threshold = 0.1f;
 
+        //UIManager.main.StatusText.text = $"Moving";
         while (Mathf.Abs(imageToMove.localPosition.y - targetY) > threshold)
         {
             float direction = Mathf.Sign(targetY - imageToMove.localPosition.y);
@@ -225,6 +240,7 @@ public class RuntimeButtonEditor : MonoBehaviour
             yield return null;
         }
 
+        //UIManager.main.StatusText.text = $"Free";
 
         Vector3 finalPos = imageToMove.localPosition;
         finalPos.y = targetY;
@@ -255,7 +271,9 @@ public class RuntimeButtonEditor : MonoBehaviour
                 position = pos,
                 size = size,
                 functionData = name,
-                color = color
+                color = color,
+                picturepath = ""
+                
             };
             DataList.Add(data);
         }
@@ -277,6 +295,7 @@ public class ButtonData
     public Vector2 position;
     public Vector2 size;
     public Color color;
+    public string picturepath = "";
 }
 
 [System.Serializable]

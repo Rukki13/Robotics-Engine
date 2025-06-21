@@ -5,27 +5,56 @@ using TMPro;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 
 public class UIManager : MonoBehaviour
 {
     public Transform ButtonGroup;
     public TMP_Text StatusText;
+    public Image shelfPicture;
+    public Sprite defaultPicture;
     public bool moving;
-    int currentindex = -1;
 
-    List<string> Buttonprogram;
-    List<string> TruOSProgramName;
+    public static UIManager main;
+
+    private void Awake()
+    {
+        main = this;
+    }
 
     void Start()
     {
-        //toggleGroup = ButtonGroup.GetComponent<ToggleGroup>();
-        for (int i = 0; i < ButtonGroup.childCount; i++)
-        {
-            int index = i;
-            Button btn = ButtonGroup.GetChild(i).GetComponent<Button>();
-            btn.onClick.RemoveAllListeners();
-        }
+
     }
+
+    public void ShowPicture(string path)
+    {
+        if (File.Exists(path))
+        {
+            try
+            {
+                byte[] imageData = File.ReadAllBytes(path);
+                Texture2D texture = new Texture2D(2, 2);
+
+                if (texture.LoadImage(imageData))
+                {
+                    Sprite newSprite = Sprite.Create( texture,
+                        new Rect(0, 0, texture.width, texture.height),
+                        new Vector2(0.5f, 0.5f)
+                    );
+                    shelfPicture.sprite = newSprite;
+                    return;
+                }
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("Failed to load image: " + e.Message);
+            }
+        }
+
+        shelfPicture.sprite = defaultPicture;
+    }
+
 
     IEnumerator Demo(int index, bool isOn)
     {
@@ -35,7 +64,6 @@ public class UIManager : MonoBehaviour
         }
         string dir = isOn ? "into" : "out";
         StatusText.text = $"moving {dir}  index {index}";
-        currentindex = index;
         moving = true;
         yield return new WaitForSeconds(3f);
 
