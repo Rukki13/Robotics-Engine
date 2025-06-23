@@ -216,6 +216,7 @@ public class ClusterNode : MonoBehaviour
         using (var listener = new HttpListener()) {
             listener.Prefixes.Add($"http://+:{Cluster.ApiPort}/");
             listener.AuthenticationSchemes = AuthenticationSchemes.Basic;
+
             listener.Start();
             while (!token.IsCancellationRequested) {
                 var contextTask = listener.GetContextAsync();
@@ -245,8 +246,9 @@ public class ClusterNode : MonoBehaviour
         var request = context.Request;
         var response = context.Response;
         var user = context.User;
+        response.AppendHeader("Access-Control-Allow-Origin", "*");
 
-        
+
         Debug.Log($"{request.HttpMethod} {request.Url.AbsolutePath} {user}");
         
         if (!IsAuthorized(user.Identity as HttpListenerBasicIdentity)) {

@@ -20,11 +20,11 @@ public class mirrorTransform : MonoBehaviour {
             return;
         }
         if (global) {
-            transform.position = transform.position;
-            transform.rotation = transform.rotation;
+            transform.position = target.transform.position;
+            transform.rotation = target.transform.rotation;
         } else {
-            transform.localPosition = transform.localPosition;
-            transform.localRotation = transform.localRotation;
+            transform.localPosition = target.transform.localPosition;
+            transform.localRotation = target.transform.localRotation;
         }
     }
 }
