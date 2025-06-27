@@ -21,7 +21,7 @@ public class UISelector : MonoBehaviour
             });
         }
 
-        Activate(0);
+        Activate(1);
     }
 
     void Activate(int activeIndex)

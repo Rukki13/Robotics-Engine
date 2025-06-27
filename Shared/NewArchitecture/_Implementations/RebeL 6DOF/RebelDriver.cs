@@ -154,6 +154,7 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
     public override void StopExecution()
     {
         base.StopExecution();
+        cri.doreset = true;
         ((IArmDriver)this).Stop();
     }
 
@@ -276,9 +277,12 @@ namespace CRI
         public bool[] debugOutputs;
         public bool setDebutOutputs;
 
+        string ip;
 
+        public bool doreset;
         public void Connect(string ipAddress, int port = 3920, int aliveInterval = 20)
         {
+            ip = ipAddress;
             if (IsConnected)
                 return;
 
@@ -312,7 +316,7 @@ namespace CRI
                 SendInfoCommand("GetProjectInfo");
                 SendCommand("ListFiles Programs");
 
-                SendCommand("Enable");
+                //SendCommand("Enable");
                 //Thread.Sleep(100);
                 //SendCommand("ReferenceAllJoints");
 
@@ -532,7 +536,7 @@ namespace CRI
                 Debug.LogException(e);
             }
         }
-
+        System.Diagnostics.Stopwatch swreset = System.Diagnostics.Stopwatch.StartNew();
         private void SendJogMessage()
         {
             if (STOP)
@@ -547,6 +551,28 @@ namespace CRI
                 SetMotionMode(jogMode);
             }
 
+
+           // if (status.combinedError != "NoError") {
+           //     if (swreset.ElapsedMilliseconds > 10000) {
+           //         swreset.Restart();
+           //         Debug.Log("Rebel reset " + ip);
+           //         SendCommand("Reset");
+           //         Thread.Sleep(100);
+           //         SendCommand("Enable");
+           //     }
+           //     
+           //    
+           // }
+            //if (doreset) {
+            //        Debug.Log("Rebel reset " + ip);
+            //    if (status.combinedError != "NoError") {
+            //        Debug.Log("Rebel reset actual" + ip);
+            //        SendCommand("Reset");
+            //        Thread.Sleep(100);
+            //        SendCommand("Enable");
+            //    }
+            //}
+            doreset = false;
 
             if (setDebutOutputs)
             {

@@ -782,7 +782,7 @@ public class EpsonDriver : Driver, IArmDriver
     void IArmDriver.MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
     {
         ResetError();
-
+        SetPower(Power.High);
         SetTorqueLimit(50);
         SetLimitTorqueStop(true);
 
