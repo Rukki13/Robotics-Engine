@@ -249,12 +249,23 @@ body{
             }
         }
 
-        if (context.Request.HttpMethod == "OPTIONS") {
-            context.Response.AddHeader("Access-Control-Allow-Headers", "Content-Type, Accept, X-Requested-With");
-            context.Response.AddHeader("Access-Control-Allow-Methods", "GET, POST");
-            context.Response.AddHeader("Access-Control-Max-Age", "1728000");
+        //if (context.Request.HttpMethod == "OPTIONS") {
+        //    context.Response.AddHeader("Access-Control-Allow-Headers", "Content-Type, Accept, X-Requested-With");
+        //    context.Response.AddHeader("Access-Control-Allow-Methods", "GET, POST");
+        //    context.Response.AddHeader("Access-Control-Max-Age", "1728000");
+        //
+        //    UnityEngine.Debug.LogError("RECEIVED OPTIONS REQUEST!");
+        //}
 
-            UnityEngine.Debug.LogError("RECEIVED OPTIONS REQUEST!");
+         if (context.Request.HttpMethod == "OPTIONS") {
+            // CORS Headers must still be sent on OPTIONS too!
+            context.Response.AddHeader("Access-Control-Allow-Origin", "*");
+            context.Response.AddHeader("Access-Control-Allow-Methods", "*");
+            context.Response.AddHeader("Access-Control-Allow-Headers", "*");
+
+            context.Response.StatusCode = 204; // No Content
+            context.Response.Close();
+            return;
         }
         context.Response.AppendHeader("Access-Control-Allow-Origin", "*");
 

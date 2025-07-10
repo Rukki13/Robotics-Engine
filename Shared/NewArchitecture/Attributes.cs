@@ -129,6 +129,9 @@ public class ExportParameter : System.Attribute {
     public LayoutElement.Flow flow;
 
     public Type variableType;
+
+
+    public object defaultValue;
     
     public ExportParameter(string name, DisplayType d = DisplayType.Default) {
         this.name = name;

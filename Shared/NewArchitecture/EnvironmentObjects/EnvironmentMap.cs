@@ -81,7 +81,7 @@ public class EnvironmentMap : EnvironmentObject3D
         Vector2 texelSize = size / new Vector2(mapTexture.width, mapTexture.height);
         var obstacleCollider = obstacle.AddComponent<BoxCollider>();
         obstacleCollider.transform.localScale = new Vector3(Mathf.Max(0.15f, texelSize.x), 1, Mathf.Max(0.15f, texelSize.y));
-        bool[] obstaclePixels = mapTexture.GetPixels32().Select(val => val.r > 128 || (val.b & (uint)MapAreaType.Forbidden) > 0).ToArray();
+        bool[] obstaclePixels = mapTexture.GetPixels32().Select(val => val.r < 64).ToArray();
         int pixelIndex = 0;
         for (int y = 0; y < mapTexture.height; y++) {
             for (int x = 0; x < mapTexture.width; x++, pixelIndex++) {

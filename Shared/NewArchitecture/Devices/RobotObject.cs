@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
@@ -64,6 +65,8 @@ public abstract class RobotObject : MonoBehaviour {
 
         var persistentFields = this.GetType().GetFields().Where(val => val.GetCustomAttribute(typeof(Persistent)) != null).ToArray();
         //todo load persistent values But in configuartionmanager
+
+
     }
 
 
@@ -112,6 +115,21 @@ public abstract class RobotObject : MonoBehaviour {
 
 public abstract class RobotBehaviour : RobotObject {
 
+    [Realtime(Realtime.RealtimeLevel.Always)]
+    public List<string> errors = new List<string>();
+   //[Serializable]
+   //public class ComponentError {
+   //    public string code;
+   //    public string message;
+   //
+   //    public ComponentError() {
+   //    }
+   //
+   //    public ComponentError(string code, string message) {
+   //        this.code = code;
+   //        this.message = message;
+   //    }
+   //}
 
     public override void Initialize() {
         base.Initialize();
@@ -140,18 +158,4 @@ public class RobotDevice : RobotBehaviour {
     public Driver driver;
 
 
-    public List<ComponentError> errors = new List<ComponentError>();
-    [Serializable]
-    public class ComponentError {
-        public string code;
-        public string message;
-
-        public ComponentError() {
-        }
-
-        public ComponentError(string code, string message) {
-            this.code = code;
-            this.message = message;
-        }
-    }
 }

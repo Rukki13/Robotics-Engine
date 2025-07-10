@@ -18,7 +18,9 @@ public class SimLidar : Driver, ILidarDriver
     [Configurable]
     public string lidarTransformId;
     public Transform simulatedLidarTransform;
-   
+    [Configurable]
+    public float noise = 0.01f;
+
     public List<Vector3> worldHits = new List<Vector3>();
     public List<Vector2> localHits = new List<Vector2>();
 
@@ -46,7 +48,7 @@ public class SimLidar : Driver, ILidarDriver
                 Vector3 dir = Quaternion.Euler(0, Mathf.Lerp(minAngle, maxAngle, i / (float)(numPoints - 1)), 0) * simulatedLidarTransform.forward;
                 if (Physics.RaycastNonAlloc(new Ray(simulatedLidarTransform.position, dir), hits, 20) > 0) {
                     var hit = hits[0];
-                    worldHits.Add(hit.point + dir * Random.Range(-0.002f, 0.002f) * hit.distance);
+                    worldHits.Add(hit.point + dir * Random.Range(-noise, noise) * hit.distance);
 
                 }
             }
@@ -54,7 +56,7 @@ public class SimLidar : Driver, ILidarDriver
             for (int i = 0; i < numPoints; i++) {
                 Vector3 dir = Quaternion.Euler(0, Mathf.Lerp(minAngle, maxAngle, i / (float)(numPoints - 1)), 0) * simulatedLidarTransform.forward;
                 if (Physics.Raycast(new Ray(simulatedLidarTransform.position, dir), out RaycastHit hit, 20)) {
-                    worldHits.Add(hit.point + dir * Random.Range(-0.002f, 0.002f) * hit.distance);
+                    worldHits.Add(hit.point + dir * Random.Range(-noise, noise) * hit.distance);
 
                 }
             }

@@ -49,6 +49,10 @@ public class IFanuc : Driver, IArmDriver
         throw new System.NotImplementedException();
     }
 
+    void IArmDriver.Reset() {
+        throw new System.NotImplementedException();
+    }
+
     void IArmDriver.Stop()
     {
         throw new System.NotImplementedException();

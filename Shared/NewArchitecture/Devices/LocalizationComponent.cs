@@ -6,11 +6,13 @@ using UnityEngine;
 public class LocalizationComponent : RobotDevice
 {
     public ILocalizationDriver localizationDriver { get { return driver as ILocalizationDriver; } }
-    [Persistent]
     [Realtime(Realtime.RealtimeLevel.Always)]
     public Vector3 position;
     [Realtime(Realtime.RealtimeLevel.Always)]
     public Quaternion rotation;
+
+    [Persistent]
+    public Transformation savedPosition;
 
     [RealtimeControll("Mapping", ValueDisplayType.Slider)]
     [Realtime(Realtime.RealtimeLevel.Always, 0.1f, ask = new string[] {"Stop mapping now?", "Override current map?" })]
@@ -21,7 +23,7 @@ public class LocalizationComponent : RobotDevice
     public Transformation seedTransformation = Transformation.Nan;
 
 
-    RobotConrigurationRoot root;
+    public RobotConrigurationRoot root;
     public override void Initialize() {
         base.Initialize();
 
@@ -31,8 +33,9 @@ public class LocalizationComponent : RobotDevice
         if (map == null) {
             root.robotTransform.SetParent(FindObjectOfType<EnvironmentMap>().robotTransform);
         }
-        operationState = OperationState.Ready;
+        localizationDriver.SetSeedPosition(savedPosition);
 
+        operationState = OperationState.Ready;
         
     }
 
@@ -53,7 +56,7 @@ public class LocalizationComponent : RobotDevice
 
         root.robotTransform.localPosition = position;
         root.robotTransform.localRotation = rotation;
-
+        savedPosition = new Transformation(position, rotation.eulerAngles);
         if (enableMapping != isMapping) {
             isMapping = enableMapping;
             if (enableMapping) {

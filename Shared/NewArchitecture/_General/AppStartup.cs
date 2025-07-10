@@ -35,6 +35,7 @@ public class AppStartup : MonoBehaviour
 
         yield return FileManager.main.Initialize();
 
+        yield return PersistenceManager.main.Initialize();
 #endif
 
         var _ = EnvironmentManager.main;

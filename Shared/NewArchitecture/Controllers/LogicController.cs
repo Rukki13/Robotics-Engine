@@ -110,6 +110,9 @@ public class LogicController : RobotController
         target.SetValue((int)target.GetValue() + value);
     }
 
+
+
+
     [ExportFunction("Comparison")]
     public bool Comparison([ExportParameter("variable")] object first, [ExportParameter("")] ComparisonType comparisonType, [ExportParameter("variable")] object other)
     {

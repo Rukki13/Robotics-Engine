@@ -144,6 +144,8 @@ public class EnvironmentManager : MonoBehaviour
             yield return null;
             //activeEnvironment.WriteCommit(new EnvironmentCommit(activeEnvironment.GetComponentsInChildren<RobotComponent>().ToList(), new List<string>(), OwnerShipManager.OwnershipId));
         }
+        PersistenceManager.main?.LoadPersistentFields(activeEnvironment.transform);
+
         yield return null;
         ConfigurationUtillity.InitializeComponents(activeEnvironment.transform);
 

@@ -8,6 +8,10 @@ public class RobotConrigurationRoot : RobotBehaviour {
     Dictionary<string, RobotObject> referenceLookup;
     
 
+
+
+
+
     public RobotConrigurationRoot() {
         initializationOrder = 1000;
     }
@@ -17,6 +21,8 @@ public class RobotConrigurationRoot : RobotBehaviour {
             referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotObject>().ToDictionary(key => key.id, val => val);//todo make constant tracked dictionary in evnironment
             StartCoroutine(UpdateRealtimeInfo());
         }
+
+
     }
 
     IEnumerator UpdateRealtimeInfo() {

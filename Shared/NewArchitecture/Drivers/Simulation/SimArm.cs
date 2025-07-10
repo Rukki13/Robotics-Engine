@@ -221,6 +221,10 @@ public class SimArm : Driver, IArmDriver {
         running = false;
     }
 
+    void IArmDriver.Reset() {
+        throw new NotImplementedException();
+    }
+
 
 
     //public void JointMoveManual(JointAngles jointAngles) {

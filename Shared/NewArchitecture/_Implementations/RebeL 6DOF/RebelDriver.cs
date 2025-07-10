@@ -91,6 +91,12 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
             arm._tcpTransformation = new Transformation(new Vector3(cri.status.posCartRobot[0], cri.status.posCartRobot[1], cri.status.posCartRobot[2]), new Vector3(cri.status.posCartRobot[3], cri.status.posCartRobot[4], cri.status.posCartRobot[5]));
 
 
+
+            if(!string.IsNullOrWhiteSpace(cri.status.combinedError) && cri.status.combinedError.ToLower() != "noerror") {
+                errors = new List<string>() { cri.status.combinedError };
+            } else {
+                errors = null;
+            }
         }
 
     }
@@ -129,6 +135,8 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
         }
         initialized = true;
     }
+
+    
 
 
 
@@ -238,10 +246,15 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
         cri.STOP = true;
         Debug.Log("Rebel Stop");
     }
+    void IArmDriver.Reset() {
+        cri.Reset();
+    }
     void IDIODriver.SetOutput(int index, bool value)
     {
         cri.SetOutput(index, value);
     }
+
+    
 }
 
 
@@ -295,48 +308,56 @@ namespace CRI
 
         private void MainLoop(string ipAddress, int port, int aliveInterval)
         {
-            try
-            {
-                Thread.Sleep(startupDelay);
-                _client = new TcpClient();
-                _client.ReceiveTimeout = 1000;
-                _client.SendTimeout = 1000;
+            while (true) {
+                try {
+                    Thread.Sleep(startupDelay);
+                    _client = new TcpClient();
+                    _client.ReceiveTimeout = 1000;
+                    _client.SendTimeout = 1000;
 
-                _client.Connect(ipAddress, port);
+                    _client.Connect(ipAddress, port);
 
 
-                _stream = _client.GetStream();
-                _aliveIntervalMs = aliveInterval;
+                    _stream = _client.GetStream();
+                    _aliveIntervalMs = aliveInterval;
 
-                _receiveThread = new Thread(ReceiveLoop) { IsBackground = true };
-                _receiveThread.Start();
+                    _receiveThread = new Thread(ReceiveLoop) { IsBackground = true };
+                    _receiveThread.Start();
 
-                Thread.Sleep(100);
-                SendCommand("GetVersion");
-                SendInfoCommand("GetProjectInfo");
-                SendCommand("ListFiles Programs");
+                    Thread.Sleep(100);
+                    SendCommand("GetVersion");
+                    SendInfoCommand("GetProjectInfo");
+                    SendCommand("ListFiles Programs");
 
-                //SendCommand("Enable");
-                //Thread.Sleep(100);
-                //SendCommand("ReferenceAllJoints");
+                    SendCommand("Enable");
+                    Thread.Sleep(100);
+                    SendCommand("ReferenceAllJoints");
 
-                //for (int i = 0; i < 6; i++) {
-                //    SendCommand("ReferenceSingleJoint " + i);
-                //    Thread.Sleep(1000);
-                //
-                //}
-                while (_running)
-                {
-                    SendJogMessage();
-                    Thread.Sleep(_aliveIntervalMs);
+                    //for (int i = 0; i < 6; i++) {
+                    //    SendCommand("ReferenceSingleJoint " + i);
+                    //    Thread.Sleep(1000);
+                    //
+                    //}
+                    while (_running && _client.Connected) {
+                        SendJogMessage();
+                        Thread.Sleep(_aliveIntervalMs);
+                    }
+                } catch (Exception e) {
+                    _running = false;
+                    Debug.LogException(e);
+                    IsConnected = false;
+                    Thread.Sleep(1000);
                 }
             }
-            catch (Exception e)
-            {
-                _running = false;
-                Debug.LogException(e);
-                IsConnected = false;
-            }
+        }
+
+        public void Reset() {
+            SendCommand("Reset");
+            Thread.Sleep(100);
+            SendCommand("Enable");
+            Thread.Sleep(100);
+            SendCommand("ReferenceAllJoints");
+            Thread.Sleep(5000);
         }
 
         private void ReceiveLoop()

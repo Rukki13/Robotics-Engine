@@ -211,7 +211,7 @@ public class ArmDevice : RobotDevice {
     }
 
     [ExportFunction("Joint Move")]
-    public void JointMove([ExportParameter("Speed", detail = true, flow = LayoutElement.Flow.Break)] float speed, 
+    public void JointMove([ExportParameter("Speed", detail = true, flow = LayoutElement.Flow.Break, defaultValue = 1)] float speed, 
         [ExportParameter("Blend", detail = true, flow = LayoutElement.Flow.Break)]float blend, 
         [ExportParameter("Joints", flow = LayoutElement.Flow.Break, realtimeParameterName = nameof(jointAngles), detail = true )] JointAngles jointAngles) {
         armDriver.MoveJoints(jointAngles.ToArray(), speed, 1);
@@ -219,16 +219,21 @@ public class ArmDevice : RobotDevice {
 
 
     [ExportFunction("Play Program")]
-    public void PlayProgram([ExportParameter("Name", ExportParameter.DisplayType.Dropdown, flow = LayoutElement.Flow.Inline, realtimeParameterName = nameof(availablePrograms))] string programName) {
-        
+    public void PlayProgram([ExportParameter("Name", ExportParameter.DisplayType.Dropdown, flow = LayoutElement.Flow.Inline)] string programName) {//
+        armDriver.PlayProgram(programName);
     }
+
+    [ExportFunction("Reset")]
+    public void Reset() {//
+        armDriver.Reset();
+    }
+
 
 }
 
 
 public interface IArmDriver : IDriver {
 
-   
 
     public void JogJoints(float[] angularVelocities, float angularAcceleration);
     public void JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular);
@@ -248,7 +253,7 @@ public interface IArmDriver : IDriver {
 
     public void Stop();
 
-
+    public void Reset();
 
 
 

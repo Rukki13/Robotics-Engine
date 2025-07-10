@@ -873,6 +873,10 @@ public class EpsonDriver : Driver, IArmDriver
         }
     }
 
+    void IArmDriver.Reset() {
+        throw new NotImplementedException();
+    }
+
     [Serializable]
     public struct EpsonStatus
     {

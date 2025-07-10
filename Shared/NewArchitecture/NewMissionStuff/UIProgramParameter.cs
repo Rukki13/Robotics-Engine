@@ -100,16 +100,25 @@ public class UIProgramParameter : MonoBehaviour {
             object defaultValue = null;
             try {
                 var attr = parameterInfo.GetCustomAttribute<ExportParameter>();
-                if (attr != null && !string.IsNullOrEmpty(attr.realtimeParameterName)) {
-                    var component = ProgramEditor.main.connectedRobot?.GetComponentsInChildren<RobotBehaviour>().FirstOrDefault(val => val.name == componentName);
-                    if(component != null) {
-                        var varinfo  = VarInfo.Create(component.GetType(), attr.realtimeParameterName, BindingFlags.Public | BindingFlags.Instance);
-                        defaultValue = varinfo.GetValue(component);
+                if (attr != null) {
+
+                    if (attr.defaultValue != null) {
+                        defaultValue = attr.defaultValue;
+                    }
+
+
+                    if (!string.IsNullOrEmpty(attr.realtimeParameterName)) {
+                        var component = ProgramEditor.main.connectedRobot?.GetComponentsInChildren<RobotBehaviour>().FirstOrDefault(val => val.name == componentName);
+                        if (component != null) {
+                            var varinfo = VarInfo.Create(component.GetType(), attr.realtimeParameterName, BindingFlags.Public | BindingFlags.Instance);
+                            defaultValue = varinfo.GetValue(component);
+                        }
                     }
                 }
             } catch(Exception e) {
                 Debug.LogException(e);
             }
+
             inlineDefine.Initialize("", type, null, defaultValue);
 
         }

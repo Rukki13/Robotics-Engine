@@ -24,6 +24,7 @@ public class UserAuth : MonoBehaviour {
     }
 
     public string GetAuth() {
-        return string.IsNullOrWhiteSpace(name) ? "" : $"{name}:{password}@";
+        return "";
+        //return string.IsNullOrWhiteSpace(name) ? "" : $"{name}:{password}@"; //AUTHDISABLE
     }
 }

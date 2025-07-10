@@ -7,16 +7,21 @@ public class BatteryUI : MonoBehaviour
     public UnityEngine.UI.Image batteryImage;
     public UnityEngine.UI.Image chargingImage;
 
+
+    public BatteryDevice batDev;
     void Update() {
-        if (AgvClient.main.realtimeInfo.state == AgvState.Offline) {
+
+
+        if (batDev == null) {
+            batDev = FindAnyObjectByType<BatteryDevice>();
             batteryImage.fillAmount = 0;
             bateryPercentage.text = "?";
         } else {
-            bateryPercentage.text = AgvClient.main.realtimeInfo.batteryPercentage + "%";
-            batteryImage.color = AgvClient.main.realtimeInfo.batteryPercentage > 50 ? Color.green : AgvClient.main.realtimeInfo.batteryPercentage > 20 ? Color.yellow : Color.red;
-            batteryImage.fillAmount = Mathf.Max(0.2f, AgvClient.main.realtimeInfo.batteryPercentage * 0.01f);
-            chargingImage.enabled = AgvClient.main.realtimeInfo.charging;
-            if (AgvClient.main.realtimeInfo.charging) {
+            bateryPercentage.text = batDev.batteryCharge.percentage + "%";
+            batteryImage.color = batDev.batteryCharge.percentage  > 50 ? Color.green : batDev.batteryCharge.percentage > 20 ? Color.yellow : Color.red;
+            batteryImage.fillAmount = Mathf.Max(0.2f, batDev.batteryCharge.percentage * 0.01f);
+            chargingImage.enabled = batDev.batteryCharge.charging;
+            if (batDev.batteryCharge.charging) {
                 batteryImage.fillAmount = Mathf.Lerp(batteryImage.fillAmount - 0.1f, 1, (Time.time % 2) / 2);
             }
         }

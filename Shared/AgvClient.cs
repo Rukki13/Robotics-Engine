@@ -40,20 +40,25 @@ public class AgvClient : MonoBehaviour
     public bool initialized;
     public IEnumerator Initialize() {
         _main = this;
-#if UNITY_WEBGL && !UNITY_EDITOR
+
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
+
+        if (File.Exists(Application.dataPath + "/ip.txt")) {
+            serverUrl = $"http://{File.ReadAllText(Application.dataPath + "/ip.txt")}:9421";
+        } else {
+            File.WriteAllText(Application.dataPath + "/ip.txt", "0.0.0.0");
+        }
+
+#else
+#if UNITY_WEBGL 
         var url = new Uri(GetURLFromPage());
         serverUrl = url.GetLeftPart(UriPartial.Authority);
         Debug.Log(serverUrl);
 
         WebGLInput.captureAllKeyboardInput = true;
 #endif
-#if UNITY_STANDALONE_WIN
-        if (File.Exists(Application.dataPath + "/ip.txt")) {
-            serverUrl = $"http://{File.ReadAllText(Application.dataPath + "/ip.txt")}:9421";
-        } else {
-            File.WriteAllText(Application.dataPath + "/ip.txt", "0.0.0.0");
-        }
 #endif
+
 
 
         //StartCoroutine(InitializeAndUpdateRealtimeInfo());

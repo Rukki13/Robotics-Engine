@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net.Sockets;
 using System.Net;
 using System.Text;
@@ -215,7 +215,7 @@ public class ClusterNode : MonoBehaviour
     static async Task StartApiServer(CancellationToken token) {
         using (var listener = new HttpListener()) {
             listener.Prefixes.Add($"http://+:{Cluster.ApiPort}/");
-            listener.AuthenticationSchemes = AuthenticationSchemes.Basic;
+            //listener.AuthenticationSchemes = AuthenticationSchemes.Basic; //AUTHDISABLE
 
             listener.Start();
             while (!token.IsCancellationRequested) {
@@ -246,16 +246,27 @@ public class ClusterNode : MonoBehaviour
         var request = context.Request;
         var response = context.Response;
         var user = context.User;
+
+        if (request.HttpMethod == "OPTIONS") {
+            // CORS Headers must still be sent on OPTIONS too!
+            response.AddHeader("Access-Control-Allow-Origin", "*");
+            response.AddHeader("Access-Control-Allow-Methods", "*");
+            response.AddHeader("Access-Control-Allow-Headers", "*");
+
+            response.StatusCode = 204; // No Content
+            response.Close();
+            return;
+        }
         response.AppendHeader("Access-Control-Allow-Origin", "*");
 
 
         Debug.Log($"{request.HttpMethod} {request.Url.AbsolutePath} {user}");
-        
-        if (!IsAuthorized(user.Identity as HttpListenerBasicIdentity)) {
-            context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
-            context.Response.Close();
-            return;
-        }
+
+        //if (!IsAuthorized(user.Identity as HttpListenerBasicIdentity)) { //AUTHDISABLE
+        //    context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+        //    context.Response.Close();
+        //    return;
+        //}
 
         try {
             NameValueCollection queryParameters = request.QueryString;
@@ -392,6 +403,31 @@ public class ClusterNode : MonoBehaviour
                     while (!done) {
                         await Task.Delay(16, token);
                     }
+
+                    response.ContentType = "application/json";
+
+                    if (success) {
+                        response.StatusCode = (int)HttpStatusCode.OK;
+                    } else {
+                        response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                    }
+                    byte[] buffer = Encoding.UTF8.GetBytes(json);
+                    await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+
+
+                } else if (request.HttpMethod == "POST" && request.Url.AbsolutePath == "/api/cmd") {
+
+
+                    string json = "{}";
+                    bool success = false;
+                    bool done = false;
+
+                    using var reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
+                    string requestBody = await reader.ReadToEndAsync();
+                    string contentType = request.ContentType ?? "";
+
+                    RealtimeControllManager.main.HandleRealtimeCommand(RealtimeControllCommand.Deserialize(requestBody));
+
 
                     response.ContentType = "application/json";
 

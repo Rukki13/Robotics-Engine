@@ -433,7 +433,7 @@ public class NavigationController : RobotController
                     break;
                 }
 
-                float angularVel = Mathf.Clamp(Vector2.SignedAngle(path.targetDirection, forward) / 10, -0.5f, 0.5f) * agentSettings_RemoveAsap.velocityMultiplyer;
+                float angularVel = Mathf.Clamp(Vector2.SignedAngle(path.targetDirection, forward) / 50, -0.5f, 0.5f) * agentSettings_RemoveAsap.velocityMultiplyer;
                 angularVel = Mathf.Clamp(angularVel, -0.5f, 0.5f);
                 drive.velocity = new Velocity2D(0, angularVel);
 
