@@ -52,10 +52,11 @@ public class LocalizationComponent : RobotDevice
             }
             position = blendPosition1;
             rotation = blendRotation1;
+            root.robotTransform.localPosition = position;
+            root.robotTransform.localRotation = rotation;
         }
 
-        root.robotTransform.localPosition = position;
-        root.robotTransform.localRotation = rotation;
+        
         savedPosition = new Transformation(position, rotation.eulerAngles);
         if (enableMapping != isMapping) {
             isMapping = enableMapping;

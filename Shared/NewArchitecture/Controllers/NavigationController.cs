@@ -446,7 +446,7 @@ public class NavigationController : RobotController
         } catch (Exception e) {
             Debug.LogException(e);
             drive.velocity = new Velocity2D(0, 0);
-            throw e;
+            throw;
 
         }
 
@@ -525,6 +525,9 @@ public class NavigationController : RobotController
         switch (marker) {
             case EnvironmentLVLMarker lvl:
                 markerName = "lvl";
+                break;
+            case EnvironmentFourCircleMarker lvl:
+                markerName = "4circle";
                 break;
             case EnvironmentBarMarker lvl:
                 markerName = "bar";

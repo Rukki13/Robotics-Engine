@@ -18,6 +18,7 @@ public class RobotConrigurationRoot : RobotBehaviour {
     public override void Initialize() {
         base.Initialize();
         if(ownership != Ownership.Local) {
+            StopAllCoroutines();
             referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotObject>().ToDictionary(key => key.id, val => val);//todo make constant tracked dictionary in evnironment
             StartCoroutine(UpdateRealtimeInfo());
         }

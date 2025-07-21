@@ -208,7 +208,7 @@ public class ProgramInlineDefine : ProgramInstruction{
             }catch(Exception e) {
                 Debug.LogError($"Could not parse Property Value: ({(result.value != null ? result.value.GetType().Name : null)}) {result.value} as Type {result.type.Name}");
 
-                throw e;
+                throw;
             }
         }
 

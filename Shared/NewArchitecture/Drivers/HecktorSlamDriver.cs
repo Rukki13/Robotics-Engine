@@ -11,7 +11,7 @@ using HectorSLAM.Map;
 public class HecktorSlamDriver : Driver, ILocalizationDriver {
 
     [Configurable]
-    public LidarDevice lidarComponent;
+    public List<LidarDevice> lidarComponents;
 
     [Configurable]
     public LocalizationComponent localizationComponent;
@@ -22,6 +22,7 @@ public class HecktorSlamDriver : Driver, ILocalizationDriver {
     public Texture2D debugMap;
     public override void Initialize() {
         base.Initialize();
+        if(ownership != Ownership.Local) { return; }
         //((ILocalizationDriver)this).StartMapping(null);
         localizationThread = new Thread(LocalizationJob);
         localizationThread.Start();
@@ -68,8 +69,8 @@ public class HecktorSlamDriver : Driver, ILocalizationDriver {
     Thread localizationThread;
     
     void ILocalizationDriver.StartMapping(EnvironmentMap map) {
+        if (ownership != Ownership.Local) { return; }
         debugMap = new Texture2D(debugSIze, debugSIze, UnityEngine.Experimental.Rendering.DefaultFormat.LDR, UnityEngine.Experimental.Rendering.TextureCreationFlags.None);
-
         if (mappingThread == null) {
             mappingThread = new Thread(() => MappingJob(map));
             mappingThread.Start(); 
@@ -82,6 +83,9 @@ public class HecktorSlamDriver : Driver, ILocalizationDriver {
 
     System.Numerics.Vector3 currPos = new System.Numerics.Vector3();
             OccGridMap fackenGridtest = null;
+
+    public float  MinDistanceDiffForMapUpdate = 0.3f;
+    public float MinAngleDiffForMapUpdate = 20;
     void LocalizationJob() {
         try {
 
@@ -115,7 +119,7 @@ public class HecktorSlamDriver : Driver, ILocalizationDriver {
 
                     ScanCloud scanCloud = new ScanCloud();
                     scanCloud.Pose = new System.Numerics.Vector3(0, 0, 0);
-                    scanCloud.Points = lidarComponent._localPoints.Select(val => new System.Numerics.Vector2(val.x + lidarComponent.robotTransform.localPosition.x, val.y + lidarComponent.robotTransform.localPosition.z)).ToList();
+                    scanCloud.Points = lidarComponents.SelectMany(ld => ld._localPoints.Select(val => (ld.robotTransform.localRotation * val.AsVector3()).AsVector2() + ld.robotTransform.localPosition.AsVector2())).Select(val => new System.Numerics.Vector2(val.x, val.y)).ToList();
                     //var nextPos = scanMatcher.MatchData(fakinfack, scanCloud, currPos);
                     //currPos = nextPos;
                     if(odometry != null) {
@@ -141,22 +145,41 @@ public class HecktorSlamDriver : Driver, ILocalizationDriver {
 
                     if (success && !seedPos) {
 
-                        if(!float.IsNaN(nextPos.X) && !float.IsNaN(nextPos.Y) && !float.IsNaN(nextPos.Z)) {
-                            currPos = nextPos;
+                        if (System.Numerics.Vector2.DistanceSquared(nextPos.ToVector2(), currPos.ToVector2()) < MinDistanceDiffForMapUpdate.Sqr() ||
+                            (MathEx.DegDiff(nextPos.Z * Mathf.Rad2Deg, currPos.Z * Mathf.Rad2Deg) < MinAngleDiffForMapUpdate)) {
+                            if (!float.IsNaN(nextPos.X) && !float.IsNaN(nextPos.Y) && !float.IsNaN(nextPos.Z)) {
+                                currPos = nextPos;
+                            }
+                        } else {
+                            Debug.LogError($"Position difference was too big old {currPos} new {nextPos}");
                         }
+                            
                     }
                     
                     seedPos = false;
-                    //localizationComponent.position = new Vector3(currPos.X, 0, currPos.Y);
-                    //localizationComponent.rotation = Quaternion.Euler(new Vector3(0, -currPos.Z * Mathf.Rad2Deg, 0));
                     
                     localizationComponent.position = new Vector3(currPos.X - fackenGridtest.Dimensions.X * 0.05f * 0.5f, 0, currPos.Y - fackenGridtest.Dimensions.Y * 0.05f * 0.5f);
                     localizationComponent.rotation = Quaternion.Euler(new Vector3(0, -currPos.Z * Mathf.Rad2Deg, 0));
                     localizationComponent.root.robotTransform.localPosition = localizationComponent.position;
                     localizationComponent.root.robotTransform.localRotation = localizationComponent.rotation;
+                } else {
+                    while (mapping) {
+                        Thread.Sleep(100);
+
+                    }
+                    PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
+
+                        fackenGridtest = new OccGridMap(0.05f, new System.Drawing.Point(map.mapTexture.width, map.mapTexture.height), new System.Numerics.Vector2());
+                        fackenGridtest.Reset();
+                        fackenGridtest.SetBitmapData(map.mapTexture.GetPixels32().Select(val => val.r).ToArray());
+                        fackenGridtest.EstimateIterations = 20;
+                        debugMap = new Texture2D(map.mapTexture.width, map.mapTexture.height);
+                        debugMap.SetPixels32(fackenGridtest.GetBitmapData().Select(val => new Color32(val, val, val, 255)).ToArray());
+                        debugMap.Apply();
+                    }).WaitOne(10000);
                 }
-                
-                Thread.Sleep(1);
+
+                    Thread.Sleep(1);
 
 
             }
@@ -197,6 +220,7 @@ public class HecktorSlamDriver : Driver, ILocalizationDriver {
 
             int loops = 0;
             bool hsWrong = false;
+            var odoSW = new System.Diagnostics.Stopwatch();
 
             while (mapping) {
                 
@@ -208,8 +232,26 @@ public class HecktorSlamDriver : Driver, ILocalizationDriver {
 
                 ScanCloud scanCloud = new ScanCloud();
                 scanCloud.Pose = new System.Numerics.Vector3(0, 0, 0);
-                scanCloud.Points = lidarComponent._localPoints.Select(val => new System.Numerics.Vector2(val.x + lidarComponent.robotTransform.localPosition.x, val.y + lidarComponent.robotTransform.localPosition.z)).ToList();
+                //scanCloud.Points = lidarComponents._localPoints.Select(val => new System.Numerics.Vector2(val.x + lidarComponents.robotTransform.localPosition.x, val.y + lidarComponents.robotTransform.localPosition.z)).ToList();
+                scanCloud.Points = lidarComponents.SelectMany(ld => ld._localPoints.Select(val => (ld.robotTransform.localRotation * val.AsVector3()).AsVector2() + ld.robotTransform.localPosition.AsVector2())).Select(val => new System.Numerics.Vector2(val.x, val.y)).ToList();
 
+                if (odometry != null) {
+                    var maptransform = robotTransform.FindComponentInParents<EnvironmentMap>().robotTransform;
+
+
+                    var localLinVel = Quaternion.Inverse(maptransform.rotation) * odometry.robotTransform.forward * odometry.velocity.linear;
+
+                    float deltaTime = Mathf.Min(0.1f, odoSW.ElapsedMilliseconds / 1000.0f);
+                    var nextPosit = lastPose;
+                    nextPosit.X += deltaTime * localLinVel.x;
+                    nextPosit.Y += deltaTime * localLinVel.z;
+                    nextPosit.Z += deltaTime * odometry.velocity.angluar;
+                    if (!float.IsNaN(nextPosit.X) && !float.IsNaN(nextPosit.Y) && !float.IsNaN(nextPosit.Z)) {
+                        lastPose = nextPosit;
+                    }
+                    odoSW.Restart();
+
+                }
                 hectorSlam.Update(scanCloud, lastPose, loops < 10);
                 lastPose = hectorSlam.MatchPose;
 
@@ -260,6 +302,7 @@ public class HecktorSlamDriver : Driver, ILocalizationDriver {
                 map.mapOrigin = new Vector2(tex.width * 0.05f * 0.5f, tex.height * 0.05f * 0.5f);
 
                 map.mapTexture = tex;
+                map.Initialize();
                 map.SetDirty();
             }).WaitOne(10_000);
 

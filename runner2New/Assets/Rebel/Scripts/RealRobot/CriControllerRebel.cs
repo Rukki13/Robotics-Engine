@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using System.Threading.Tasks;
+using Renci.SshNet.Common;
 
 public class CriControllerRebel : MonoBehaviour
 {
@@ -554,7 +555,8 @@ public class CriControllerRebel : MonoBehaviour
             }
             catch (Exception e)
             {
-                throw e;
+                Debug.LogException(e);
+                throw;
             }
             //yield return new WaitForSeconds(6);
             //time++;

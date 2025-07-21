@@ -1,0 +1,65 @@
+https://kenssamson.github.io/rpi-ws281x-csharp/lib/
+
+$ sudo apt-get install build-essential git scons
+$ git clone https://github.com/jgarff/rpi_ws281x.git
+$ cd rpi_ws281x
+$ scons
+$ gcc -shared -o ws2811.so *.o
+$ sudo cp ws2811.so /usr/lib
+
+testing:
+cd rpi_ws281x
+nano test.c
+#include <stdio.h>
+#include <unistd.h>
+#include "ws2811.h"
+
+#define LED_COUNT 8
+#define GPIO_PIN 18
+#define DMA 10
+#define TARGET_FREQ WS2811_TARGET_FREQ
+
+ws2811_t ledstring =
+{
+    .freq = TARGET_FREQ,
+    .dmanum = DMA,
+    .channel =
+    {
+        [0] =
+        {
+            .gpionum = GPIO_PIN,
+            .count = LED_COUNT,
+            .invert = 0,
+            .brightness = 255,
+        },
+        [1] =
+        {
+            .gpionum = 0,
+            .count = 0,
+            .invert = 0,
+            .brightness = 0,
+        },
+    },
+};
+
+int main()
+{
+    if (ws2811_init(&ledstring) != WS2811_SUCCESS) {
+        fprintf(stderr, "ws2811_init failed\n");
+        return 1;
+    }
+
+    for (int i = 0; i < LED_COUNT; i++) {
+        ledstring.channel[0].leds[i] = 0x00FF00;  // Green
+    }
+
+    ws2811_render(&ledstring);
+    sleep(2);
+
+    ws2811_fini(&ledstring);
+    return 0;
+}
+
+
+gcc test.c -o test -I./ -L./ -lws2811 -lm
+sudo ./test

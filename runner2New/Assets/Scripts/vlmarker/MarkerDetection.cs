@@ -22,6 +22,7 @@ public class MarkerDetection : MonoBehaviour
     public class Marker {
         public string name;
         public List<Vector2> lines;
+        public List<Vector3> circles;
         public List<Vector2> points;
         public float subpointsRadius = 0.001f;
 
@@ -62,6 +63,19 @@ public class MarkerDetection : MonoBehaviour
                 for (int j = 0; j < marker.lines.Count - 1; j++) {
                     Debug.DrawLine(marker.lines[j].AsVector3(), marker.lines[j + 1].AsVector3(), Color.red);
                 }
+                for (int j = 0; j < marker.circles.Count; j++) {
+                    Vector2 center = new Vector2(marker.circles[j].x, marker.circles[j].y);
+                    float radius = marker.circles[j].z;
+                    NavigationDebug.DrawCircle(center, radius, Color.red, 24);
+                    //int segments = Mathf.CeilToInt((radius * Mathf.PI * 2) / marker.subpointsRadius);
+                    //for (int k = 0; k < segments; k++) {
+                    //    Vector2 currentPos = center + (Vector2)(Quaternion.Euler(0, 0, (k / (segments - 1.0f)) * 360) * new Vector2(1, 0) * radius);
+                    //    Debug.DrawLine(Vector3.zero, new Vector3(0,0,1), Color.blue);
+                    //    DrawLine(lastPos, currentPos, color);
+                    //    lastPos = currentPos;
+                    //}
+                }
+
                 Debug.DrawLine(Vector3.zero, new Vector3(0,0,1), Color.blue);
                 for (int j = 0; j < marker.points.Count; j++) {
                     NavigationDebug.DrawCircle(marker.points[j], marker.subpointsRadius / 2, Color.yellow);
@@ -78,7 +92,22 @@ public class MarkerDetection : MonoBehaviour
                     }
 
                 }
+
+                if(marker.lines.Count > 0) {
+
                 marker.points.Add(marker.lines[marker.lines.Count - 1]);
+                }
+
+
+                for (int j = 0; j < marker.circles.Count; j++) {
+                    Vector2 center = new Vector2(marker.circles[j].x, marker.circles[j].y);
+                    float radius = marker.circles[j].z;
+                    int segments = Mathf.CeilToInt((radius * Mathf.PI * 2) / marker.subpointsRadius);
+                    for (int k = 0; k < segments; k++) {
+                        Vector2 currentPos = center + (Vector2)(Quaternion.Euler(0, 0, (k / (segments - 1.0f)) * 360) * new Vector2(1, 0) * radius);
+                        marker.points.Add(currentPos);
+                    }
+                }
             }
             if (marker.testDetection) {
 
