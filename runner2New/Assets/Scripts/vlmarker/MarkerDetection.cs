@@ -1,5 +1,4 @@
 using Intel.RealSense;
-using Navigation;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -7,7 +6,6 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 using PclSharp;
-using static MiControl;
 using UnityEngine.Profiling;
 
 [ExecuteInEditMode]

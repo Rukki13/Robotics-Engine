@@ -8,7 +8,6 @@ using System.Net.Sockets;
 using System.Net.NetworkInformation;
 using System;
 using UnityEngine.SocialPlatforms;
-using static StartTruOS;
 
 //#define SPACE_NAVIGATOR // TODO
 
