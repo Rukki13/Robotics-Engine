@@ -22,6 +22,8 @@ public class LidarDevice : RobotDevice {
     }
 
     public void SetWorldPoints(List<Vector2> points) {
+        //local2world = robotTransform.localToWorldMatrix;
+        //world2local = robotTransform.worldToLocalMatrix;
         if (points != null && points.Count > 0) {
             this._worldPoints = points;
             this._localPoints = points.Select(val => world2local.MultiplyPoint(val.AsVector3()).AsVector2()).ToList();
@@ -29,8 +31,8 @@ public class LidarDevice : RobotDevice {
         }
     }
     public void SetLocalPoints(List<Vector2> points) {
-        local2world = robotTransform.localToWorldMatrix;
-        world2local = robotTransform.worldToLocalMatrix;
+        //local2world = robotTransform.localToWorldMatrix;
+        //world2local = robotTransform.worldToLocalMatrix;
         if (points != null && points.Count > 0) {
             this._localPoints = points;
             this._worldPoints = points.Select(val => local2world.MultiplyPoint(val.AsVector3()).AsVector2()).ToList();
