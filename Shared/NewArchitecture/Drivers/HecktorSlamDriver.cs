@@ -257,6 +257,9 @@ public class HecktorSlamDriver : Driver, ILocalizationDriver {
 
                 localizationComponent.position = new Vector3(lastPose.X - debugSIze * 0.05f * 0.5f , 0, lastPose.Y - debugSIze * 0.05f * 0.5f);
                 localizationComponent.rotation = Quaternion.Euler(new Vector3(0, -lastPose.Z * Mathf.Rad2Deg, 0));
+               
+                localizationComponent.root.robotTransform.localPosition = localizationComponent.position;
+                localizationComponent.root.robotTransform.localRotation = localizationComponent.rotation;
                 // Detect first large difference in hector SLAM
                 //if (!hsWrong) {
                 //    System.Numerics.Vector2 linDiff = hectorSlam.MatchPose.ToVector2() - snapPose.ToVector2();
