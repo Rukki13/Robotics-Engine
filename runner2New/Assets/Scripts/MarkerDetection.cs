@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
-using PclSharp;
 using UnityEngine.Profiling;
 using Navigation;
 
@@ -353,29 +352,6 @@ public class MarkerDetection : MonoBehaviour
         //
         //return (float)icp.EuclideanFitnessEpsilon;
     }
-    Matrix4x4 EigenToUnity(PclSharp.Eigen.Matrix4f m) {
-        Matrix4x4 result = new Matrix4x4();
-        for (int r = 0; r < 4; r++) {
-            for (int c = 0; c < 4; c++) {
-                result[r, c] = m[r, c];
-            }
-        }
-        return result;
-    }
-    PointCloudOfXYZ ToPointCloud(List<Vector2> points, Matrix4x4 initalTransform) {
-
-        var pointcloud = new PointCloudOfXYZ();
-        for (int i = 0; i < points.Count; i++) {
-            var point = points[i];
-            point = initalTransform.MultiplyPoint(point.AsVector3()).AsVector2();
-
-            var p = new PclSharp.Struct.PointXYZ();
-            p.X = point.x;
-            p.Y = 0;
-            p.Z = point.y;
-            pointcloud.Add(p);
-        }
-        return pointcloud;
-    }
+   
 
 }

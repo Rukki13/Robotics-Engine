@@ -9,9 +9,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Web;
-using TruMirManager;
 using UnityEngine;
-using static TruMirManager.MIRMainController;
 
 public class AgvServer : MonoBehaviour
 {
