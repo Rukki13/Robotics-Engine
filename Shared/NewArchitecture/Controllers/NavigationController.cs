@@ -512,6 +512,16 @@ public class NavigationController : RobotController
 
 
 
+    public class TruMarkerTransform {
+        public Vector2 position;
+        public Vector2 forward;
+        public Vector2 right { get { return new Vector2(forward.y, -forward.x); } }
+
+        public TruMarkerTransform(Vector2 position, Vector2 forward) {
+            this.position = position;
+            this.forward = forward;
+        }
+    }
 
 
 

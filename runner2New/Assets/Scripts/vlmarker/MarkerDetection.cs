@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using PclSharp;
 using UnityEngine.Profiling;
+using Navigation;
 
 [ExecuteInEditMode]
 public class MarkerDetection : MonoBehaviour
