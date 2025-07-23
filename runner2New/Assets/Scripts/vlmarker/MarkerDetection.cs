@@ -109,9 +109,7 @@ public class MarkerDetection : MonoBehaviour
             }
             if (marker.testDetection) {
 
-                if (Application.isPlaying) {
-                    debugPoints = AgvInterface.main.sensorFront.worldPoints.Concat(AgvInterface.main.sensorBack.worldPoints).Where(val => (val - initialTransformTest.position.AsVector2()).magnitude < 1).ToList();
-                }
+                
                //for (int j = 0; j < debugPoints.Count - 1; j++) {
                //    Debug.DrawLine(debugPoints[j].AsVector3(), debugPoints[j + 1].AsVector3(), Color.cyan);
                //}
