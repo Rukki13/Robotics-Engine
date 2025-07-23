@@ -8,10 +8,6 @@ namespace Navigation {
     public class NavigationDebug : MonoBehaviour {
         
 
-        public NavigationMap navMap;
-        public NavigationAgent navAgent;
-        public NavigationPath navPath;
-
         public bool generateMapFromImage;
         public Texture2D mapSrc;
         public Vector2 mapSrcOffet;
@@ -29,33 +25,7 @@ namespace Navigation {
 
         private void Start() {
         }
-        public void Update() {
-#if UNITY_EDITOR
-            DebugDraw = debugDraw;
-
-            if (generateMapFromImage) {
-                generateMapFromImage = false;
-                navMap.GenerateNavigationMap(mapSrc, mapSrcOffet, mapSrcSize);
-                navMap.SetAgent(navAgent);
-            }
-
-            if (generateMap) {
-                generateMap = false;
-                navMap.GenerateNavigationMap(mapRoot);
-                navMap.SetAgent(navAgent);
-            }
-
-            if (generatePath) {
-                generatePath = false;
-                navAgent.GoTo(new Vector2(target.position.x, target.position.z), new Vector2(target.forward.x, target.forward.z));
-                navPath = navAgent.state.path;
-            }
-            if (debugDraw) {
-                navAgent.state.path?.DebugDraw();
-                navAgent.DebugDraw();
-            }
-#endif
-        }
+       
 
 
         [System.Diagnostics.Conditional("UNITY_EDITOR")]

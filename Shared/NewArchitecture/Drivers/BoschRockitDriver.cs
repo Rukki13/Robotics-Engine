@@ -7,7 +7,10 @@ using System.Net.Sockets;
 using System.Threading;
 using UnityEngine;
 
+
+
 public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver {
+    public enum JsonRpcReceiver { Server, Client };
 
     [Configurable]
     public List<LidarDevice> lidarComponents2;
