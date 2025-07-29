@@ -10,9 +10,12 @@ using HectorSLAM.Matcher;
 
 namespace HectorSLAM.Main
 {
+    /// <html>
     /// <summary>
     /// Hector SLAM processor
     /// </summary>
+    /// </html>
+    
     public class HectorSLAMProcessor : IDisposable
     {
         private readonly Vector3 startPose;

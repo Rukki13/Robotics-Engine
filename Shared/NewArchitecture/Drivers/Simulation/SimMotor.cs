@@ -25,7 +25,7 @@ public class SimMotor : Driver, IMotorDriver {
 
     float IMotorDriver.GetRPM() {
         var motor = hingeJoint.motor;
-        return motor.targetVelocity / (Mathf.PI * 2);
+        return hingeJoint.velocity / (2f * Mathf.PI);
     }
 
     void IMotorDriver.SetAcceleration(float acceleration) {
