@@ -867,7 +867,7 @@ public class NavigationController : RobotController
 
 
     public NavigationAgentSettings agentSettings_RemoveAsap = new NavigationAgentSettings();
-
+    [Serializable]
     public class NavigationAgentSettings {
 
         public AnimationCurve speedToAngleCorrectionGain { get { return new AnimationCurve(new Keyframe(0.002315577f, 3.008713f, -1.256722f, -1.256722f, 0, 0.3333333f), new Keyframe(2.002509f, 0.4950253f, -1.256722f, -1.256722f, 0.3333333f, 0)); } }
