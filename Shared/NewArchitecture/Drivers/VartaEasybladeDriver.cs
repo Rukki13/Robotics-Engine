@@ -26,6 +26,10 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
 
     static readonly SDO<byte, Void> RemainingCapacity = new SDO<byte, Void>(0x2800, 0x04);
     //static readonly SDO<byte, Void> ChargerStatus = new SDO<byte, Void>(0x6080, 0x00);
+
+
+    static readonly SDO<uint, uint> BatteryChargeMaxCurrent = new SDO<uint, uint>(0x3F00, 0x06);
+
     [LogParameter]
     public VartaStatusRegister statusRegister = new VartaStatusRegister();
 
@@ -162,7 +166,12 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
                 operationState = OperationState.Connecting;
                 Thread.Sleep(10);
             }
+            //Debug.Log("BatteryChargeMaxCurrent: " + canBus.ReadSdo(nodeId, BatteryChargeMaxCurrent));
 
+            //Set Max charging current for charger
+            //canBus.WriteSdo(nodeId, codeNumber, CodeNumber.EnableWritePermissionShutdownTimer);
+            //canBus.WriteSdo(nodeId, BatteryChargeMaxCurrent, (uint)30000);
+            //canBus.WriteSdo(nodeId, codeNumber, CodeNumber.SaveParameterPermanent);
 
             if (logTimers) {
                 logTimers = false;

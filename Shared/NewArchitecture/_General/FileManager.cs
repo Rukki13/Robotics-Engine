@@ -49,7 +49,7 @@ public class FileManager : MonoBehaviour
 
     public string dataPath;
 
-    string AbsolutePath(string localPath) {
+    public string AbsolutePath(string localPath) {
         if(localPath == null) {
             return dataPath;
         } else {
