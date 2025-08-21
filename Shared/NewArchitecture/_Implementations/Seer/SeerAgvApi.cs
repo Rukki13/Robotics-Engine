@@ -1,0 +1,778 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Net;
+using System.Text;
+using System.Threading;
+using Newtonsoft.Json;
+using SeerApi.SeerMessages;
+
+using ApiType = SeerApi.SeerAgvConnection.ApiType;
+
+namespace SeerApi
+{
+    public class SeerAgvApi
+    {
+        //private readonly static NLog.Logger logger = NLog.LogManager.GetCurrentClassLogger();
+
+        public readonly IPAddress agvIp;
+
+        private SeerAgvConnection _connection;
+        private CancellationTokenSource? _connectionCancel = null;
+        private bool _connected = false;
+
+        public SeerAgvApi(IPAddress agvIp)
+        {
+            this.agvIp = agvIp;
+            _connection = new SeerAgvConnection(agvIp);
+        }
+
+        public SeerAgvApi(string agvIp) : this(IPAddress.Parse(agvIp)) { }
+
+        public void Connect()
+        {
+            if (!_connected)
+            {
+                _connectionCancel ??= new CancellationTokenSource();
+                _connection.Connect();
+                _connected = true;
+            }
+        }
+
+        public void Disconnect()
+        {
+            if (_connected)
+            {
+                _connectionCancel?.Cancel();
+                _connectionCancel?.Dispose();
+                _connectionCancel = null;
+
+                _connection.Disconnect();
+                _connected = false;
+            }
+        }
+
+        public AgvStatus? GetAgvStatus()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(1000, ApiType.Status, GetToken()).Result;
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<AgvStatus>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public AvailableMapData? GetAvailableMaps()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x0514, ApiType.Status, GetToken()).Result;
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<AvailableMapData>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public BlockedStatus? GetBlockedStatus()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x03EE, ApiType.Status, GetToken()).Result;
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<BlockedStatus>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public RobotLocation? GetAgvLocation()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x03EC, ApiType.Status, GetToken()).Result;
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<RobotLocation>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public RobotSpeed? GetAgvSpeed()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x03ED, ApiType.Status, GetToken()).Result;
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<RobotSpeed>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public TaskChainList? GetTaskChainList()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x0C2B, ApiType.Navigation, GetToken()).Result;
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<TaskChainList>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public TaskChainInfo? GetTaskChainInfo(string taskName)
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            StringBuilder sb = new StringBuilder();
+            sb.Append("{");
+            sb.Append($"\"task_list_name\": {taskName},");
+            sb.Append($"\"with_robot_status\": False");
+            sb.Append("}");
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x0C1D, ApiType.Navigation, sb.ToString(), GetToken()).Result;
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<TaskChainInfo>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public RobotMapLoadingStatus? GetRobotMapLoadingStatus()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x03FE, ApiType.Status, GetToken()).Result;
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<RobotMapLoadingStatus>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public RobotAlarmStatus? GetRobotAlarmStatus()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x041A, ApiType.Status, GetToken()).Result;
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<RobotAlarmStatus>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public RobotBatteryStatus? GetRobotBatteryStatus()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x03EF, ApiType.Status, GetToken()).Result;
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<RobotBatteryStatus>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public RobotEstopStatus? GetRobotEstopStatus()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x03F4, ApiType.Status, GetToken()).Result;
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<RobotEstopStatus>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public RobotIoStatus? GetRobotIoStatus()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x03F5, ApiType.Status, GetToken()).Result;
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<RobotIoStatus>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public RobotNavigationStatus? GetRobotNavigationStatus()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            StringBuilder sb = new StringBuilder();
+            sb.Append("{");
+            sb.Append($"\"simple\": false");
+            sb.Append("}");
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x03FC, ApiType.Status, sb.ToString(), GetToken()).Result;
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<RobotNavigationStatus>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public RobotLocalizationStatus? GetRobotLocalizationStatus()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x03FD, ApiType.Status, GetToken()).Result;
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<RobotLocalizationStatus>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Why is it called "Package"? No idea!
+        /// </summary>
+        /// <param name="taskIds"></param>
+        /// <returns></returns>
+        /// <exception cref="Exception"></exception>
+        public RobotTaskStatusPackage? GetRobotTaskStatusPackage(string[] taskIds)
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            StringBuilder sb = new StringBuilder();
+            sb.Append("{");
+            sb.Append($"\"task_ids\": [{string.Join(",", taskIds)}]");
+            sb.Append("}");
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x456, ApiType.Status, sb.ToString(), GetToken()).Result;
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<RobotTaskStatusPackage>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Unit is in m, accurate to 0.001. Coordinate system is world coordinates.
+        /// CAREFUL: The <see cref="SeerMap"/> class is based on potentially incomplete documentation and examples.
+        /// If there is something missing that you expect to be there, use the <see cref="GetMapJson"/> function to get the unprocessed json string.
+        /// 
+        /// <para></para>
+        /// https://seer-group.feishu.cn/wiki/HzsJwoKR2iXN41kFfRccfk1hnld
+        /// </summary>
+        /// <param name="mapName"></param>
+        /// <returns></returns>
+        /// <exception cref="Exception"></exception>
+        public SeerMap? GetMap(string mapName)
+        {
+            string? response = GetMapJson(mapName);
+
+            if (response != null)
+            {
+                return DeserializeMap(response);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// <see cref="GetMap(string)"/>
+        /// </summary>
+        /// <param name="mapName"></param>
+        /// <returns></returns>
+        /// <exception cref="Exception"></exception>
+        public string? GetMapJson(string mapName)
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x0FAB, ApiType.Config, $"{{\"map_name\": \"{mapName}\"}}", GetToken()).Result;
+
+            if (response != null)
+            {
+                return response.data;
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// <see cref="GetMap(string)"/>
+        /// </summary>
+        /// <param name="mapJson"></param>
+        /// <returns></returns>
+        public SeerMap? DeserializeMap(string mapJson)
+        {
+            return JsonConvert.DeserializeObject<SeerMap>(mapJson);
+        }
+
+        public ApiResponse? UploadMapToAgv(SeerMap map, bool switchAfterLoading)
+        {
+            return UploadMapToAgv(JsonConvert.SerializeObject(map), switchAfterLoading);
+        }
+
+        public ApiResponse? UploadMapToAgv(string mapJson, bool switchAfterLoading)
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response;
+            if (switchAfterLoading)
+            {
+                response = _connection.SendTcpApiMessage(0x07E9, ApiType.Control, mapJson, GetToken()).Result;
+            }
+            else
+            {
+                response = _connection.SendTcpApiMessage(0x0FAA, ApiType.Config, mapJson, GetToken()).Result;
+            }
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public ApiResponse? DeleteMapOnAgv(string mapName)
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x0FAC, ApiType.Config, $"{{\"map_name\": \"{mapName}\"}}", GetToken()).Result;
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public ApiResponse? PauseNavigation()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x0BB9, ApiType.Navigation, GetToken()).Result;
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public ApiResponse? ResumeNavigation()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x0BBA, ApiType.Navigation, GetToken()).Result;
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public ApiResponse? CancelNavigation()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x0BBB, ApiType.Navigation, GetToken()).Result;
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public ApiResponse? SwitchMap(string newMapName)
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            StringBuilder sb = new StringBuilder();
+            sb.Append("{");
+            sb.Append($"\"map_name\": [{string.Join(",", newMapName)}]");
+            sb.Append("}");
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x07E6, ApiType.Control, sb.ToString(), GetToken()).Result;
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// m/s, rad/s, ms
+        /// </summary>
+        /// <param name="linear"></param>
+        /// <param name="angular"></param>
+        /// <param name="duration"></param>
+        public ApiResponse? OpenLoopMotion(double linear, double angular, int duration)
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            StringBuilder sb = new StringBuilder();
+            sb.Append("{");
+            sb.Append($"\"vx\": {linear.ToString(CultureInfo.InvariantCulture)},");
+            sb.Append($"\"w\": {angular.ToString(CultureInfo.InvariantCulture)},");
+            sb.Append($"\"duration\": {duration.ToString(CultureInfo.InvariantCulture)}");
+            sb.Append("}");
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x07DA, ApiType.Control, sb.ToString(), GetToken()).Result;
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// m/s, rad/s, ms
+        /// </summary>
+        /// <param name="linear"></param>
+        /// <param name="angular"></param>
+        /// <param name="duration"></param>
+        public ApiResponse? ExecuteTaskChain(string taskName)
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            StringBuilder sb = new StringBuilder();
+            sb.Append("{");
+            sb.Append($"\"name\": {taskName}");
+            sb.Append("}");
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x0C22, ApiType.Navigation, sb.ToString(), GetToken()).Result;
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public ApiResponse? Relocate()
+        {
+            return RelocateCall(true, 0.0, 0.0);
+        }
+
+        public ApiResponse? Relocate(double x, double y, double angle = 0, double length = 0)
+        {
+            return RelocateCall(false, x, y, angle, length);
+        }
+
+        private ApiResponse? RelocateCall(bool isAuto, double x, double y, double angle = 0, double length = 0)
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            StringBuilder sb = new StringBuilder();
+            sb.Append("{");
+            sb.Append($"\"isAuto\": {isAuto}");
+            sb.Append($"\"x\": {x}");
+            sb.Append($"\"y\": {y}");
+            if (angle != 0)
+            {
+                sb.Append($"\"angle\": {angle}");
+            }
+            if (length != 0)
+            {
+                sb.Append($"\"length\": {length}");
+            }
+            sb.Append($"\"home\": false");
+            sb.Append("}");
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x07D2, ApiType.Control, sb.ToString(), GetToken()).Result;
+
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public ApiResponse? CancelRelocation()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x07D4, ApiType.Control, GetToken()).Result;
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public ApiResponse? ClearAllAgvErrors()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x0FA9, ApiType.Config, GetToken()).Result;
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public ApiResponse? StopForkMotion()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x1799, ApiType.Other, GetToken()).Result;
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public ApiResponse? SetDigitalOuts((int id, bool state)[] ioStates)
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            List<string> subJsons = new List<string>();
+            foreach ((int id, bool state) in ioStates)
+            {
+                subJsons.Add($"{{\"id\":{id},\"status\":{state}}}");
+            }
+
+            StringBuilder sb = new StringBuilder();
+            sb.Append("{");
+            sb.Append("[");
+            sb.Append(string.Join(",", subJsons));
+            sb.Append("]");
+            sb.Append("}");
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x1772, ApiType.Other, sb.ToString(), GetToken()).Result;
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public ApiResponse? SetDigitalOut(int id, bool state)
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            StringBuilder sb = new StringBuilder();
+            sb.Append("{");
+            sb.Append($"{{\"id\":{id},\"status\":{state}}}");
+            sb.Append("}");
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x1771, ApiType.Other, sb.ToString(), GetToken()).Result;
+            if (response != null)
+            {
+                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        private CancellationToken GetToken()
+        {
+            if (_connectionCancel != null)
+            {
+                return _connectionCancel.Token;
+            }
+            else
+            {
+                return CancellationToken.None;
+            }
+        }
+    }
+
+    namespace SeerMessages
+    {
+    }
+}

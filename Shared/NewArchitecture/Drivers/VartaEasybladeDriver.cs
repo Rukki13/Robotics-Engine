@@ -152,7 +152,7 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
 
     public bool setConfigurationValues;
 
-    public int truPhysicsZero = 20;
+    public int truPhysicsZero = 10;
 
 
     public bool DEBUGSetShutdownTimer = false;
