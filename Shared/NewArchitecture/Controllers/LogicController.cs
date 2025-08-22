@@ -7,6 +7,11 @@ using UnityEngine;
 public class LogicController : RobotController
 {
 
+    [ExportFunction("Helo world")]
+    public void TestFunktion([ExportParameter("asdf")] int a) {
+
+    }
+
     [ExportFunction("If")]
     public void If([ExportParameter("Condition")] bool condition,
         [ExportParameter("Do", flow = LayoutElement.Flow.Break)] List<ProgramFunction> ifCommands,

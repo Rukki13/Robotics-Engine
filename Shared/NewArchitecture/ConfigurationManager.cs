@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -107,26 +108,42 @@ public class ConfigurationManager : MonoBehaviour {
             var existingRoot = existingRoots.FirstOrDefault(val => val.ownerId == OwnerShipManager.OwnershipId);
             DeleteNonexistent(instanceV2.GetComponentsInChildren<RobotObject>().Select(val => val.id).ToList(), existingRoot);
         } else {
-            deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(File.ReadAllText(Application.dataPath + "/testConfig.json"));
-            var roots = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>();
-            var configRoot = roots.FirstOrDefault(val => val.ownerId == OwnerShipManager.OwnershipId);
-            DeleteNonexistent(deserializedv2.Select(val => val.id).ToList(), configRoot);
-            Dictionary<string, RobotObject> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotObject>().ToDictionary(key => key.id, val => val);
+            DateTime lastLoad = DateTime.MinValue;
+            if (File.Exists(Application.dataPath + "/lastLoad.json")) {
+                lastLoad = new DateTime(long.Parse(File.ReadAllText(Application.dataPath + "/lastLoad.json")));
+            }
 
-            instanceV2 = ConfigurationUtillity.InstantiateConfigurationV2(deserializedv2, referenceLookup);
+            DateTime lastWrite = File.GetLastWriteTime(Application.dataPath + "/testConfig.json");
+            if (lastWrite > lastLoad) {
+                Debug.Log("Load Configuration");
+                deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(File.ReadAllText(Application.dataPath + "/testConfig.json"));
+                var roots = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>();
+                var configRoot = roots.FirstOrDefault(val => val.ownerId == OwnerShipManager.OwnershipId);
+                DeleteNonexistent(deserializedv2.Select(val => val.id).ToList(), configRoot);
+                Dictionary<string, RobotObject> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotObject>().ToDictionary(key => key.id, val => val);
+
+                instanceV2 = ConfigurationUtillity.InstantiateConfigurationV2(deserializedv2, referenceLookup);
+
+
+                if (instanceV2.transform.parent == null) {
+                    instanceV2.transform.parent = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>().transform;
+                    instanceV2.GetComponent<RobotTransform>().parent = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>().GetComponent<RobotTransform>();
+                }
+
+
+                var components = instanceV2.GetComponentsInChildren<RobotObject>();
+                for (int i = 0; i < components.Length; i++) {
+                    components[i].ownerId = OwnerShipManager.OwnershipId;
+                    components[i].SetDirty();
+                }
+                File.WriteAllText(Application.dataPath + "/lastLoad.json", lastWrite.Ticks.ToString());
+            } else {
+                Debug.Log("Configuration already loaded");
+            }
+
         }
         yield return null;
-        if(instanceV2.transform.parent == null) {
-            instanceV2.transform.parent = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>().transform;
-            instanceV2.GetComponent<RobotTransform>().parent = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>().GetComponent<RobotTransform>();
-        }
-
-
-        var components = instanceV2.GetComponentsInChildren<RobotObject>();
-        for (int i = 0; i < components.Length; i++) {
-            components[i].ownerId = OwnerShipManager.OwnershipId;
-            components[i].SetDirty();
-        }
+        
     }
 
     void  GatherComponentsExceptEnvObjects(Transform current, List<RobotObject> result) {

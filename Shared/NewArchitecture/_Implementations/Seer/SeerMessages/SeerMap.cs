@@ -205,9 +205,9 @@ namespace SeerApi.SeerMessages
         public string? Version { get; set; }
     }
 
-    public enum Key { Direction, DirectionPosX, DirectionPosY, Movestyle, Maxspeed, ObsDecDist, ObsDecSpeed, ObsExpansion, ObsStopDist };
+    public enum Key { Direction, DirectionPosX, DirectionPosY, Movestyle, Maxspeed, ObsDecDist, ObsDecSpeed, ObsExpansion, ObsStopDist, Spin, Executor, Recfile, Prepoint };
 
-    public enum TypeEnum { Double, Int32, Bool, String };
+    public enum TypeEnum { Double, Int32, Bool, String, Int };
 
     public enum ClassName { FeatureLine, ArcPath, BezierPath, StraightPath, ForbiddenLine };
 
