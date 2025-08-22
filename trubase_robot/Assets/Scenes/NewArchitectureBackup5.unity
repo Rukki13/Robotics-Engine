@@ -36123,7 +36123,7 @@ MonoBehaviour:
   initializationOrder: 0
   isDirty: 0
   errors: []
-  driver: {fileID: 6485797556241033156}
+  driver: {fileID: 8582484258840920158}
   batteryCharge:
     percentage: 0
     charging: 0
@@ -38658,7 +38658,6 @@ GameObject:
   - component: {fileID: 774077792674374017}
   - component: {fileID: 389383945721349948}
   - component: {fileID: 3831147158385822665}
-  - component: {fileID: 6485797556241033156}
   m_Layer: 0
   m_Name: Battery
   m_TagString: Untagged
@@ -38666,32 +38665,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &6485797556241033156
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6485797556241033155}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c6ccef78646a3cd439a166bc8368b155, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: SimBatteryDriver
-  id: SimBatteryDriverdde5e4d1-2a6a-4506-898b-929ab5350367
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  errors: []
-  battery: {fileID: 3831147158385822665}
-  nodeId: 0
 --- !u!33 &6533227004139354971
 MeshFilter:
   m_ObjectHideFlags: 0

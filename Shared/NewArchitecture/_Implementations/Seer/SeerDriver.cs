@@ -6,8 +6,9 @@ using System;
 using System.Linq;
 using System.IO;
 using Newtonsoft.Json;
+using SeerApi.SeerMessages;
 
-public class SeerDriver : Driver, ILocalizationDriver {
+public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver {
 
     public SeerAgvApi api;
     [Configurable]
@@ -16,23 +17,38 @@ public class SeerDriver : Driver, ILocalizationDriver {
 
     public override void Initialize() {
         base.Initialize();
+        if (ownership == Ownership.Local) {
 #if !UNITY_EDITOR
         api = new SeerAgvApi(ip);
         api.Connect();
 #endif
-        StartAsyncRoutine(100, ControllThread);
+            StartAsyncRoutine(100, ControllThread);
+        }
 
     }
     void ControllThread() {
+
+        if (cancel) {
+            cancel = false;
+            api.CancelNavigation();
+        }
         if (!float.IsNaN(manualMove.x) && !float.IsNaN(manualMove.y)) {
             Debug.Log("Manual Move " + manualMove);
+
 #if !UNITY_EDITOR
 
             api.OpenLoopMotion(manualMove.x, manualMove.y, 100);
 #endif
-        } 
+            manualMove = new Vector2(float.NaN, float.NaN);
+        }
+#if !UNITY_EDITOR
+        var b = api.GetRobotBatteryStatus();
+        batteryPercentage = Mathf.RoundToInt((float)b.BatteryLevel * 100);
+        batteryCharging = b.Charging;
+#endif
+
     }
-    
+
 
     [RealtimeControll("Move", ValueDisplayType.Joystick, delayCutoff = 0.3f)]
     public Vector2 manualMove;
@@ -42,6 +58,24 @@ public class SeerDriver : Driver, ILocalizationDriver {
 #if !UNITY_EDITOR
         api.ExecuteTaskChain(name);
 #endif
+        TaskChainInfo info;
+        do {
+            Thread.Sleep(1000);
+            info = api.GetTaskChainInfo(name);
+        } while (info.TasklistStatus.TaskListStatus < 4);
+
+        if(info.TasklistStatus.TaskListStatus == 5) {
+            throw new Exception("Task Failed");
+        }
+        if (info.TasklistStatus.TaskListStatus == 7) {
+            throw new Exception("Task Overtime");
+        }
+
+    }
+    bool cancel;
+    public override void StopExecution() {
+        base.StopExecution();
+        cancel = true;
     }
     Thread recordingThread;
     void ILocalizationDriver.StartMapping(EnvironmentMap map) {
@@ -113,7 +147,9 @@ public class SeerDriver : Driver, ILocalizationDriver {
         base.OnApplicationQuit();
         recordingThread?.Abort();
     }
-
-
-
+    int batteryPercentage = 0;
+    bool batteryCharging;
+    BatteryChargeInfo IBatteryDriver.GetBatteryChargeInfo() {
+        return new BatteryChargeInfo(batteryPercentage, batteryCharging);
+    }
 }
