@@ -20,10 +20,15 @@ public class PersistenceManager : MonoBehaviour
             return _main;
         }
     }
-    public string persistentPath = Application.persistentDataPath + "/Data/Persistent/";
+    //public string persistentPath = Application.persistentDataPath + "/Data/Persistent/";
+    public string persistentPath;
 
+    private void Awake()
+    {
+        persistentPath = Application.persistentDataPath + "/Data/Persistent/";
+    }
 
-     List<PersistentComponentFields> persistentComponents = new List<PersistentComponentFields>();
+    List<PersistentComponentFields> persistentComponents = new List<PersistentComponentFields>();
     public IEnumerator Initialize() {
         persistentPath = Application.persistentDataPath + "/Data/Persistent/";
         if (!Directory.Exists(persistentPath)) {
