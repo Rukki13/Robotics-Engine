@@ -72,7 +72,7 @@ namespace SeerApi
         {
             return SendTcpApiMessage(msgType, api, string.Empty, token);
         }
-        public static int msgIntervalLimit = 50;
+        public static int msgIntervalLimit = 33;
         internal Task<TcpApiMessage?> SendTcpApiMessage(ushort msgType, ApiType api, string data, CancellationToken token)
         {
             return Task.Run(() =>

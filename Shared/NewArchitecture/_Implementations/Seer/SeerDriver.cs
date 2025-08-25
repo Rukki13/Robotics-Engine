@@ -9,11 +9,12 @@ using Newtonsoft.Json;
 using SeerApi.SeerMessages;
 
 public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver {
-
+    
     public SeerAgvApi api;
     [Configurable]
     public string ip;
-
+    [Configurable]
+    public LocalizationComponent localizationComponent;
 
     public override void Initialize() {
         base.Initialize();
@@ -46,6 +47,12 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver {
         batteryPercentage = Mathf.RoundToInt((float)b.BatteryLevel * 100);
         batteryCharging = b.Charging;
 #endif
+        var l = api.GetAgvLocation();
+        localizationComponent.position = new Vector3((float)l.X, 0, (float)l.Y);
+        localizationComponent.rotation = Quaternion.Euler(new Vector3(0, -(float)l.Angle * Mathf.Rad2Deg, 0));
+        localizationComponent.root.robotTransform.localPosition = localizationComponent.position;
+        localizationComponent.root.robotTransform.localRotation = localizationComponent.rotation;
+
 
     }
 
@@ -136,7 +143,6 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver {
         } finally {
             recordingThread = null;
         }
-
     }
 
     void ILocalizationDriver.SetSeedPosition(Transformation seedTransformation) {
