@@ -9,7 +9,7 @@ using Newtonsoft.Json;
 using SeerApi.SeerMessages;
 
 public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver {
-
+    
     public SeerAgvApi api;
     [Configurable]
     public string ip;
