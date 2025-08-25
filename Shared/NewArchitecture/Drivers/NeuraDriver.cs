@@ -1,0 +1,93 @@
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.XR;
+
+public class NeuraDriver : Driver, IArmDriver
+{
+    private NeuraPythonApiCaller _neura;
+
+    string[] IArmDriver.programNames => throw new System.NotImplementedException();
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        if (ownership == Ownership.Local)
+        {
+            _neura = new NeuraPythonApiCaller();
+        }
+    }
+
+    protected override void Update()
+    {
+        base.Update();
+        if (ownership == Ownership.Local)
+        {
+        }
+    }
+
+    protected override void OnApplicationQuit()
+    {
+        base.OnApplicationQuit();
+        if (ownership == Ownership.Local)
+        {
+            _neura.StopNeuraPythonApiCaller();
+        }
+    }
+
+    void IArmDriver.Continue()
+    {
+        throw new System.NotImplementedException();
+    }
+
+    void IArmDriver.JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular)
+    {
+        throw new System.NotImplementedException();
+    }
+
+    void IArmDriver.JogCartesianTarget(Vector3 targetPosition, Vector3 targetRotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
+    {
+        throw new System.NotImplementedException();
+    }
+
+    void IArmDriver.JogJoints(float[] angularVelocities, float angularAcceleration)
+    {
+        throw new System.NotImplementedException();
+    }
+
+    void IArmDriver.JogJointsTarget(float[] targetAngles, float angularVelocity, float angularAcceleration)
+    {
+        throw new System.NotImplementedException();
+    }
+
+    void IArmDriver.MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
+    {
+        throw new System.NotImplementedException();
+    }
+
+    void IArmDriver.MoveJoints(float[] angles, float angularVelocity, float angularAcceleration)
+    {
+        throw new System.NotImplementedException();
+    }
+
+    void IArmDriver.Pause()
+    {
+        throw new System.NotImplementedException();
+    }
+
+    void IArmDriver.PlayProgram(string programName)
+    {
+        Task t = _neura.RunProgramAsync(programName);
+        t.Wait();
+    }
+
+    void IArmDriver.Reset()
+    {
+        throw new System.NotImplementedException();
+    }
+
+    void IArmDriver.Stop()
+    {
+        throw new System.NotImplementedException();
+    }
+}
