@@ -1,0 +1,139 @@
+using System;
+using System.Net;
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEngine;
+using URModule;
+
+public class UrDriver : Driver, IArmDriver, IDIODriver
+{
+    [Configurable]
+    public string _urIp;
+
+    string[] IArmDriver.programNames => _ur.URPrograms.ToArray();
+
+    bool[] IDIODriver.inputs => inputs;
+
+    bool[] IDIODriver.outputs => outputs;
+
+    private UrControl _ur;
+
+    // standard: 0-7, configurable: 8-15, tool: 16,17
+    private bool[] inputs = new bool[18];
+    private bool[] outputs = new bool[18];
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        if (ownership == Ownership.Local)
+        {
+            IPAddress ip = IPAddress.Parse(_urIp);
+            _ur = new(ip, true, true, false, false);
+            _ur.Start();
+        }
+    }
+
+    protected override void Update()
+    {
+        base.Update();
+        if (ownership == Ownership.Local)
+        {
+            if (_ur.DigitalOutput.Length >= 18)
+            {
+                Array.Copy(_ur.DigitalOutput, outputs, 18);
+            }
+            if (_ur.DigitalInput.Length >= 18)
+            {
+                Array.Copy(_ur.DigitalInput, inputs, 18);
+            }
+        }
+    }
+
+    protected override void OnApplicationQuit()
+    {
+        base.OnApplicationQuit();
+        if (ownership == Ownership.Local)
+        {
+            _ur.Stop();
+        }
+    }
+
+    void IArmDriver.Continue()
+    {
+        throw new NotImplementedException();
+    }
+
+    void IArmDriver.JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular)
+    {
+        throw new NotImplementedException();
+    }
+
+    void IArmDriver.JogCartesianTarget(Vector3 targetPosition, Vector3 targetRotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
+    {
+        throw new NotImplementedException();
+    }
+
+    void IArmDriver.JogJoints(float[] angularVelocities, float angularAcceleration)
+    {
+        throw new NotImplementedException();
+    }
+
+    void IArmDriver.JogJointsTarget(float[] targetAngles, float angularVelocity, float angularAcceleration)
+    {
+        throw new NotImplementedException();
+    }
+
+    void IArmDriver.MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
+    {
+        throw new NotImplementedException();
+    }
+
+    void IArmDriver.MoveJoints(float[] angles, float angularVelocity, float angularAcceleration)
+    {
+        throw new NotImplementedException();
+    }
+
+    void IArmDriver.Pause()
+    {
+        throw new NotImplementedException();
+    }
+
+    void IArmDriver.PlayProgram(string programName)
+    {
+        bool finished = false;
+        _ur.RunUrProgram(programName,
+        delegate (bool s, string r)
+        {
+            if (s)
+            {
+                Debug.Log($"UR program {programName} finished. {r}");
+            }
+            else
+            {
+                Debug.LogError($"UR program {programName} problem. {r}");
+            }
+
+            finished = true;
+        });
+
+        while (!finished)
+        {
+            Thread.Sleep(50);
+        }
+    }
+
+    void IArmDriver.Reset()
+    {
+        throw new NotImplementedException();
+    }
+
+    void IDIODriver.SetOutput(int index, bool value)
+    {
+        _ur.SetDigitalOut(index, value);
+    }
+
+    void IArmDriver.Stop()
+    {
+        throw new NotImplementedException();
+    }
+}
