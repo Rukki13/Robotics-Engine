@@ -1,17 +1,13 @@
-using System.Collections.Generic;
 using System;
-using UnityEngine;
-using System.Collections;
-using Newtonsoft.Json.Linq;
-using System.ComponentModel;
+using System.Collections.Generic;
 using System.Linq;
-using System.Security.Cryptography;
 using System.Threading;
-using System.Reflection;
+using UnityEngine;
 using UnityEngine.Profiling;
 
 [Serializable]
-public class ProgramControll {
+public class ProgramControll
+{
     //public bool playing { get { return target.IsPlaying(); } }
     //
     //public bool play { set { } }
@@ -39,7 +35,8 @@ public class ProgramControll {
 }
 
 
-public interface IProgramControll {
+public interface IProgramControll
+{
 
     public bool IsPlaying();
     public void Play();
@@ -59,11 +56,13 @@ public interface IProgramControll {
 
 
 [Serializable]
-public class ProgramRequest {
+public class ProgramRequest
+{
     public string name;
     public string serialized;
 }
-public class ProgramController : RobotController , IProgramControll {
+public class ProgramController : RobotController, IProgramControll
+{
 
     [NonSerialized]
     public RobotProgram activeProgram;
@@ -101,33 +100,45 @@ public class ProgramController : RobotController , IProgramControll {
 
     public static Dictionary<int, ProgramController> contextLookup = new Dictionary<int, ProgramController>();
     public static object contextLock = new object();
-    public static ProgramController GetContext(int threadId) {
-        lock (contextLock) {
+    public static ProgramController GetContext(int threadId)
+    {
+        lock (contextLock)
+        {
             return contextLookup[threadId];
         }
     }
-    public static void AddContext(int threadId, ProgramController context) {
-        lock (contextLock) {
+    public static void AddContext(int threadId, ProgramController context)
+    {
+        lock (contextLock)
+        {
             contextLookup.Add(threadId, context);
         }
     }
-    public static void RemoveContext(int threadId) {
-        lock (contextLock) {
+    public static void RemoveContext(int threadId)
+    {
+        lock (contextLock)
+        {
             contextLookup.Remove(threadId);
         }
     }
-    public static ProgramController GetCallStack(int threadId) {
-        lock (contextLock) {
+    public static ProgramController GetCallStack(int threadId)
+    {
+        lock (contextLock)
+        {
             return contextLookup[threadId];
         }
     }
-    public static void AddCallStack(int threadId, ProgramController context) {
-        lock (contextLock) {
+    public static void AddCallStack(int threadId, ProgramController context)
+    {
+        lock (contextLock)
+        {
             contextLookup.Add(threadId, context);
         }
     }
-    public static void RemoveCallStack(int threadId) {
-        lock (contextLock) {
+    public static void RemoveCallStack(int threadId)
+    {
+        lock (contextLock)
+        {
             contextLookup.Remove(threadId);
         }
     }
@@ -143,108 +154,141 @@ public class ProgramController : RobotController , IProgramControll {
 
     bool initialized = false;
     FileManager.FolderWatch fileWatch;
-    public override void Initialize() {
+    public override void Initialize()
+    {
         base.Initialize();
         initialized = true;
 
     }
 
-    public List<string> GetAvailablePrograms() {
+    public List<string> GetAvailablePrograms()
+    {
         return availablePrograms;
     }
 
 
-    bool IProgramControll.IsPlaying() {
+    bool IProgramControll.IsPlaying()
+    {
         return isPlaying;
     }
 
-    public void Play() {
+    public void Play()
+    {
         AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(play), true)));
     }
 
-    public void Pause() {
-        if(ownership == Ownership.Remote) {
+    public void Pause()
+    {
+        if (ownership == Ownership.Remote)
+        {
             AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(play), false)));
         }
     }
 
-    void IProgramControll.ClearQueue() {
+    void IProgramControll.ClearQueue()
+    {
         throw new NotImplementedException();
     }
 
-    public void AddProgramToQueueByName(string programName) {
-        if (ownership == Ownership.Remote) {
+    public void AddProgramToQueueByName(string programName)
+    {
+        if (ownership == Ownership.Remote)
+        {
             AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<string>(id, nameof(addProgramToQueueByName), programName)));
         }
     }
-    List<string> IProgramControll.AvailablePrograms() {
+    List<string> IProgramControll.AvailablePrograms()
+    {
         return availablePrograms;
     }
 
-    List<string> IProgramControll.GetQueue() {
+    List<string> IProgramControll.GetQueue()
+    {
         return queue;
     }
 
 
-    string IProgramControll.Status() {
+    string IProgramControll.Status()
+    {
         return programStatus;
     }
 
-    string IProgramControll.ActiveProgram() {
+    string IProgramControll.ActiveProgram()
+    {
         return activeProgramName;
     }
 
 
 
 
-    void IProgramControll.Stop() {
-        if (ownership == Ownership.Local) {
+    void IProgramControll.Stop()
+    {
+        if (ownership == Ownership.Local)
+        {
             StopExecution();
             var root = robotTransform.FindComponentInParents<RobotConrigurationRoot>();
             var stoppableComponents = root.robotTransform.FindComponentsInChildren<RobotBehaviour>();
-            foreach (var item in stoppableComponents) {
-                try {
+            foreach (var item in stoppableComponents)
+            {
+                try
+                {
                     Debug.Log("stop" + item.name);
                     item.StopExecution();
-                } catch (Exception e) {
+                }
+                catch (Exception e)
+                {
                     Debug.LogException(e);
                 }
             }
-        } else if (ownership == Ownership.Remote) {
+        }
+        else if (ownership == Ownership.Remote)
+        {
             AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(stop), true)));
         }
-      
+
     }
-    public override void StopExecution() {
+    public override void StopExecution()
+    {
         base.StopExecution();
-        lock (threadsLock) {
+        lock (threadsLock)
+        {
             queue.Clear();
-            for (int i = 0; i < activeThreads.Count; i++) {
-                try {
+            for (int i = 0; i < activeThreads.Count; i++)
+            {
+                try
+                {
                     activeThreads[i].Abort();
-                } catch (Exception e) {
+                }
+                catch (Exception e)
+                {
                     Debug.Log(e.Message);
                 }
             }
             activeThreads.Clear();
         }
     }
-    
-    protected override void Update() {
 
-       
+    protected override void Update()
+    {
 
-        if(ownership == Ownership.Local && initialized) { //todo add watch to program folder
-            if (activeProgram == null) {
-                lock (queue) {
-                    if (queue.Count > 0) {
+
+
+        if (ownership == Ownership.Local && initialized)
+        { //todo add watch to program folder
+            if (activeProgram == null)
+            {
+                lock (queue)
+                {
+                    if (queue.Count > 0)
+                    {
                         string nextProgramName = queue[0];
                         queue.RemoveAt(0);
                         RunProgram(nextProgramName);
                     }
                 }
             }
-            if (fileWatch == null || fileWatch.changes) {
+            if (fileWatch == null || fileWatch.changes)
+            {
                 fileWatch = FileManager.main.AddWatch("Programs");
 
                 fileWatch.changes = false;
@@ -255,46 +299,59 @@ public class ProgramController : RobotController , IProgramControll {
 
 
 
-    void RunProgram(string programName) {
+    void RunProgram(string programName)
+    {
 
         RobotProgram loadedProgram = null;
-        try {
+        try
+        {
 
-            loadedProgram = RobotProgram.Deserialize(  FileManager.main.LoadFile("Programs/" + programName + ".tpp") );
+            loadedProgram = RobotProgram.Deserialize(FileManager.main.LoadFile("Programs/" + programName + ".tpp"));
             RunProgram(loadedProgram);
-        } catch(Exception e) {
+        }
+        catch (Exception e)
+        {
             Debug.LogException(e);
         }
     }
     [NonSerialized]
     public RobotConrigurationRoot configuration;
 
-    void RunProgram(RobotProgram program) {
+    void RunProgram(RobotProgram program)
+    {
         configuration = GetComponent<RobotConrigurationRoot>();
 
         var sampler = UnityEngine.Profiling.CustomSampler.Create("teest");
         Thread t = null;
-        t = new Thread(delegate () {
+        t = new Thread(delegate ()
+        {
             Profiler.BeginThreadProfiling("MyThreads", "Program Thread " + program.name);
             sampler.Begin();
 
             ProgramController.AddContext(Thread.CurrentThread.ManagedThreadId, this);
             Stack<ProgramInstruction> callStack;
-            lock (ProgramController.contextLock) {
+            lock (ProgramController.contextLock)
+            {
                 this.callStackLookup.Add(Thread.CurrentThread.ManagedThreadId, new Stack<ProgramInstruction>());
                 //callStack = this.callStackLookup[Thread.CurrentThread.ManagedThreadId];
             }
 
 
-            try {
+            try
+            {
                 program.ExecuteInstruction();
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 Debug.LogException(e);
-            } finally {
+            }
+            finally
+            {
                 ProgramController.RemoveContext(Thread.CurrentThread.ManagedThreadId);
                 activeProgram = null;
                 activeProgramName = "";
-                lock (threadsLock) {
+                lock (threadsLock)
+                {
                     activeThreads.Remove(t);
                 }
                 sampler.End();
@@ -304,7 +361,8 @@ public class ProgramController : RobotController , IProgramControll {
 
 
         });
-        lock (threadsLock) {
+        lock (threadsLock)
+        {
             activeThreads.Add(t);
         }
 
@@ -313,49 +371,59 @@ public class ProgramController : RobotController , IProgramControll {
         t.Start();
     }
 
-    protected override void OnDestroy() {
+    protected override void OnDestroy()
+    {
         base.OnDestroy();
         FileManager.main.RemoveWatch(fileWatch);
     }
 
 
-
-
     [ExportFunction("Pause")]
-    public void PauseProgram() {
-        
+    public void PauseProgram()
+    {
+
     }
-  
+
     [ExportFunction("Show Popup")]
-    public bool ShowPopup([ExportParameter("Title")] string title, [ExportParameter("Message")] string message) {
+    public bool ShowPopup([ExportParameter("Title")] string title, [ExportParameter("Message")] string message)
+    {
 
         return true;
     }
 
     [ExportFunction("Show Popup with Image")]
-    public bool ShowPopupImage([ExportParameter("Title")] string title, [ExportParameter("Message")] string message, [ExportParameter("Image")] Texture2D image) {
+    public bool ShowPopupImage([ExportParameter("Title")] string title, [ExportParameter("Message")] string message, [ExportParameter("Image")] Texture2D image)
+    {
         return true;
     }
 
     [ExportFunction("Log")]
-    public void Log([ExportParameter("Message")] object message) {
+    public void Log([ExportParameter("Message")] object message)
+    {
         Debug.Log(message?.ToString());
     }
     [ExportFunction("Throw Error")]
-    public void ThrowError([ExportParameter("Message")] string message) {
+    public void ThrowError([ExportParameter("Message")] string message)
+    {
         throw new Exception(message);
     }
 
 
     [ExportFunction("TryCatch")]
-    public void TryCatch([ExportParameter("Try")] List<ProgramInstruction> instructions, [ExportParameter("Catch")] List<ProgramInstruction> catchInstructions) {
-        try {
-            for (int j = 0; j < instructions.Count; j++) {
+    public void TryCatch([ExportParameter("Try")] List<ProgramInstruction> instructions, [ExportParameter("Catch")] List<ProgramInstruction> catchInstructions)
+    {
+        try
+        {
+            for (int j = 0; j < instructions.Count; j++)
+            {
                 instructions[j].ExecuteInstruction();
             }
-        } catch (Exception e) {
+        }
+        catch (Exception e)
+        {
             Debug.LogException(e);
-            for (int j = 0; j < catchInstructions.Count; j++) {
+            for (int j = 0; j < catchInstructions.Count; j++)
+            {
                 catchInstructions[j].ExecuteInstruction();
             }
         }
@@ -364,24 +432,30 @@ public class ProgramController : RobotController , IProgramControll {
 }
 
 
-public abstract class ProgramInstruction {
+public abstract class ProgramInstruction
+{
 
 
     public ProgramController context { get { return ProgramController.contextLookup[Thread.CurrentThread.ManagedThreadId]; } }
 
-    public object ExecuteInstruction() {
+    public object ExecuteInstruction()
+    {
         //Enter Callstack
         var _context = context;
         Stack<ProgramInstruction> callStack;
-        lock (ProgramController.contextLock) {
+        lock (ProgramController.contextLock)
+        {
             callStack = context.callStackLookup[Thread.CurrentThread.ManagedThreadId];
         }
         callStack.Push(this);
-        try {
+        try
+        {
 
             //Wait for Debugger Step
-            if (_context.onlyStep) {
-                while (!_context.doStep) {
+            if (_context.onlyStep)
+            {
+                while (!_context.doStep)
+                {
                     Thread.Sleep(1);
                 }
                 _context.doStep = false;
@@ -414,7 +488,9 @@ public abstract class ProgramInstruction {
             //    throw exception;
             //}
 
-        } finally {
+        }
+        finally
+        {
             //Exit Callstack
             callStack.Pop();
         }
