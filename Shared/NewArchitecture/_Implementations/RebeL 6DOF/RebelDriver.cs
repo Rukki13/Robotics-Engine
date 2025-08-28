@@ -82,21 +82,22 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
                 cri.ContinueProgram();
             }
 
+            if (cri != null && cri.IsConnected) {
 
 
-            for (int i = 0; i < 6; i++)
-            {
-                arm._jointAngles[i] = -cri.status.posJointCurrent[i];
+                for (int i = 0; i < 6; i++) {
+                    arm._jointAngles[i] = -cri.status.posJointCurrent[i];
+                }
+                arm._tcpTransformation = new Transformation(new Vector3(cri.status.posCartRobot[0], cri.status.posCartRobot[1], cri.status.posCartRobot[2]), new Vector3(cri.status.posCartRobot[3], cri.status.posCartRobot[4], cri.status.posCartRobot[5]));
+
+
+                if (!string.IsNullOrWhiteSpace(cri.status.combinedError) && cri.status.combinedError.ToLower() != "noerror") {
+                    errors = new List<string>() { cri.status.combinedError };
+                } else {
+                    errors = null;
+                }
             }
-            arm._tcpTransformation = new Transformation(new Vector3(cri.status.posCartRobot[0], cri.status.posCartRobot[1], cri.status.posCartRobot[2]), new Vector3(cri.status.posCartRobot[3], cri.status.posCartRobot[4], cri.status.posCartRobot[5]));
 
-
-
-            if(!string.IsNullOrWhiteSpace(cri.status.combinedError) && cri.status.combinedError.ToLower() != "noerror") {
-                errors = new List<string>() { cri.status.combinedError };
-            } else {
-                errors = null;
-            }
         }
 
     }
@@ -385,21 +386,21 @@ namespace CRI
 
         public void Disconnect()
         {
-            if (!IsConnected)
-                return;
+            if (IsConnected) {
 
-            _running = false;
+                _running = false;
 
-            SendRawMessage("QUIT");
-            _operationThread.Abort();
-            _receiveThread.Abort();
+                SendRawMessage("QUIT");
+            }
+            _operationThread?.Abort();
+            _receiveThread?.Abort();
             //if (_operationThread != null && _operationThread.IsAlive)
             //    _operationThread.Join();
             //if (_receiveThread != null && _receiveThread.IsAlive)
             //    _receiveThread.Join();
 
-            _stream.Close();
-            _client.Close();
+            _stream?.Close();
+            _client?.Close();
             IsConnected = false;
         }
 
