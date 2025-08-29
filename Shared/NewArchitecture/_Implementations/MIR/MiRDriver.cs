@@ -9,7 +9,7 @@ using System;
 
 public class MiRDriver : Driver, ILocalizationDriver, IBatteryDriver {
 
-    public MiRApi api;
+    public MiRApi api = new MiRApi();
 
     [Configurable]
     public LocalizationComponent localizationComponent;

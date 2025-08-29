@@ -103,8 +103,20 @@ public class ProgramEditor : MonoBehaviour
     //}
     public ProgramController connectedRobot;
     public void LoadConfiguration(RobotConrigurationRoot configuration) {
-        this.connectedRobot = configuration.GetComponent<ProgramController>();
+        
 
+        if (configuration == null)
+        {
+            Debug.LogError("The configuration is null");
+            return;
+        }
+
+        this.connectedRobot = configuration.GetComponent<ProgramController>();
+        if (connectedRobot == null)
+        {
+            Debug.LogError("The connected robot is null");
+            return;
+        }
         for (int i = 0; i < componentMenus.Count; i++) {
             if (Application.isPlaying) {
                 Destroy(componentMenus[i].gameObject);

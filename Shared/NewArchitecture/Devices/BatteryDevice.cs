@@ -27,6 +27,7 @@ public class BatteryDevice : RobotDevice {
     protected override void Update() {
 
         if(operationState != OperationState.Ready) { return; }
+        if (driver == null) { return; }
         if(driver.operationState != OperationState.Ready) { return; }
         base.Update();
         batteryCharge = batteryDriver.GetBatteryChargeInfo();
