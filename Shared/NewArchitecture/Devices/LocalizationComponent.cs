@@ -33,6 +33,11 @@ public class LocalizationComponent : RobotDevice
         if (map == null) {
             root.robotTransform.SetParent(FindObjectOfType<EnvironmentMap>().robotTransform);
         }
+        if (localizationDriver == null)
+        {
+            Debug.LogError("No Localization Driver :(");
+            return;
+        }
         localizationDriver.SetSeedPosition(savedPosition);
 
         operationState = OperationState.Ready;
