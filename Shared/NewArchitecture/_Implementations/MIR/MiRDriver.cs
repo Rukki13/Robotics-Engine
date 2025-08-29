@@ -9,7 +9,7 @@ using System;
 
 public class MiRDriver : Driver, ILocalizationDriver, IBatteryDriver {
 
-    public MiRApi api;
+    public MiRApi api = new MiRApi();
 
     [Configurable]
     public LocalizationComponent localizationComponent;
@@ -90,7 +90,8 @@ public class MiRDriver : Driver, ILocalizationDriver, IBatteryDriver {
             var t_mirstatus = api.GetMIRStatus(url);
             if (t_mirstatus != null) {
                 localizationComponent.position = new Vector3(t_mirstatus.position.x,0, t_mirstatus.position.y);
-                localizationComponent.rotation = Quaternion.Euler(new Vector3(0, -t_mirstatus.position.orientation, 0));
+                localizationComponent.rotation = Quaternion.Euler(new Vector3(0, 90-t_mirstatus.position.orientation, 0));
+
                 localizationComponent.root.robotTransform.localPosition = localizationComponent.position;
                 localizationComponent.root.robotTransform.localRotation = localizationComponent.rotation;
 
@@ -139,6 +140,10 @@ public class MiRDriver : Driver, ILocalizationDriver, IBatteryDriver {
             }
         }
 
+    }
+    [ExportFunction("PlayProgram")]
+    public void PlayProgram(string guid) {
+        RunMission(guid);
     }
 
     public void RunRobot() {
@@ -324,18 +329,19 @@ public class MiRDriver : Driver, ILocalizationDriver, IBatteryDriver {
 
             Debug.Log("Import Map " + map.name);
             
-            var t_imgdata = api.GetMapImage(url, MIRmapID);
-
+            var mapData = api.GetMapData(url, MIRmapID);
+            var t_imgdata = mapData.base_map;
             PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
 
 
                 var tex = new Texture2D(1,1);
-                tex.LoadRawTextureData(t_imgdata);
-                tex.Apply();
+                tex.filterMode = FilterMode.Point;
+                tex.LoadImage(System.Convert.FromBase64String(t_imgdata));
                 map.lastRecordingTime = recordingStart;
 
                 map.size = new Vector2((float)tex.width * 0.05f, (float)tex.height * 0.05f);
-                map.mapOrigin = new Vector2(tex.width * 0.05f * 0.5f, tex.height * 0.05f * 0.5f);
+                map.mapOrigin = new Vector2(-mapData.origin_x, -mapData.origin_y);
+
 
                 map.mapTexture = tex;
                 map.Initialize();
@@ -353,4 +359,6 @@ public class MiRDriver : Driver, ILocalizationDriver, IBatteryDriver {
     BatteryChargeInfo IBatteryDriver.GetBatteryChargeInfo() {
         return new BatteryChargeInfo(battery_percentage, false);
     }
+
+ 
 }

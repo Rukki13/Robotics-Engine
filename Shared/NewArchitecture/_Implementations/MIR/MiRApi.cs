@@ -165,10 +165,11 @@ namespace TruMirManager
             var webreq = CreateWebRequest(t_url, "maps/" + t_MIRmapID);
             Debug.Log("t_url: " + t_url + " ; t_MIRmapID: " + t_MIRmapID);
             string responseText = GetWebResponse(webreq);
+            Debug.Log(responseText);
             try
             {
                 MirMapData mirData = JsonUtility.FromJson<MirMapData>(responseText);
-                byte[] decodedBytes = Convert.FromBase64String(mirData.map);
+                byte[] decodedBytes = Convert.FromBase64String(mirData.base_map);
                 return decodedBytes;
             }
             catch
@@ -176,7 +177,32 @@ namespace TruMirManager
                 return null;
             }
         }
+        public string GetMapImageBase64(string t_url, string t_MIRmapID) {
 
+            var webreq = CreateWebRequest(t_url, "maps/" + t_MIRmapID);
+            Debug.Log("t_url: " + t_url + " ; t_MIRmapID: " + t_MIRmapID);
+            string responseText = GetWebResponse(webreq);
+            Debug.Log(responseText);
+            try {
+                MirMapData mirData = JsonUtility.FromJson<MirMapData>(responseText);
+                return mirData.base_map;
+            } catch {
+                return null;
+            }
+        }
+        public MirMapData GetMapData(string t_url, string t_MIRmapID) {
+
+            var webreq = CreateWebRequest(t_url, "maps/" + t_MIRmapID);
+            Debug.Log("t_url: " + t_url + " ; t_MIRmapID: " + t_MIRmapID);
+            string responseText = GetWebResponse(webreq);
+            Debug.Log(responseText);
+            try {
+                MirMapData mirData = JsonUtility.FromJson<MirMapData>(responseText);
+                return mirData;
+            } catch {
+                return null;
+            }
+        }
         public Vector3[] GetPosMarker(string t_url, string t_markerName, string t_mapID)
         {
             Vector3[] posMarker = new Vector3[] { Vector3.zero, Vector3.zero };
@@ -873,8 +899,10 @@ namespace TruMirManager
         [Serializable]
         public class MirMapData
         {
-            public string map;
+            public string base_map;
             public string session_id;
+            public float origin_x;
+            public float origin_y;
         }
 
         [Serializable]
