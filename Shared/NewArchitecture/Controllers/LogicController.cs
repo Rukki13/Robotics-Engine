@@ -158,8 +158,8 @@ public class LogicController : RobotController
     }
 
     [ExportFunction("Parallel")]
-    public void Parallel([ExportParameter("Pralell1", flow = LayoutElement.Flow.Inline)] List<ProgramFunction> commands1,
-                         [ExportParameter("Pralell2", flow = LayoutElement.Flow.Inline)] List<ProgramFunction> commands2)
+    public void Parallel([ExportParameter("Paralell1", flow = LayoutElement.Flow.Inline)] List<ProgramFunction> commands1,
+                         [ExportParameter("Paralell2", flow = LayoutElement.Flow.Inline)] List<ProgramFunction> commands2)
     {
 
 

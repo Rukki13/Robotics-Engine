@@ -38,13 +38,16 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
         base.Update();
         if (ownership == Ownership.Local)
         {
-            if (_ur.DigitalOutput.Length >= 18)
+            if (_ur != null)
             {
-                Array.Copy(_ur.DigitalOutput, outputs, 18);
-            }
-            if (_ur.DigitalInput.Length >= 18)
-            {
-                Array.Copy(_ur.DigitalInput, inputs, 18);
+                if (_ur.DigitalOutput.Length >= 18)
+                {
+                    Array.Copy(_ur.DigitalOutput, outputs, 18);
+                }
+                if (_ur.DigitalInput.Length >= 18)
+                {
+                    Array.Copy(_ur.DigitalInput, inputs, 18);
+                }
             }
         }
     }

@@ -260,6 +260,7 @@ public class ProgramFunction : ProgramInstruction {
         result.componentName = SerializationUtility.ReadProperty<string>("componentName", reader);
         var declaringType = SerializationUtility.FindType(SerializationUtility.ReadProperty<string>("declaringType", reader));
         result.methodName = SerializationUtility.ReadProperty<string>("methodName", reader);
+        Debug.Log($"FUUUUUUUUUUUUUUU {result.methodName} -- {declaringType}");
         result.method = declaringType.GetMethod(result.methodName);
         result.returnType = result.method.ReturnType;
         SerializationUtility.ReadArray("parameters", reader, () => {

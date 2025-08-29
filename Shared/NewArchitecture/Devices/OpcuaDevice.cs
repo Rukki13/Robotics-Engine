@@ -1,0 +1,79 @@
+using UnityEngine;
+
+public class OpcuaDevice : RobotDevice
+{
+    public IOpcuaDriver opcuaDriver { get { return driver as IOpcuaDriver; } }
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        operationState = OperationState.Initializing;
+
+        // Device init code
+    }
+
+    protected override void Update()
+    {
+        base.Update();
+
+        if (driver.operationState != OperationState.Ready) { return; }
+        operationState = OperationState.Ready;
+
+        // Device update code
+    }
+
+    [ExportFunction("WriteNodeInt")]
+    public void WriteNodeInt(string node, int value)
+    {
+        Debug.Log($"Hello! {node} .. {value}");
+        opcuaDriver.WriteNodeInt(node, value);
+    }
+
+    [ExportFunction("WriteNodeString")]
+    public void WriteNodeString(string node, string value)
+    {
+        Debug.Log($"Hello! {node} .. {value}");
+        opcuaDriver.WriteNodeString(node, value);
+    }
+
+    [ExportFunction("WriteNodeBool")]
+    public void WriteNodeBool(string node, bool value)
+    {
+        Debug.Log($"Hello! {node} .. {value}");
+        opcuaDriver.WriteNodeBool(node, value);
+    }
+
+    // TODO: Put the read result somewhere it can be used
+    [ExportFunction("ReadNodeInt")]
+    public void ReadNodeInt(string node/*, [ExportParameter("Out Value", variableType = typeof(int))] ProgramVariableReference var*/)
+    {
+        int result = opcuaDriver.ReadNode<int>(node);
+        Debug.Log($"OPCUA read: {result}");
+        //var.SetValue(result);
+    }
+
+    [ExportFunction("ReadNodeString")]
+    public void ReadNodeString(string node/*, [ExportParameter("Out Value", variableType = typeof(string))] ProgramVariableReference var*/)
+    {
+        string result = opcuaDriver.ReadNode<string>(node);
+        Debug.Log($"OPCUA read: {result}");
+        //var.SetValue(result);
+    }
+
+    [ExportFunction("ReadNodeBool")]
+    public void ReadNodeBool(string node/*, [ExportParameter("Out Value", variableType = typeof(bool))] ProgramVariableReference var*/)
+    {
+        bool result = opcuaDriver.ReadNode<bool>(node);
+        Debug.Log($"OPCUA read: {result}");
+        //var.SetValue(result);
+    }
+}
+
+public interface IOpcuaDriver : IDriver
+{
+    void WriteNodeInt(string node, int value);
+    void WriteNodeString(string node, string value);
+    void WriteNodeBool(string node, bool value);
+    T ReadNode<T>(string node);
+}
+
