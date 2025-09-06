@@ -6,7 +6,7 @@ using System.Text;
 using System.Threading;
 using Newtonsoft.Json;
 using SeerApi.SeerMessages;
-
+using UnityEngine;
 using ApiType = SeerApi.SeerAgvConnection.ApiType;
 
 namespace SeerApi
@@ -63,7 +63,15 @@ namespace SeerApi
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<AgvStatus>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<AgvStatus>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -82,7 +90,15 @@ namespace SeerApi
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<AvailableMapData>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<AvailableMapData>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -101,7 +117,15 @@ namespace SeerApi
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<BlockedStatus>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<BlockedStatus>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -120,7 +144,15 @@ namespace SeerApi
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<RobotLocation>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<RobotLocation>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -139,7 +171,15 @@ namespace SeerApi
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<RobotSpeed>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<RobotSpeed>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -158,7 +198,15 @@ namespace SeerApi
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<TaskChainList>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<TaskChainList>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -173,17 +221,25 @@ namespace SeerApi
                 throw new Exception("Not connected to AGV");
             }
 
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new();
             sb.Append("{");
-            sb.Append($"\"task_list_name\": {taskName},");
-            sb.Append($"\"with_robot_status\": False");
+            sb.Append($"\"task_list_name\": \"{taskName}\",");
+            sb.Append($"\"with_robot_status\": false");
             sb.Append("}");
 
             TcpApiMessage? response = _connection.SendTcpApiMessage(0x0C1D, ApiType.Navigation, sb.ToString(), GetToken()).Result;
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<TaskChainInfo>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<TaskChainInfo>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -202,7 +258,15 @@ namespace SeerApi
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<RobotMapLoadingStatus>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<RobotMapLoadingStatus>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -221,7 +285,15 @@ namespace SeerApi
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<RobotAlarmStatus>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<RobotAlarmStatus>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -240,7 +312,15 @@ namespace SeerApi
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<RobotBatteryStatus>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<RobotBatteryStatus>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -259,7 +339,15 @@ namespace SeerApi
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<RobotEstopStatus>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<RobotEstopStatus>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -278,7 +366,15 @@ namespace SeerApi
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<RobotIoStatus>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<RobotIoStatus>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -293,7 +389,7 @@ namespace SeerApi
                 throw new Exception("Not connected to AGV");
             }
 
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new();
             sb.Append("{");
             sb.Append($"\"simple\": false");
             sb.Append("}");
@@ -302,7 +398,15 @@ namespace SeerApi
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<RobotNavigationStatus>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<RobotNavigationStatus>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -321,7 +425,15 @@ namespace SeerApi
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<RobotLocalizationStatus>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<RobotLocalizationStatus>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -342,16 +454,57 @@ namespace SeerApi
                 throw new Exception("Not connected to AGV");
             }
 
-            StringBuilder sb = new StringBuilder();
+            List<string> strings = new();
+            foreach (string taskId in taskIds)
+            {
+                strings.Add($"\"{taskId}\"");
+            }
+
+            StringBuilder sb = new();
             sb.Append("{");
-            sb.Append($"\"task_ids\": [{string.Join(",", taskIds)}]");
+            sb.Append($"\"task_ids\": [{string.Join(",", strings)}]");
             sb.Append("}");
 
             TcpApiMessage? response = _connection.SendTcpApiMessage(0x456, ApiType.Status, sb.ToString(), GetToken()).Result;
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<RobotTaskStatusPackage>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<RobotTaskStatusPackage>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public RobotForkStatus? GetRobotForkStatus()
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x0404, ApiType.Status, GetToken()).Result;
+
+            if (response != null)
+            {
+                try
+                {
+                    return JsonConvert.DeserializeObject<RobotForkStatus>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -416,7 +569,15 @@ namespace SeerApi
         /// <returns></returns>
         public SeerMap? DeserializeMap(string mapJson)
         {
-            return JsonConvert.DeserializeObject<SeerMap>(mapJson);
+            try
+            {
+                return JsonConvert.DeserializeObject<SeerMap>(mapJson);
+            }
+            catch (JsonReaderException jEx)
+            {
+                Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{mapJson}\".");
+                return null;
+            }
         }
 
         public ApiResponse? UploadMapToAgv(SeerMap map, bool switchAfterLoading)
@@ -443,7 +604,15 @@ namespace SeerApi
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -461,7 +630,15 @@ namespace SeerApi
             TcpApiMessage? response = _connection.SendTcpApiMessage(0x0FAC, ApiType.Config, $"{{\"map_name\": \"{mapName}\"}}", GetToken()).Result;
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -479,7 +656,15 @@ namespace SeerApi
             TcpApiMessage? response = _connection.SendTcpApiMessage(0x0BB9, ApiType.Navigation, GetToken()).Result;
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -497,7 +682,15 @@ namespace SeerApi
             TcpApiMessage? response = _connection.SendTcpApiMessage(0x0BBA, ApiType.Navigation, GetToken()).Result;
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -515,7 +708,15 @@ namespace SeerApi
             TcpApiMessage? response = _connection.SendTcpApiMessage(0x0BBB, ApiType.Navigation, GetToken()).Result;
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -530,15 +731,23 @@ namespace SeerApi
                 throw new Exception("Not connected to AGV");
             }
 
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new();
             sb.Append("{");
-            sb.Append($"\"map_name\": [{string.Join(",", newMapName)}]");
+            sb.Append($"\"map_name\": \"{newMapName}\"");
             sb.Append("}");
 
             TcpApiMessage? response = _connection.SendTcpApiMessage(0x07E6, ApiType.Control, sb.ToString(), GetToken()).Result;
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -559,7 +768,7 @@ namespace SeerApi
                 throw new Exception("Not connected to AGV");
             }
 
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new();
             sb.Append("{");
             sb.Append($"\"vx\": {linear.ToString(CultureInfo.InvariantCulture)},");
             sb.Append($"\"w\": {angular.ToString(CultureInfo.InvariantCulture)},");
@@ -569,7 +778,15 @@ namespace SeerApi
             TcpApiMessage? response = _connection.SendTcpApiMessage(0x07DA, ApiType.Control, sb.ToString(), GetToken()).Result;
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -590,15 +807,23 @@ namespace SeerApi
                 throw new Exception("Not connected to AGV");
             }
 
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new();
             sb.Append("{");
-            sb.Append($"\"name\": {taskName}");
+            sb.Append($"\"name\": \"{taskName}\"");
             sb.Append("}");
 
             TcpApiMessage? response = _connection.SendTcpApiMessage(0x0C22, ApiType.Navigation, sb.ToString(), GetToken()).Result;
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -623,7 +848,7 @@ namespace SeerApi
                 throw new Exception("Not connected to AGV");
             }
 
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new();
             sb.Append("{");
             sb.Append($"\"isAuto\": {isAuto}");
             sb.Append($"\"x\": {x}");
@@ -643,7 +868,15 @@ namespace SeerApi
 
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -661,7 +894,15 @@ namespace SeerApi
             TcpApiMessage? response = _connection.SendTcpApiMessage(0x07D4, ApiType.Control, GetToken()).Result;
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -679,7 +920,15 @@ namespace SeerApi
             TcpApiMessage? response = _connection.SendTcpApiMessage(0x0FA9, ApiType.Config, GetToken()).Result;
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -697,7 +946,15 @@ namespace SeerApi
             TcpApiMessage? response = _connection.SendTcpApiMessage(0x1799, ApiType.Other, GetToken()).Result;
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -712,13 +969,13 @@ namespace SeerApi
                 throw new Exception("Not connected to AGV");
             }
 
-            List<string> subJsons = new List<string>();
+            List<string> subJsons = new();
             foreach ((int id, bool state) in ioStates)
             {
                 subJsons.Add($"{{\"id\":{id},\"status\":{state}}}");
             }
 
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new();
             sb.Append("{");
             sb.Append("[");
             sb.Append(string.Join(",", subJsons));
@@ -728,7 +985,15 @@ namespace SeerApi
             TcpApiMessage? response = _connection.SendTcpApiMessage(0x1772, ApiType.Other, sb.ToString(), GetToken()).Result;
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {
@@ -743,7 +1008,7 @@ namespace SeerApi
                 throw new Exception("Not connected to AGV");
             }
 
-            StringBuilder sb = new StringBuilder();
+            StringBuilder sb = new();
             sb.Append("{");
             sb.Append($"{{\"id\":{id},\"status\":{state}}}");
             sb.Append("}");
@@ -751,7 +1016,52 @@ namespace SeerApi
             TcpApiMessage? response = _connection.SendTcpApiMessage(0x1771, ApiType.Other, sb.ToString(), GetToken()).Result;
             if (response != null)
             {
-                return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                try
+                {
+                    return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Height in m.
+        /// </summary>
+        /// <param name="height"></param>
+        /// <returns></returns>
+        /// <exception cref="Exception"></exception>
+        public ApiResponse? SetForkHeight(double height)
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            StringBuilder sb = new();
+            sb.Append("{");
+            sb.Append($"{{\"height\":{height:F6}}}");
+            sb.Append("}");
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x1798, ApiType.Other, sb.ToString(), GetToken()).Result;
+            if (response != null)
+            {
+                try
+                {
+                    return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
             }
             else
             {

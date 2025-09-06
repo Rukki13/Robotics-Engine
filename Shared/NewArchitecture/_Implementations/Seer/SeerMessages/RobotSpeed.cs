@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text;
 using Newtonsoft.Json;
 
 namespace SeerApi
@@ -47,6 +48,35 @@ namespace SeerApi
 
             [JsonProperty("is_stop")]
             public bool IsStop { get; set; }
+
+            public override string ToString()
+            {
+                StringBuilder sb = new StringBuilder();
+
+                sb.Append(base.ToString());
+
+                sb.AppendLine($"Vx: {Vx}");
+                sb.AppendLine($"Vy: {Vy}");
+                sb.AppendLine($"W: {W}");
+                sb.AppendLine($"Steer: {Steer}");
+                sb.AppendLine($"Spin: {Spin}");
+                sb.AppendLine($"RVx: {RVx}");
+                sb.AppendLine($"RVy: {RVy}");
+                sb.AppendLine($"RW: {RW}");
+                sb.AppendLine($"RSteer: {RSteer}");
+                sb.AppendLine($"RSpin: {RSpin}"); 
+                if (SteerAngles != null)
+                {
+                    sb.AppendLine($"SteerAngles: {string.Join(" ", SteerAngles)}");
+                }
+                if (RSteerAngles != null)
+                {
+                    sb.AppendLine($"RSteerAngles: {string.Join(" ", RSteerAngles)}");
+                }
+                sb.AppendLine($"IsStop: {IsStop}");
+
+                return sb.ToString();
+            }
         }
     }
 }
