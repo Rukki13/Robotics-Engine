@@ -13,13 +13,13 @@ namespace SeerApi
 {
     public class SeerAgvApi
     {
-        //private readonly static NLog.Logger logger = NLog.LogManager.GetCurrentClassLogger();
-
         public readonly IPAddress agvIp;
 
-        private SeerAgvConnection _connection;
+        private readonly SeerAgvConnection _connection;
         private CancellationTokenSource? _connectionCancel = null;
         private bool _connected = false;
+
+        private static readonly System.Random _taskIdGenerator = new();
 
         public SeerAgvApi(IPAddress agvIp)
         {
@@ -52,7 +52,7 @@ namespace SeerApi
             }
         }
 
-        public AgvStatus? GetAgvStatus()
+        public AgvInformation? GetAgvInformation()
         {
             if (!_connected)
             {
@@ -65,7 +65,7 @@ namespace SeerApi
             {
                 try
                 {
-                    return JsonConvert.DeserializeObject<AgvStatus>(response.data);
+                    return JsonConvert.DeserializeObject<AgvInformation>(response.data);
                 }
                 catch (JsonReaderException jEx)
                 {
@@ -646,6 +646,32 @@ namespace SeerApi
             }
         }
 
+        public ApiResponse? PathNavigation(PathNavigationParameters parameters)
+        {
+            if (!_connected)
+            {
+                throw new Exception("Not connected to AGV");
+            }
+
+            TcpApiMessage? response = _connection.SendTcpApiMessage(0x0BEB, ApiType.Navigation, JsonConvert.SerializeObject(parameters), GetToken()).Result;
+            if (response != null)
+            {
+                try
+                {
+                    return JsonConvert.DeserializeObject<ApiResponse>(response.data);
+                }
+                catch (JsonReaderException jEx)
+                {
+                    Debug.LogError($"Error while parsing json: {jEx}. String that could not be parsed: \"{response.data}\".");
+                    return null;
+                }
+            }
+            else
+            {
+                return null;
+            }
+        }
+
         public ApiResponse? PauseNavigation()
         {
             if (!_connected)
@@ -794,12 +820,6 @@ namespace SeerApi
             }
         }
 
-        /// <summary>
-        /// m/s, rad/s, ms
-        /// </summary>
-        /// <param name="linear"></param>
-        /// <param name="angular"></param>
-        /// <param name="duration"></param>
         public ApiResponse? ExecuteTaskChain(string taskName)
         {
             if (!_connected)
@@ -1080,9 +1100,13 @@ namespace SeerApi
                 return CancellationToken.None;
             }
         }
-    }
 
-    namespace SeerMessages
-    {
+        internal static string GetTaskId()
+        {
+            // TODO: Make sure that taskIds are unique both in the sense that they are not reused, and are
+            // also not the id of a task that is saved on the robot. Also, I am not sure how long or short
+            // task ids can be. I am just going off examples here.
+            return _taskIdGenerator.Next(10000000, 999999999).ToString();
+        }
     }
 }

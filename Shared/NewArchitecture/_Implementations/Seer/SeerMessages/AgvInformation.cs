@@ -1,4 +1,6 @@
 ﻿using System.Collections.Generic;
+using System.Reflection;
+using System.Security.Cryptography;
 using System.Text;
 using Newtonsoft.Json;
 
@@ -7,7 +9,7 @@ namespace SeerApi
 
     namespace SeerMessages
     {
-        public class AgvStatus : ApiResponse
+        public class AgvInformation : ApiResponse
         {
             [JsonProperty("id")]
             public string? Id { get; set; }
@@ -87,7 +89,7 @@ namespace SeerApi
 
             public override string ToString()
             {
-                StringBuilder sb = new();
+                StringBuilder sb = new StringBuilder();
 
                 sb.Append(base.ToString());
 

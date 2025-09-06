@@ -4,7 +4,7 @@ using Newtonsoft.Json;
 
 namespace SeerApi.SeerMessages
 {
-    public class SeerMap
+    public class SeerMap : ApiResponse
     {
         [JsonProperty("mapDirectory", NullValueHandling = NullValueHandling.Ignore)]
         public string? MapDirectory { get; set; }
