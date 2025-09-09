@@ -164,7 +164,7 @@ public class NavigationController : RobotController
 
     [ExportFunction("MoveRelative")]
     public void MoveRelative(float distance) {
-        var configRootTransform = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform;
+        var configRootTransform = robotTransform.FindComponentInParents<RobotConfigurationRoot>().robotTransform;
         MoveOnPath(new List<Vector2>() { configRootTransform.position.AsVector2(), (configRootTransform.position + (configRootTransform.rotation * Vector3.forward * distance)).AsVector2() }, distance < 0);
     }
 
