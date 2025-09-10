@@ -34,7 +34,8 @@ public class FileExplorer : MonoBehaviour
     private string content;
     public enum FileExplorerMode {
         Open,
-        Save
+        Save,
+        Select
     }
     public List<FileIconEntry> fileIcons = new List<FileIconEntry>();
     public Sprite defaultFileIcon;
@@ -122,12 +123,30 @@ public class FileExplorer : MonoBehaviour
         fileNameInput.Select();
         StartCoroutine(_ShowDirectory(directory));
     }
+
     public void ShowSave(string title, string directory, string fileName, string[] extensions, string content) {
         pathToContentCallback = null;
         this.content = content;
         ShowSaveWithCallback(title, directory, fileName, extensions, null);
     }
 
+    Action<string> selectedContentCallback;
+    public void ShowSelect(string title, string directory, string[] extensions, Action<string> selectedContentCallback) {
+        this.title.text = title;
+        this.extensions = extensions;
+        this.selectedContentCallback = selectedContentCallback;
+        okText.text = "Select";
+        mode = FileExplorerMode.Select;
+        fileTypeDropdown.options.Clear();
+        for (int i = 0; i < extensions.Length; i++) {
+            fileTypeDropdown.options.Add(new TMPro.TMP_Dropdown.OptionData(extensions[i]));
+        }
+        fileTypeDropdown.value = 0;
+        fileTypeDropdown.RefreshShownValue();
+        gameObject.SetActive(true);
+        fileNameInput.Select();
+        StartCoroutine(_ShowDirectory(directory));
+    }
 
     public void OnClickFolder(FileInformation folderInfo) {
         StartCoroutine(_ShowDirectory(Path.Combine(currentPath, folderInfo.name).Replace('\\', '/')));
@@ -174,27 +193,46 @@ public class FileExplorer : MonoBehaviour
 
     public IEnumerator _OnClickOk() {
         spinner.Show();
-        if (mode == FileExplorerMode.Save) {
+        if (mode == FileExplorerMode.Save)
+        {
             string savePath = AssemblePath();
-            if(pathToContentCallback != null) {
+            if (pathToContentCallback != null)
+            {
                 content = pathToContentCallback.Invoke(savePath);
             }
-            yield return Cluster.main.SaveFile(savePath, content, delegate(bool success) {
-                if (success) {
-                    Close();
-                }
-            });
-        } else if (mode == FileExplorerMode.Open) {
-            yield return Cluster.main.LoadFile(AssemblePath(), delegate(bool success, string content) {
-                if (success) {
-                    try {
+            if (content != null)
+            {
+                yield return Cluster.main.SaveFile(savePath, content, delegate (bool success)
+                {
+                    if (success)
+                    {
+                        Close();
+                    }
+                });
+            }
+        }
+        else if (mode == FileExplorerMode.Open)
+        {
+            yield return Cluster.main.LoadFile(AssemblePath(), delegate (bool success, string content)
+            {
+                if (success)
+                {
+                    try
+                    {
                         contentCallback.Invoke(true, content);
-                    }catch(Exception e) {
+                    }
+                    catch (Exception e)
+                    {
                         Debug.LogException(e);
                     }
                     Close();
                 }
             });
+        }
+        else if (mode == FileExplorerMode.Select) {
+            string selectPath = AssemblePath();
+            selectedContentCallback.Invoke(selectPath);
+            Close();
         }
         spinner.Hide();
     }
@@ -212,6 +250,7 @@ public class FileExplorer : MonoBehaviour
         content = null;
         contentCallback = null;
         pathToContentCallback = null;
+        selectedContentCallback = null;
         spinner.Hide();
         container.DestroyChildren();
 
