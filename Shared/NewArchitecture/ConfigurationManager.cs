@@ -11,10 +11,6 @@ using UnityEngine;
 public class ConfigurationManager : MonoBehaviour {
     public static ConfigurationManager main;
     public Transform configuration;
-    public bool serialize;
-    public bool deserialize;
-    public bool instantiate;
-
 
      List<SerializedComponent> deserializedv2;
 
@@ -24,16 +20,9 @@ public class ConfigurationManager : MonoBehaviour {
 
     private void Awake() {
         configuration?.gameObject.SetActive(false);
+        main = this;
     }
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-
-
-
+   
     void SetParentRecursive(RobotTransform parent) {
         for (int i = 0; i < parent.transform.childCount; i++) {
             var currentChild = parent.transform.GetChild(i).GetComponent<RobotTransform>();
@@ -42,43 +31,37 @@ public class ConfigurationManager : MonoBehaviour {
         }
     }
 
-    // Update is called once per frame
-    void Update()
+    public void Serialize()
     {
-        main = this;
-        if (serialize) {
-            serialize = false;
-            //var transforms = configuration.GetComponentsInChildren<RobotTransform>();
-            //for (int i = 0; i < transforms.Length; i++) {
-            //    transforms[i].parent = transforms[i].transform.parent?.GetComponent<RobotTransform>();
-            //}
-            SetParentRecursive(configuration.GetComponent<RobotTransform>());
-            //serialized = ConfigurationUtillity.SerializeConfiguration(configuration, typeof(Configurable), out serializedConfiguration);
-            string serialized = ConfigurationUtillity.ToJson(ConfigurationUtillity.SerializeConfigurationV2(configuration.GetComponent<RobotTransform>(), typeof(Configurable)), typeof(Configurable));
-            File.WriteAllText(Application.dataPath + "/testConfig.json", serialized);
-        }
-        if (deserialize) {
-            deserialize = false;
-            deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(File.ReadAllText(Application.dataPath + "/testConfig.json"));
-        }
-        if (instantiate) {
-            instantiate = false;
-            if(instanceV2 != null) {
-                if (Application.isPlaying) {
-                    Destroy(instanceV2.gameObject);
-                } else {
-                    DestroyImmediate(instanceV2.gameObject);
-                }
-            }
-
-            instanceV2 = ConfigurationUtillity.InstantiateConfigurationV2(deserializedv2, new Dictionary<string, RobotObject>());
-
-#if UNITY_EDITOR
-            SetExpandedRecursive(instanceV2.gameObject.GetInstanceID(), true);
-#endif
-        }
+        //var transforms = configuration.GetComponentsInChildren<RobotTransform>();
+        //for (int i = 0; i < transforms.Length; i++) {
+        //    transforms[i].parent = transforms[i].transform.parent?.GetComponent<RobotTransform>();
+        //}
+        SetParentRecursive(configuration.GetComponent<RobotTransform>());
+        //serialized = ConfigurationUtillity.SerializeConfiguration(configuration, typeof(Configurable), out serializedConfiguration);
+        string serialized = ConfigurationUtillity.ToJson(ConfigurationUtillity.SerializeConfigurationV2(configuration.GetComponent<RobotTransform>(), typeof(Configurable)), typeof(Configurable));
+        File.WriteAllText(Application.dataPath + "/testConfig.json", serialized);
     }
 
+    public void Deserialize()
+    {
+        deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(File.ReadAllText(Application.dataPath + "/testConfig.json"));
+    }
+
+    public void Instantiate()
+    {
+        if (instanceV2 != null) {
+            if (Application.isPlaying) {
+                Destroy(instanceV2.gameObject);
+            } else {
+                DestroyImmediate(instanceV2.gameObject);
+            }
+        }
+        instanceV2 = ConfigurationUtillity.InstantiateConfigurationV2(deserializedv2, new Dictionary<string, RobotObject>());
+#if UNITY_EDITOR
+        SetExpandedRecursive(instanceV2.gameObject.GetInstanceID(), true);
+#endif
+    }
 
     public void Unload() {
         if (instanceV2 != null) {
