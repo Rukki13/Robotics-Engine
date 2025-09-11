@@ -45,11 +45,11 @@ public class OpcuaDevice : RobotDevice
 
     // TODO: Put the read result somewhere it can be used
     [ExportFunction("ReadNodeInt")]
-    public int ReadNodeInt(string node/*, [ExportParameter("Out Value", variableType = typeof(int))] ProgramVariableReference var*/)
+    public int ReadNodeInt(string node, [ExportParameter("Out Value", variableType = typeof(int))] ProgramVariableReference var)
     {
         int result = opcuaDriver.ReadNode<int>(node);
         Debug.Log($"OPCUA read: {result}");
-        //var.SetValue(result);
+        var.SetValue(result);
         return result;
     }
 
