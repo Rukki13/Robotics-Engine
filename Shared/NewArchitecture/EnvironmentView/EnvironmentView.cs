@@ -13,7 +13,7 @@ public class EnvironmentView : MonoBehaviour
 {
     public static EnvironmentView main;
     //public RobotEnvironment environment;
-    public RobotConrigurationRoot configurationRoot;
+    public RobotConfigurationRoot configurationRoot;
     public RobotTransfromHandleModel transformHandleModel;
     public Camera mapCamera;
     public RawImage viewImage;

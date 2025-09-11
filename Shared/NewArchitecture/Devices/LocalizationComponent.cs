@@ -23,11 +23,11 @@ public class LocalizationComponent : RobotDevice
     public Transformation seedTransformation = Transformation.Nan;
 
 
-    public RobotConrigurationRoot root;
+    public RobotConfigurationRoot root;
     public override void Initialize() {
         base.Initialize();
 
-        root = GetComponentInParent<RobotConrigurationRoot>();
+        root = GetComponentInParent<RobotConfigurationRoot>();
 
         var map = root.GetComponentInParent<EnvironmentMap>();
         if (map == null) {

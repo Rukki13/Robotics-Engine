@@ -38,7 +38,7 @@ public class MobilleStationHookDevice : HookDevice {
 
 
         if (navigation == null) {
-            navigation = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform.FindComponentInChildren<NavigationController>();
+            navigation = robotTransform.FindComponentInParents<RobotConfigurationRoot>().robotTransform.FindComponentInChildren<NavigationController>();
 
         }
         if (extended) {
@@ -53,7 +53,7 @@ public class MobilleStationHookDevice : HookDevice {
                 navigation.mask = (dockedMobileStation as IBoundsSupplier).bounds;
             }
             if (!extended) {
-                var root = robotTransform.FindComponentInParents<RobotConrigurationRoot>();
+                var root = robotTransform.FindComponentInParents<RobotConfigurationRoot>();
                 if ((hookOpenPosition.translation - root.robotTransform.position).magnitude > 0.5f) {
 
                     Debug.Log("Custom release Mobile station");
@@ -85,7 +85,7 @@ public class MobilleStationHookDevice : HookDevice {
 
     [ExportFunction("Dock MobileStation")]
     public void DockMobileStation(EnvironmentMobileStation mobileStation) {
-       var navigation = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform.FindComponentInChildren<NavigationController>();
+       var navigation = robotTransform.FindComponentInParents<RobotConfigurationRoot>().robotTransform.FindComponentInChildren<NavigationController>();
         navigation.DockTo(mobileStation.marker, 10);
         navigation.ClearDockedMarker();
         SetExtended(true);
@@ -111,7 +111,7 @@ public class MobilleStationHookDevice : HookDevice {
             dockedMobileStation = null;
 
             SetExtended(false);
-            var navigation = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform.FindComponentInChildren<NavigationController>();
+            var navigation = robotTransform.FindComponentInParents<RobotConfigurationRoot>().robotTransform.FindComponentInChildren<NavigationController>();
             navigation.mask = new RobotBounds();
             navigation.MoveRelative(undockDist);
 
@@ -120,7 +120,7 @@ public class MobilleStationHookDevice : HookDevice {
     [ExportFunction("Park MobileStation")]
     public void ParkMobileStation(EnvironmentPosition targetPosition) {
         if (dockedMobileStation != null) {
-            var navigation = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform.FindComponentInChildren<NavigationController>();
+            var navigation = robotTransform.FindComponentInParents<RobotConfigurationRoot>().robotTransform.FindComponentInChildren<NavigationController>();
             float undockDist = dockedMobileStation.marker.entryPosition.robotTransform.localPosition.z - dockedMobileStation.marker.targetPosition.robotTransform.localPosition.z;
             navigation.MoveToCustom(new Transformation(targetPosition.robotTransform.position + targetPosition.robotTransform.rotation * (dockedMobileStation.marker.entryPosition.robotTransform.localPosition - dockedMobileStation.marker.targetPosition.robotTransform.localPosition), targetPosition.robotTransform.rotation.eulerAngles), 10);
             navigation.MoveRelative(-undockDist);
