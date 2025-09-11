@@ -93,7 +93,14 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
 
     void IArmDriver.MoveJoints(float[] angles, float angularVelocity, float angularAcceleration)
     {
-        throw new NotImplementedException();
+        _ur.MoveTcpInJointCoord(angles[0],
+                                angles[1],
+                                angles[2],
+                                angles[3],
+                                angles[4],
+                                angles[5],
+                                angularAcceleration,
+                                angularVelocity);
     }
 
     void IArmDriver.Pause()
