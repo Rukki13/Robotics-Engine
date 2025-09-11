@@ -42,7 +42,6 @@ namespace EkodaDashboard
         {
             int index = devices.IndexOf(name);
 
-            print(index + " " + trafficLights[index]);
             trafficLights[index].SetStatus((int)status);
             statusDetails[index].text = $"{name} {statusTexts[(int)status]}";
         }
