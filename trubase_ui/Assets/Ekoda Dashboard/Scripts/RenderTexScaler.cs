@@ -44,7 +44,7 @@ public class RenderTexScaler : MonoBehaviour
         if (currentRenderTexture != null)
         {
             currentRenderTexture.Release();
-            Destroy(currentRenderTexture);
+            DestroySafe();
         }
 
         currentRenderTexture = new RenderTexture(width, height, 24);
@@ -63,7 +63,21 @@ public class RenderTexScaler : MonoBehaviour
         if (currentRenderTexture != null)
         {
             currentRenderTexture.Release();
+
+            DestroySafe();
+        }
+    }
+
+    private void DestroySafe()
+    {
+        if (renderCamera.targetTexture != currentRenderTexture) return;
+        if (Application.isPlaying)
+        {
             Destroy(currentRenderTexture);
+        }
+        else
+        {
+            DestroyImmediate(currentRenderTexture);
         }
     }
 }
