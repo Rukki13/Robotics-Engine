@@ -61,6 +61,7 @@ public class DashImage : MonoBehaviour
             if (success)
             {
                 ProgramEditor.main.LoadProgram(content);
+                ProgramEditor.main.OnClickPlay();
                 Debug.Log("Loaded Start Program");
             } else
                 Debug.LogError("Loading Start Program failed");

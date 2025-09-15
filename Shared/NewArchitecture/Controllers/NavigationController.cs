@@ -164,7 +164,7 @@ public class NavigationController : RobotController
 
     [ExportFunction("MoveRelative")]
     public void MoveRelative(float distance) {
-        var configRootTransform = robotTransform.FindComponentInParents<RobotConfigurationRoot>().robotTransform;
+        var configRootTransform = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform;
         MoveOnPath(new List<Vector2>() { configRootTransform.position.AsVector2(), (configRootTransform.position + (configRootTransform.rotation * Vector3.forward * distance)).AsVector2() }, distance < 0);
     }
 
@@ -230,7 +230,7 @@ public class NavigationController : RobotController
         try {
 
             CheckForChanges();
-            var configRootTransform = robotTransform.FindComponentInParents<RobotConfigurationRoot>().robotTransform;
+            var configRootTransform = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform;
 
 
 
@@ -284,7 +284,7 @@ public class NavigationController : RobotController
             var drive = amr.drive as DifferentialDriveControler;
         try {
 
-            var robotRootTransform = robotTransform.FindComponentInParents<RobotConfigurationRoot>().robotTransform;
+            var robotRootTransform = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform;
 
             var path = globalPath.navigationPath;
             float bSign = path.backward ? -1 : 1;
@@ -547,7 +547,7 @@ public class NavigationController : RobotController
        
 
         var drive = amr.drive as DifferentialDriveControler;
-        var robotRootTransform = robotTransform.FindComponentInParents<RobotConfigurationRoot>().robotTransform;
+        var robotRootTransform = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform;
 
         try {
             
@@ -1194,7 +1194,7 @@ public class NavigationController : RobotController
                 }
 
 
-                var robotRootTransform = robotTransform.FindComponentInParents<RobotConfigurationRoot>().robotTransform;
+                var robotRootTransform = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform;
 
 
 

@@ -102,7 +102,7 @@ public class ProgramEditor : MonoBehaviour
     //
     //}
     public ProgramController connectedRobot;
-    public void LoadConfiguration(RobotConfigurationRoot configuration) {
+    public void LoadConfiguration(RobotConrigurationRoot configuration) {
         
 
         if (configuration == null)
@@ -156,7 +156,7 @@ public class ProgramEditor : MonoBehaviour
     }
     public void LoadProgram(RobotProgram program) {
 
-        LoadConfiguration(FindObjectOfType<RobotConfigurationRoot>());
+        LoadConfiguration(FindObjectOfType<RobotConrigurationRoot>());
         variableSelectionPopup.Clear();
         localVariableDefinitions.Initialize(program.localVariables.Select(val => new ProgramVariableReference() { name = val.name, type = val.type, variableType = ProgramVariableReference.VariableType.local, typeName = val.type.FullName }).ToList());
         for (int i = programContainer.childCount -1; i >= 0; i--) {

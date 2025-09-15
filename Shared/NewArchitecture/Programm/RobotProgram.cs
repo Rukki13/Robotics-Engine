@@ -48,7 +48,7 @@ public class RobotProgramInfo {
 [Serializable]
 public class RobotProgram : ProgramInstruction {
     public string name;
-    public RobotConfigurationRoot configuration;
+    public RobotConrigurationRoot configuration;
     public List<ProgramVariable> localVariables = new List<ProgramVariable>();
     public List<RobotSubProgram> subPrograms = new List<RobotSubProgram>();
 
