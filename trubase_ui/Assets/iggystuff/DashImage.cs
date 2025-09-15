@@ -8,6 +8,7 @@ public class DashImage : MonoBehaviour
 {
     public string fileName = "dashimage.png";
     public Image targetImage;
+    public Button secretButton;
     public string programPath;
 
     void Start()
@@ -19,9 +20,25 @@ public class DashImage : MonoBehaviour
         LoadStartProgram();
     }
 
+    public void ReenableDashScreen()
+    {
+        targetImage.enabled = true;
+        secretButton.enabled = true;
+    }
+
+    int clickCounter = 0;
+    public void SecretButton()
+    {
+        clickCounter++;
+        if (clickCounter == 3)
+        {
+            targetImage.enabled = false;
+            secretButton.enabled = false;
+            clickCounter = 0;
+        }
+    }
     public void Clicked()
     {
-        targetImage.enabled = false;
         StartCoroutine(PlayStartProgram());
     }
 
