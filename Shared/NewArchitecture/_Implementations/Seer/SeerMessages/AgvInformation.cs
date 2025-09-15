@@ -1,4 +1,7 @@
 ﻿using System.Collections.Generic;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
 using Newtonsoft.Json;
 
 namespace SeerApi
@@ -6,7 +9,7 @@ namespace SeerApi
 
     namespace SeerMessages
     {
-        public class AgvStatus : ApiResponse
+        public class AgvInformation : ApiResponse
         {
             [JsonProperty("id")]
             public string? Id { get; set; }
@@ -72,7 +75,52 @@ namespace SeerApi
             public string? Echoid { get; set; }
 
             [JsonProperty("features")]
-            public List<string>? Features { get; set; }
+            public List<FML>? Features { get; set; }
+
+
+            public class FML {
+            [JsonProperty("active")]
+                public bool active;
+            [JsonProperty("expiry_date")]
+                public string expiry_date;
+            [JsonProperty("name")]
+                public string name;
+            }
+
+            public override string ToString()
+            {
+                StringBuilder sb = new StringBuilder();
+
+                sb.Append(base.ToString());
+
+                sb.AppendLine($"Id: {Id}");
+                sb.AppendLine($"VehicleId: {VehicleId}");
+                sb.AppendLine($"RobotNote: {RobotNote}");
+                sb.AppendLine($"Version: {Version}");
+                sb.AppendLine($"Model: {Model}");
+                sb.AppendLine($"DspVersion: {DspVersion}");
+                sb.AppendLine($"GyroVersion: {GyroVersion}");
+                sb.AppendLine($"MapVersion: {MapVersion}");
+                sb.AppendLine($"ModelVersion: {ModelVersion}");
+                sb.AppendLine($"NetprotocolVersion: {NetprotocolVersion}");
+                sb.AppendLine($"ModbusVersion: {ModbusVersion}");
+                sb.AppendLine($"CurrentMap: {CurrentMap}");
+                sb.AppendLine($"CurrentMapMd5: {CurrentMapMd5}");
+                sb.AppendLine($"ModelMd5: {ModelMd5}");
+                sb.AppendLine($"Ssid: {Ssid}");
+                sb.AppendLine($"Rssi: {Rssi}");
+                sb.AppendLine($"ApAddr: {ApAddr}");
+                sb.AppendLine($"CurrentIp: {CurrentIp}");
+                sb.AppendLine($"Mac: {Mac}");
+                sb.AppendLine($"EchoidType: {EchoidType}");
+                sb.AppendLine($"Echoid: {Echoid}");
+                if (Features != null)
+                {
+                    sb.AppendLine($"Features: {string.Join(" ",Features)}");
+                }
+
+                return sb.ToString();
+            }
         }
     }
 }

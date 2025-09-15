@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text;
 using Newtonsoft.Json;
 
 namespace SeerApi
@@ -21,6 +22,20 @@ namespace SeerApi
 
             [JsonProperty("err_msg")]
             public string? ErrMsg { get; set; }
+
+            public override string ToString()
+            {
+                StringBuilder sb = new StringBuilder();
+
+                sb.AppendLine($"RetCode: {RetCode}");
+                sb.AppendLine($"CreateOn: {CreateOn}");
+                if (ErrMsg != null)
+                {
+                    sb.AppendLine($"ErrMsg: {ErrMsg}");
+                }
+
+                return sb.ToString();
+            }
         }
     }
 }

@@ -1,4 +1,3 @@
-using NUnit.Framework;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -11,10 +10,6 @@ using UnityEngine;
 public class ConfigurationManager : MonoBehaviour {
     public static ConfigurationManager main;
     public Transform configuration;
-    public bool serialize;
-    public bool deserialize;
-    public bool instantiate;
-
 
      List<SerializedComponent> deserializedv2;
 
@@ -24,16 +19,9 @@ public class ConfigurationManager : MonoBehaviour {
 
     private void Awake() {
         configuration?.gameObject.SetActive(false);
+        main = this;
     }
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
-
-
-
-
+   
     void SetParentRecursive(RobotTransform parent) {
         for (int i = 0; i < parent.transform.childCount; i++) {
             var currentChild = parent.transform.GetChild(i).GetComponent<RobotTransform>();
@@ -42,43 +30,37 @@ public class ConfigurationManager : MonoBehaviour {
         }
     }
 
-    // Update is called once per frame
-    void Update()
+    public void Serialize()
     {
-        main = this;
-        if (serialize) {
-            serialize = false;
-            //var transforms = configuration.GetComponentsInChildren<RobotTransform>();
-            //for (int i = 0; i < transforms.Length; i++) {
-            //    transforms[i].parent = transforms[i].transform.parent?.GetComponent<RobotTransform>();
-            //}
-            SetParentRecursive(configuration.GetComponent<RobotTransform>());
-            //serialized = ConfigurationUtillity.SerializeConfiguration(configuration, typeof(Configurable), out serializedConfiguration);
-            string serialized = ConfigurationUtillity.ToJson(ConfigurationUtillity.SerializeConfigurationV2(configuration.GetComponent<RobotTransform>(), typeof(Configurable)), typeof(Configurable));
-            File.WriteAllText(Application.dataPath + "/testConfig.json", serialized);
-        }
-        if (deserialize) {
-            deserialize = false;
-            deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(File.ReadAllText(Application.dataPath + "/testConfig.json"));
-        }
-        if (instantiate) {
-            instantiate = false;
-            if(instanceV2 != null) {
-                if (Application.isPlaying) {
-                    Destroy(instanceV2.gameObject);
-                } else {
-                    DestroyImmediate(instanceV2.gameObject);
-                }
-            }
-
-            instanceV2 = ConfigurationUtillity.InstantiateConfigurationV2(deserializedv2, new Dictionary<string, RobotObject>());
-
-#if UNITY_EDITOR
-            SetExpandedRecursive(instanceV2.gameObject.GetInstanceID(), true);
-#endif
-        }
+        //var transforms = configuration.GetComponentsInChildren<RobotTransform>();
+        //for (int i = 0; i < transforms.Length; i++) {
+        //    transforms[i].parent = transforms[i].transform.parent?.GetComponent<RobotTransform>();
+        //}
+        SetParentRecursive(configuration.GetComponent<RobotTransform>());
+        //serialized = ConfigurationUtillity.SerializeConfiguration(configuration, typeof(Configurable), out serializedConfiguration);
+        string serialized = ConfigurationUtillity.ToJson(ConfigurationUtillity.SerializeConfigurationV2(configuration.GetComponent<RobotTransform>(), typeof(Configurable)), typeof(Configurable));
+        File.WriteAllText(Application.dataPath + "/testConfig.json", serialized);
     }
 
+    public void Deserialize()
+    {
+        deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(File.ReadAllText(Application.dataPath + "/testConfig.json"));
+    }
+
+    public void Instantiate()
+    {
+        if (instanceV2 != null) {
+            if (Application.isPlaying) {
+                Destroy(instanceV2.gameObject);
+            } else {
+                DestroyImmediate(instanceV2.gameObject);
+            }
+        }
+        instanceV2 = ConfigurationUtillity.InstantiateConfigurationV2(deserializedv2, new Dictionary<string, RobotObject>());
+#if UNITY_EDITOR
+        SetExpandedRecursive(instanceV2.gameObject.GetInstanceID(), true);
+#endif
+    }
 
     public void Unload() {
         if (instanceV2 != null) {
@@ -98,13 +80,13 @@ public class ConfigurationManager : MonoBehaviour {
             for (int i = 0; i < transforms.Length; i++) {
                 transforms[i].parent = transforms[i].transform.parent?.GetComponent<RobotTransform>();
             }
-            instanceV2 = configuration.GetComponent<RobotConrigurationRoot>();
+            instanceV2 = configuration.GetComponent<RobotConfigurationRoot>();
             instanceV2.gameObject.SetActive(true);
             configuration.GetComponentsInChildren<RobotObject>();
             if (instanceV2.transform.parent == null) {
                 instanceV2.transform.parent = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>().transform;
             }
-            var existingRoots = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>();
+            var existingRoots = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConfigurationRoot>();
             var existingRoot = existingRoots.FirstOrDefault(val => val.ownerId == OwnerShipManager.OwnershipId);
             DeleteNonexistent(instanceV2.GetComponentsInChildren<RobotObject>().Select(val => val.id).ToList(), existingRoot);
         } else {
@@ -117,7 +99,7 @@ public class ConfigurationManager : MonoBehaviour {
             if (lastWrite > lastLoad) {
                 Debug.Log("Load Configuration");
                 deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(File.ReadAllText(Application.dataPath + "/testConfig.json"));
-                var roots = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>();
+                var roots = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConfigurationRoot>();
                 var configRoot = roots.FirstOrDefault(val => val.ownerId == OwnerShipManager.OwnershipId);
                 DeleteNonexistent(deserializedv2.Select(val => val.id).ToList(), configRoot);
                 Dictionary<string, RobotObject> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotObject>().ToDictionary(key => key.id, val => val);
@@ -155,7 +137,7 @@ public class ConfigurationManager : MonoBehaviour {
         }
     }
 
-    void DeleteNonexistent(List<string> configIds, RobotConrigurationRoot root) {
+    void DeleteNonexistent(List<string> configIds, RobotConfigurationRoot root) {
         if(root == null) {
             return;
         }

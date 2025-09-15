@@ -363,22 +363,25 @@ public class SerializedComponent {
     }
 
     public void InstantiateV2(Dictionary<string, RobotObject> referenceLookup, bool onlyOverrideFields = false) {
-        
-        if (!referenceLookup.TryGetValue(id, out instance)) {
-            if (!onlyOverrideFields) {
-                if (type == typeof(RobotTransform)) {
-                    instance = new GameObject(id).AddComponent<RobotTransform>();
-                } else {
-                    instance = referenceLookup[parentId].gameObject.AddComponent(type) as RobotObject;
+        try {
+            if (!referenceLookup.TryGetValue(id, out instance)) {
+                if (!onlyOverrideFields) {
+                    if (type == typeof(RobotTransform)) {
+                        instance = new GameObject(id).AddComponent<RobotTransform>();
+                    } else {
+                        instance = referenceLookup[parentId].gameObject.AddComponent(type) as RobotObject;
+                    }
+                    referenceLookup.Add(id, instance);
                 }
-                referenceLookup.Add(id, instance);
             }
-        }
-        if (!onlyOverrideFields) {
-            instance.id = id;
-            instance.ownerId = ownerId;
-            instance.controllable = controllable;
-            instance.configurable = configurable;
+            if (!onlyOverrideFields) {
+                instance.id = id;
+                instance.ownerId = ownerId;
+                instance.controllable = controllable;
+                instance.configurable = configurable;
+            }
+        }catch (Exception e) {
+            Debug.LogException(e);
         }
     }
 
@@ -1110,6 +1113,9 @@ public static class ConfigurationUtillity
             switch (fieldName) {
                 case "type":
                     result.type = SerializationUtility.FindType(reader.Value as string);// typeof(RobotComponent).Assembly.GetType(reader.Value as string);
+                    if(result.type == null) {
+                        Debug.LogError($"Could not find type '{reader.Value as string}'");
+                    }
                     break;
                 case "ownerId":
                     result.ownerId = reader.Value as string;

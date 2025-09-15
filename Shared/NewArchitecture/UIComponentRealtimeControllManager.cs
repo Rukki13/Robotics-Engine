@@ -25,7 +25,7 @@ public class UIComponentRealtimeControllManager : MonoBehaviour
 
 
     public IEnumerator Initialize() {
-        RobotConrigurationRoot configurationRoot = GameObject.FindObjectOfType<RobotConrigurationRoot>();
+        RobotConfigurationRoot configurationRoot = GameObject.FindObjectOfType<RobotConfigurationRoot>();
         var components = configurationRoot.GetComponentsInChildren<RobotBehaviour>().Where(val => val.controllable == true).ToArray();
         for (int i = 0; i < components.Length; i++) {
             var component = components[i];

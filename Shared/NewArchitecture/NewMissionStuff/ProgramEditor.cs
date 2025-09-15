@@ -102,9 +102,21 @@ public class ProgramEditor : MonoBehaviour
     //
     //}
     public ProgramController connectedRobot;
-    public void LoadConfiguration(RobotConrigurationRoot configuration) {
-        this.connectedRobot = configuration.GetComponent<ProgramController>();
+    public void LoadConfiguration(RobotConfigurationRoot configuration) {
+        
 
+        if (configuration == null)
+        {
+            Debug.LogError("The configuration is null");
+            return;
+        }
+
+        this.connectedRobot = configuration.GetComponent<ProgramController>();
+        if (connectedRobot == null)
+        {
+            Debug.LogError("The connected robot is null");
+            return;
+        }
         for (int i = 0; i < componentMenus.Count; i++) {
             if (Application.isPlaying) {
                 Destroy(componentMenus[i].gameObject);
@@ -144,7 +156,7 @@ public class ProgramEditor : MonoBehaviour
     }
     public void LoadProgram(RobotProgram program) {
 
-        LoadConfiguration(FindObjectOfType<RobotConrigurationRoot>());
+        LoadConfiguration(FindObjectOfType<RobotConfigurationRoot>());
         variableSelectionPopup.Clear();
         localVariableDefinitions.Initialize(program.localVariables.Select(val => new ProgramVariableReference() { name = val.name, type = val.type, variableType = ProgramVariableReference.VariableType.local, typeName = val.type.FullName }).ToList());
         for (int i = programContainer.childCount -1; i >= 0; i--) {

@@ -4,7 +4,7 @@ using Newtonsoft.Json;
 
 namespace SeerApi.SeerMessages
 {
-    public class SeerMap
+    public class SeerMap : ApiResponse
     {
         [JsonProperty("mapDirectory", NullValueHandling = NullValueHandling.Ignore)]
         public string? MapDirectory { get; set; }
@@ -205,11 +205,11 @@ namespace SeerApi.SeerMessages
         public string? Version { get; set; }
     }
 
-    public enum Key { Direction, DirectionPosX, DirectionPosY, Movestyle, Maxspeed, ObsDecDist, ObsDecSpeed, ObsExpansion, ObsStopDist, Spin, Executor, Recfile, Prepoint };
+    public enum Key { Direction, DirectionPosX, DirectionPosY, Movestyle, Maxspeed, ObsDecDist, ObsDecSpeed, ObsExpansion, ObsStopDist, Spin };
 
     public enum TypeEnum { Double, Int32, Bool, String, Int };
 
-    public enum ClassName { FeatureLine, ArcPath, BezierPath, StraightPath, ForbiddenLine };
+    public enum ClassName { FeatureLine, ArcPath, BezierPath, StraightPath, ForbiddenLine, DegenerateBezier };
 
     internal class ClassNameConverter : JsonConverter
     {

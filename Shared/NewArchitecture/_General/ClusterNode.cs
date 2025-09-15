@@ -375,7 +375,7 @@ public class ClusterNode : MonoBehaviour
 
                     Cluster.main.node.AddPlayerLoopRequest(delegate () {
                         try {
-                            var conrigurationRoots = GameObject.FindObjectsOfType<RobotConrigurationRoot>();
+                            var conrigurationRoots = FindObjectsOfType<RobotConfigurationRoot>();
                             var configurationRoot = conrigurationRoots.FirstOrDefault(val => val.id == robotid);
                             if(configurationRoot == null) {
                                 configurationRoot = conrigurationRoots[0];

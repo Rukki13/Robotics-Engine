@@ -9,8 +9,6 @@ namespace SeerApi
 {
     internal class SeerAgvConnection
     {
-        //private readonly static NLog.Logger logger = NLog.LogManager.GetCurrentClassLogger();
-
         internal static readonly Encoding encoding = Encoding.ASCII;
 
         public readonly IPAddress agvIp;
