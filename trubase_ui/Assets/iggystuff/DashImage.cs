@@ -23,7 +23,7 @@ public class DashImage : MonoBehaviour
     public void ReenableDashScreen()
     {
         targetImage.enabled = true;
-        secretButton.enabled = true;
+        secretButton.gameObject.SetActive(true);
     }
 
     int clickCounter = 0;
@@ -33,7 +33,7 @@ public class DashImage : MonoBehaviour
         if (clickCounter == 3)
         {
             targetImage.enabled = false;
-            secretButton.enabled = false;
+            secretButton.gameObject.SetActive(false);
             clickCounter = 0;
         }
     }
