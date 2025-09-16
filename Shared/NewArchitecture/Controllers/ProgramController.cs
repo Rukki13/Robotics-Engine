@@ -226,7 +226,7 @@ public class ProgramController : RobotController, IProgramControll
         if (ownership == Ownership.Local)
         {
             StopExecution();
-            var root = robotTransform.FindComponentInParents<RobotConfigurationRoot>();
+            var root = robotTransform.FindComponentInParents<RobotConrigurationRoot>();
             var stoppableComponents = root.robotTransform.FindComponentsInChildren<RobotBehaviour>();
             foreach (var item in stoppableComponents)
             {
@@ -315,11 +315,11 @@ public class ProgramController : RobotController, IProgramControll
         }
     }
     [NonSerialized]
-    public RobotConfigurationRoot configuration;
+    public RobotConrigurationRoot configuration;
 
     void RunProgram(RobotProgram program)
     {
-        configuration = GetComponent<RobotConfigurationRoot>();
+        configuration = GetComponent<RobotConrigurationRoot>();
 
         var sampler = UnityEngine.Profiling.CustomSampler.Create("teest");
         Thread t = null;

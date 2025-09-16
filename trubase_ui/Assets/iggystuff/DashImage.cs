@@ -8,6 +8,7 @@ public class DashImage : MonoBehaviour
 {
     public string fileName = "dashimage.png";
     public Image targetImage;
+    public Button secretButton;
     public string programPath;
 
     void Start()
@@ -19,9 +20,25 @@ public class DashImage : MonoBehaviour
         LoadStartProgram();
     }
 
+    public void ReenableDashScreen()
+    {
+        targetImage.enabled = true;
+        secretButton.gameObject.SetActive(true);
+    }
+
+    int clickCounter = 0;
+    public void SecretButton()
+    {
+        clickCounter++;
+        if (clickCounter == 3)
+        {
+            targetImage.enabled = false;
+            secretButton.gameObject.SetActive(false);
+            clickCounter = 0;
+        }
+    }
     public void Clicked()
     {
-        targetImage.enabled = false;
         StartCoroutine(PlayStartProgram());
     }
 
@@ -61,6 +78,7 @@ public class DashImage : MonoBehaviour
             if (success)
             {
                 ProgramEditor.main.LoadProgram(content);
+                ProgramEditor.main.OnClickPlay();
                 Debug.Log("Loaded Start Program");
             } else
                 Debug.LogError("Loading Start Program failed");

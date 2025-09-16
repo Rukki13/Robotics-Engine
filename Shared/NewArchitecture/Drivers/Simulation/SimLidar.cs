@@ -29,6 +29,7 @@ public class SimLidar : Driver, ILidarDriver
         base.Initialize();
         if (ownership == Ownership.Local) {
 
+
             simulatedLidarTransform = GameObject.Find(lidarTransformId).transform;
             operationState = OperationState.Ready;
         }
