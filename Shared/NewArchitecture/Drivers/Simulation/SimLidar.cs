@@ -27,9 +27,12 @@ public class SimLidar : Driver, ILidarDriver
     public Vector2 debugPoint;
     public override void Initialize() {
         base.Initialize();
-        simulatedLidarTransform = GameObject.Find(lidarTransformId).transform;
-        operationState = OperationState.Ready;
+        if (ownership == Ownership.Local) {
 
+
+            simulatedLidarTransform = GameObject.Find(lidarTransformId).transform;
+            operationState = OperationState.Ready;
+        }
     }
 
     public bool useNoAlloc;

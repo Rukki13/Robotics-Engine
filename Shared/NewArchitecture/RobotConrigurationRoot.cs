@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class RobotConfigurationRoot : RobotBehaviour {
+public class RobotConrigurationRoot : RobotBehaviour {
     Dictionary<string, RobotObject> referenceLookup;
     
 
@@ -12,7 +12,7 @@ public class RobotConfigurationRoot : RobotBehaviour {
 
 
 
-    public RobotConfigurationRoot() {
+    public RobotConrigurationRoot() {
         initializationOrder = 1000;
     }
     public override void Initialize() {

@@ -1,4 +1,3 @@
-using NUnit.Framework;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -81,13 +80,13 @@ public class ConfigurationManager : MonoBehaviour {
             for (int i = 0; i < transforms.Length; i++) {
                 transforms[i].parent = transforms[i].transform.parent?.GetComponent<RobotTransform>();
             }
-            instanceV2 = configuration.GetComponent<RobotConfigurationRoot>();
+            instanceV2 = configuration.GetComponent<RobotConrigurationRoot>();
             instanceV2.gameObject.SetActive(true);
             configuration.GetComponentsInChildren<RobotObject>();
             if (instanceV2.transform.parent == null) {
                 instanceV2.transform.parent = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>().transform;
             }
-            var existingRoots = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConfigurationRoot>();
+            var existingRoots = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>();
             var existingRoot = existingRoots.FirstOrDefault(val => val.ownerId == OwnerShipManager.OwnershipId);
             DeleteNonexistent(instanceV2.GetComponentsInChildren<RobotObject>().Select(val => val.id).ToList(), existingRoot);
         } else {
@@ -100,7 +99,7 @@ public class ConfigurationManager : MonoBehaviour {
             if (lastWrite > lastLoad) {
                 Debug.Log("Load Configuration");
                 deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(File.ReadAllText(Application.dataPath + "/testConfig.json"));
-                var roots = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConfigurationRoot>();
+                var roots = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>();
                 var configRoot = roots.FirstOrDefault(val => val.ownerId == OwnerShipManager.OwnershipId);
                 DeleteNonexistent(deserializedv2.Select(val => val.id).ToList(), configRoot);
                 Dictionary<string, RobotObject> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotObject>().ToDictionary(key => key.id, val => val);
@@ -138,7 +137,7 @@ public class ConfigurationManager : MonoBehaviour {
         }
     }
 
-    void DeleteNonexistent(List<string> configIds, RobotConfigurationRoot root) {
+    void DeleteNonexistent(List<string> configIds, RobotConrigurationRoot root) {
         if(root == null) {
             return;
         }

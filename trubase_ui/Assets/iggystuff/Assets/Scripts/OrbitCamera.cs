@@ -25,7 +25,7 @@ public class OrbitCamera : MonoBehaviour
     {
 
         if(target == null) {
-            target = FindObjectOfType<RobotConfigurationRoot>()?.transform;
+            target = FindObjectOfType<RobotConrigurationRoot>()?.transform;
             return;
         }
 
