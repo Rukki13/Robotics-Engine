@@ -3,6 +3,9 @@ using UnityEngine;
 
 public class NeuraDriver : Driver, IArmDriver
 {
+    [Configurable]
+    public ArmDevice arm;
+
     private NeuraPythonApiCaller _neura;
 
     string[] IArmDriver.programNames => throw new System.NotImplementedException();
@@ -12,7 +15,18 @@ public class NeuraDriver : Driver, IArmDriver
         base.Initialize();
         if (ownership == Ownership.Local)
         {
+            Debug.Log("Starting Neura Driver");
             _neura = new NeuraPythonApiCaller();
+            StartCoroutine(_neura.StartGetJoints((j) =>
+            {
+                if (j.Count >= 6)
+                {
+                    for (int i = 0; i < 6; i++)
+                    {
+                        arm._jointAngles[i] = j[i];
+                    }
+                }
+            }));
         }
     }
 
