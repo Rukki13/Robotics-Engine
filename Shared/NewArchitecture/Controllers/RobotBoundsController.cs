@@ -1,4 +1,3 @@
-using NUnit.Framework.Internal;
 using System;
 using System.Linq;
 using System.Runtime.CompilerServices;
