@@ -13,27 +13,38 @@ public class RobotViz : MonoBehaviour
 
     [Header("Values")]
     [Range(-180f, 180f)]
-    public float[] robotAxisAngles;
+    [SerializeField]
+    private float[] robotAxisAngles;
+    private float[] lastRobotAxisAngles;
 
     [Header("References")]
-    public Axis[] RobotAxes;
+    [SerializeField]
+    private Axis[] RobotAxes;
+
+    private float lerpTime;
 
     private void Start()
     {
+        robotAxisAngles = new float[RobotAxes.Length];
+        lastRobotAxisAngles = new float[RobotAxes.Length];
+        
         for (int i = 0; i < RobotAxes.Length; i++)
         {
             Axis axis = RobotAxes[i];
             Vector3 angle = axis.transform.localEulerAngles;
             robotAxisAngles[i] = angle[axis.axis];
+            lastRobotAxisAngles[i] = robotAxisAngles[i];
         }
     }
 
+    private float t;
     private void Update()
     {
+        t += Time.deltaTime;
         for (int i = 0; i < RobotAxes.Length; i++)
         {
             Axis axis = RobotAxes[i];
-            float angle = robotAxisAngles[i];
+            float angle = Mathf.Lerp(lastRobotAxisAngles[i], robotAxisAngles[i], lerpTime == 0.0f ? 1 : t / lerpTime);
             Quaternion rotation;
             switch (axis.axis)
             {
@@ -52,5 +63,13 @@ public class RobotViz : MonoBehaviour
             }
             axis.transform.localRotation = rotation;
         }
+    }
+
+    public void UpdateAngles(float[] angles, float lerpTime = 0.0f)
+    {
+        t = 0;
+        this.lerpTime = lerpTime;
+        lastRobotAxisAngles = robotAxisAngles;
+        robotAxisAngles = angles;
     }
 }
