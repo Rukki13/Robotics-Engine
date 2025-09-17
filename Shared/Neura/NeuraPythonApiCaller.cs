@@ -40,6 +40,26 @@ public class NeuraPythonApiCaller
         });
     }
 
+    // TODO: This has nothing to do with Neura functioning. Delete after EKODA.
+    public Task CallSpecialScript()
+    {
+        bool finished = false;
+        _python.StartScript(Path.Combine(Application.streamingAssetsPath, "Python", "NeuraPy Scripts", "EKODA", "ekoda_process_cloud_v3.py"),
+            null, null,
+            delegate (List<string> _)
+            {
+                finished = true;
+            });
+
+        return Task.Run(delegate ()
+        {
+            while (!finished)
+            {
+                Thread.Sleep(TimeSpan.FromMilliseconds(10));
+            }
+        });
+    }
+
     public Task ListPrograms(Action<List<string>> outputCb)
     {
         return Task.Run(() =>

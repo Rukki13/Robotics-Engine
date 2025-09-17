@@ -91,19 +91,16 @@ public class OpcuaDriver : Driver, IOpcuaDriver
 
     void IOpcuaDriver.WriteNodeInt(string nodeId, int value)
     {
-        Debug.Log($"Hello! {nodeId} ,, {typeof(int)} ,, {value}");
         _opcua.WriteNode(nodeId, value, _token);
     }
 
     void IOpcuaDriver.WriteNodeString(string nodeId, string value)
     {
-        Debug.Log($"Hello! {nodeId} ,, {typeof(string)} ,, {value}");
         _opcua.WriteNode(nodeId, value, _token);
     }
 
     void IOpcuaDriver.WriteNodeBool(string nodeId, bool value)
     {
-        Debug.Log($"Hello! {nodeId} ,, {typeof(bool)} ,, {value}");
         _opcua.WriteNode(nodeId, value, _token);
     }
 }

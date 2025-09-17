@@ -75,8 +75,20 @@ public class NeuraDriver : Driver, IArmDriver
 
     void IArmDriver.PlayProgram(string programName)
     {
-        Task t = _neura.RunProgramAsync(programName);
-        t.Wait();
+        //Task t = _neura.RunProgramAsync(programName);
+        //t.Wait();
+
+        // TODO: Remove this after EKODA and replace with commented out lines above.
+        if (programName != "AnalyzeMairaScan")
+        {
+            Task t = _neura.RunProgramAsync(programName);
+            t.Wait();
+        }
+        else
+        {
+            Task t = _neura.CallSpecialScript();
+            t.Wait();
+        }
     }
 
     void IArmDriver.Reset()
