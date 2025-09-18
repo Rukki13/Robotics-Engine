@@ -61,8 +61,8 @@ public class MiscBsDriver : Driver, IMiscBsDriver
 
                 try
                 {
-                    float peakTorque = float.Parse(split[0]);
-                    float torque = float.Parse(split[1]);
+                    float peakTorque = float.Parse(split[0]) / 100.0f;
+                    float torque = float.Parse(split[1]) / 100.0f;
 
                     return new(peakTorque, torque, split[2]);
                 }
