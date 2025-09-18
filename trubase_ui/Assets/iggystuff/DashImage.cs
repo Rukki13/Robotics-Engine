@@ -23,6 +23,7 @@ public class DashImage : MonoBehaviour
     {
         targetImage.enabled = true;
         secretButton.gameObject.SetActive(true);
+        LoadStartProgram();
     }
 
     int clickCounter = 0;
@@ -66,7 +67,12 @@ public class DashImage : MonoBehaviour
     {
         if(PlayerPrefs.HasKey("StartProgram"))
         {
+            Debug.Log("Start Program Name loaded successfully");
             programPath = PlayerPrefs.GetString("StartProgram");
+        }
+        else
+        {
+            Debug.LogError("No start program defined");
         }
     }
 
@@ -77,8 +83,9 @@ public class DashImage : MonoBehaviour
             if (success)
             {
                 ProgramEditor.main.LoadProgram(content);
-                ProgramEditor.main.OnClickPlay();
                 Debug.Log("Loaded Start Program");
+                ProgramEditor.main.OnClickPlay();
+                Debug.Log("Played Start Program");
             } else
                 Debug.LogError("Loading Start Program failed");
         });
