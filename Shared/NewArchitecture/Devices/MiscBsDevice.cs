@@ -27,7 +27,8 @@ public class MiscBsDevice : RobotDevice
     public string GetAtlasCopcoData([ExportParameter("Out Value", variableType = typeof(string))] ProgramVariableReference var)
     {
         Debug.Log($"Ask Atlas Copco for data");
-        string result = miscBsDriver.GetAtlasCopcoData();
+        (float peakTorque, float torque, string torqueUnit) data = miscBsDriver.GetAtlasCopcoData();
+        string result = $"Peak Torque: {data.peakTorque}{data.torqueUnit}; Torque: {data.torque}{data.torqueUnit}";
         Debug.Log($"Atlas Copco result: {result}");
         var.SetValue(result);
         return result;
@@ -43,6 +44,6 @@ public class MiscBsDevice : RobotDevice
 
 public interface IMiscBsDriver : IDriver
 {
-    string GetAtlasCopcoData();
+    (float peakTorque, float torque, string torqueUnit) GetAtlasCopcoData();
     void RunZividProgram();
 }

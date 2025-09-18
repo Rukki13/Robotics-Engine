@@ -47,7 +47,7 @@ public class MiscBsDriver : Driver, IMiscBsDriver
         }
     }
 
-    public string GetAtlasCopcoData()
+    (float peakTorque, float torque, string torqueUnit) IMiscBsDriver.GetAtlasCopcoData()
     {
         if (File.Exists(atlasCopcoEkodaExePath))
         {
@@ -56,14 +56,27 @@ public class MiscBsDriver : Driver, IMiscBsDriver
 
             if (File.Exists(atlasCopcoEkodaOutputPath))
             {
-                return File.ReadAllText(atlasCopcoEkodaOutputPath);
+                string atlasCopcoOutput = File.ReadAllText(atlasCopcoEkodaOutputPath);
+                string[] split = atlasCopcoOutput.Split(";");
+
+                try
+                {
+                    float peakTorque = float.Parse(split[0]);
+                    float torque = float.Parse(split[1]);
+
+                    return new(peakTorque, torque, split[2]);
+                }
+                catch (Exception ex)
+                {
+                    Debug.LogError($"Atlas Copco output parse error: {ex}");
+                }
             }
         }
 
-        return "NO ATLAS COPCO OUTPUT AVAILABLE";
+        return new(0, 0, "ERROR");
     }
 
-    public void RunZividProgram()
+    void IMiscBsDriver.RunZividProgram()
     {
         if (File.Exists(zividAppExePath))
         {
