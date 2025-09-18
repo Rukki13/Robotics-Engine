@@ -3,6 +3,9 @@ using UnityEngine;
 
 public class NeuraDriver : Driver, IArmDriver
 {
+    [Configurable]
+    public ArmDevice arm;
+
     private NeuraPythonApiCaller _neura;
 
     string[] IArmDriver.programNames => throw new System.NotImplementedException();
@@ -12,7 +15,18 @@ public class NeuraDriver : Driver, IArmDriver
         base.Initialize();
         if (ownership == Ownership.Local)
         {
+            Debug.Log("Starting Neura Driver");
             _neura = new NeuraPythonApiCaller();
+            StartCoroutine(_neura.StartGetJoints((j) =>
+            {
+                if (j.Count >= 6)
+                {
+                    for (int i = 0; i < 6; i++)
+                    {
+                        arm._jointAngles[i] = j[i];
+                    }
+                }
+            }));
         }
     }
 
@@ -75,8 +89,20 @@ public class NeuraDriver : Driver, IArmDriver
 
     void IArmDriver.PlayProgram(string programName)
     {
-        Task t = _neura.RunProgramAsync(programName);
-        t.Wait();
+        //Task t = _neura.RunProgramAsync(programName);
+        //t.Wait();
+
+        // TODO: Remove this after EKODA and replace with commented out lines above.
+        if (programName != "AnalyzeMairaScan")
+        {
+            Task t = _neura.RunProgramAsync(programName);
+            t.Wait();
+        }
+        else
+        {
+            Task t = _neura.CallSpecialScript();
+            t.Wait();
+        }
     }
 
     void IArmDriver.Reset()

@@ -10,12 +10,12 @@ using UnityEngine;
 namespace TruMirManager
 {
     [Serializable]
-    public class MiRApi 
+    public class MiRApi
     {
         // "VHJ1UGh5c2ljczpmZGQzNjU4NTY5OGRlNzA2NWZlYzQ3ZGQ2OGJlNGFmOTUxNjc0NDk1MDFiOWYwYzVmNDM2MjM0MDU1NjRlNGJm";
         public string apiKey = "RGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA==";
 
-        
+
 
         public string GetAddressMIRAPI(string t_ipMIR)
         {
@@ -51,7 +51,7 @@ namespace TruMirManager
             {
                 string responseText = GetWebResponse(webreq);
                 return JsonUtility.FromJson<MirStatus>(responseText);
-                
+
             }
             catch (Exception e)
             {
@@ -177,29 +177,37 @@ namespace TruMirManager
                 return null;
             }
         }
-        public string GetMapImageBase64(string t_url, string t_MIRmapID) {
+        public string GetMapImageBase64(string t_url, string t_MIRmapID)
+        {
 
             var webreq = CreateWebRequest(t_url, "maps/" + t_MIRmapID);
             Debug.Log("t_url: " + t_url + " ; t_MIRmapID: " + t_MIRmapID);
             string responseText = GetWebResponse(webreq);
             Debug.Log(responseText);
-            try {
+            try
+            {
                 MirMapData mirData = JsonUtility.FromJson<MirMapData>(responseText);
                 return mirData.base_map;
-            } catch {
+            }
+            catch
+            {
                 return null;
             }
         }
-        public MirMapData GetMapData(string t_url, string t_MIRmapID) {
+        public MirMapData GetMapData(string t_url, string t_MIRmapID)
+        {
 
             var webreq = CreateWebRequest(t_url, "maps/" + t_MIRmapID);
             Debug.Log("t_url: " + t_url + " ; t_MIRmapID: " + t_MIRmapID);
             string responseText = GetWebResponse(webreq);
             Debug.Log(responseText);
-            try {
+            try
+            {
                 MirMapData mirData = JsonUtility.FromJson<MirMapData>(responseText);
                 return mirData;
-            } catch {
+            }
+            catch
+            {
                 return null;
             }
         }
@@ -588,7 +596,14 @@ namespace TruMirManager
             string responseText = GetWebResponse(webreq);
             ResultMIRMissionQueues resultMIRMissionQueues = JsonUtility.FromJson<ResultMIRMissionQueues>(responseText);
             Debug.Log("RunMission Response = " + responseText);
-            return resultMIRMissionQueues.id;
+            if (resultMIRMissionQueues != null)
+            {
+                return resultMIRMissionQueues.id;
+            }
+            else
+            {
+                return -1;
+            }
         }
 
         public string GetStatusMissionQueue(string t_url, int id)
@@ -894,7 +909,7 @@ namespace TruMirManager
             return webreq;
         }
 
-      
+
 
         [Serializable]
         public class MirMapData
