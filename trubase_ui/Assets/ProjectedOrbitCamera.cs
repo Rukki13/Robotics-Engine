@@ -34,6 +34,7 @@ public class ProjectedOrbitCamera : MonoBehaviour, IPointerDownHandler, IDragHan
         Vector2 delta = eventData.position - (Vector2)lastMousePos;
         lastMousePos = eventData.position;
 
+        Debug.Log(delta);
         if (eventData.button == PointerEventData.InputButton.Left)
         {
             Orbit(delta);
@@ -54,6 +55,7 @@ public class ProjectedOrbitCamera : MonoBehaviour, IPointerDownHandler, IDragHan
         float yaw = -delta.x * orbitSpeed;
         float pitch = -delta.y * orbitSpeed;
 
+        Debug.Log("orbit " + yaw + " " + pitch);
         targetCamera.transform.RotateAround(target.position, Vector3.up, yaw);
         targetCamera.transform.RotateAround(target.position, targetCamera.transform.right, pitch);
     }

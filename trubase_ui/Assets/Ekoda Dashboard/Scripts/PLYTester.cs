@@ -12,8 +12,11 @@ public class PLYTester : MonoBehaviour
     {
         Mesh mesh = PLYImporter.ImportPLY(plyFilePath);
 
-        mf = gameObject.AddComponent<MeshFilter>();
-        mr = gameObject.AddComponent<MeshRenderer>();
+        if(!gameObject.TryGetComponent<MeshFilter>(out mf))
+            mf = gameObject.AddComponent<MeshFilter>();
+
+        if(!gameObject.TryGetComponent<MeshRenderer>(out mr))
+            mr = gameObject.AddComponent<MeshRenderer>();
 
         mf.mesh = mesh;
         mr.material = new Material(Shader.Find("Unlit/VertexColorShader"));
