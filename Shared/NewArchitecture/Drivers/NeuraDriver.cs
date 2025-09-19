@@ -15,7 +15,9 @@ public class NeuraDriver : Driver, IArmDriver
     // None of this code is in the Bible.
     // Bulshit Start
     private RobotViz _mairaViz = null;
-    private bool timetoupdate = false;
+    float[] lastJoints = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+    float maxDiff = 1f;
+
     private void SearchMairaVizObject()
     {
         RobotViz[] vizs = FindObjectsByType<RobotViz>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
@@ -71,15 +73,20 @@ public class NeuraDriver : Driver, IArmDriver
         {
             if (_mairaViz != null)
             {
-                timetoupdate = false;
                 List<float> joints = new();
+                float diffSum = 0.0f;
                 for (int i = 0; i < 6; i++)
                 {
-                    joints.Add(arm._jointAngles[i]);
+                    joints.Add(arm._jointAngles[i] * Mathf.Rad2Deg);
+                    diffSum += Mathf.Abs(joints[i] - lastJoints[i]);
                 }
 
-                _mairaViz.UpdateAngles(joints.ToArray(), 2.0f);
-                Debug.Log($"Updated MAIRA!");
+                if (diffSum > maxDiff)
+                {
+                    _mairaViz.UpdateAngles(joints.ToArray(), 2.0f);
+                    Debug.Log($"Updated MAIRA!");
+                }
+                lastJoints = joints.ToArray();
             }
         }
 #endif
