@@ -306,12 +306,15 @@ namespace CRI
             _operationThread.Start();
         }
 
-
+        public double maxTime;
         private void MainLoop(string ipAddress, int port, int aliveInterval)
         {
+            Thread.Sleep(startupDelay);
             while (true) {
+                _running = true;
                 try {
-                    Thread.Sleep(startupDelay);
+                    Debug.Log("Rebel " + ip + " Connecting... ");
+
                     _client = new TcpClient();
                     _client.ReceiveTimeout = 1000;
                     _client.SendTimeout = 1000;
@@ -319,46 +322,78 @@ namespace CRI
                     _client.Connect(ipAddress, port);
 
 
+                    System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
+                    sw.Start();
+                    Debug.Log("Rebel " + ip + " Connected.");
+
+
                     _stream = _client.GetStream();
                     _aliveIntervalMs = aliveInterval;
 
                     _receiveThread = new Thread(ReceiveLoop) { IsBackground = true };
                     _receiveThread.Start();
-
                     Thread.Sleep(100);
+                    SendCommand("SetActive true");
+
                     SendCommand("GetVersion");
                     SendInfoCommand("GetProjectInfo");
                     SendCommand("ListFiles Programs");
-
-                    SendCommand("Enable");
-                    Thread.Sleep(100);
-                    SendCommand("ReferenceAllJoints");
-
+                    //SendCommand("Reset");
+                    //Thread.Sleep(100);
+                    //SendCommand("Enable");
+                    //Thread.Sleep(100);
+                    //SendCommand("ReferenceAllJoints");
+                    //Thread.Sleep(5000);
                     //for (int i = 0; i < 6; i++) {
                     //    SendCommand("ReferenceSingleJoint " + i);
                     //    Thread.Sleep(1000);
                     //
                     //}
+                    
+
+                     Debug.Log("Rebel took " + sw.ElapsedMilliseconds);
+                    sw.Restart();
+
                     while (_running && _client.Connected) {
                         SendJogMessage();
                         Thread.Sleep(_aliveIntervalMs);
+                        sw.Start();
+                        maxTime = Math.Max(maxTime, sw.ElapsedMilliseconds);
+                        sw.Restart();
+
                     }
+                    Debug.Log("Rebel " + ip + " disconnected. " + _running +  " " + _client.Connected);
                 } catch (Exception e) {
                     _running = false;
+                    Debug.Log("Rebel " + ip + " disconnected. " + e.Message);
                     Debug.LogException(e);
                     IsConnected = false;
-                    Thread.Sleep(1000);
+                }finally {
+                    
+                    try {
+                        _receiveThread?.Abort();
+                        _client?.Close();
+                        _client?.Dispose();
+                    } catch(Exception e) {
+                        Debug.Log("Rebel " + ip + " Disconnect. " + e.Message);
+                        Debug.LogException(e);
+                    }
                 }
+                Thread.Sleep(1000);
+
+
             }
         }
 
         public void Reset() {
+            SendCommand("SetActive true");
+
+            Thread.Sleep(100);
+            //SendCommand("ReferenceAllJoints");
+            //Thread.Sleep(5000);
             SendCommand("Reset");
-            Thread.Sleep(100);
+            Thread.Sleep(1000);
             SendCommand("Enable");
-            Thread.Sleep(100);
-            SendCommand("ReferenceAllJoints");
-            Thread.Sleep(5000);
         }
 
         private void ReceiveLoop()
@@ -375,9 +410,10 @@ namespace CRI
                     }
                 }
             }
-            catch (IOException)
+            catch (Exception e)
             {
                 // Disconnected
+                Debug.LogException(e);
                 _running = false;
                 IsConnected = false;
             }
@@ -551,6 +587,8 @@ namespace CRI
                 else if (message.Contains(" EXECACK "))
                 {
                     _motionAccEvent.Set();
+                }else if(message.Contains(" CMD Active ")) {
+                    Debug.Log("Rebel active " + message);
                 }
             }
             catch (Exception e)
@@ -641,8 +679,9 @@ namespace CRI
                 {
                     _stream.Write(data, 0, data.Length);
                 }
-                catch
+                catch(Exception e)
                 {
+                    Debug.LogException(e);
                     _running = false;
                     IsConnected = false;
                 }
@@ -705,7 +744,7 @@ namespace CRI
         public int[] currentJoints = new int[16];
         public string combinedError;
         public byte[] jointErrorCodes = new byte[16];
-        public List<ErrorFlags> jointErrors = new List<ErrorFlags>();
+        public ErrorFlags[] jointErrors = new ErrorFlags[16];
         public KINSTATE kinState;
         public OPMODE opMode;
         public float cartSpeed;
@@ -775,7 +814,7 @@ namespace CRI
 
                     case "ERROR":
                         combinedError = tokens[++i];
-                        jointErrors.Clear();
+                        
                         for (int j = 0; j < 16; j++)
                         {
                             if (byte.TryParse(tokens[++i], out byte result))
@@ -786,7 +825,7 @@ namespace CRI
                             {
                                 jointErrorCodes[j] = 0;
                             }
-                            jointErrors.Add((ErrorFlags)jointErrorCodes[j]);
+                            jointErrors[j] = ((ErrorFlags)jointErrorCodes[j]);
                         }
                         break;
 
