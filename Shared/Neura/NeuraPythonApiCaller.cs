@@ -10,6 +10,7 @@ public class NeuraPythonApiCaller
 {
     private StartPythonProcess _python;
     private System.Diagnostics.Process tcpProcess = null;
+    private System.Diagnostics.Process jointProcess = null;
 
     public NeuraPythonApiCaller()
     {
@@ -18,7 +19,7 @@ public class NeuraPythonApiCaller
 
     public void StopNeuraPythonApiCaller()
     {
-        EndTcpProcess();
+        EndProcesses();
     }
 
     public Task RunProgramAsync(string programName)
@@ -26,6 +27,26 @@ public class NeuraPythonApiCaller
         bool finished = false;
         _python.StartScript(Path.Combine(Application.streamingAssetsPath, "Python", "NeuraPy Scripts", "runProgram.py"),
             new string[] { $"\"{programName}\"" }, null,
+            delegate (List<string> _)
+            {
+                finished = true;
+            });
+
+        return Task.Run(delegate ()
+        {
+            while (!finished)
+            {
+                Thread.Sleep(TimeSpan.FromMilliseconds(10));
+            }
+        });
+    }
+
+    // TODO: This has nothing to do with Neura functioning. Delete after EKODA.
+    public Task CallSpecialScript()
+    {
+        bool finished = false;
+        _python.StartScript(Path.Combine(Application.streamingAssetsPath, "Python", "NeuraPy Scripts", "EKODA", "ekoda_process_cloud_v3.py"),
+            null, null,
             delegate (List<string> _)
             {
                 finished = true;
@@ -140,7 +161,43 @@ public class NeuraPythonApiCaller
         yield return new WaitUntil(delegate () { return finished; });
     }
 
-    public void EndTcpProcess()
+    public IEnumerator StartGetJoints(Action<List<float>> outputCb)
+    {
+        bool finished = false;
+        jointProcess?.Kill();
+        _python.StartContiuousScript(Path.Combine(Application.streamingAssetsPath, "Python", "NeuraPy Scripts", "getJoints.py"),
+            null, null,
+            delegate (System.Diagnostics.Process p)
+            {
+                jointProcess = p;
+                finished = true;
+            },
+            delegate (string line)
+            {
+                List<float> result = new();
+                string[] lineSplit = line.Trim(new char[] { '[', ']' }).Split(',');
+
+                foreach (string numberStr in lineSplit)
+                {
+                    bool succ = float.TryParse(numberStr, out float value);
+                    if (succ)
+                    {
+                        result.Add(value);
+                    }
+                    else
+                    {
+                        //Debug.LogError($"Could not parse {numberStr} to float");
+                    }
+                }
+
+                outputCb?.Invoke(result);
+            }
+        );
+
+        yield return new WaitUntil(delegate () { return finished; });
+    }
+
+    public void EndProcesses()
     {
         if (tcpProcess != null)
         {
@@ -153,6 +210,20 @@ public class NeuraPythonApiCaller
             {
                 Debug.LogError($"Neura TCP process has not exited.");
                 tcpProcess.Kill();
+            }
+        }
+
+        if (jointProcess != null)
+        {
+            jointProcess.StandardInput.Write('e');
+            jointProcess.StandardInput.Write('\r');
+            jointProcess.StandardInput.Write('\n');
+            jointProcess.StandardInput.Flush();
+
+            if (!jointProcess.WaitForExit(1500))
+            {
+                Debug.LogError($"Neura Joint process has not exited.");
+                jointProcess.Kill();
             }
         }
     }

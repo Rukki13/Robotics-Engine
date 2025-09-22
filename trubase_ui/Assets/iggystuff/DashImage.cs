@@ -1,4 +1,3 @@
-using Org.BouncyCastle.Asn1.BC;
 using System.Collections;
 using System.IO;
 using UnityEngine;
@@ -11,7 +10,7 @@ public class DashImage : MonoBehaviour
     public Button secretButton;
     public string programPath;
 
-    void Start()
+    void OnEnable()
     {
         string fullPath = Path.Combine(Application.persistentDataPath, fileName);
         LoadImage(fullPath);
@@ -24,6 +23,7 @@ public class DashImage : MonoBehaviour
     {
         targetImage.enabled = true;
         secretButton.gameObject.SetActive(true);
+        LoadStartProgram();
     }
 
     int clickCounter = 0;
@@ -67,21 +67,31 @@ public class DashImage : MonoBehaviour
     {
         if(PlayerPrefs.HasKey("StartProgram"))
         {
+            Debug.Log("Start Program Name loaded successfully");
             programPath = PlayerPrefs.GetString("StartProgram");
+        }
+        else
+        {
+            Debug.LogError("No start program defined");
         }
     }
 
     IEnumerator PlayStartProgram()
     {
-        yield return Cluster.main.LoadFile(programPath, delegate (bool success, string content)
-        {
-            if (success)
-            {
-                ProgramEditor.main.LoadProgram(content);
-                ProgramEditor.main.OnClickPlay();
-                Debug.Log("Loaded Start Program");
-            } else
-                Debug.LogError("Loading Start Program failed");
-        });
+
+        yield return null;
+        Debug.Log("Playing");
+        FindObjectOfType<ProgramController>().AddProgramToQueueByName(programPath);
+       // yield return Cluster.main.LoadFile(programPath, delegate (bool success, string content)
+       // {
+       //     if (success)
+       //     {
+       //         ProgramEditor.main.LoadProgram(content);
+       //         Debug.Log("Loaded Start Program");
+       //         ProgramEditor.main.OnClickPlay();
+       //         Debug.Log("Played Start Program");
+       //     } else
+       //         Debug.LogError("Loading Start Program failed");
+       // });
     }
 }
