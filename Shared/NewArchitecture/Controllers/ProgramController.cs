@@ -39,6 +39,7 @@ public interface IProgramControll
 {
 
     public bool IsPlaying();
+    public bool IsPaused();
     public void Play();
     public void Pause();
     public void Stop();
@@ -75,6 +76,10 @@ public class ProgramController : RobotController, IProgramControll
 
     [RealtimeControll("Play", ValueDisplayType.Default)]
     public bool play { set { isPlaying = value; } }
+
+    [RealtimeControll("Pause", ValueDisplayType.Default)]
+    public bool pause { set { isPaused = value; } }
+
     [RealtimeControll("Stop", ValueDisplayType.Default)]
     public bool stop { set { ((IProgramControll)this).Stop(); } }
 
@@ -93,6 +98,8 @@ public class ProgramController : RobotController, IProgramControll
     public string activeProgramName;
     [Realtime(Realtime.RealtimeLevel.Always)]
     public bool isPlaying;
+    [Realtime(Realtime.RealtimeLevel.Always)]
+    public bool isPaused;
 
     [Realtime(Realtime.RealtimeLevel.Always)]
     public string programStatus;
@@ -172,6 +179,12 @@ public class ProgramController : RobotController, IProgramControll
         return isPlaying;
     }
 
+
+    bool IProgramControll.IsPaused()
+    {
+        return isPaused;
+    }
+
     public void Play()
     {
         AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(play), true)));
@@ -181,7 +194,7 @@ public class ProgramController : RobotController, IProgramControll
     {
         if (ownership == Ownership.Remote)
         {
-            AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(play), false)));
+            AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(pause), !isPaused)));
         }
     }
 
@@ -270,9 +283,6 @@ public class ProgramController : RobotController, IProgramControll
 
     protected override void Update()
     {
-
-
-
         if (ownership == Ownership.Local && initialized)
         { //todo add watch to program folder
             if (activeProgram == null)
@@ -325,6 +335,8 @@ public class ProgramController : RobotController, IProgramControll
         Thread t = null;
         t = new Thread(delegate ()
         {
+            isPaused = false;
+
             Profiler.BeginThreadProfiling("MyThreads", "Program Thread " + program.name);
             sampler.Begin();
 
@@ -440,6 +452,7 @@ public abstract class ProgramInstruction
 
     public object ExecuteInstruction()
     {
+
         //Enter Callstack
         var _context = context;
         Stack<ProgramInstruction> callStack;
@@ -460,6 +473,7 @@ public abstract class ProgramInstruction
                 }
                 _context.doStep = false;
             }
+
 
 
             //ExecuteInstruction
