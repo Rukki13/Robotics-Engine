@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading;
-using System.Threading.Tasks;
 using UnityEngine;
 using URModule;
 
@@ -126,6 +125,11 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
         }
     }
 
+    public override void StopExecution()
+    {
+        (this as IArmDriver).Stop();
+    }
+
     void IArmDriver.Continue()
     {
         throw new NotImplementedException();
@@ -193,6 +197,15 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
 
         while (!finished)
         {
+            if (ProgramController.Paused())
+            {
+                _ur.PauseProgram(true);
+                while (ProgramController.Paused())
+                {
+                    Thread.Sleep(50);
+                }
+                _ur.PauseProgram(false);
+            }
             Thread.Sleep(50);
         }
     }
@@ -209,6 +222,7 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
 
     void IArmDriver.Stop()
     {
-        throw new NotImplementedException();
+        _ur.StopURProgram();
+        _ur.StopMoving();
     }
 }

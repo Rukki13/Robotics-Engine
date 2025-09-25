@@ -71,6 +71,12 @@ public class MiRDriver : Driver, ILocalizationDriver, IBatteryDriver {
         }
     }
 
+    public override void StopExecution()
+    {
+        PauseRobot();
+        ClearMissions();
+    }
+
     protected override void OnDestroy() {
         base.OnDestroy();
         updateThread?.Abort();
