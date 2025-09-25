@@ -150,6 +150,11 @@ public class ProgramController : RobotController, IProgramControll
         }
     }
 
+    public static bool Paused()
+    {
+        return GetContext(Thread.CurrentThread.ManagedThreadId).isPaused;
+    }
+
     public Dictionary<int, Stack<ProgramInstruction>> callStackLookup = new Dictionary<int, Stack<ProgramInstruction>>();
     public List<Thread> activeThreads = new List<Thread>();
     public static object threadsLock = new object();

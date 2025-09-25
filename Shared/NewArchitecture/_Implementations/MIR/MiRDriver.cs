@@ -141,9 +141,32 @@ public class MiRDriver : Driver, ILocalizationDriver, IBatteryDriver {
         }
 
     }
+
     [ExportFunction("PlayProgram")]
     public void PlayProgram(string guid) {
-        RunMission(guid);
+        RunAgainRobot();
+        lastMissionQueueID = api.RunMission(url, guid);
+        Thread.Sleep(2000);
+        while (true)
+        {
+            if (ProgramController.Paused())
+            {
+                PauseRobot();
+                while (ProgramController.Paused())
+                {
+                    Thread.Sleep(50);
+                }
+                RunAgainRobot();
+            }
+
+            if (api.GetStatusMissionQueue(url, lastMissionQueueID) == "Done")
+            {
+                Debug.Log("Mission Done");
+                lastMissionQueueID = -1;
+                break;
+            }
+            Thread.Sleep(300);
+        }
     }
 
     public void RunRobot() {
