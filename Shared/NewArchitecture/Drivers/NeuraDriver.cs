@@ -10,31 +10,6 @@ public class NeuraDriver : Driver, IArmDriver
     private NeuraPythonApiCaller _neura;
     string[] IArmDriver.programNames => throw new System.NotImplementedException();
 
-#if EKODAUI
-    // This bullshit (everything included in "#if EKODAUI") is for EKODA. After EKODA is done, please delete it immediately.
-    // None of this code is in the Bible.
-    // Bulshit Start
-    private RobotViz _mairaViz = null;
-    float[] lastJoints = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-    float maxDiff = 1f;
-
-    private void SearchMairaVizObject()
-    {
-        RobotViz[] vizs = FindObjectsByType<RobotViz>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-
-        foreach (RobotViz rv in vizs)
-        {
-            if (rv.Robot == "Maira")
-            {
-                _mairaViz = rv;
-                Debug.Log($"FOUND MAIRA!");
-            }
-        }
-    }
-    // Bulshit End
-#endif
-
-
     public override void Initialize()
     {
         base.Initialize();
@@ -53,13 +28,6 @@ public class NeuraDriver : Driver, IArmDriver
                 }
             }));
         }
-#if EKODAUI
-        else
-        {
-            SearchMairaVizObject();
-        }
-#endif
-
     }
 
     protected override void Update()
@@ -68,28 +36,6 @@ public class NeuraDriver : Driver, IArmDriver
         if (ownership == Ownership.Local)
         {
         }
-#if EKODAUI
-        else
-        {
-            if (_mairaViz != null)
-            {
-                List<float> joints = new();
-                float diffSum = 0.0f;
-                for (int i = 0; i < 6; i++)
-                {
-                    joints.Add(arm._jointAngles[i] * Mathf.Rad2Deg);
-                    diffSum += Mathf.Abs(joints[i] - lastJoints[i]);
-                }
-
-                if (diffSum > maxDiff)
-                {
-                    _mairaViz.UpdateAngles(joints.ToArray(), 2.0f);
-                    Debug.Log($"Updated MAIRA!");
-                }
-                lastJoints = joints.ToArray();
-            }
-        }
-#endif
     }
 
     protected override void OnApplicationQuit()
@@ -143,20 +89,8 @@ public class NeuraDriver : Driver, IArmDriver
 
     void IArmDriver.PlayProgram(string programName)
     {
-        //Task t = _neura.RunProgramAsync(programName);
-        //t.Wait();
-
-        // TODO: Remove this after EKODA and replace with commented out lines above.
-        if (programName != "AnalyzeMairaScan")
-        {
-            Task t = _neura.RunProgramAsync(programName);
-            t.Wait();
-        }
-        else
-        {
-            Task t = _neura.CallSpecialScript();
-            t.Wait();
-        }
+        Task t = _neura.RunProgramAsync(programName);
+        t.Wait();
     }
 
     void IArmDriver.Reset()
