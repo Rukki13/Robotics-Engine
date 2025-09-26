@@ -17,6 +17,7 @@ public interface ICanDriver : IDriver {
     public BaudRate baudRate { get; set; }
 
     public void Send(CanSdoRequest request);
+    public void Send(CanMessage message);
     public void SetReceiveEvent(Action<CanMessage> onMessage);
 }
 
@@ -29,15 +30,41 @@ public class CanMasterDevice : RobotDevice
     private Dictionary<ushort, IPDOMapping> pdoMappings = new Dictionary<ushort, IPDOMapping>();
    
 
-    public bool useReceiveThread = true;
+    [Configurable]
+    public bool isSyncProducer;
 
+    [Configurable]
+    public int syncCycleTime = 10;
+
+
+    Thread syncThread;
 
     public override void Initialize() {
         base.Initialize();
         operationState = OperationState.Initializing;
         canDriver.SetReceiveEvent(ProcessMessage);
+        if (isSyncProducer) {
+            syncThread = new Thread(SyncThread);
+        }
     }
-    
+
+    void SyncThread() {
+        Thread.Sleep(1000);
+        Debug.Log("Startnodes");
+        canDriver.Send(CanMessage.START_NODES_ALL);
+        while (true) {
+            try {
+                Debug.Log("sync");
+                canDriver.Send(CanMessage.SYNC);
+                Thread.Sleep((int)(syncCycleTime * 1000));
+            } catch (Exception e) {
+                Debug.LogException(e);
+            }
+        }
+    }
+
+
+
     public void RegisterPdoMapping(byte nodeId, byte index, IPDOMapping mapping) {
         pdoMappings.Add(Conversion.CastBytes<ushort>(new byte[] { nodeId, index }), mapping);
     }
@@ -190,6 +217,10 @@ public class CanMasterDevice : RobotDevice
         }
     }
 
+    protected override void OnApplicationQuit() {
+        base.OnApplicationQuit();
+        syncThread?.Abort();
+    }
 
     protected void ProcessMessage(CanMessage message) {
         
@@ -369,33 +400,39 @@ public class CanPDOMessage {
 }
 [Serializable]
 public class CanMessage {
-
+    public ushort cobId;
     public byte nodeId;
     public Serivce serivce;
     public Direction direction;
-    public enum Serivce {
-        NMT,
-        SYNC,
+
+    public enum Serivce : ushort {
+        NMT = 0x00,
+        SYNC = 0x080,
         EMCY,
-        TIME,
+        TIME = 0x100,
         PDO,
         SDO,
         NMT_EC,
         LSS,
     }
     [Flags]
-    public enum Direction {
-        Transmit,
-        Receive
+    public enum Direction : byte {
+        Transmit = 0x00,
+        Receive = 0x80
     }
 
     public ushort index;
     public byte subIndex;
     public byte[] data;
+    public byte[] bytes;
 
     public bool hasError { get { return errorCode != 0; } }
     public uint errorCode;
     public string errorDescription;
+
+
+    public static readonly CanMessage SYNC = new CanMessage(0, 0, 0, Serivce.SYNC, new byte[0]);
+    public static readonly CanMessage START_NODES_ALL = new CanMessage(0, 0, 0, Serivce.NMT, Conversion.GetBytes<ushort>(1));
 
 
     static readonly Dictionary<uint, string> errorDescriptions = new Dictionary<uint, string>() {
@@ -435,10 +472,13 @@ public class CanMessage {
     public CanMessage(byte[] bytes, string debugInfo = "") : this((ushort)(((ushort)bytes[0] << 8) + bytes[1]), bytes.Skip(2).ToArray()) {
         ushort cobId = (ushort)((ushort)bytes[0] << 8);
         cobId += bytes[1];
+
     }
     public CanMessage(ushort cobId, byte[] bytes, string debugInfo = "") {
+        this.cobId = cobId;
         nodeId = (byte)(cobId & 0b0111_1111);
         ushort identifier = (ushort)(cobId - nodeId);
+        this.bytes = bytes;
 
         switch (identifier) {
             case 0x000:
@@ -525,6 +565,7 @@ public class CanMessage {
 
                 switch (direction) {
                     case Direction.Receive:
+                        data = bytes.ToArray();
                         break;
                     case Direction.Transmit:
                         data = bytes.ToArray();
@@ -533,15 +574,30 @@ public class CanMessage {
                 break;
 
             case Serivce.SDO:
+                byte command = bytes[0];
+                index = Conversion.CastBytes<ushort>(bytes.Skip(1).Take(2).ToArray());
+                subIndex = bytes[3];
+                int dataLength = -1;
+
                 switch (direction) {
                     case Direction.Receive:
+
+                        switch (command) {
+                            case 0x2F: dataLength = 1; break;
+                            case 0x2B: dataLength = 2; break;
+                            case 0x27: dataLength = 3; break;
+                            case 0x23: dataLength = 4; break;
+                            case 0x40: break; //read request
+                            default:
+                                //Ignore for now
+                                return;
+                        }
+                        data = bytes.Skip(4).Take(dataLength).ToArray();
+
                         break;
                     case Direction.Transmit:
-                        byte command = bytes[0];
-                        index = Conversion.CastBytes<ushort>(bytes.Skip(1).Take(2).ToArray());
-                        subIndex = bytes[3];
+
                         bool error = false;
-                        int dataLength = -1;
                         switch (command) {
                             case 0x4F: dataLength = 1; break;
                             case 0x4B: dataLength = 2; break;
@@ -568,6 +624,120 @@ public class CanMessage {
 
         this.debugInfo = debugInfo;
     }
+
+
+    public CanMessage(ushort nodeId, ushort index, byte subIndex, Serivce service, byte[] data, Direction direction = Direction.Receive) {
+        this.nodeId = (byte)nodeId;
+        this.serivce = service;
+        this.direction = direction;
+        this.data = data;
+
+        this.index = index;
+        this.subIndex = subIndex;
+        if (data == null) {
+            data = new byte[0];
+        }
+        this.data = data;
+
+
+
+
+
+        ushort identifier = 0x000;
+
+        switch (service) {
+            case Serivce.NMT:
+                identifier = 0x000;
+                break;
+            case Serivce.SYNC:
+                identifier = 0x080;
+                break;
+            case Serivce.EMCY:
+                identifier = 0x080;
+                break;
+            case Serivce.TIME:
+                identifier = 0x100;
+                break;
+            case Serivce.PDO:
+                identifier = (ushort)(0x180 + (0x100 * index) + (ushort)direction);
+                break;
+            case Serivce.SDO:
+                identifier = (ushort)(0x580 + (ushort)direction);
+                break;
+            case Serivce.NMT_EC:
+                identifier = 0x680;
+                break;
+            case Serivce.LSS:
+                identifier = 0x780;
+                break;
+            default:
+                break;
+        }
+        cobId = (ushort)(nodeId + identifier);
+
+
+
+        switch (serivce) {
+
+
+            case Serivce.SDO:
+
+
+                CanSdoRequest.Access access = data.Length == 0 ? CanSdoRequest.Access.Read : CanSdoRequest.Access.Write;
+
+                byte command;
+                if (access == CanSdoRequest.Access.Read) {
+                    data = new byte[4];
+                    command = 0x40;
+                } else {
+                    switch (data.Length) {
+                        case 1: command = 0x2F; break;
+                        case 2: command = 0x2B; break;
+                        case 3: command = 0x27; break;
+                        case 4: command = 0x23; break;
+                        default:
+                            throw new Exception();
+                    }
+                }
+                if (data.Length > 0 && data.Length < 4) {
+                    var asdf = new List<byte>();
+                    asdf.AddRange(data);
+                    asdf.AddRange(new byte[4 - data.Length]);
+                    data = asdf.ToArray();
+                }
+
+
+                var b = new List<byte>();
+                //Expedited Transfer
+                {
+                    //{//CAN ID
+                    //    b.AddRange(Conversion.GetBytes(canId, Conversion.Endianness.Big));
+                    //}
+                    {//DATA
+                     //cmd       byte 0
+                        b.Add(command);
+                        //Index     byte 1-2
+                        b.AddRange(Conversion.GetBytes(index));
+                        //SubIndex  byte 3
+                        b.Add(subIndex);
+                        //Data      byte 4-7
+                        b.AddRange(data);
+                    }
+                }
+                bytes = b.ToArray();
+
+
+
+                break;
+            default:
+                bytes = data.ToArray();
+                break;
+        }
+
+    }
+
+
+
     public T DataAs<T>() {
         if (hasError) {
             return default(T);
@@ -576,7 +746,20 @@ public class CanMessage {
         }
     }
 
+
+    public byte[] ToBytes() {
+        byte[] b = new byte[bytes.Length + 2];
+        //tx_msg.can_id = ((uint32_t)payload[0] << 8) | ((uint32_t)payload[1]);
+        b[0] = (byte)(cobId >> 8);
+        b[1] = (byte)(cobId & 0xff);
+        for (int i = 0; i < bytes.Length; i++) {
+            b[i + 2] = bytes[i];
+        }
+        return b;
+    }
+
     public override string ToString() {
+
         return $"({nodeId} {index:X4}:{subIndex:X2}) " + direction + " " + serivce + " : " + (data != null ? BitConverter.ToString(data).Replace("-", " ") : "null");
     }
 

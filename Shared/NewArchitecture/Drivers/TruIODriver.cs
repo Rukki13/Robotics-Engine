@@ -249,6 +249,11 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
         Write("wc", request.ToBytes());
 #endif
     }
+    void ICanDriver.Send(CanMessage message) {
+#if ROBOT
+        Write("wc", message.ToBytes());
+#endif
+    }
 
     void IDIODriver.SetOutput(int index, bool value) {
         throw new NotImplementedException();

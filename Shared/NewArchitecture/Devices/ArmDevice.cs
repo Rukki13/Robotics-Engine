@@ -226,6 +226,7 @@ public class ArmDevice : RobotDevice {
     [ExportFunction("Reset")]
     public void Reset() {//
         armDriver.Reset();
+        
     }
 
 
