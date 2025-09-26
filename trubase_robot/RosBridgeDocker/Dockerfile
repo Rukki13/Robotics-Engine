@@ -1,5 +1,7 @@
 FROM ros:humble-ros-core AS ros_bridge_humble
 
+SHELL ["/bin/bash", "-c"]
+
 RUN apt-get update
 RUN apt-get install software-properties-common -y
 RUN add-apt-repository universe
@@ -16,6 +18,13 @@ RUN apt-get upgrade -y
 
 # install ros package
 RUN apt-get install ros-humble-rosbridge-server -y
+RUN apt-get install python3-colcon-common-extensions -y
+RUN apt-get install build-essential cmake ament-cmake -y
+
+COPY ros2_ws /ros2_ws
+COPY ros_entrypoint.sh /ros_entrypoint.sh
+WORKDIR /ros2_ws
+RUN source /opt/ros/humble/setup.bash && colcon build
 
 # launch ros package
 # /opt/ros/humble/share/rosbridge_server/launch/rosbridge_websocket_launch.xml
