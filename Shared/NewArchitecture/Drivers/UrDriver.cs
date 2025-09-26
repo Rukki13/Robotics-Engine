@@ -101,7 +101,10 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
 
     void IArmDriver.MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
     {
-        throw new NotImplementedException();
+        _ur.MoveTcpInTcpCoord(
+            position.x, position.y, position.z, 
+            rotation.x, rotation.y, rotation.z,
+            linearVelocity, accelerationLinear);
     }
 
     void IArmDriver.MoveJoints(float[] angles, float angularVelocity, float angularAcceleration)
