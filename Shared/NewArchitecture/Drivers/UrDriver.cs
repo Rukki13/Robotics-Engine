@@ -1,8 +1,6 @@
 using System;
-using System.Collections.Generic;
 using System.Net;
 using System.Threading;
-using System.Threading.Tasks;
 using UnityEngine;
 using URModule;
 
@@ -27,32 +25,6 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
     private bool[] inputs = new bool[18];
     private bool[] outputs = new bool[18];
 
-
-#if EKODAUI
-    // This is the same crime against programming as in the NeuraDriver. Please remove ASAP.
-    // Bulshit Start
-    private RobotViz _urViz = null;
-    float[] lastJoints = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-    float maxDiff = 1f;
-    DateTime lastUpdateTime;
-
-    private void SearchUrVizObject()
-    {
-        RobotViz[] vizs = FindObjectsByType<RobotViz>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-
-        foreach (RobotViz rv in vizs)
-        {
-            if (rv.Robot == "UR20")
-            {
-                _urViz = rv;
-                Debug.Log($"FOUND UR20!");
-                lastUpdateTime = DateTime.Now;
-            }
-        }
-    }
-    // Bulshit End
-#endif
-
     public override void Initialize()
     {
         base.Initialize();
@@ -62,12 +34,6 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
             _ur = new(ip, true, true, false, false);
             _ur.Start();
         }
-#if EKODAUI
-        else
-        {
-            SearchUrVizObject();
-        }
-#endif
     }
 
     protected override void Update()
@@ -92,29 +58,6 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
                 }
             }
         }
-#if EKODAUI
-        else
-        {
-            if (_urViz != null)
-            {
-                List<float> joints = new();
-                float diffSum = 0.0f;
-                for (int i = 0; i < 6; i++)
-                {
-                    joints.Add(arm._jointAngles[i] * Mathf.Rad2Deg);
-                    diffSum += Mathf.Abs(joints[i] - lastJoints[i]);
-                }
-
-                if (diffSum > maxDiff)
-                {
-                    _urViz.UpdateAngles(joints.ToArray(), (float)(DateTime.Now - lastUpdateTime).TotalSeconds);
-                    lastUpdateTime = DateTime.Now;
-                    Debug.Log($"Updated UR20!");
-                }
-                lastJoints = joints.ToArray();
-            }
-        }
-#endif
     }
 
     protected override void OnApplicationQuit()
@@ -124,6 +67,11 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
         {
             _ur.Stop();
         }
+    }
+
+    public override void StopExecution()
+    {
+        (this as IArmDriver).Stop();
     }
 
     void IArmDriver.Continue()
@@ -193,6 +141,15 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
 
         while (!finished)
         {
+            if (ProgramController.Paused())
+            {
+                _ur.PauseProgram(true);
+                while (ProgramController.Paused())
+                {
+                    Thread.Sleep(50);
+                }
+                _ur.PauseProgram(false);
+            }
             Thread.Sleep(50);
         }
     }
@@ -209,6 +166,7 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
 
     void IArmDriver.Stop()
     {
-        throw new NotImplementedException();
+        _ur.StopURProgram();
+        _ur.StopMoving();
     }
 }

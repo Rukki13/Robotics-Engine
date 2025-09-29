@@ -1,20 +1,17 @@
-using Newtonsoft.Json;
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data.Common;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
-using Unity.IO.LowLevel.Unsafe;
+using Newtonsoft.Json;
 using UnityEngine;
 using UnityEngine.UI;
-using static UnityEngine.GraphicsBuffer;
 
-public class UIProgramBlock : MonoBehaviour {
+public class UIProgramBlock : MonoBehaviour
+{
     public BlockType blockType;
-    public enum BlockType {
+    public enum BlockType
+    {
         ComponentFunction,
         Variable,
 
@@ -34,7 +31,8 @@ public class UIProgramBlock : MonoBehaviour {
     public RectTransform functionsHolder;
     public RectTransform deltailHolder;
 
-    public virtual void Initialize(string componentId, MethodInfo method) {
+    public virtual void Initialize(string componentId, MethodInfo method)
+    {
         this.componentName = componentId;
         this.method = method;
         methodName = method.Name;
@@ -46,23 +44,29 @@ public class UIProgramBlock : MonoBehaviour {
         var parameters = method.GetParameters();
 
         var depreceatedAttr = method.GetCustomAttribute<Depreceated>();
-        if (depreceatedAttr != null) {
+        if (depreceatedAttr != null)
+        {
             GetComponent<Image>().color = Color.red;
-            if (!title.text.StartsWith("[Depreceated]")) {
+            if (!title.text.StartsWith("[Depreceated]"))
+            {
                 title.text = "[Depreceated]" + title.text;
             }
         }
         uiParameters.Clear();
 
-        for (int i = 0; i < parameters.Length; i++) {
+        for (int i = 0; i < parameters.Length; i++)
+        {
             var parameter = parameters[i];
             var attr = parameter.GetCustomAttribute<ExportParameter>();
 
             bool isFunction = parameter.ParameterType == typeof(List<ProgramFunction>);
             UIProgramParameter uiParameter;
-            if (attr != null && attr.detail) {
+            if (attr != null && attr.detail)
+            {
                 uiParameter = Instantiate(ProgramEditor.main.parameterPrefab, deltailHolder);
-            } else {
+            }
+            else
+            {
                 uiParameter = Instantiate(ProgramEditor.main.parameterPrefab, isFunction ? functionsHolder : parameterHolder);
             }
             uiParameters.Add(uiParameter);
@@ -70,21 +74,28 @@ public class UIProgramBlock : MonoBehaviour {
             uiParameter.Initialize(componentName, parameter);
         }
     }
-    public void ShowDetails() {
+    public void ShowDetails()
+    {
         ProgramEditor.main.detailView.Show(this);
     }
-    public void StartDrag() {
+    public void StartDrag()
+    {
         ProgramEditor.main.StartDrag(this);
     }
 
-    public bool VerifyDrop(UIProgramParameter target) {
-        switch (blockType) {
+    public bool VerifyDrop(UIProgramParameter target)
+    {
+        switch (blockType)
+        {
             case BlockType.ComponentFunction:
-                if (target.isOutParameter) {
+                if (target.isOutParameter)
+                {
                     return false;
                 }
-                if (target.type != typeof(List<ProgramFunction>)) {
-                    if (!target.type.IsAssignableFrom(returnType)) {
+                if (target.type != typeof(List<ProgramFunction>))
+                {
+                    if (!target.type.IsAssignableFrom(returnType))
+                    {
                         return false;
                     }
                 }
@@ -99,21 +110,24 @@ public class UIProgramBlock : MonoBehaviour {
     }
 
 
-    public virtual object Pack() {
+    public virtual object Pack()
+    {
         var result = new ProgramFunction();
         result.name = title.text;
         result.componentName = componentName;
         result.methodName = methodName;
         result.method = method;
 
-        for (int i = 0; i < uiParameters.Count; i++) {
+        for (int i = 0; i < uiParameters.Count; i++)
+        {
             result.parameters.Add(uiParameters[i].Pack());
         }
 
         return result;
     }
 
-    public virtual void Unpack(ProgramFunction programFunction) {
+    public virtual void Unpack(ProgramFunction programFunction)
+    {
 
         title.text = programFunction.name;
         methodName = programFunction.methodName;
@@ -121,27 +135,34 @@ public class UIProgramBlock : MonoBehaviour {
         SerializedComponent component = null;
         //
         ////    component = ProgramEditor.main.components.First(val => val.fields.FirstOrDefault(val => val.name == name).serializedValue == programFunction.componentId);
-        for (int i = 0; i < ProgramEditor.main.components.Count; i++) {
-            try {
-                if (ProgramEditor.main.components[i].fields.FirstOrDefault(val => val.name == nameof(RobotBehaviour.name)).serializedValue == programFunction.componentName) {
+        for (int i = 0; i < ProgramEditor.main.components.Count; i++)
+        {
+            try
+            {
+                if (ProgramEditor.main.components[i].fields.FirstOrDefault(val => val.name == nameof(RobotBehaviour.name)).serializedValue == programFunction.componentName)
+                {
                     component = ProgramEditor.main.components[i];
                     break;
                 }
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 Debug.LogException(e);
             }
         }
 
-        if(component == null) {
+        if (component == null)
+        {
             Debug.LogError("Could not find Component with name " + programFunction.componentName);
         }
-        
+
         method = programFunction.method;
         componentName = programFunction.componentName;
         var programParameters = programFunction.parameters;
         var parameters = method.GetParameters();
 
-        for (int i = 0; i < parameters.Length; i++) {
+        for (int i = 0; i < parameters.Length; i++)
+        {
             var parameter = parameters[i];
             var attr = parameter.GetCustomAttribute<ExportParameter>();
 
@@ -150,17 +171,23 @@ public class UIProgramBlock : MonoBehaviour {
 
             bool isFunctionParameter = programParameter.type == typeof(List<ProgramFunction>);
             UIProgramParameter uiParameter;
-            if (attr != null && attr.detail) {
+            if (attr != null && attr.detail)
+            {
                 uiParameter = Instantiate(ProgramEditor.main.parameterPrefab, deltailHolder);
-            } else {
+            }
+            else
+            {
                 uiParameter = Instantiate(ProgramEditor.main.parameterPrefab, isFunctionParameter ? functionsHolder : parameterHolder);
             }
 
             uiParameters.Add(uiParameter);
 
-            if (programParameter == null) {
+            if (programParameter == null)
+            {
                 uiParameter.Initialize(componentName, parameter);
-            } else {
+            }
+            else
+            {
                 programParameter.parameterInfo = parameter;
                 uiParameter.Unpack(componentName, programParameter);
             }
@@ -171,7 +198,8 @@ public class UIProgramBlock : MonoBehaviour {
 }
 
 [Serializable]
-public class ProgramFunction : ProgramInstruction {
+public class ProgramFunction : ProgramInstruction
+{
     public RobotProgram program;
     public string name;
     public List<ProgramParameter> parameters = new List<ProgramParameter>();
@@ -215,23 +243,33 @@ public class ProgramFunction : ProgramInstruction {
     //}
 
 
-    protected override object Execute() {
+    protected override object Execute()
+    {
+        // PAUSE HERE
+        while(context.isPaused)
+        {
+            Thread.Sleep(20);
+        }
 
         //Find Component
-        if(targetComponent == null) {
+        if (targetComponent == null)
+        {
             var components = context.configuration.robotTransform.FindComponentsInChildren<RobotBehaviour>();
             targetComponent = components.FirstOrDefault(val => val.name == componentName);
 
-            if (targetComponent == null) {
+            if (targetComponent == null)
+            {
                 throw new Exception($"Could not find RobotComponent with name '{componentName}'!");
             }
         }
 
 
         //Find method
-        if (method == null) {
+        if (method == null)
+        {
             method = targetComponent.GetType().GetMethod(methodName, BindingFlags.Public | BindingFlags.Instance);
-            if (method == null) {
+            if (method == null)
+            {
                 throw new Exception($"Could not find Method with name '{methodName}' in type '{targetComponent.GetType().Name}' with name '{componentName}'!");
             }
         }
@@ -239,17 +277,19 @@ public class ProgramFunction : ProgramInstruction {
 
         //Evaluate parameters
         object[] parameterValues = new object[parameters.Count];
-        for (int i = 0; i < parameters.Count; i++) {
+        for (int i = 0; i < parameters.Count; i++)
+        {
             parameterValues[i] = parameters[i].ExecuteInstruction();
         }
 
-
+        Debug.Log($"Executing: {name} ({string.Join(" ", parameterValues)})");
         //Execute
         return method.Invoke(targetComponent, parameterValues);
     }
 
 
-    public static ProgramFunction Deserialize(JsonTextReader reader, RobotProgram program) {
+    public static ProgramFunction Deserialize(JsonTextReader reader, RobotProgram program)
+    {
         var result = new ProgramFunction();
         result.program = program;
 
@@ -263,7 +303,8 @@ public class ProgramFunction : ProgramInstruction {
 
         result.method = declaringType.GetMethod(result.methodName);
         result.returnType = result.method.ReturnType;
-        SerializationUtility.ReadArray("parameters", reader, () => {
+        SerializationUtility.ReadArray("parameters", reader, () =>
+        {
             result.parameters.Add(ProgramParameter.Deserialize(reader, result.method, program));
         });
 
@@ -272,7 +313,8 @@ public class ProgramFunction : ProgramInstruction {
         return result;
     }
 
-    public void Serialize(JsonTextWriter writer) {
+    public void Serialize(JsonTextWriter writer)
+    {
         writer.WriteStartObject();
         writer.WritePropertyName("name");
         writer.WriteValue(name);
@@ -285,7 +327,8 @@ public class ProgramFunction : ProgramInstruction {
 
         writer.WritePropertyName("parameters");
         writer.WriteStartArray();
-        for (int i = 0; i < parameters.Count; i++) {
+        for (int i = 0; i < parameters.Count; i++)
+        {
             parameters[i].Serialize(writer);
         }
         writer.WriteEndArray();

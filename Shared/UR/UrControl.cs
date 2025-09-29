@@ -875,13 +875,14 @@ namespace URModule
                     //      -> set to "easybot"
                     //   exit
                     //
-                    // Finally:
-                    //   sudo usermod -U root  (might actually not be necessary)
-                    //
                     // Test by trying to ssh with root to the URSim IP.
                     //
                     // Also needed, do as root:
-                    //    ln /home/ur/ursim/ursim-5.11.0.108249/programs programs
+                    //    ln -s /home/ur/ursim/ursim-5.11.0.108249/programs /programs
+                    //    
+                    //      (the folder "ursim-5.11.0.108249" will have a different name, according to
+                    //      the Polyscope version. Just use the folder in /home/ur/ursim/ that
+                    //      starts with "ursim-5")
                     //
                     // For the actual robot, this should just work without any of this.
 

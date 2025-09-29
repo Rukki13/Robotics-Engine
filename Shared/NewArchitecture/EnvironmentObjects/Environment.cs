@@ -75,7 +75,7 @@ public class RobotEnvironment : EnvironmentObject
                                 return;
                             }
                             List<EnvironmentCommit> commits = EnvironmentCommit.DeserializeMultpile(serializedPull);
-                            Debug.Log("Pulled " + commits.Count + " commits");
+                            //Debug.Log("Pulled " + commits.Count + " commits");
                             for (int i = 0; i < commits.Count; i++) {
                                 var commit = commits[i];
                                 ApplyCommitChangesToLoadedEnvironment(commit);

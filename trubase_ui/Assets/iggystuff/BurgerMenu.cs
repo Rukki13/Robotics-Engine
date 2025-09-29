@@ -20,6 +20,8 @@ public class BurgerMenu : MonoBehaviour
     {
         FileExplorer.main.ShowSelect("Select Start Program", "Programs", new string[] { "tpp" }, delegate (string path)
         {
+            path = path.Substring("Programs/".Length);
+            path = path.Substring(0, path.Length - 4);
             PlayerPrefs.SetString("StartProgram", path);
             PlayerPrefs.Save();
             Debug.Log($"Saved {path} as starting program");
