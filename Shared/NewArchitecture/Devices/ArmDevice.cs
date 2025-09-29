@@ -235,7 +235,7 @@ public class ArmDevice : RobotDevice {
 
 public interface IArmDriver : IDriver {
 
-
+    
     public void JogJoints(float[] angularVelocities, float angularAcceleration);
     public void JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular);
 

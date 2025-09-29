@@ -1,12 +1,13 @@
+using UnityEngine;
 using System;
 using System.Threading;
 using RosSharp.RosBridgeClient;
 using RosSharp.RosBridgeClient.Actionlib;
-using RosSharp.RosBridgeClient.MessageTypes.Action;
 using RosSharp.RosBridgeClient.Protocols;
+#if ROBOT
+using RosSharp.RosBridgeClient.MessageTypes.Action;
 using RosSharp.RosBridgeClient.MessageTypes.TruTestInterfaces;
-using UnityEngine;
-
+#endif
 public class RosDevice : RobotDevice
 {
     [Configurable]
@@ -23,6 +24,8 @@ public class RosDevice : RobotDevice
     
     [Configurable]
     public string RosBridgeServerUrl = "ws://localhost:9090";
+
+
 
     private TruRosConnector _connector = null;
 
@@ -75,6 +78,7 @@ public class RosDevice : RobotDevice
         return new TruPublisher<T>(_connector, topic);
     }
 
+#if ROBOT
     // SERVICES AND ACTIONS
 
     // To generate code for new message types and new actions and services, go into the "RosBridgeClient" menu in the editor
@@ -102,10 +106,11 @@ public class RosDevice : RobotDevice
         tac.SetActionGoal(new("EEEEEEEE"));
         tac.SendGoal();
     }
+#endif
 }
 
 // Example ActionClient:
-
+#if ROBOT
 public class TruActionClient : ActionClient<TruActionAction, TruActionActionGoal, TruActionActionResult, TruActionActionFeedback, TruActionGoal, TruActionResult, TruActionFeedback>
 {
     public TruActionClient(string actionName, RosSocket rosSocket)
@@ -177,3 +182,4 @@ public class TruActionClient : ActionClient<TruActionAction, TruActionActionGoal
         return "";
     }
 }
+#endif
