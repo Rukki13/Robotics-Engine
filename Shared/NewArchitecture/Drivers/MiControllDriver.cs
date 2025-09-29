@@ -25,6 +25,10 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
     float targetRpm;
     void IMotorDriver.SetRPM(float rpm) {
         targetRpm = rpm;
+#if ROBOT
+
+        rxPdo1.VEL_DesiredValue = (int)targetRpm;
+#endif
     }
 
     float IMotorDriver.GetRPM() {
@@ -68,13 +72,13 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
 
 
 
-                        SetTargetRpmAsync((int)targetRpm);
+                        //SetTargetRpmAsync((int)targetRpm);
 
 
-                        if (targetAccelleration != currentAccelleration) {
-                            SetAcceleration(targetAccelleration, 1000);
-                            currentAccelleration = targetAccelleration;
-                        }
+                        //if (targetAccelleration != currentAccelleration) {
+                        //    SetAcceleration(targetAccelleration, 1000);
+                        //    currentAccelleration = targetAccelleration;
+                        //}
 
 
                         if (status.HasFlag(Status.STAT_Error)) {
@@ -87,20 +91,20 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
                         }
 
 
-                        if (velRequest == null) {
-                            swR.Restart();
-                            velRequest = GetCurrentVelocity();
-                        } else if (velRequest.done) {
-                            if (velRequest.response != null) {
-                                try {
-                                    //Debug.Log("readvel R took " + swR.ElapsedMilliseconds);
-                                    actualVelR = velRequest.responseData;
-                                } catch (Exception e) {
-                                    Debug.LogException(e);
-                                }
-                            }
-                            velRequest = null;
-                        }
+                       // if (velRequest == null) {
+                       //     swR.Restart();
+                       //     velRequest = GetCurrentVelocity();
+                       // } else if (velRequest.done) {
+                       //     if (velRequest.response != null) {
+                       //         try {
+                       //             //Debug.Log("readvel R took " + swR.ElapsedMilliseconds);
+                       //             actualVelR = velRequest.responseData;
+                       //         } catch (Exception e) {
+                       //             Debug.LogException(e);
+                       //         }
+                       //     }
+                       //     velRequest = null;
+                       // }
 
 
                         if(iocounter % 10 == 0) {
@@ -189,7 +193,7 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
         }
         canBus.RegisterPdoMapping((byte)nodeId, 0, txPdo1);
 
-
+        canBus.AddSyncAction((byte)nodeId, 0, rxPdo1);
 
         //canBus.WriteSdo(nodeId, TxPDO1.count, (byte)0);//Disable mapping
         //canBus.WriteSdo(nodeId, TxPDO1[0], VEL_ActualVel.pdoReadAddress);
@@ -539,9 +543,20 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
         public int VEL_ActualVel;
 
         public void SetData(byte[] data) {
-            if (data.Length >= 8) {
-                VEL_ActualVel = Conversion.CastBytes<int>(data, Conversion.Endianness.Big);
+            if (data.Length >= 4) {
+                VEL_ActualVel = Conversion.CastBytes<int>(data, Conversion.Endianness.Little);
             }
+        }
+    }
+    public RXPDO1 rxPdo1 = new RXPDO1();
+
+    [Serializable]
+    public class RXPDO1 : IRxPDOMapping {
+
+        public int VEL_DesiredValue;
+
+        public byte[] GetData() {
+            return Conversion.GetBytes(VEL_DesiredValue);
         }
     }
 

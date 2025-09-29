@@ -34,7 +34,7 @@ public class CanMasterDevice : RobotDevice
     public bool isSyncProducer;
 
     [Configurable]
-    public int syncCycleTime = 10;
+    public float syncCycleTime = 10;
 
 
     Thread syncThread;
@@ -45,6 +45,7 @@ public class CanMasterDevice : RobotDevice
         canDriver.SetReceiveEvent(ProcessMessage);
         if (isSyncProducer) {
             syncThread = new Thread(SyncThread);
+            syncThread.Start();
         }
     }
 
@@ -52,11 +53,21 @@ public class CanMasterDevice : RobotDevice
         Thread.Sleep(1000);
         Debug.Log("Startnodes");
         canDriver.Send(CanMessage.START_NODES_ALL);
+        System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
         while (true) {
             try {
                 Debug.Log("sync");
                 canDriver.Send(CanMessage.SYNC);
-                Thread.Sleep((int)(syncCycleTime * 1000));
+                sw.Restart();
+                lock (syncActions) {
+                    for (int i = 0; i < syncActions.Count; i++) {
+                        var syncAction = syncActions.ElementAt(i);
+                        var bytes = Conversion.GetBytes(syncAction.Key);
+                        var msg = new CanMessage(bytes[0], bytes[1], 0, CanMessage.Serivce.PDO, syncAction.Value.GetData());
+                        canDriver.Send(msg);
+                    }
+                }
+                Thread.Sleep((int)(syncCycleTime * 1000 - sw.ElapsedMilliseconds));
             } catch (Exception e) {
                 Debug.LogException(e);
             }
@@ -72,6 +83,19 @@ public class CanMasterDevice : RobotDevice
         pdoMappings.Remove(Conversion.CastBytes<ushort>(new byte[] { nodeId, index }));
     }
 
+    private Dictionary<ushort, IRxPDOMapping> syncActions = new Dictionary<ushort, IRxPDOMapping>();
+
+    public void AddSyncAction(byte nodeId, byte index, IRxPDOMapping mapping) {
+        lock (syncActions) {
+            syncActions.Add(Conversion.CastBytes<ushort>(new byte[] { nodeId, index }), mapping);
+        }
+        
+    }
+    public void RemoveSyncAction(byte nodeId, byte index) {
+        lock (syncActions) {
+            syncActions.Remove(Conversion.CastBytes<ushort>(new byte[] { nodeId, index }));
+        }
+    }
     public void WriteSdo<R, W>(ushort nodeId, SDO<R, W> sdo, W data, int timeout = 1000) {
 
         var request = WriteSdoAsync(nodeId, sdo, data, timeout);
@@ -319,6 +343,11 @@ public class CanMasterDevice : RobotDevice
 public interface IPDOMapping {
 
     public void SetData(byte[] data);
+}
+
+public interface IRxPDOMapping {
+
+    public byte[]  GetData();
 }
 
 public enum Baudrate {
