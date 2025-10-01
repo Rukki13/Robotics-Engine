@@ -8,8 +8,21 @@ using RosSharp.RosBridgeClient.Protocols;
 using RosSharp.RosBridgeClient.MessageTypes.Action;
 using RosSharp.RosBridgeClient.MessageTypes.TruTestInterfaces;
 #endif
-public class RosDevice : RobotDevice
-{
+public class RosDevice : RobotDevice { 
+    // TODO:
+    //
+    //
+    //
+    //
+    // Create interface for rosDriver and seperate specific rosimplementation logic into driver (instead of Device)
+    //
+    //
+    //
+    //
+    //
+
+
+
     [Configurable]
     public RosVersion selectedRosVersion = RosVersion.ROS2;
     
@@ -32,25 +45,27 @@ public class RosDevice : RobotDevice
     public override void Initialize()
     {
         base.Initialize();
-        operationState = OperationState.Initializing;
+        if (ownership == Ownership.Local) {
+            operationState = OperationState.Initializing;
 
-        _connector = new(RosBridgeServerUrl, TimeSpan.FromSeconds(SecondsTimeout), Serializer, protocol, selectedRosVersion);
+            _connector = new(RosBridgeServerUrl, TimeSpan.FromSeconds(SecondsTimeout), Serializer, protocol, selectedRosVersion);
 
-        while (_connector.ConnectionState == TruRosConnector.ConnState.Connecting)
-        {
-            Thread.Sleep(25);
-        }
+            while (_connector.ConnectionState == TruRosConnector.ConnState.Connecting) {
+                Thread.Sleep(25);
+            }
 
-        if (_connector.ConnectionState == TruRosConnector.ConnState.Failed)
-        {
-            operationState = OperationState.Fault;
+            if (_connector.ConnectionState == TruRosConnector.ConnState.Failed) {
+                operationState = OperationState.Fault;
+            } else {
+                operationState = OperationState.Ready;
+            }
         }
     }
 
     protected override void Update()
     {
         base.Update();
-        operationState = OperationState.Ready;
+        
 
         // Device update code
     }

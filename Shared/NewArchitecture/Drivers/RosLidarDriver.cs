@@ -1,0 +1,37 @@
+using System.Linq;
+using UnityEngine;
+
+public class RosLidarDriver : Driver, ILidarDriver {
+     [Configurable]
+    public LidarDevice lidarDevice;
+
+    [Configurable]
+    public RosDevice rosDevice;
+
+    [Configurable]
+    public string topicName = "/scan/filtered";
+
+
+
+
+    public override void Initialize() {
+        base.Initialize();
+        Debug.Log("Subscribe " + topicName);
+        rosDevice.Subscribe<RosSharp.RosBridgeClient.MessageTypes.Sensor.LaserScan>(topicName, OnScan);
+    }
+
+    void OnScan(RosSharp.RosBridgeClient.MessageTypes.Sensor.LaserScan scan) {
+        Debug.Log("receive " + topicName + " " + scan.ranges.Length);
+
+        lidarDevice.SetLocalPoints(scan.ranges.Select((val, index) => RotatePoint(new Vector2(val, 0), scan.angle_min + (index * scan.angle_increment))).Where(val => !float.IsNaN(val.x) && !float.IsNaN(val.y)).ToList());
+    }
+
+    private static Vector2 RotatePoint(Vector2 point, float angle) {
+        float cos = Mathf.Cos(angle);
+        float sin = Mathf.Sin(angle);
+        return new Vector2(
+            cos * point.x - sin * point.y,
+            sin * point.x + cos * point.y
+        );
+    }
+}

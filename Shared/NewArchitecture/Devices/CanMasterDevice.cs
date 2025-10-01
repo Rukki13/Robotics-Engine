@@ -56,7 +56,7 @@ public class CanMasterDevice : RobotDevice
         System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
         while (true) {
             try {
-                Debug.Log("sync");
+                //Debug.Log("sync");
                 canDriver.Send(CanMessage.SYNC);
                 sw.Restart();
                 lock (syncActions) {
