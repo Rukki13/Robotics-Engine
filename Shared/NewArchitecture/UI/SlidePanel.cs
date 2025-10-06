@@ -1,39 +1,42 @@
 using UnityEngine;
+using System.Collections;
 
 public class SlidePanel : MonoBehaviour {
     public RectTransform panel;
-    public float slideDuration = 0.2f;
-    public bool isVisible = false;
-    public Vector2 onScreenPos = Vector2.zero;
-    public Vector2 offScreenPos;
-    public Vector2 direction = new Vector2(0, -1);
+    public float resizeDuration = 0.2f;
+    public bool isFullscreen = true;
+    Vector2 fullSize;
+    Vector2 halfSize;
+    Vector2 fullPos;
+    Vector2 halfPos;
 
     void Start() {
-        //offScreenPos = new Vector2(-Screen.width, 0);
-        //panel.anchoredPosition = offScreenPos;
+        fullSize = panel.sizeDelta;
+        fullPos = panel.anchoredPosition;
+        halfSize = new Vector2(fullSize.x / 2f, fullSize.y);
+        halfPos = new Vector2(fullPos.x + fullSize.x / 4f, fullPos.y);
     }
 
     public void TogglePanel() {
         StopAllCoroutines();
-        if (isVisible) {
-            StartCoroutine(SlideTo(offScreenPos + new Vector2(direction.x * Screen.width, direction.y * Screen.height)));
-
-        } else {
-
-            StartCoroutine(SlideTo(onScreenPos ));
-        }
-
-        isVisible = !isVisible;
+        Vector2 targetSize = isFullscreen ? halfSize : fullSize;
+        Vector2 targetPos = isFullscreen ? halfPos : fullPos;
+        StartCoroutine(ResizeTo(targetSize, targetPos));
+        isFullscreen = !isFullscreen;
     }
 
-    System.Collections.IEnumerator SlideTo(Vector2 targetPos) {
+    IEnumerator ResizeTo(Vector2 targetSize, Vector2 targetPos) {
+        Vector2 startSize = panel.sizeDelta;
         Vector2 startPos = panel.anchoredPosition;
         float time = 0;
-        while (time < slideDuration) {
+        while (time < resizeDuration) {
             time += Time.deltaTime;
-            panel.anchoredPosition = Vector2.Lerp(startPos, targetPos, time / slideDuration);
+            float t = time / resizeDuration;
+            panel.sizeDelta = Vector2.Lerp(startSize, targetSize, t);
+            panel.anchoredPosition = Vector2.Lerp(startPos, targetPos, t);
             yield return null;
         }
+        panel.sizeDelta = targetSize;
         panel.anchoredPosition = targetPos;
     }
 }
