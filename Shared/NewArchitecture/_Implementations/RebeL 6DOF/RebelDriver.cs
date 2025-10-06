@@ -315,6 +315,28 @@ namespace CRI
                 try {
                     Debug.Log("Rebel " + ip + " Connecting... ");
 
+                    var pinger = new System.Net.NetworkInformation.Ping();
+                    int waitCount = 0;
+                    while (true) {
+                        try {
+                            var reply = pinger.Send(ip, 1000);
+                            if (reply.Status == System.Net.NetworkInformation.IPStatus.Success) {
+                                waitCount++;
+                            } else {
+                                waitCount = 0;
+                            }
+                            Debug.Log("Ping Rebel " + ip + " " + waitCount + " " + reply.Status);
+
+                            if (waitCount >= 10) {
+                                break;
+                            }
+                        } catch (Exception e) {
+                            Debug.Log(e);
+                        }
+                        Thread.Sleep(1000);
+
+                    }
+
                     _client = new TcpClient();
                     _client.ReceiveTimeout = 1000;
                     _client.SendTimeout = 1000;
@@ -326,14 +348,15 @@ namespace CRI
                     sw.Start();
                     Debug.Log("Rebel " + ip + " Connected.");
 
-
                     _stream = _client.GetStream();
                     _aliveIntervalMs = aliveInterval;
 
                     _receiveThread = new Thread(ReceiveLoop) { IsBackground = true };
                     _receiveThread.Start();
                     Thread.Sleep(100);
-                    SendCommand("SetActive true");
+                    //Reset();
+
+                    SendCommand("Enable");
 
                     SendCommand("GetVersion");
                     SendInfoCommand("GetProjectInfo");
@@ -367,9 +390,10 @@ namespace CRI
                     _running = false;
                     Debug.Log("Rebel " + ip + " disconnected. " + e.Message);
                     Debug.LogException(e);
-                    IsConnected = false;
+                    //IsConnected = false;
                 }finally {
-                    
+                    Debug.Log("Rebel " + ip + " Disconnect finally.");
+
                     try {
                         _receiveThread?.Abort();
                         _client?.Close();
@@ -387,12 +411,9 @@ namespace CRI
 
         public void Reset() {
             SendCommand("SetActive true");
-
             Thread.Sleep(100);
-            //SendCommand("ReferenceAllJoints");
-            //Thread.Sleep(5000);
             SendCommand("Reset");
-            Thread.Sleep(1000);
+            Thread.Sleep(5000);
             SendCommand("Enable");
         }
 
@@ -415,15 +436,16 @@ namespace CRI
                 // Disconnected
                 Debug.LogException(e);
                 _running = false;
-                IsConnected = false;
+                //IsConnected = false;
             }
         }
 
 
         public void Disconnect()
         {
+            Debug.Log("Rebel " + ip + " Disconnect...");
             if (IsConnected) {
-
+                IsConnected = false;
                 _running = false;
 
                 SendRawMessage("QUIT");
@@ -437,7 +459,7 @@ namespace CRI
 
             _stream?.Close();
             _client?.Close();
-            IsConnected = false;
+            //IsConnected = false;
         }
 
         public void SetMotionMode(MotionMode mode)
@@ -683,7 +705,7 @@ namespace CRI
                 {
                     Debug.LogException(e);
                     _running = false;
-                    IsConnected = false;
+                    //IsConnected = false;
                 }
             }
         }

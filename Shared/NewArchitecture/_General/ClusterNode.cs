@@ -260,7 +260,7 @@ public class ClusterNode : MonoBehaviour
         response.AppendHeader("Access-Control-Allow-Origin", "*");
 
 
-        Debug.Log($"{request.HttpMethod} {request.Url.AbsolutePath} {user}");
+       // Debug.Log($"{request.HttpMethod} {request.Url.AbsolutePath} {user}");
 
         //if (!IsAuthorized(user.Identity as HttpListenerBasicIdentity)) { //AUTHDISABLE
         //    context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
