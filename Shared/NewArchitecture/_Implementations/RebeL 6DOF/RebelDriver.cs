@@ -325,7 +325,7 @@ namespace CRI
                             } else {
                                 waitCount = 0;
                             }
-                            Debug.Log("Ping Rebel " + ip + " " + waitCount + " " + reply.Status);
+                            Debug.Log("Ping Rebel " + ip + " " + waitCount + " - " + reply.Status);
 
                             if (waitCount >= 10) {
                                 break;
