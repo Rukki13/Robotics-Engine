@@ -13,8 +13,11 @@ public class RosForwardController : RobotController
         Publish,
     }
 
+    [Configurable]
     public RobotObject targetObject;
+    [Configurable]
     public string variableName;
+    [Configurable]
     public string messageType;
     [Configurable]
     public MiControllDriver mi;
@@ -22,13 +25,24 @@ public class RosForwardController : RobotController
     TruPublisher<RosSharp.RosBridgeClient.MessageTypes.Std.Float64> asdf;
     public override void Initialize() {
         base.Initialize();
+        try {
+            if (rosComType == RosComType.Subscribe) {
+                rosDevice.Subscribe<RosSharp.RosBridgeClient.MessageTypes.Geometry.PoseWithCovarianceStamped>(topicName, OnScan);
+            } else {
+                asdf = rosDevice.GetPublisher<RosSharp.RosBridgeClient.MessageTypes.Std.Float64>(topicName);
+            }
+            if (rosComType == RosComType.Subscribe) {
+                rosDevice.Subscribe<RosSharp.RosBridgeClient.MessageTypes.Geometry.PoseWithCovarianceStamped>(topicName, OnReceive);
 
-        Debug.Log("Subscribe " + topicName);
-        if (rosComType == RosComType.Subscribe) {
-        rosDevice.Subscribe<RosSharp.RosBridgeClient.MessageTypes.Geometry.PoseWithCovarianceStamped>(topicName, OnScan);
-        } else {
-            asdf = rosDevice.GetPublisher<RosSharp.RosBridgeClient.MessageTypes.Std.Float64>(topicName);
+            } else {
+                asdf = rosDevice.GetPublisher<RosSharp.RosBridgeClient.MessageTypes.Std.Float64>(topicName);
+            }
+        } catch (System.Exception ex) {
+            Debug.LogException(ex);
         }
+       
+
+        
 
     }
 
@@ -41,8 +55,11 @@ public class RosForwardController : RobotController
 
     void OnScan(RosSharp.RosBridgeClient.MessageTypes.Geometry.PoseWithCovarianceStamped scan) {
         Debug.Log("receive " + topicName + " " + scan.ToString());
+        
+
+    }
+    void OnReceive(RosSharp.RosBridgeClient.Message msg) {
 
     }
 
-  
 }

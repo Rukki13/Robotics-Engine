@@ -181,6 +181,9 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
 
             realCapacity = canBus.ReadSdo(nodeId, RemainingCapacity);
 
+            if(realCapacity <= truPhysicsZero) {
+                shutdown = true;
+            }
 
             if (shutdown) {
                 canBus.WriteSdo(nodeId, setDeepSleeDevice, DeepSleepDeviceCommand.Shutdown);
