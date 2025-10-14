@@ -1,16 +1,14 @@
 ﻿using System;
-using System.Net.Sockets;
-using System.Net;
-using System.Text;
-using System.Threading.Tasks;
-using System.Threading;
-using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Collections;
-
-using System.Collections.Specialized;
-using UnityEngine.Profiling;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
 
 
 public class ClusterNode : MonoBehaviour
@@ -22,7 +20,7 @@ public class ClusterNode : MonoBehaviour
         {
             if (_main == null)
             {
-                _main = FindObjectOfType<ClusterNode>();
+                _main = FindAnyObjectByType<ClusterNode>();
             }
             return _main;
         }
@@ -40,38 +38,46 @@ public class ClusterNode : MonoBehaviour
     }
 
 #if UI
-    public IEnumerator Initialize() {
+    public IEnumerator Initialize()
+    {
         id = OwnerShipManager.OwnershipId;
         state = NodeState.Guest;
         yield return ReceiveClusterNodes();
         StartCoroutine(StartListening());
     }
 
-
-
-    IEnumerator StartListening() {
-        while (true) {
+    IEnumerator StartListening()
+    {
+        while (true)
+        {
             yield return ReceiveClusterNodes();
 
             yield return new WaitForSeconds(5);
         }
     }
 
-    IEnumerator ReceiveClusterNodes() {
-        while (true) {
+    IEnumerator ReceiveClusterNodes()
+    {
+        while (true)
+        {
             Debug.Log("GetNodes Start");
             bool success = false;
-            yield return AgvClient.main.GetClusterNodes(delegate (DiscoveredNodeInfo middleman, List<DiscoveredNodeInfo> discoveredNodeInfos) {
-                if (middleman != null && discoveredNodeInfos != null) {
+            yield return AgvClient.main.GetClusterNodes(delegate (DiscoveredNodeInfo middleman, List<DiscoveredNodeInfo> discoveredNodeInfos)
+            {
+                if (middleman != null && discoveredNodeInfos != null)
+                {
                     Cluster.OnNodesDiscovered(middleman, discoveredNodeInfos);
                     success = true;
                 }
             });
             Debug.Log("GetNodes Done");
 
-            if (success) {
+            if (success)
+            {
                 yield break;
-            } else {
+            }
+            else
+            {
                 Debug.LogError("GetNodes Failed");
                 yield return new WaitForSeconds(1);
             }
@@ -92,7 +98,7 @@ public class ClusterNode : MonoBehaviour
         id = OwnerShipManager.OwnershipId;
         cts?.Cancel();
         cts = new CancellationTokenSource();
-        var token = cts.Token;
+        CancellationToken token = cts.Token;
         Task.Run(() => StartBroadcasting(token));
         Task.Run(() => StartDiscovery(token));
         //Task.Run(() => StartApiServer(token));
@@ -101,7 +107,7 @@ public class ClusterNode : MonoBehaviour
     }
     public IEnumerator StartAPIServer()
     {
-        var token = cts.Token;
+        CancellationToken token = cts.Token;
         Task.Run(() => StartApiServer(token));
         yield return null;
     }
@@ -140,24 +146,24 @@ public class ClusterNode : MonoBehaviour
 
     static async Task StartDiscovery(CancellationToken token)
     {
-        using var udpClient = new UdpClient(Cluster.DiscoveryPort);
+        using UdpClient udpClient = new UdpClient(Cluster.DiscoveryPort);
         Debug.Log("Listening for discovery messages...");
 
         while (!token.IsCancellationRequested)
         {
-            var receiveTask = udpClient.ReceiveAsync();
-            var completed = await Task.WhenAny(receiveTask, Task.Delay(-1, token));
+            Task<UdpReceiveResult> receiveTask = udpClient.ReceiveAsync();
+            Task completed = await Task.WhenAny(receiveTask, Task.Delay(-1, token));
 
             if (completed == receiveTask)
             {
-                var result = receiveTask.Result;
-                var message = Encoding.UTF8.GetString(result.Buffer);
-                var sender = result.RemoteEndPoint;
+                UdpReceiveResult result = receiveTask.Result;
+                string message = Encoding.UTF8.GetString(result.Buffer);
+                IPEndPoint sender = result.RemoteEndPoint;
                 Debug.Log($"[RECV] '{message}' from {sender}");
                 try
                 {
-                    var discoveryMessage = JsonUtility.FromJson<DiscoveryMessage>(message);
-                    var discoveredNodeInfo = new DiscoveredNodeInfo(sender.Address, discoveryMessage);
+                    DiscoveryMessage discoveryMessage = JsonUtility.FromJson<DiscoveryMessage>(message);
+                    DiscoveredNodeInfo discoveredNodeInfo = new DiscoveredNodeInfo(sender.Address, discoveryMessage);
                     Cluster.OnNodeDiscovered(discoveredNodeInfo);
 
                 }
@@ -171,10 +177,10 @@ public class ClusterNode : MonoBehaviour
     async Task StartBroadcasting(CancellationToken token)
     {
 
-        using var udpClient = new UdpClient();
+        using UdpClient udpClient = new UdpClient();
         udpClient.EnableBroadcast = true;
 
-        var endpoint = new IPEndPoint(IPAddress.Broadcast, Cluster.DiscoveryPort);
+        IPEndPoint endpoint = new IPEndPoint(IPAddress.Broadcast, Cluster.DiscoveryPort);
 
         while (true)
         {
@@ -230,7 +236,7 @@ public class ClusterNode : MonoBehaviour
                         break;
                 }
                 nodeDiscoveryMessage = new DiscoveryMessage(OwnerShipManager.OwnershipId, new EnvironmentInfo(EnvironmentManager.main.activeEnvironment));
-                var message = Encoding.UTF8.GetBytes(JsonUtility.ToJson(nodeDiscoveryMessage));
+                byte[] message = Encoding.UTF8.GetBytes(JsonUtility.ToJson(nodeDiscoveryMessage));
 
                 await udpClient.SendAsync(message, message.Length, endpoint);
                 Debug.Log("[BROADCAST] Discovery message sent.");
@@ -248,11 +254,9 @@ public class ClusterNode : MonoBehaviour
         }
     }
 
-
-
     static async Task StartApiServer(CancellationToken token)
     {
-        using (var listener = new HttpListener())
+        using (HttpListener listener = new HttpListener())
         {
             listener.Prefixes.Add($"http://+:{Cluster.ApiPort}/");
             //listener.AuthenticationSchemes = AuthenticationSchemes.Basic; //AUTHDISABLE
@@ -260,9 +264,9 @@ public class ClusterNode : MonoBehaviour
             listener.Start();
             while (!token.IsCancellationRequested)
             {
-                var contextTask = listener.GetContextAsync();
+                Task<HttpListenerContext> contextTask = listener.GetContextAsync();
 
-                var completedTask = await Task.WhenAny(contextTask, Task.Delay(Timeout.Infinite, token));
+                Task completedTask = await Task.WhenAny(contextTask, Task.Delay(Timeout.Infinite, token));
                 if (completedTask == contextTask)
                 {
                     _ = Task.Run(() => HandleAPIRequestAsync(contextTask.Result, token), token);
@@ -274,7 +278,6 @@ public class ClusterNode : MonoBehaviour
 
     }
 
-
     public class HttpData<T>
     {
         public T data;
@@ -285,12 +288,11 @@ public class ClusterNode : MonoBehaviour
         return userIdentity != null && UserAuth.main.IsAuthorized(userIdentity.Name, userIdentity.Password);
     }
 
-
     static async Task HandleAPIRequestAsync(HttpListenerContext context, CancellationToken token)
     {
-        var request = context.Request;
-        var response = context.Response;
-        var user = context.User;
+        HttpListenerRequest request = context.Request;
+        HttpListenerResponse response = context.Response;
+        System.Security.Principal.IPrincipal user = context.User;
 
         if (request.HttpMethod == "OPTIONS")
         {
@@ -310,246 +312,54 @@ public class ClusterNode : MonoBehaviour
             Debug.Log($"{request.HttpMethod} {request.Url.AbsolutePath} {user}");
         }
 
-        //if (!IsAuthorized(user.Identity as HttpListenerBasicIdentity)) { //AUTHDISABLE
-        //    context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
-        //    context.Response.Close();
-        //    return;
-        //}
-
         try
         {
-            NameValueCollection queryParameters = request.QueryString;
+            System.Collections.Specialized.NameValueCollection queryParameters = request.QueryString;
 
             if (request.Url.AbsolutePath.StartsWith("/api"))
             {
-
-                if (request.HttpMethod == "GET" && request.Url.AbsolutePath == "/api/clone")
+                bool properApiRequest = true;
+                if (request.HttpMethod == "GET")
                 {
-                    string json = "{}";
-                    bool success = false;
-
-                    try
+                    if (request.Url.AbsolutePath == "/api/clone")
                     {
-                        json = EnvironmentManager.main.activeEnvironment.Clone();
-                        success = true;
+                        await ApiClone(response);
                     }
-                    catch (Exception e)
+                    else if (request.Url.AbsolutePath == "/api/pull")
                     {
-                        Debug.LogException(e);
+                        await ApiPull(response, request);
                     }
-
-                    response.ContentType = "application/json";
-
-                    if (success)
+                    else if (request.Url.AbsolutePath == "/api/realtime")
                     {
-                        response.StatusCode = (int)HttpStatusCode.OK;
+                        await ApiRealtime(response, request, token);
                     }
                     else
                     {
-                        response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                        properApiRequest = false;
                     }
-                    byte[] buffer = Encoding.UTF8.GetBytes(json);
-                    await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
                 }
-                else if (request.HttpMethod == "GET" && request.Url.AbsolutePath == "/api/pull")
+
+                if (request.HttpMethod == "POST")
                 {
-
-                    long.TryParse(queryParameters["state"], out long lastState);
-                    string json = "{}";
-                    bool success = false;
-
-                    if (lastState == 0)
+                    if (request.Url.AbsolutePath == "/api/commit")
                     {
-                        response.StatusCode = (int)HttpStatusCode.NotAcceptable;
+                        await ApiCommit(response, request, token);
+                    }
+                    else if (request.Url.AbsolutePath == "/api/cmd")
+                    {
+                        await ApiCmd(response, request);
+                    }
+                    else if (request.Url.AbsolutePath == "/api/echo")
+                    {
+                        await ApiEcho(response, request);
                     }
                     else
                     {
-                        try
-                        {
-                            json = EnvironmentManager.main.activeEnvironment.Pull(lastState);
-                            success = true;
-                        }
-                        catch (Exception e)
-                        {
-                            Debug.LogException(e);
-                        }
+                        properApiRequest = false;
                     }
-
-                    response.ContentType = "application/json";
-
-                    if (success)
-                    {
-                        response.StatusCode = (int)HttpStatusCode.OK;
-                    }
-                    else
-                    {
-                        response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                    }
-                    byte[] buffer = Encoding.UTF8.GetBytes(json);
-                    await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
                 }
-                else if (request.HttpMethod == "POST" && request.Url.AbsolutePath == "/api/commit")
-                {
 
-
-                    string json = "{}";
-                    bool success = false;
-                    bool done = false;
-
-                    using var reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
-                    string requestBody = await reader.ReadToEndAsync();
-                    string contentType = request.ContentType ?? "";
-
-
-                    Cluster.main.node.AddPlayerLoopRequest(delegate ()
-                    {
-                        try
-                        {
-                            //TODO routing of ownerstuff
-                            var commit = RobotEnvironment.EnvironmentCommit.Deserialize(requestBody);
-
-                            EnvironmentManager.main.activeEnvironment.Commit(commit, delegate (RobotEnvironment.EnvironmentCommit commit, bool _success)
-                            {
-                                success = true;
-                                done = true;
-                            });
-
-                            success = true;
-                        }
-                        catch (Exception e)
-                        {
-                            Debug.LogException(e);
-                        }
-                        finally
-                        {
-                            done = true;
-                        }
-                    });
-                    while (!done)
-                    {
-                        await Task.Delay(16, token);
-                    }
-
-                    response.ContentType = "application/json";
-
-                    if (success)
-                    {
-                        response.StatusCode = (int)HttpStatusCode.OK;
-                    }
-                    else
-                    {
-                        response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                    }
-                    byte[] buffer = Encoding.UTF8.GetBytes(json);
-                    await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
-                }
-                else if (request.HttpMethod == "GET" && request.Url.AbsolutePath == "/api/realtime")
-                {
-
-                    string json = "{}";
-                    bool success = false;
-                    bool done = false;
-
-                    using var reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
-                    string requestBody = await reader.ReadToEndAsync();
-                    string contentType = request.ContentType ?? "";
-
-                    var robotid = queryParameters["robotid"];
-
-                    Cluster.main.node.AddPlayerLoopRequest(delegate ()
-                    {
-                        try
-                        {
-                            var conrigurationRoots = FindObjectsOfType<RobotConrigurationRoot>();
-                            var configurationRoot = conrigurationRoots.FirstOrDefault(val => val.id == robotid);
-                            if (configurationRoot == null)
-                            {
-                                configurationRoot = conrigurationRoots[0];
-                            }
-                            Profiler.BeginSample("Serialize2");
-                            //var asdf = ConfigurationUtillity.SerializeConfigurationV2(configurationRoot.GetComponent<RobotTransform>(), typeof(Realtime));
-
-                            Profiler.EndSample();
-
-                            Profiler.BeginSample("Serialize3");
-                            var asdf2 = ConfigurationUtillity.SerializeConfigurationV3(configurationRoot.GetComponent<RobotTransform>(), typeof(Realtime));
-                            Profiler.EndSample();
-
-                            Profiler.BeginSample("ToJson");
-
-                            json = ConfigurationUtillity.ToJson(asdf2, typeof(Realtime));
-
-                            Profiler.EndSample();
-                            success = true;
-                        }
-                        catch (Exception e)
-                        {
-                            Debug.LogException(e);
-                        }
-                        done = true;
-                    });
-                    while (!done)
-                    {
-                        await Task.Delay(16, token);
-                    }
-
-                    response.ContentType = "application/json";
-
-                    if (success)
-                    {
-                        response.StatusCode = (int)HttpStatusCode.OK;
-                    }
-                    else
-                    {
-                        response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                    }
-                    byte[] buffer = Encoding.UTF8.GetBytes(json);
-                    await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
-
-
-                }
-                else if (request.HttpMethod == "POST" && request.Url.AbsolutePath == "/api/cmd")
-                {
-
-
-                    string json = "{}";
-                    bool success = false;
-                    bool done = false;
-
-                    using var reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
-                    string requestBody = await reader.ReadToEndAsync();
-                    string contentType = request.ContentType ?? "";
-
-                    RealtimeControllManager.main.HandleRealtimeCommand(RealtimeControllCommand.Deserialize(requestBody));
-
-
-                    response.ContentType = "application/json";
-
-                    if (success)
-                    {
-                        response.StatusCode = (int)HttpStatusCode.OK;
-                    }
-                    else
-                    {
-                        response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                    }
-                    byte[] buffer = Encoding.UTF8.GetBytes(json);
-                    await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
-
-
-                }
-                else if (request.HttpMethod == "POST" && request.Url.AbsolutePath == "/api/echo")
-                {
-                    using var reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
-                    string requestBody = await reader.ReadToEndAsync();
-
-                    response.ContentType = "application/json";
-                    response.StatusCode = (int)HttpStatusCode.OK;
-
-                    byte[] buffer = Encoding.UTF8.GetBytes(requestBody);
-                    await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
-                }
-                else
+                if (!properApiRequest)
                 {
                     response.StatusCode = (int)HttpStatusCode.NotFound;
                     byte[] buffer = Encoding.UTF8.GetBytes("404 - Not Found");
@@ -559,105 +369,42 @@ public class ClusterNode : MonoBehaviour
             }
             else if (request.Url.AbsolutePath.StartsWith("/file"))
             {
-
-                if (request.HttpMethod == "GET" && request.Url.AbsolutePath == "/file/list")
+                bool properFileRequest = true;
+                if (request.HttpMethod == "GET")
                 {
-
-                    string json = "{}";
-                    bool success = false;
-
-                    try
+                    if (request.Url.AbsolutePath == "/file/list")
                     {
-                        var extensions = queryParameters["extensions"];
-                        json = JsonUtility.ToJson(FileManager.main.ListFiles(queryParameters["path"], extensions == null ? null : extensions.Split("|")));
-                        success = true;
+                        await FileList(response, request);
                     }
-                    catch (Exception e)
+                    else if (request.Url.AbsolutePath == "/file/load")
                     {
-                        Debug.LogException(e);
-                    }
-                    response.ContentType = "application/json";
-
-                    if (success)
-                    {
-                        response.StatusCode = (int)HttpStatusCode.OK;
+                        await FileLoad(response, request);
                     }
                     else
                     {
-                        response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                        properFileRequest = false;
                     }
-
-                    byte[] buffer = Encoding.UTF8.GetBytes(json);
-                    await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
                 }
-                else if (request.HttpMethod == "GET" && request.Url.AbsolutePath == "/file/load")
+
+                if (request.HttpMethod == "POST")
                 {
-
-                    string json = "";
-                    bool success = false;
-
-                    try
+                    if (request.Url.AbsolutePath == "/file/save")
                     {
-                        json = FileManager.main.LoadFile(queryParameters["path"]);
-                        success = true;
-                    }
-                    catch (Exception e)
-                    {
-                        Debug.LogException(e);
-                    }
-                    response.ContentType = "application/json";
-
-                    if (success)
-                    {
-                        response.StatusCode = (int)HttpStatusCode.OK;
+                        await FileSave(response, request);
                     }
                     else
                     {
-                        response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                        properFileRequest = false;
                     }
-
-                    byte[] buffer = Encoding.UTF8.GetBytes(json);
-                    await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
                 }
-                else if (request.HttpMethod == "POST" && request.Url.AbsolutePath == "/file/save")
-                {
-                    using var reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
-                    string requestBody = await reader.ReadToEndAsync();
-                    string contentType = request.ContentType ?? "";
 
-                    string json = "{}";
-                    bool success = false;
-
-                    try
-                    {
-                        FileManager.main.SaveFile(queryParameters["path"], requestBody);
-                        success = true;
-                    }
-                    catch (Exception e)
-                    {
-                        Debug.LogException(e);
-                    }
-
-                    response.ContentType = "application/json";
-                    if (success)
-                    {
-                        response.StatusCode = (int)HttpStatusCode.OK;
-                    }
-                    else
-                    {
-                        response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                    }
-                    response.Close();
-                }
-                else
+                if (!properFileRequest)
                 {
                     response.StatusCode = (int)HttpStatusCode.NotFound;
                     byte[] buffer = Encoding.UTF8.GetBytes("404 - Not Found");
                     await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
                 }
             }
-
-
         }
         catch (Exception ex)
         {
@@ -669,7 +416,320 @@ public class ClusterNode : MonoBehaviour
         }
     }
 
+    private static async Task ApiClone(HttpListenerResponse response)
+    {
+        string json = "{}";
+        bool success = false;
 
+        try
+        {
+            json = EnvironmentManager.main.activeEnvironment.Clone();
+            success = true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+        }
+
+        response.ContentType = "application/json";
+
+        if (success)
+        {
+            response.StatusCode = (int)HttpStatusCode.OK;
+        }
+        else
+        {
+            response.StatusCode = (int)HttpStatusCode.InternalServerError;
+        }
+        byte[] buffer = Encoding.UTF8.GetBytes(json);
+        await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+    }
+
+    private static async Task ApiPull(HttpListenerResponse response, HttpListenerRequest request)
+    {
+        long.TryParse(request.QueryString["state"], out long lastState);
+        string json = "{}";
+        bool success = false;
+
+        if (lastState == 0)
+        {
+            response.StatusCode = (int)HttpStatusCode.NotAcceptable;
+        }
+        else
+        {
+            try
+            {
+                json = EnvironmentManager.main.activeEnvironment.Pull(lastState);
+                success = true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+            }
+        }
+
+        response.ContentType = "application/json";
+
+        if (success)
+        {
+            response.StatusCode = (int)HttpStatusCode.OK;
+        }
+        else
+        {
+            response.StatusCode = (int)HttpStatusCode.InternalServerError;
+        }
+        byte[] buffer = Encoding.UTF8.GetBytes(json);
+        await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+    }
+
+    private static async Task ApiRealtime(HttpListenerResponse response, HttpListenerRequest request, CancellationToken token)
+    {
+
+        string json = "{}";
+        bool success = false;
+        bool done = false;
+
+        using System.IO.StreamReader reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
+        string requestBody = await reader.ReadToEndAsync();
+        string contentType = request.ContentType ?? "";
+
+        string robotid = request.QueryString["robotid"];
+
+        Cluster.main.node.AddPlayerLoopRequest(delegate ()
+        {
+            try
+            {
+                RobotConrigurationRoot[] conrigurationRoots = FindObjectsByType<RobotConrigurationRoot>(FindObjectsSortMode.None);
+                RobotConrigurationRoot configurationRoot = conrigurationRoots.FirstOrDefault(val => val.id == robotid);
+                if (configurationRoot == null)
+                {
+                    configurationRoot = conrigurationRoots[0];
+                }
+                UnityEngine.Profiling.Profiler.BeginSample("Serialize2");
+                //var asdf = ConfigurationUtillity.SerializeConfigurationV2(configurationRoot.GetComponent<RobotTransform>(), typeof(Realtime));
+
+                UnityEngine.Profiling.Profiler.EndSample();
+
+                UnityEngine.Profiling.Profiler.BeginSample("Serialize3");
+                SerializedComponent[] asdf2 = ConfigurationUtillity.SerializeConfigurationV3(configurationRoot.GetComponent<RobotTransform>(), typeof(Realtime));
+                UnityEngine.Profiling.Profiler.EndSample();
+
+                UnityEngine.Profiling.Profiler.BeginSample("ToJson");
+
+                json = ConfigurationUtillity.ToJson(asdf2, typeof(Realtime));
+
+                UnityEngine.Profiling.Profiler.EndSample();
+                success = true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+            }
+            done = true;
+        });
+        while (!done)
+        {
+            await Task.Delay(16, token);
+        }
+
+        response.ContentType = "application/json";
+
+        if (success)
+        {
+            response.StatusCode = (int)HttpStatusCode.OK;
+        }
+        else
+        {
+            response.StatusCode = (int)HttpStatusCode.InternalServerError;
+        }
+        byte[] buffer = Encoding.UTF8.GetBytes(json);
+        await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+    }
+
+    private static async Task ApiCommit(HttpListenerResponse response, HttpListenerRequest request, CancellationToken token)
+    {
+        string json = "{}";
+        bool success = false;
+        bool done = false;
+
+        using System.IO.StreamReader reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
+        string requestBody = await reader.ReadToEndAsync();
+        string contentType = request.ContentType ?? "";
+
+
+        Cluster.main.node.AddPlayerLoopRequest(delegate ()
+        {
+            try
+            {
+                //TODO routing of ownerstuff
+                RobotEnvironment.EnvironmentCommit commit = RobotEnvironment.EnvironmentCommit.Deserialize(requestBody);
+
+                EnvironmentManager.main.activeEnvironment.Commit(commit, delegate (RobotEnvironment.EnvironmentCommit commit, bool _success)
+                {
+                    success = true;
+                    done = true;
+                });
+
+                success = true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+            }
+            finally
+            {
+                done = true;
+            }
+        });
+        while (!done)
+        {
+            await Task.Delay(16, token);
+        }
+
+        response.ContentType = "application/json";
+
+        if (success)
+        {
+            response.StatusCode = (int)HttpStatusCode.OK;
+        }
+        else
+        {
+            response.StatusCode = (int)HttpStatusCode.InternalServerError;
+        }
+        byte[] buffer = Encoding.UTF8.GetBytes(json);
+        await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+    }
+
+    private static async Task ApiCmd(HttpListenerResponse response, HttpListenerRequest request)
+    {
+        string json = "{}";
+        bool success = false;
+        bool done = false;
+
+        using System.IO.StreamReader reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
+        string requestBody = await reader.ReadToEndAsync();
+        string contentType = request.ContentType ?? "";
+
+        RealtimeControllManager.main.HandleRealtimeCommand(RealtimeControllCommand.Deserialize(requestBody));
+
+
+        response.ContentType = "application/json";
+
+        if (success)
+        {
+            response.StatusCode = (int)HttpStatusCode.OK;
+        }
+        else
+        {
+            response.StatusCode = (int)HttpStatusCode.InternalServerError;
+        }
+        byte[] buffer = Encoding.UTF8.GetBytes(json);
+        await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+    }
+
+    private static async Task ApiEcho(HttpListenerResponse response, HttpListenerRequest request)
+    {
+        using System.IO.StreamReader reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
+        string requestBody = await reader.ReadToEndAsync();
+
+        response.ContentType = "application/json";
+        response.StatusCode = (int)HttpStatusCode.OK;
+
+        byte[] buffer = Encoding.UTF8.GetBytes(requestBody);
+        await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+    }
+
+    private static async Task FileList(HttpListenerResponse response, HttpListenerRequest request)
+    {
+
+        string json = "{}";
+        bool success = false;
+
+        try
+        {
+            string extensions = request.QueryString["extensions"];
+            json = JsonUtility.ToJson(FileManager.main.ListFiles(request.QueryString["path"], extensions == null ? null : extensions.Split("|")));
+            success = true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+        }
+        response.ContentType = "application/json";
+
+        if (success)
+        {
+            response.StatusCode = (int)HttpStatusCode.OK;
+        }
+        else
+        {
+            response.StatusCode = (int)HttpStatusCode.InternalServerError;
+        }
+
+        byte[] buffer = Encoding.UTF8.GetBytes(json);
+        await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+    }
+
+    private static async Task FileLoad(HttpListenerResponse response, HttpListenerRequest request)
+    {
+
+        string json = "";
+        bool success = false;
+
+        try
+        {
+            json = FileManager.main.LoadFile(request.QueryString["path"]);
+            success = true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+        }
+        response.ContentType = "application/json";
+
+        if (success)
+        {
+            response.StatusCode = (int)HttpStatusCode.OK;
+        }
+        else
+        {
+            response.StatusCode = (int)HttpStatusCode.InternalServerError;
+        }
+
+        byte[] buffer = Encoding.UTF8.GetBytes(json);
+        await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+    }
+
+    private static async Task FileSave(HttpListenerResponse response, HttpListenerRequest request)
+    {
+        using System.IO.StreamReader reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
+        string requestBody = await reader.ReadToEndAsync();
+        string contentType = request.ContentType ?? "";
+
+        string json = "{}";
+        bool success = false;
+
+        try
+        {
+            FileManager.main.SaveFile(request.QueryString["path"], requestBody);
+            success = true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+        }
+
+        response.ContentType = "application/json";
+        if (success)
+        {
+            response.StatusCode = (int)HttpStatusCode.OK;
+        }
+        else
+        {
+            response.StatusCode = (int)HttpStatusCode.InternalServerError;
+        }
+        response.Close();
+    }
 #endif
 
 }
