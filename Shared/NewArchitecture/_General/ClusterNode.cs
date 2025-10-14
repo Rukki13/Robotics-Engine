@@ -1,13 +1,14 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net;
+#if !UI
+using System.Linq;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Newtonsoft.Json.Linq;
+#endif
 using UnityEngine;
 
 
@@ -129,6 +130,7 @@ public class ClusterNode : MonoBehaviour
             _playerLoopRequests[i].Invoke();
         }
     }
+
     private void AddPlayerLoopRequest(Action action)
     {
         lock (playerLoopRequests) { playerLoopRequests.Add(action); }
@@ -484,7 +486,6 @@ public class ClusterNode : MonoBehaviour
 
     private static async Task ApiRealtime(HttpListenerResponse response, HttpListenerRequest request, CancellationToken token)
     {
-
         string json = "{}";
         bool success = false;
         bool done = false;
@@ -511,12 +512,12 @@ public class ClusterNode : MonoBehaviour
                 UnityEngine.Profiling.Profiler.EndSample();
 
                 UnityEngine.Profiling.Profiler.BeginSample("Serialize3");
-                SerializedComponent[] asdf2 = ConfigurationUtillity.SerializeConfigurationV3(configurationRoot.GetComponent<RobotTransform>(), typeof(Realtime));
+                SerializedComponent[] serializedConfig = ConfigurationUtillity.SerializeConfigurationV3(configurationRoot.GetComponent<RobotTransform>(), typeof(Realtime));
                 UnityEngine.Profiling.Profiler.EndSample();
 
                 UnityEngine.Profiling.Profiler.BeginSample("ToJson");
 
-                json = ConfigurationUtillity.ToJson(asdf2, typeof(Realtime));
+                json = ConfigurationUtillity.ToJson(serializedConfig, typeof(Realtime));
 
                 UnityEngine.Profiling.Profiler.EndSample();
                 success = true;
