@@ -99,8 +99,13 @@ public class ClusterNode : MonoBehaviour
         Task.Run(() => StartApiServer(token));
         yield return null;
     }
-
-
+    [Serializable]
+    public class SessionInfo {
+        public string id = Guid.NewGuid().ToString();
+        public string user;
+        public List<string> requestedFieldsn = new List<string>();
+    }
+    static Dictionary<string, SessionInfo> sessions = new Dictionary<string, SessionInfo>();
 
 
     private List<Action> playerLoopRequests = new List<Action>();
@@ -262,16 +267,54 @@ public class ClusterNode : MonoBehaviour
 
        // Debug.Log($"{request.HttpMethod} {request.Url.AbsolutePath} {user}");
 
-        //if (!IsAuthorized(user.Identity as HttpListenerBasicIdentity)) { //AUTHDISABLE
-        //    context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
-        //    context.Response.Close();
-        //    return;
-        //}
 
         try {
             NameValueCollection queryParameters = request.QueryString;
 
+            SessionInfo sessionInfo = null;
+            if (request.HttpMethod == "GET" && request.Url.AbsolutePath == "/login") {
+                string json = "{}";
+                bool success = false;
+
+
+                try {
+                    bool authorized = false;
+                    //if (!IsAuthorized(user.Identity as HttpListenerBasicIdentity)) { //AUTHDISABLE
+                    //    context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+                    //    context.Response.Close();
+                    //    return;
+                    //}
+                    authorized = true;
+                    var newSession = new SessionInfo();
+                    sessions.Add(newSession.id, newSession);
+
+                    json = newSession.id;
+                    success = true;
+                } catch (Exception e) {
+                    Debug.LogException(e);
+                }
+
+                response.ContentType = "application/json";
+
+                if (success) {
+                    response.StatusCode = (int)HttpStatusCode.OK;
+                } else {
+                    response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                }
+                byte[] buffer = Encoding.UTF8.GetBytes(json);
+                await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+            } else {
+
+               // queryParameters
+            }
+
+
+
+
+
             if (request.Url.AbsolutePath.StartsWith("/api")) {
+
+
 
                 if (request.HttpMethod == "GET" && request.Url.AbsolutePath == "/api/clone") {
                     string json = "{}";
@@ -377,7 +420,7 @@ public class ClusterNode : MonoBehaviour
                         try {
                             var conrigurationRoots = FindObjectsOfType<RobotConrigurationRoot>();
                             var configurationRoot = conrigurationRoots.FirstOrDefault(val => val.id == robotid);
-                            if(configurationRoot == null) {
+                            if (configurationRoot == null) {
                                 configurationRoot = conrigurationRoots[0];
                             }
                             Profiler.BeginSample("Serialize2");
@@ -458,7 +501,7 @@ public class ClusterNode : MonoBehaviour
             } else if (request.Url.AbsolutePath.StartsWith("/file")) {
 
                 if (request.HttpMethod == "GET" && request.Url.AbsolutePath == "/file/list") {
-                    
+
                     string json = "{}";
                     bool success = false;
 
@@ -500,7 +543,7 @@ public class ClusterNode : MonoBehaviour
 
                     byte[] buffer = Encoding.UTF8.GetBytes(json);
                     await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
-                } else if(request.HttpMethod == "POST" && request.Url.AbsolutePath == "/file/save") {
+                } else if (request.HttpMethod == "POST" && request.Url.AbsolutePath == "/file/save") {
                     using var reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
                     string requestBody = await reader.ReadToEndAsync();
                     string contentType = request.ContentType ?? "";

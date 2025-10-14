@@ -45,6 +45,8 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
 
     public int actualVelR;
 
+    
+    private bool StupidFuckingIggyFix = false;
 
 
 #if ROBOT
@@ -71,10 +73,10 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
                         UpdateStatus();
 
 
+                        if (StupidFuckingIggyFix) {
+                            SetTargetRpmAsync((int)targetRpm);
 
-                        //SetTargetRpmAsync((int)targetRpm);
-
-
+                        }
                         //if (targetAccelleration != currentAccelleration) {
                         //    SetAcceleration(targetAccelleration, 1000);
                         //    currentAccelleration = targetAccelleration;
@@ -90,22 +92,23 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
                             error = DeviceError.None;
                         }
 
+                        if (StupidFuckingIggyFix) {
 
-                       // if (velRequest == null) {
-                       //     swR.Restart();
-                       //     velRequest = GetCurrentVelocity();
-                       // } else if (velRequest.done) {
-                       //     if (velRequest.response != null) {
-                       //         try {
-                       //             //Debug.Log("readvel R took " + swR.ElapsedMilliseconds);
-                       //             actualVelR = velRequest.responseData;
-                       //         } catch (Exception e) {
-                       //             Debug.LogException(e);
-                       //         }
-                       //     }
-                       //     velRequest = null;
-                       // }
-
+                            if (velRequest == null) {
+                                swR.Restart();
+                                velRequest = GetCurrentVelocity();
+                            } else if (velRequest.done) {
+                                if (velRequest.response != null) {
+                                    try {
+                                        //Debug.Log("readvel R took " + swR.ElapsedMilliseconds);
+                                        actualVelR = velRequest.responseData;
+                                    } catch (Exception e) {
+                                        Debug.LogException(e);
+                                    }
+                                }
+                                velRequest = null;
+                            }
+                        }
 
                         if(iocounter % 10 == 0) {
                             inputs = BytesToBoolArray(ReadInPins());

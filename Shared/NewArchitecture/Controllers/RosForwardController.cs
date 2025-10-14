@@ -23,14 +23,14 @@ public class RosForwardController : RobotController
     public MiControllDriver mi;
 
     TruPublisher<RosSharp.RosBridgeClient.MessageTypes.Std.Float64> asdf;
+
+    VarInfo field;
     public override void Initialize() {
         base.Initialize();
         try {
-            if (rosComType == RosComType.Subscribe) {
-                rosDevice.Subscribe<RosSharp.RosBridgeClient.MessageTypes.Geometry.PoseWithCovarianceStamped>(topicName, OnScan);
-            } else {
-                asdf = rosDevice.GetPublisher<RosSharp.RosBridgeClient.MessageTypes.Std.Float64>(topicName);
-            }
+
+            field = VarInfo.Create(targetObject.GetType(), variableName);
+
             if (rosComType == RosComType.Subscribe) {
                 rosDevice.Subscribe<RosSharp.RosBridgeClient.MessageTypes.Geometry.PoseWithCovarianceStamped>(topicName, OnReceive);
 
@@ -40,9 +40,10 @@ public class RosForwardController : RobotController
         } catch (System.Exception ex) {
             Debug.LogException(ex);
         }
-       
 
         
+
+
 
     }
 
@@ -61,5 +62,30 @@ public class RosForwardController : RobotController
     void OnReceive(RosSharp.RosBridgeClient.Message msg) {
 
     }
+
+    protected override void OnDestroy() {
+        base.OnDestroy();
+
+    }
+    /*
+      private TruRosConnector _rosConnector;
+
+    public TruPublisher(TruRosConnector rosConnector, string topic)
+    {
+        this.topic = topic;
+        _rosConnector = rosConnector;
+        publicationId = _rosConnector.RosSocket.Advertise<T>(topic);
+    }
+
+    ~TruPublisher()
+    {
+        _rosConnector.RosSocket.Unadvertise(topic);
+    }
+
+    public void Publish(T message)
+    {
+        _rosConnector.RosSocket.Publish(publicationId, message);
+    }
+    */
 
 }
