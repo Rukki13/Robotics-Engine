@@ -390,8 +390,8 @@ public class ProgramController : RobotController, IProgramControll
 
     protected override void OnDestroy()
     {
+        FileManager.main?.RemoveWatch(fileWatch);
         base.OnDestroy();
-        FileManager.main.RemoveWatch(fileWatch);
     }
 
 
