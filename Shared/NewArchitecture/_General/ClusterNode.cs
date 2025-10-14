@@ -2,6 +2,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Net;
+using Newtonsoft.Json;
+
 #if !UI
 using System.Collections.Specialized;
 using System.Linq;
@@ -119,9 +121,8 @@ public class ClusterNode : MonoBehaviour
     {
         public string id = Guid.NewGuid().ToString();
         public string user;
-        public List<string> requestedFields = new List<string>();
+        public Dictionary<string, List<string>> requestedFields = new();
     }
-
     static Dictionary<string, SessionInfo> sessions = new Dictionary<string, SessionInfo>();
 
     private List<Action> playerLoopRequests = new List<Action>();
@@ -326,34 +327,39 @@ public class ClusterNode : MonoBehaviour
         {
             NameValueCollection queryParameters = request.QueryString;
 
-            if (request.HttpMethod == "GET")
+            bool properRequest = false;
+            if (request.Url.AbsolutePath.StartsWith("/session"))
             {
-                if (request.Url.AbsolutePath == "/login")
+                if (request.HttpMethod == "GET" && request.Url.AbsolutePath == "/session/login")
                 {
-                    await HandleLogin(response);
+                    properRequest = true;
+                    await HandleLogin(response, request);
+                }
+                else if (request.HttpMethod == "POST" && request.Url.AbsolutePath == "/session/update")
+                {
+                    properRequest = true;
+                    await HandleSessionUpdate(response, request);
                 }
             }
-
+            
             if (request.Url.AbsolutePath.StartsWith("/api"))
             {
-                bool properApiRequest = true;
                 if (request.HttpMethod == "GET")
                 {
                     if (request.Url.AbsolutePath == "/api/clone")
                     {
+                        properRequest = true;
                         await HandleApiClone(response);
                     }
                     else if (request.Url.AbsolutePath == "/api/pull")
                     {
+                        properRequest = true;
                         await HandleApiPull(response, request);
                     }
                     else if (request.Url.AbsolutePath == "/api/realtime")
                     {
+                        properRequest = true;
                         await HandleApiRealtime(response, request, token);
-                    }
-                    else
-                    {
-                        properApiRequest = false;
                     }
                 }
 
@@ -361,46 +367,34 @@ public class ClusterNode : MonoBehaviour
                 {
                     if (request.Url.AbsolutePath == "/api/commit")
                     {
+                        properRequest = true;
                         await HandleApiCommit(response, request, token);
                     }
                     else if (request.Url.AbsolutePath == "/api/cmd")
                     {
+                        properRequest = true;
                         await HandleApiCmd(response, request);
                     }
                     else if (request.Url.AbsolutePath == "/api/echo")
                     {
+                        properRequest = true;
                         await HandleApiEcho(response, request);
                     }
-                    else
-                    {
-                        properApiRequest = false;
-                    }
                 }
-
-                if (!properApiRequest)
-                {
-                    response.StatusCode = (int)HttpStatusCode.NotFound;
-                    byte[] buffer = Encoding.UTF8.GetBytes("404 - Not Found");
-                    await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
-                }
-
             }
             else if (request.Url.AbsolutePath.StartsWith("/file"))
             {
-                bool properFileRequest = true;
                 if (request.HttpMethod == "GET")
                 {
                     if (request.Url.AbsolutePath == "/file/list")
                     {
+                        properRequest = true;
                         await FileList(response, request);
                     }
                     else if (request.Url.AbsolutePath == "/file/load")
                     {
+                        properRequest = true;
                         await FileLoad(response, request);
-                    }
-                    else
-                    {
-                        properFileRequest = false;
                     }
                 }
 
@@ -408,20 +402,17 @@ public class ClusterNode : MonoBehaviour
                 {
                     if (request.Url.AbsolutePath == "/file/save")
                     {
+                        properRequest = true;
                         await FileSave(response, request);
                     }
-                    else
-                    {
-                        properFileRequest = false;
-                    }
                 }
+            }
 
-                if (!properFileRequest)
-                {
-                    response.StatusCode = (int)HttpStatusCode.NotFound;
-                    byte[] buffer = Encoding.UTF8.GetBytes("404 - Not Found");
-                    await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
-                }
+            if (!properRequest)
+            {
+                response.StatusCode = (int)HttpStatusCode.NotFound;
+                byte[] buffer = Encoding.UTF8.GetBytes("404 - Not Found");
+                await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
             }
         }
         catch (Exception ex)
@@ -629,7 +620,6 @@ public class ClusterNode : MonoBehaviour
 
         RealtimeControllManager.main.HandleRealtimeCommand(RealtimeControllCommand.Deserialize(requestBody));
 
-
         response.ContentType = "application/json";
 
         if (success)
@@ -656,25 +646,86 @@ public class ClusterNode : MonoBehaviour
         await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
     }
 
-    private static async Task HandleLogin(HttpListenerResponse response)
+    private static async Task HandleLogin(HttpListenerResponse response, HttpListenerRequest request)
     {
         string json = "{}";
         bool success = false;
 
+        using System.IO.StreamReader reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
+        string requestBody = await reader.ReadToEndAsync();
+
+        string user = request.QueryString["user"];
+        string pw = request.QueryString["pw"];
+
         try
         {
-            bool authorized = false;
-            //if (!IsAuthorized(user.Identity as HttpListenerBasicIdentity)) { //AUTHDISABLE
-            //    context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
-            //    context.Response.Close();
-            //    return;
-            //}
-            authorized = true;
-            SessionInfo newSession = new SessionInfo();
-            sessions.Add(newSession.id, newSession);
+            // TODO actual user management
+            if (user == "truuser" && pw == "1234567890!")
+            {
+                bool authorized;
+                //if (!IsAuthorized(user.Identity as HttpListenerBasicIdentity)) { //AUTHDISABLE
+                //    context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+                //    context.Response.Close();
+                //    return;
+                //}
+                authorized = true;
+                SessionInfo newSession = new();
+                sessions.Add(newSession.id, newSession);
 
-            json = newSession.id;
-            success = true;
+                json = newSession.id;
+                success = true;
+
+                Debug.Log($"New session for user {user}");
+            }
+            else
+            {
+                Debug.LogError($"Failed login with {user}/{pw}");
+                success = false;
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+        }
+
+        response.ContentType = "application/json";
+
+        if (success)
+        {
+            response.StatusCode = (int)HttpStatusCode.OK;
+        }
+        else
+        {
+            response.StatusCode = (int)HttpStatusCode.InternalServerError;
+        }
+        byte[] buffer = Encoding.UTF8.GetBytes(json);
+        await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+    }
+
+    private static async Task HandleSessionUpdate(HttpListenerResponse response, HttpListenerRequest request)
+    {
+        string json = "{}";
+        bool success = false;
+
+        using System.IO.StreamReader reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
+        string requestBody = await reader.ReadToEndAsync();
+
+        string id = request.QueryString["id"];
+
+        try
+        {
+            // TODO actual user management
+            if (sessions.ContainsKey(id))
+            {
+                sessions[id].requestedFields = JsonConvert.DeserializeObject<Dictionary<string,List<string>>>(requestBody);
+                success = true;
+                Debug.Log($"Updated session for id {id}");
+            }
+            else
+            {
+                Debug.LogError($"Unknown id: {id}");
+                success = false;
+            }
         }
         catch (Exception e)
         {

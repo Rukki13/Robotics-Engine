@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
+using Newtonsoft.Json;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -36,18 +37,15 @@ public class Cluster : MonoBehaviour
     public static int DiscoveryPort = 42069;
     public static int ApiPort = 42024;
 
-
     public string currentCommitId;
 
-
+    public string sessionId = string.Empty;
 
     public IEnumerator Initialize()
     {
         _main = this;
         yield return node.Initialize();
     }
-
-
 
     public void Update()
     {
@@ -66,7 +64,6 @@ public class Cluster : MonoBehaviour
         }
     }
 
-
     public static void OnNodeDiscovered(DiscoveredNodeInfo discoveredNodeInfo)
     {
 
@@ -82,6 +79,7 @@ public class Cluster : MonoBehaviour
             }
         }
     }
+
     public static void OnNodesDiscovered(DiscoveredNodeInfo discoveredMiddleman, List<DiscoveredNodeInfo> discoveredNodeInfos)
     {
         middleman = discoveredMiddleman;
@@ -90,8 +88,6 @@ public class Cluster : MonoBehaviour
             OnNodeDiscovered(discoveredNodeInfos[i]);
         }
     }
-
-
 
     public IEnumerator Commit(EnvironmentInfo environmentInfo, RobotEnvironment.EnvironmentCommit commit, bool retry, Action<RobotEnvironment.EnvironmentCommit, bool> commitCallback)
     {
@@ -144,7 +140,6 @@ public class Cluster : MonoBehaviour
                 newRequestDelay = 1;
             }
 
-
             if (done)
             {
                 yield break;
@@ -193,7 +188,6 @@ public class Cluster : MonoBehaviour
             Debug.LogError($"Pull failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
         }
     }
-
 
     public IEnumerator GetRealtime(EnvironmentInfo environmentInfo, string robotId, Action<bool, string> realtimeCallback)
     {
@@ -294,6 +288,56 @@ public class Cluster : MonoBehaviour
         }
     }
 
+    public IEnumerator Login(EnvironmentInfo environmentInfo, string user, string pw, Action<bool, string> callback)
+    {
+        DiscoveredNodeInfo requestNode;
+        if (middleman.Valid)
+        {
+            requestNode = middleman;
+        }
+        else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode))
+        {
+
+        }
+        else
+        {
+            requestNode = null;
+        }
+        if (requestNode != null)
+        {
+            yield return GetRequest(requestNode, new("session/login", ("user", user), ("pw", pw)), callback);
+        }
+        else
+        {
+            Debug.LogError($"GetRealtime failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
+        }
+    }
+
+    public IEnumerator UpdateSession(EnvironmentInfo environmentInfo, Dictionary<string, List<string>> requestedFields, Action<bool> callback)
+    {
+        DiscoveredNodeInfo requestNode;
+        if (middleman.Valid)
+        {
+            requestNode = middleman;
+        }
+        else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode))
+        {
+
+        }
+        else
+        {
+            requestNode = null;
+        }
+        if (requestNode != null)
+        {
+            string data = JsonConvert.SerializeObject(requestedFields);
+            yield return PostRequest(requestNode, new("session/login", ("id", sessionId)), data, callback);
+        }
+        else
+        {
+            Debug.LogError($"GetRealtime failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
+        }
+    }
 
     static string GenerateURL(DiscoveredNodeInfo nodeInfo, string method, (string name, object val)[] parameters)
     {
@@ -316,8 +360,6 @@ public class Cluster : MonoBehaviour
             this.parameters = parameters;
         }
     }
-
-
 
     IEnumerator GetRequest<T>(DiscoveredNodeInfo nodeInfo, RequestInfo requestInfo, Action<bool, T> callback)
     {
