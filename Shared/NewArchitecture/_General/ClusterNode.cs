@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Net;
 #if !UI
+using System.Collections.Specialized;
 using System.Linq;
 using System.Net.Sockets;
 using System.Text;
@@ -113,8 +114,15 @@ public class ClusterNode : MonoBehaviour
         yield return null;
     }
 
+    [Serializable]
+    public class SessionInfo
+    {
+        public string id = Guid.NewGuid().ToString();
+        public string user;
+        public List<string> requestedFields = new List<string>();
+    }
 
-
+    static Dictionary<string, SessionInfo> sessions = new Dictionary<string, SessionInfo>();
 
     private List<Action> playerLoopRequests = new List<Action>();
     private void Update()
@@ -316,7 +324,15 @@ public class ClusterNode : MonoBehaviour
 
         try
         {
-            System.Collections.Specialized.NameValueCollection queryParameters = request.QueryString;
+            NameValueCollection queryParameters = request.QueryString;
+
+            if (request.HttpMethod == "GET")
+            {
+                if (request.Url.AbsolutePath == "/login")
+                {
+                    await HandleLogin(response);
+                }
+            }
 
             if (request.Url.AbsolutePath.StartsWith("/api"))
             {
@@ -325,15 +341,15 @@ public class ClusterNode : MonoBehaviour
                 {
                     if (request.Url.AbsolutePath == "/api/clone")
                     {
-                        await ApiClone(response);
+                        await HandleApiClone(response);
                     }
                     else if (request.Url.AbsolutePath == "/api/pull")
                     {
-                        await ApiPull(response, request);
+                        await HandleApiPull(response, request);
                     }
                     else if (request.Url.AbsolutePath == "/api/realtime")
                     {
-                        await ApiRealtime(response, request, token);
+                        await HandleApiRealtime(response, request, token);
                     }
                     else
                     {
@@ -345,15 +361,15 @@ public class ClusterNode : MonoBehaviour
                 {
                     if (request.Url.AbsolutePath == "/api/commit")
                     {
-                        await ApiCommit(response, request, token);
+                        await HandleApiCommit(response, request, token);
                     }
                     else if (request.Url.AbsolutePath == "/api/cmd")
                     {
-                        await ApiCmd(response, request);
+                        await HandleApiCmd(response, request);
                     }
                     else if (request.Url.AbsolutePath == "/api/echo")
                     {
-                        await ApiEcho(response, request);
+                        await HandleApiEcho(response, request);
                     }
                     else
                     {
@@ -418,7 +434,7 @@ public class ClusterNode : MonoBehaviour
         }
     }
 
-    private static async Task ApiClone(HttpListenerResponse response)
+    private static async Task HandleApiClone(HttpListenerResponse response)
     {
         string json = "{}";
         bool success = false;
@@ -447,7 +463,7 @@ public class ClusterNode : MonoBehaviour
         await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
     }
 
-    private static async Task ApiPull(HttpListenerResponse response, HttpListenerRequest request)
+    private static async Task HandleApiPull(HttpListenerResponse response, HttpListenerRequest request)
     {
         long.TryParse(request.QueryString["state"], out long lastState);
         string json = "{}";
@@ -484,7 +500,7 @@ public class ClusterNode : MonoBehaviour
         await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
     }
 
-    private static async Task ApiRealtime(HttpListenerResponse response, HttpListenerRequest request, CancellationToken token)
+    private static async Task HandleApiRealtime(HttpListenerResponse response, HttpListenerRequest request, CancellationToken token)
     {
         string json = "{}";
         bool success = false;
@@ -547,7 +563,7 @@ public class ClusterNode : MonoBehaviour
         await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
     }
 
-    private static async Task ApiCommit(HttpListenerResponse response, HttpListenerRequest request, CancellationToken token)
+    private static async Task HandleApiCommit(HttpListenerResponse response, HttpListenerRequest request, CancellationToken token)
     {
         string json = "{}";
         bool success = false;
@@ -601,7 +617,7 @@ public class ClusterNode : MonoBehaviour
         await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
     }
 
-    private static async Task ApiCmd(HttpListenerResponse response, HttpListenerRequest request)
+    private static async Task HandleApiCmd(HttpListenerResponse response, HttpListenerRequest request)
     {
         string json = "{}";
         bool success = false;
@@ -628,7 +644,7 @@ public class ClusterNode : MonoBehaviour
         await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
     }
 
-    private static async Task ApiEcho(HttpListenerResponse response, HttpListenerRequest request)
+    private static async Task HandleApiEcho(HttpListenerResponse response, HttpListenerRequest request)
     {
         using System.IO.StreamReader reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
         string requestBody = await reader.ReadToEndAsync();
@@ -637,6 +653,45 @@ public class ClusterNode : MonoBehaviour
         response.StatusCode = (int)HttpStatusCode.OK;
 
         byte[] buffer = Encoding.UTF8.GetBytes(requestBody);
+        await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+    }
+
+    private static async Task HandleLogin(HttpListenerResponse response)
+    {
+        string json = "{}";
+        bool success = false;
+
+        try
+        {
+            bool authorized = false;
+            //if (!IsAuthorized(user.Identity as HttpListenerBasicIdentity)) { //AUTHDISABLE
+            //    context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+            //    context.Response.Close();
+            //    return;
+            //}
+            authorized = true;
+            SessionInfo newSession = new SessionInfo();
+            sessions.Add(newSession.id, newSession);
+
+            json = newSession.id;
+            success = true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+        }
+
+        response.ContentType = "application/json";
+
+        if (success)
+        {
+            response.StatusCode = (int)HttpStatusCode.OK;
+        }
+        else
+        {
+            response.StatusCode = (int)HttpStatusCode.InternalServerError;
+        }
+        byte[] buffer = Encoding.UTF8.GetBytes(json);
         await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
     }
 
