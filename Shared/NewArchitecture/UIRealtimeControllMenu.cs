@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
@@ -11,44 +9,63 @@ public class UIRealtimeControllMenu : MonoBehaviour
     public RectTransform functionsContainer;
     public RectTransform expandInicator;
 
-    public virtual void Initialize(RobotBehaviour component) {
+    public virtual void Initialize(RobotBehaviour component)
+    {
         this.component = component;
         componentName.text = component.name;
 
+        VarInfo[] fields = component.GetType()
+            .GetFields()
+            .Where(val => val.GetCustomAttribute<RealtimeControll>() != null)
+            .Select(field => VarInfo.Create(field))
+            .Concat(
+                component.GetType()
+                .GetProperties()
+                .Where(val => val.GetCustomAttribute<RealtimeControll>() != null)
+                .Select(field => VarInfo.Create(field)))
+            .ToArray();
 
-        var fields = component.GetType().GetFields().Where(val => val.GetCustomAttribute<RealtimeControll>() != null).Select(field => VarInfo.Create(field)).Concat(
-            component.GetType().GetProperties().Where(val => val.GetCustomAttribute<RealtimeControll>() != null).Select(field => VarInfo.Create(field))).ToArray();
+        for (int i = 0; i < fields.Length; i++)
+        {
+            VarInfo field = fields[i];
+            RealtimeControll attr = field.GetCustomAttribute<RealtimeControll>();
+            if (attr.displayType != ValueDisplayType.None)
+            {
+                UICompnentRealtimeControllField prefab = UIComponentRealtimeControllManager.main.GetRealtimeControllPrefab(field.varType, attr.displayType);
+                if (prefab == null)
+                {
+                    Debug.LogError($"Could not find prefab for realtime controll for {attr.name}/{attr.displayType} " +
+                        $"(RobotBehaviour: {component.name}/{component.gameObject.name}");
+                    continue;
+                }
 
-
-        for (int i = 0; i < fields.Length; i++) {
-            var field = fields[i];
-            var attr = field.GetCustomAttribute<RealtimeControll>();
-            var prefab = UIComponentRealtimeControllManager.main.GetRealtimeControllPrefab(field.varType, attr.displayType);
-            if (prefab == null) {
-                Debug.LogError("Could not find prefab for realtime controll for " + attr.displayType.ToString());
-                continue;
+                Instantiate(prefab, functionsContainer).Initialize(component, field);
             }
-
-            Instantiate(prefab, functionsContainer).Initialize(component, field);
         }
-        
-        if (fields.Length == 0) {
+
+        if (fields.Length == 0)
+        {
             gameObject.SetActive(false);
         }
     }
 
-    public void ToggleExpand() {
+    public void ToggleExpand()
+    {
         functionsContainer.gameObject.gameObject.SetActive(!functionsContainer.gameObject.gameObject.activeSelf);
-        if (functionsContainer.gameObject.gameObject.activeSelf) {
+        if (functionsContainer.gameObject.gameObject.activeSelf)
+        {
             expandInicator.rotation = Quaternion.Euler(0, 0, -90);
-        } else {
+        }
+        else
+        {
             expandInicator.rotation = Quaternion.Euler(0, 0, 0);
         }
     }
 }
 
 
-public abstract class CustomUIRealtimeControllMenu<T> : UIRealtimeControllMenu {
-    
-   
+public abstract class CustomUIRealtimeControllMenu<T> : UIRealtimeControllMenu
+{
+
+
 }

@@ -8,36 +8,11 @@ using UnityEngine.Profiling;
 [Serializable]
 public class ProgramControll
 {
-    //public bool playing { get { return target.IsPlaying(); } }
-    //
-    //public bool play { set { } }
-    //public bool pause { set { } }
-    //public bool stop { set { } }
-    //
-    //
-    //public List<string> queue { get { return target.Queue(); } }
-    //
-    //public List<string> availablePrograms { get { return target.AvailablePrograms(); } }
-    //
-    //public string activeProgram;
-    //
-    //public ProgramControll() {
-    //
-    //}
-    //
-    //IProgramControll target;
-    //
-    //public ProgramControll(IProgramControll target) {
-    //    this.target = target;
-    //}
-
-
 }
 
 
 public interface IProgramControll
 {
-
     public bool IsPlaying();
     public bool IsPaused();
     public void Play();
@@ -62,6 +37,7 @@ public class ProgramRequest
     public string name;
     public string serialized;
 }
+
 public class ProgramController : RobotController, IProgramControll
 {
 
@@ -74,13 +50,13 @@ public class ProgramController : RobotController, IProgramControll
     [RealtimeControll("Add Program To Queue By Name", ValueDisplayType.None)]
     public string addProgramToQueueByName { set { lock (queue) { queue.Add(value); } } }
 
-    [RealtimeControll("Play", ValueDisplayType.Default)]
+    [RealtimeControll("Play", ValueDisplayType.None)]
     public bool play { set { isPlaying = value; } }
 
-    [RealtimeControll("Pause", ValueDisplayType.Default)]
+    [RealtimeControll("Pause", ValueDisplayType.None)]
     public bool pause { set { isPaused = value; } }
 
-    [RealtimeControll("Stop", ValueDisplayType.Default)]
+    [RealtimeControll("Stop", ValueDisplayType.None)]
     public bool stop { set { ((IProgramControll)this).Stop(); } }
 
 
@@ -104,6 +80,17 @@ public class ProgramController : RobotController, IProgramControll
     [Realtime(Realtime.RealtimeLevel.Always)]
     public string programStatus;
 
+    public Dictionary<int, Stack<ProgramInstruction>> callStackLookup = new Dictionary<int, Stack<ProgramInstruction>>();
+    public List<Thread> activeThreads = new List<Thread>();
+    public static object threadsLock = new object();
+
+    [RealtimeControll("OnlyStep", ValueDisplayType.None)]
+    public bool onlyStep;
+    [RealtimeControll("Step", ValueDisplayType.None)]
+    public bool doStep;
+
+    private bool initialized = false;
+    private FileManager.FolderWatch fileWatch;
 
     public static Dictionary<int, ProgramController> contextLookup = new Dictionary<int, ProgramController>();
     public static object contextLock = new object();
@@ -154,18 +141,6 @@ public class ProgramController : RobotController, IProgramControll
     {
         return GetContext(Thread.CurrentThread.ManagedThreadId).isPaused;
     }
-
-    public Dictionary<int, Stack<ProgramInstruction>> callStackLookup = new Dictionary<int, Stack<ProgramInstruction>>();
-    public List<Thread> activeThreads = new List<Thread>();
-    public static object threadsLock = new object();
-    [RealtimeControll("OnlyStep", ValueDisplayType.Default)]
-    public bool onlyStep;
-    [RealtimeControll("Step", ValueDisplayType.Default)]
-    public bool doStep;
-
-
-    bool initialized = false;
-    FileManager.FolderWatch fileWatch;
     public override void Initialize()
     {
         base.Initialize();
