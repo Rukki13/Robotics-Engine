@@ -1,19 +1,29 @@
 using UnityEngine;
 using RosSharp.RosBridgeClient;
 
-
-public class TruPublisher<T> where T : Message
-{
+public abstract class TruPublisher {
     public readonly string topic;
-    private string publicationId;
+    protected string publicationId;
 
-    private TruRosConnector _rosConnector;
+    protected TruRosConnector _rosConnector;
 
-    public TruPublisher(TruRosConnector rosConnector, string topic)
-    {
+    public void _Publish(Message message) {
+        _rosConnector.RosSocket.Publish(publicationId, message);
+    }
+
+    public TruPublisher(TruRosConnector rosConnector, string topic) {
         this.topic = topic;
         _rosConnector = rosConnector;
+    }
+}
+public class TruPublisher<T> : TruPublisher where T : Message
+{
+   
+
+    public TruPublisher(TruRosConnector rosConnector, string topic):base(rosConnector, topic)
+    {
         publicationId = _rosConnector.RosSocket.Advertise<T>(topic);
+
     }
 
     ~TruPublisher()
@@ -25,4 +35,6 @@ public class TruPublisher<T> where T : Message
     {
         _rosConnector.RosSocket.Publish(publicationId, message);
     }
+
+   
 }

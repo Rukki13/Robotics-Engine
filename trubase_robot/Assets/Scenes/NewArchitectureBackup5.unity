@@ -5923,7 +5923,6 @@ MonoBehaviour:
   driver: {fileID: 361797584}
   gearRatio: 1
   targetRPM: 0
-  actualRPM: 0
   accellerationRPMS: 0
 --- !u!114 &361797584
 MonoBehaviour:
@@ -12094,7 +12093,7 @@ MonoBehaviour:
   initializationOrder: 0
   isDirty: 0
   errors: []
-  mesh: {fileID: 0}
+  mesh: {fileID: 4300000, guid: 8af14a4ae650e9b4bb9a4b113530af7c, type: 2}
   selectable: 0
   componentPointer: {fileID: 734364049}
   onSelectEvent:
@@ -14191,7 +14190,6 @@ MonoBehaviour:
   driver: {fileID: 1452433613}
   gearRatio: -0.09090909
   targetRPM: 0
-  actualRPM: 0
   accellerationRPMS: 0
 --- !u!114 &791129207
 MonoBehaviour:
@@ -21210,7 +21208,6 @@ MonoBehaviour:
   driver: {fileID: 1123699241}
   gearRatio: 1
   targetRPM: 0
-  actualRPM: 0
   accellerationRPMS: 0
 --- !u!114 &1123699241
 MonoBehaviour:
@@ -21996,7 +21993,6 @@ MonoBehaviour:
   driver: {fileID: 568005362}
   gearRatio: 0.09090909
   targetRPM: 0
-  actualRPM: 0
   accellerationRPMS: 0
 --- !u!114 &1153445145
 MonoBehaviour:
@@ -33013,7 +33009,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1766813746}
   - component: {fileID: 1766813745}
-  - component: {fileID: 1766813747}
   - component: {fileID: 1766813744}
   - component: {fileID: 1766813749}
   - component: {fileID: 1766813748}
@@ -33095,37 +33090,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7308306758576907354}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1766813747
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1766813743}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 997eeb33753b0124d8cce68fc8413782, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: RosForwardController
-  id: RosForwardController4324d83e-cd60-4ba4-b8dc-b5f77b4ad54e
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  errors: []
-  rosDevice: {fileID: 1766813744}
-  topicName: robot_pose
-  rosComType: 0
-  targetObject: {fileID: 0}
-  variableName: 
-  messageType: 
-  mi: {fileID: 0}
 --- !u!114 &1766813748
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -33153,10 +33117,9 @@ MonoBehaviour:
   rosDevice: {fileID: 1766813744}
   topicName: left_rpm
   rosComType: 1
-  targetObject: {fileID: 0}
-  variableName: 
-  messageType: 
-  mi: {fileID: 8166544614288902093}
+  targetObject: {fileID: 8351678667680894185}
+  variableName: actualRPM
+  messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Std.Float64
 --- !u!114 &1766813749
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -33184,10 +33147,9 @@ MonoBehaviour:
   rosDevice: {fileID: 1766813744}
   topicName: right_rpm
   rosComType: 1
-  targetObject: {fileID: 0}
-  variableName: 
-  messageType: 
-  mi: {fileID: 2042018335818743387}
+  targetObject: {fileID: 5238060117024590590}
+  variableName: actualRPM
+  messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Std.Float64
 --- !u!1 &1767279296
 GameObject:
   m_ObjectHideFlags: 0
@@ -34969,7 +34931,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1881746247
 Transform:
   m_ObjectHideFlags: 0
@@ -40967,7 +40929,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
-  localRotation: {x: 0, y: 0, z: 0, w: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!114 &246427288894956691
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42478,7 +42440,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0.118, z: 0.34}
-  localRotation: {x: 0, y: 0, z: 0, w: 1}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!1 &1160542459517093168
 GameObject:
   m_ObjectHideFlags: 0
@@ -43307,7 +43269,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
-  localRotation: {x: 0, y: 0, z: 0, w: 1}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!4 &1741833980553101098
 Transform:
   m_ObjectHideFlags: 0
@@ -47442,7 +47404,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
-  localRotation: {x: 0, y: 0, z: 0, w: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!4 &3910514322527199523
 Transform:
   m_ObjectHideFlags: 0
@@ -47509,7 +47471,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0.118, z: -0.34}
-  localRotation: {x: 0, y: 1, z: 0, w: 0}
+  localRotation: {x: -0, y: 1, z: -0, w: 0}
 --- !u!1 &3937983747796123693
 GameObject:
   m_ObjectHideFlags: 0
@@ -47621,7 +47583,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0.25, y: 0, z: 0}
-  localRotation: {x: 0, y: 0, z: 0, w: 1}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!4 &3982538848912562035
 Transform:
   m_ObjectHideFlags: 0
@@ -48126,7 +48088,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: -0.25, y: 0, z: 0}
-  localRotation: {x: 0, y: 1, z: 0, w: 0}
+  localRotation: {x: -0, y: 1, z: -0, w: 0}
 --- !u!114 &4248545379717789465
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -48572,7 +48534,6 @@ MonoBehaviour:
   driver: {fileID: 2365797327437515890}
   gearRatio: 1
   targetRPM: 0
-  actualRPM: 0
   accellerationRPMS: 0
 --- !u!1 &4584322290804618796
 GameObject:
@@ -48886,7 +48847,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
-  localRotation: {x: 0, y: 0, z: 0, w: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!4 &4713131072829494726
 Transform:
   m_ObjectHideFlags: 0
@@ -49364,7 +49325,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
-  localRotation: {x: 0, y: 0, z: 0, w: 1}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!23 &4979412995697109011
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -49711,7 +49672,6 @@ MonoBehaviour:
   driver: {fileID: 2042018335818743387}
   gearRatio: 0.09090909
   targetRPM: 0
-  actualRPM: 0
   accellerationRPMS: 0
 --- !u!4 &5251618599081374577
 Transform:
@@ -50659,7 +50619,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
-  localRotation: {x: 0, y: 0, z: 0, w: 1}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!1 &5845253265872888988
 GameObject:
   m_ObjectHideFlags: 0
@@ -51425,7 +51385,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
-  localRotation: {x: 0, y: 0, z: 0, w: 1}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!4 &6338711073413305462
 Transform:
   m_ObjectHideFlags: 0
@@ -51691,7 +51651,6 @@ MonoBehaviour:
   driver: {fileID: 988716995078924089}
   gearRatio: 0.09090909
   targetRPM: 0
-  actualRPM: 0
   accellerationRPMS: 0
 --- !u!4 &6447962624730581184
 Transform:
@@ -52798,7 +52757,6 @@ MonoBehaviour:
   driver: {fileID: 6970289143990230703}
   gearRatio: -0.09090909
   targetRPM: 0
-  actualRPM: 0
   accellerationRPMS: 0
 --- !u!1 &7067666051383292811
 GameObject:
@@ -53728,7 +53686,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
-  localRotation: {x: 0, y: 0, z: 0, w: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!114 &7700585364535998581
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -53872,13 +53830,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 7817511297070543502}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4ffd0cbe1992aca408c3bbce478c4986, type: 3}
+  m_Script: {fileID: 11500000, guid: abfd7e36a98d27d46bf64b30dd3dd4f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   _robotTransform: {fileID: 0}
   _operationState: 0
-  name: HecktorSlamDriver
-  id: HecktorSlamDriver07a0bf96-4306-4015-971d-3bc4a35413f8
+  name: RosSlamDriver
+  id: RosSlamDriver91b1bad3-8bb8-44fc-b782-717289c9b8e8
   ownerId: 
   _ownership: 0
   lastChange: 0
@@ -53887,18 +53845,16 @@ MonoBehaviour:
   initializationOrder: 0
   isDirty: 0
   errors: []
-  lidarComponents:
-  - {fileID: 567224427314226497}
-  - {fileID: 4130550652741779460}
+  ros: {fileID: 1766813744}
   localizationComponent: {fileID: 2411323760774194133}
-  odometry: {fileID: 2944027629484340472}
+  odometry: {fileID: 0}
   debugMap: {fileID: 0}
-  debugSIze: 400
+  debugSIze: 4096
   delta: 0
-  bitmapSize: {x: 0, y: 0}
   MinDistanceDiffForMapUpdate: 0.3
   MinAngleDiffForMapUpdate: 20
   scanPeriod: 30
+  debugmap: {fileID: 0}
 --- !u!1 &7882074223555107591
 GameObject:
   m_ObjectHideFlags: 0
@@ -54657,7 +54613,6 @@ MonoBehaviour:
   driver: {fileID: 8166544614288902093}
   gearRatio: -0.09090909
   targetRPM: 0
-  actualRPM: 0
   accellerationRPMS: 0
 --- !u!114 &8359368112184774737
 MonoBehaviour:
@@ -55414,7 +55369,6 @@ MonoBehaviour:
   driver: {fileID: 4001893565982977644}
   gearRatio: 1
   targetRPM: 0
-  actualRPM: 0
   accellerationRPMS: 0
 --- !u!33 &8842202423318824209
 MeshFilter:
@@ -55521,7 +55475,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _robotTransform: {fileID: 0}
   _operationState: 0
-  name: TestRunnerSimV2
+  name: RosRUnner
   id: RobotTransform7da82065-14a5-4177-b8e8-47554c739f3b
   ownerId: 
   _ownership: 0

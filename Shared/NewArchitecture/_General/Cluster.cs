@@ -48,6 +48,8 @@ public class Cluster : MonoBehaviour {
     public IEnumerator Initialize() {
         _main = this;
         yield return node.Initialize();
+
+
     }
 
 
@@ -294,6 +296,10 @@ public class Cluster : MonoBehaviour {
                     break;
             }
         }
+    }
+
+    IEnumerator Login() {
+        yield return null;
     }
 
     IEnumerator PostRequest(DiscoveredNodeInfo nodeInfo, RequestInfo requestInfo, object postData, Action<bool> callback) {

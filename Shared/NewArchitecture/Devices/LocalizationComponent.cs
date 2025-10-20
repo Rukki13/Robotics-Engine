@@ -38,14 +38,15 @@ public class LocalizationComponent : RobotDevice
             Debug.LogError("No Localization Driver :(");
             return;
         }
-        localizationDriver.SetSeedPosition(savedPosition);
+        seedTransformation = savedPosition;
 
         operationState = OperationState.Ready;
         
     }
 
 
-    public void Update() {
+    protected override void Update () {
+        base.Update();
         if (operationState != OperationState.Ready) { return; }
         if (useBlend) {
             blendPosition1 = Vector3.Lerp(blendPosition1, blendPosition, Time.deltaTime * 10);
@@ -72,6 +73,7 @@ public class LocalizationComponent : RobotDevice
             }
         }
         if (!seedTransformation.IsNan()) {
+            Debug.Log("Seed asdf");
             //seedTransformation.position = root.GetComponentInParent<EnvironmentMap>().transform.InverseTransformPoint(seedTransformation.position);
             //seedTransformation.rotation = root.GetComponentInParent<EnvironmentMap>().transform.InverseTransformDirection(seedTransformation.rotation);
             localizationDriver.SetSeedPosition(seedTransformation);
