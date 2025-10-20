@@ -22,7 +22,7 @@ public class LocalizationComponent : RobotDevice
     public Action importMap = null;
 
     [RealtimeControll("Start Import", ValueDisplayType.None)]
-    public bool startImport { set { _startImport = value; } }
+    public bool StartImport { set { _startImport = value; } }
 
     [RealtimeControll("Seed Transformation", ValueDisplayType.None)]
     public Transformation seedTransformation = Transformation.Nan;
@@ -99,8 +99,8 @@ public class LocalizationComponent : RobotDevice
         {
             _importMap = false;
             if (ownership == Ownership.Remote)
-            { 
-            AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(startImport), true)));
+            {
+                AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(StartImport), true)));
             }
             else
             {

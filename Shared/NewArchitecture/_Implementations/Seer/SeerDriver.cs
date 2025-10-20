@@ -184,6 +184,8 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             map.mapTexture = tex;
             map.Initialize();
             map.SetDirty();
+
+            // TODO: Extract Positions from SeerMap and add to Environment as EnvironmentPositions
         }).WaitOne(10_000);
     }
 
@@ -194,8 +196,15 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
     //    MoveToCustom(new Transformation(environmentPosition.robotTransform.position, environmentPosition.robotTransform.rotation.eulerAngles)/*, timeout*/);
     //}
 
+    [ExportFunction("Test")]
+    public void MoveTo([ExportParameter("Target Position")] EnvironmentPosition environmentPosition/*, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true)] float timeout*/)
+    {
+        Debug.Log($"Hello {environmentPosition}");  
+    }
+
     void ILocalizationDriver.SetSeedPosition(Transformation seedTransformation)
     {
+        Debug.Log($"HELLO {seedTransformation}");
         //throw new System.NotImplementedException();
     }
 

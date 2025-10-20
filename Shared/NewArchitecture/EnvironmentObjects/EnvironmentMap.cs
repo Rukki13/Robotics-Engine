@@ -51,24 +51,8 @@ public class EnvironmentMap : EnvironmentObject3D
         if (ownership == Ownership.Local)
         {
             mapMesh = GenerateMapMesh();
-
-            //Debug.Log("mapHash " + mapTexture.imageContentsHash);
-            //string currentMapHash = mapTexture.imageContentsHash.ToString();
-            //if (currentMapHash != mapImageHash) {
-            //    mapMesh = GenerateMapMesh();
-            //    mapImageHash = currentMapHash;
-            //    SetDirty();
-            //}
         }
     }
-
-
-
-
-
-
-
-
 
     public Mesh GenerateMapMesh()
     {
@@ -96,7 +80,6 @@ public class EnvironmentMap : EnvironmentObject3D
             }
         }
 
-
         //Setup
         int layermaskAll = ~0;
         Bounds bounds = new Bounds(Vector3.zero, Vector3.one * 1000);
@@ -105,7 +88,6 @@ public class EnvironmentMap : EnvironmentObject3D
                 new NavMeshBuildMarkup() { area = 0, ignoreFromBuild = false}
             };
         List<NavMeshBuildSource> sources = new List<NavMeshBuildSource>();
-
 
         NavMeshBuilder.CollectSources(buildRoot, layermaskAll, NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
 
@@ -123,8 +105,6 @@ public class EnvironmentMap : EnvironmentObject3D
         mesh.triangles = triangulation.indices;
         mesh.RecalculateBounds();
 
-
-
         if (Application.isPlaying)
         {
             Destroy(buildRoot.gameObject);
@@ -136,12 +116,6 @@ public class EnvironmentMap : EnvironmentObject3D
             DestroyImmediate(obstacle);
         }
 
-
         return mesh;
-
-
     }
-
-
-
 }
