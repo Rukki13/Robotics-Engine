@@ -32,7 +32,11 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
     }
 
     float IMotorDriver.GetRPM() {
-        return targetRpm;
+#if ROBOT
+        return txPdo1.VEL_ActualVel;
+#else 
+        return 0;
+#endif
     }
     void IMotorDriver.SetAcceleration(float rpms) {
         targetAccelleration = Mathf.RoundToInt(rpms);

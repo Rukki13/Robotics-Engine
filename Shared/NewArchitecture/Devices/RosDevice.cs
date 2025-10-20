@@ -80,6 +80,9 @@ public class RosDevice : RobotDevice {
     {
         new TruSubscriber<T>(_connector, topic, callback);
     }
+    public void Subscribe<T>(string topic, System.Action<RosSharp.RosBridgeClient.Message> callback) where T : RosSharp.RosBridgeClient.Message {
+        new TruSubscriber<T>(_connector, topic, delegate(T msg) { callback.Invoke(msg); });
+    }
 
     /// <summary>
     /// Look in the namespace RosSharp.RosBridgeClient.MessageTypes for available message types.
@@ -91,6 +94,21 @@ public class RosDevice : RobotDevice {
     public TruPublisher<T> GetPublisher<T>(string topic) where T : RosSharp.RosBridgeClient.Message
     {
         return new TruPublisher<T>(_connector, topic);
+    }
+
+
+    public void CallService<T,R>(string serviceName, T message, Action<R> response) where T : RosSharp.RosBridgeClient.Message where R : RosSharp.RosBridgeClient.Message {
+
+#if ROBOT
+        _connector.RosSocket.CallService<T,R>(serviceName,
+            (r) => {
+                response.Invoke(r);
+
+            },message
+        );
+#else
+#endif
+
     }
 
 #if ROBOT

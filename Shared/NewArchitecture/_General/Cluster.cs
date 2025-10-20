@@ -45,6 +45,8 @@ public class Cluster : MonoBehaviour
     {
         _main = this;
         yield return node.Initialize();
+
+
     }
 
     public void Update()
@@ -386,8 +388,12 @@ public class Cluster : MonoBehaviour
         }
     }
 
-    IEnumerator PostRequest(DiscoveredNodeInfo nodeInfo, RequestInfo requestInfo, object postData, Action<bool> callback)
-    {
+    IEnumerator Login() {
+        yield return null;
+    }
+
+    IEnumerator PostRequest(DiscoveredNodeInfo nodeInfo, RequestInfo requestInfo, object postData, Action<bool> callback) {
+
         string path = null;
         try
         {

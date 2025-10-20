@@ -18,11 +18,12 @@ public class RosLidarDriver : Driver, ILidarDriver {
         base.Initialize();
         Debug.Log("Subscribe " + topicName);
         rosDevice.Subscribe<RosSharp.RosBridgeClient.MessageTypes.Sensor.LaserScan>(topicName, OnScan);
+        Debug.Log("Subscribe 2" + topicName);
+
     }
 
     void OnScan(RosSharp.RosBridgeClient.MessageTypes.Sensor.LaserScan scan) {
-        Debug.Log("receive " + topicName + " " + scan.ranges.Length);
-
+        Debug.Log("Receive " + topicName);
         lidarDevice.SetLocalPoints(scan.ranges.Select((val, index) => RotatePoint(new Vector2(val, 0), scan.angle_min + (index * scan.angle_increment))).Where(val => !float.IsNaN(val.x) && !float.IsNaN(val.y)).ToList());
     }
 

@@ -21,5 +21,12 @@ public struct Transformation
         this.rotation = rotation;
     }
 
-   
+
+    public static explicit operator Matrix4x4(Transformation t) {
+        return Matrix4x4.TRS(t.translation, Quaternion.Euler(t.rotation), Vector3.one);
+    }
+    public static explicit operator Transformation(Matrix4x4 t) {
+        return new Transformation(t.GetPosition(), t.rotation.eulerAngles);
+    }
+
 }

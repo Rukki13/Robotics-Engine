@@ -7,7 +7,7 @@ public class MotorDevice : RobotDevice {
     [Configurable]
     public float gearRatio = 1;
     public float targetRPM;
-    public float actualRPM;
+    public float actualRPM { get { return motorDriver.GetRPM(); } }
     public float accellerationRPMS;
 
 
@@ -24,7 +24,6 @@ public class MotorDevice : RobotDevice {
 #if ROBOT
         motorDriver.SetRPM(targetRPM);
 
-        actualRPM = motorDriver.GetRPM();
         motorDriver.SetAcceleration(accellerationRPMS);
 #endif
     }

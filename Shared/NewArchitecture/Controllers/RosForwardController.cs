@@ -1,3 +1,7 @@
+using RosSharp.RosBridgeClient;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class RosForwardController : RobotController
@@ -18,74 +22,76 @@ public class RosForwardController : RobotController
     [Configurable]
     public string variableName;
     [Configurable]
-    public string messageType;
-    [Configurable]
-    public MiControllDriver mi;
+    public string messageTypeName;
+  
 
-    TruPublisher<RosSharp.RosBridgeClient.MessageTypes.Std.Float64> asdf;
 
-    VarInfo field;
     public override void Initialize() {
         base.Initialize();
+#if ROBOT
+
         try {
 
             field = VarInfo.Create(targetObject.GetType(), variableName);
 
-            if (rosComType == RosComType.Subscribe) {
-                rosDevice.Subscribe<RosSharp.RosBridgeClient.MessageTypes.Geometry.PoseWithCovarianceStamped>(topicName, OnReceive);
+            messageType = typeof(Message).Assembly.GetType(messageTypeName);
 
-            } else {
-                asdf = rosDevice.GetPublisher<RosSharp.RosBridgeClient.MessageTypes.Std.Float64>(topicName);
+            if (rosComType == RosComType.Subscribe) {
+
+                Action<RosSharp.RosBridgeClient.Message> callback = OnReceive;
+                var methodInfo = typeof(RosDevice).GetMethod(nameof(RosDevice.Subscribe)).MakeGenericMethod(new System.Type[] { messageType });
+
+                methodInfo.Invoke(rosDevice, new object[] { topicName, callback });
+            } 
+
+            if (rosComType == RosComType.Publish) {
+                var methodInfo = typeof(RosDevice).GetMethod(nameof(RosDevice.GetPublisher));
+                methodInfo = methodInfo.MakeGenericMethod(new System.Type[] { messageType });
+                publisher =(TruPublisher)methodInfo.Invoke(rosDevice, new object[] { topicName });
+
             }
         } catch (System.Exception ex) {
             Debug.LogException(ex);
         }
-
-        
-
-
-
-    }
-
-    protected override void Update() {
-#if ROBOT
-        asdf?.Publish(new RosSharp.RosBridgeClient.MessageTypes.Std.Float64(mi.txPdo1.VEL_ActualVel));
 #endif
     }
 
+#if ROBOT
 
-    void OnScan(RosSharp.RosBridgeClient.MessageTypes.Geometry.PoseWithCovarianceStamped scan) {
-        Debug.Log("receive " + topicName + " " + scan.ToString());
-        
 
-    }
+    VarInfo field;
+    Type messageType;
+    TruPublisher publisher;
+
+    static Dictionary<Type, Func<object, RosSharp.RosBridgeClient.Message>> convToMsg = new Dictionary<Type, Func<object, RosSharp.RosBridgeClient.Message>> {
+        { typeof(RosSharp.RosBridgeClient.MessageTypes.Std.Float64), (object obj) => { return new RosSharp.RosBridgeClient.MessageTypes.Std.Float64((float)obj); } },
+    };
+
+
+    static Dictionary<Type, Func<RosSharp.RosBridgeClient.Message, object>> convFromMsg = new Dictionary<Type, Func<RosSharp.RosBridgeClient.Message, object>> {
+        { typeof(RosSharp.RosBridgeClient.MessageTypes.Std.Float64), (RosSharp.RosBridgeClient.Message msg) => { return ((RosSharp.RosBridgeClient.MessageTypes.Std.Float64)msg).data; } },
+    };
+
+    protected override void Update() {
+        if (publisher != null) {
+            publisher._Publish(OnPublish());
+        }
+}
+
+
     void OnReceive(RosSharp.RosBridgeClient.Message msg) {
-
+        object value = convFromMsg[messageType].Invoke(msg);
+        field.SetValue(targetObject, value);
     }
+
+    RosSharp.RosBridgeClient.Message OnPublish() {
+        object value =  field.GetValue(targetObject);
+        return (RosSharp.RosBridgeClient.Message)convToMsg[messageType].Invoke(value);
+    }
+#endif
 
     protected override void OnDestroy() {
         base.OnDestroy();
-
     }
-    /*
-      private TruRosConnector _rosConnector;
-
-    public TruPublisher(TruRosConnector rosConnector, string topic)
-    {
-        this.topic = topic;
-        _rosConnector = rosConnector;
-        publicationId = _rosConnector.RosSocket.Advertise<T>(topic);
-    }
-
-    ~TruPublisher()
-    {
-        _rosConnector.RosSocket.Unadvertise(topic);
-    }
-
-    public void Publish(T message)
-    {
-        _rosConnector.RosSocket.Publish(publicationId, message);
-    }
-    */
 
 }
