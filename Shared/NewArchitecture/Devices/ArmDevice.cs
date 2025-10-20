@@ -1,13 +1,10 @@
-using CRI;
-using MathNet.Numerics.Distributions;
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
 [Serializable]
-public struct JointAngles {
+public struct JointAngles
+{
     public float joint0;
     public float joint1;
     public float joint2;
@@ -16,27 +13,26 @@ public struct JointAngles {
     public float joint5;
 
 
-    public float this[int index] {
-        get {
-            switch (index) {
-                case 0:
-                    return joint0;
-                case 1:
-                    return joint1;
-                case 2:
-                    return joint2;
-                case 3:
-                    return joint3;
-                case 4:
-                    return joint4;
-                case 5:
-                    return joint5;
-                default:
-                    return 0;
-            }
+    public float this[int index]
+    {
+        readonly get
+        {
+            return index switch
+            {
+                0 => joint0,
+                1 => joint1,
+                2 => joint2,
+                3 => joint3,
+                4 => joint4,
+                5 => joint5,
+                _ => 0,
+            };
         }
-        set {
-            switch (index) {
+
+        set
+        {
+            switch (index)
+            {
                 case 0:
                     joint0 = value;
                     break;
@@ -59,15 +55,16 @@ public struct JointAngles {
                     break;
             }
         }
-
     }
 
-    public float[] ToArray() {
+    public readonly float[] ToArray()
+    {
         return new float[] { joint0, joint1, joint2, joint3, joint4, joint5 };
     }
 }
 
-public class ArmDevice : RobotDevice {
+public class ArmDevice : RobotDevice
+{
 
     public IArmDriver armDriver { get { return driver as IArmDriver; } }
 
@@ -82,7 +79,7 @@ public class ArmDevice : RobotDevice {
 
 
     [RealtimeControll("Joint Jog Target", ValueDisplayType.None, delayCutoff = 0.3f)]
-    public JointAngles jointAngles { get { return _jointAngles; } set { if (ownership == Ownership.Local) { jogType = JogType.JointTarget;  jogStopwatch.Restart(); jogTargetJoints = value.ToArray(); } else { _jointAngles = value; } } }
+    public JointAngles jointAngles { get { return _jointAngles; } set { if (ownership == Ownership.Local) { jogType = JogType.JointTarget; jogStopwatch.Restart(); jogTargetJoints = value.ToArray(); } else { _jointAngles = value; } } }
     [Realtime(Realtime.RealtimeLevel.Always)]
     public JointAngles _jointAngles;
 
@@ -104,13 +101,13 @@ public class ArmDevice : RobotDevice {
     [Realtime(Realtime.RealtimeLevel.Always)]
     public Transformation _tcpVelocity;
 
-  
+
     System.Diagnostics.Stopwatch jogStopwatch = new System.Diagnostics.Stopwatch();
 
 
 
-   public float[] jogTargetJoints;
-   public Transformation targetTransformation;
+    public float[] jogTargetJoints;
+    public Transformation targetTransformation;
 
     [Configurable(permissionLevel = Configurable.PermissionLevel.Developer)]
     public List<ArmJointDevice> joints;
@@ -119,23 +116,30 @@ public class ArmDevice : RobotDevice {
     public List<string> availablePrograms;
 
     JogType jogType;
-    enum JogType {
+    enum JogType
+    {
         JointVel,
         JointTarget,
         CartVel,
         CartTarget,
     }
 
-    void Update() {
-        
+    void Update()
+    {
 
-        if (jogStopwatch.IsRunning ) {
-            if(jogStopwatch.ElapsedMilliseconds > 300) {
+
+        if (jogStopwatch.IsRunning)
+        {
+            if (jogStopwatch.ElapsedMilliseconds > 300)
+            {
                 jogStopwatch.Stop();
                 armDriver.Stop();
-                
-            } else {
-                switch (jogType) {
+
+            }
+            else
+            {
+                switch (jogType)
+                {
                     case JogType.JointVel:
                         break;
                     case JogType.JointTarget:
@@ -153,31 +157,34 @@ public class ArmDevice : RobotDevice {
         }
     }
 
-    public override void StopExecution() {
+    public override void StopExecution()
+    {
         base.StopExecution();
 
     }
     Vector3 startDragPosLocal;
     Quaternion startRotLocal;
 
-    public  Vector3 relRotasdf;
+    public Vector3 relRotasdf;
 
-    Quaternion rotationA ;
-    Quaternion rotationB ;
+    Quaternion rotationA;
+    Quaternion rotationB;
     Transform transformC;
-    public void OnTransformHandleChange(RobotTransformHandle handle) {
+    public void OnTransformHandleChange(RobotTransformHandle handle)
+    {
 
-        if(handle.transformHandleModel.dragState == RobotTransfromHandleModel.DragState.Start) {
+        if (handle.transformHandleModel.dragState == RobotTransfromHandleModel.DragState.Start)
+        {
             startDragPosLocal = transform.InverseTransformPoint(handle.transformHandleModel.transform.position);
-            startRotLocal =  handle.transformHandleModel.transform.rotation * Quaternion.Inverse(transform.rotation);
+            startRotLocal = handle.transformHandleModel.transform.rotation * Quaternion.Inverse(transform.rotation);
             rotationA = handle.transformHandleModel.transform.rotation;
         }
-        relRotasdf = (( (handle.transformHandleModel.transform.rotation * Quaternion.Inverse(transform.rotation)) * Quaternion.Inverse(startRotLocal))).eulerAngles;
+        relRotasdf = (((handle.transformHandleModel.transform.rotation * Quaternion.Inverse(transform.rotation)) * Quaternion.Inverse(startRotLocal))).eulerAngles;
         rotationB = handle.transformHandleModel.transform.rotation;
         transformC = transform;
 
         // Step 1: Get the world-space relative rotation from A to B
-      
+
         // Step 1: Get relative rotation from A to B in world space
         Quaternion relativeRotationWorld = rotationB * Quaternion.Inverse(rotationA);
 
@@ -189,7 +196,8 @@ public class ArmDevice : RobotDevice {
         Debug.DrawRay(transform.position, axis);
         axis = transform.InverseTransformDirection(axis);
         // Ensure axis is normalized and angle is minimal
-        if (angle > 180f) {
+        if (angle > 180f)
+        {
             angle = 360f - angle;
             axis = -axis;
         }
@@ -205,37 +213,37 @@ public class ArmDevice : RobotDevice {
             ))));
     }
     [ExportFunction("Linear Move")]
-    public void MoveCartesian([ExportParameter("Speed")] float speed, [ExportParameter("Blend")] float blend, 
-        [ExportParameter("", realtimeParameterName = nameof(tcpTransformation), detail = true)] Transformation position) {
-        armDriver.MoveCartesian(position.translation, position.rotation, speed, 0.1f,speed, 0.1f);
+    public void MoveCartesian([ExportParameter("Speed")] float speed, [ExportParameter("Blend")] float blend,
+        [ExportParameter("", realtimeParameterName = nameof(tcpTransformation), detail = true)] Transformation position)
+    {
+        armDriver.MoveCartesian(position.translation, position.rotation, speed, 0.1f, speed, 0.1f);
     }
 
     [ExportFunction("Joint Move")]
-    public void JointMove([ExportParameter("Speed", detail = true, flow = LayoutElement.Flow.Break, defaultValue = 1)] float speed, 
-        [ExportParameter("Blend", detail = true, flow = LayoutElement.Flow.Break)]float blend, 
-        [ExportParameter("Joints", flow = LayoutElement.Flow.Break, realtimeParameterName = nameof(jointAngles), detail = true )] JointAngles jointAngles) {
+    public void JointMove([ExportParameter("Speed", detail = true, flow = LayoutElement.Flow.Break, defaultValue = 1)] float speed,
+        [ExportParameter("Blend", detail = true, flow = LayoutElement.Flow.Break)] float blend,
+        [ExportParameter("Joints", flow = LayoutElement.Flow.Break, realtimeParameterName = nameof(jointAngles), detail = true)] JointAngles jointAngles)
+    {
         armDriver.MoveJoints(jointAngles.ToArray(), speed, 1);
     }
 
 
     [ExportFunction("Play Program")]
-    public void PlayProgram([ExportParameter("Name", ExportParameter.DisplayType.Dropdown, flow = LayoutElement.Flow.Inline)] string programName) {//
+    public void PlayProgram([ExportParameter("Name", ExportParameter.DisplayType.Dropdown, flow = LayoutElement.Flow.Inline)] string programName)
+    {//
         armDriver.PlayProgram(programName);
     }
 
     [ExportFunction("Reset")]
-    public void Reset() {//
+    public void Reset()
+    {//
         armDriver.Reset();
-        
     }
-
-
 }
 
 
-public interface IArmDriver : IDriver {
-
-    
+public interface IArmDriver : IDriver
+{
     public void JogJoints(float[] angularVelocities, float angularAcceleration);
     public void JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular);
 

@@ -1,25 +1,22 @@
-using Newtonsoft.Json;
-using System.Collections.Generic;
 using System;
-using UnityEngine;
-using System.Net.Sockets;
-using System.Net;
-using System.Text;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using System.Collections;
-using UnityEngine.Networking;
+using System.Collections.Generic;
+using System.Linq;
 using System.Web;
-using System.IO;
-using static UnityEngine.EventSystems.EventTrigger;
+using Newtonsoft.Json;
+using UnityEngine;
+using UnityEngine.Networking;
 
-public class Cluster : MonoBehaviour {
+public class Cluster : MonoBehaviour
+{
     private static Cluster _main;
-    public static Cluster main {
-        get {
-            if (_main == null) {
-                _main = FindObjectOfType<Cluster>();
+    public static Cluster main
+    {
+        get
+        {
+            if (_main == null)
+            {
+                _main = FindAnyObjectByType<Cluster>();
             }
 
             return _main;
@@ -40,24 +37,25 @@ public class Cluster : MonoBehaviour {
     public static int DiscoveryPort = 42069;
     public static int ApiPort = 42024;
 
-
     public string currentCommitId;
 
+    public string sessionId = string.Empty;
 
-
-    public IEnumerator Initialize() {
+    public IEnumerator Initialize()
+    {
         _main = this;
         yield return node.Initialize();
 
 
     }
 
+    public void Update()
+    {
 
-
-    public void Update() {
-
-        lock (discoveryLock) {
-            if (discoveredNodes.Count > 0) {
+        lock (discoveryLock)
+        {
+            if (discoveredNodes.Count > 0)
+            {
                 discoveredNodes = discoveredNodes.Where(val => (DateTime.Now - val.Value.discoveryTime).TotalSeconds < 60).ToDictionary(val => val.Key, val => val.Value);
             }
             discoveredNodesList = discoveredNodes.Select(val => val.Value).ToList();
@@ -68,70 +66,95 @@ public class Cluster : MonoBehaviour {
         }
     }
 
+    public static void OnNodeDiscovered(DiscoveredNodeInfo discoveredNodeInfo)
+    {
 
-    public static void OnNodeDiscovered(DiscoveredNodeInfo discoveredNodeInfo) {
-
-        lock (discoveryLock) {
-            if (!discoveredNodes.TryAdd(discoveredNodeInfo.nodeId, discoveredNodeInfo)) {
+        lock (discoveryLock)
+        {
+            if (!discoveredNodes.TryAdd(discoveredNodeInfo.nodeId, discoveredNodeInfo))
+            {
                 discoveredNodes[discoveredNodeInfo.nodeId] = discoveredNodeInfo;
             }
-            if (EnvironmentManager.main != null && EnvironmentManager.main.activeEnvironment != null && !string.IsNullOrWhiteSpace(EnvironmentManager.main.activeEnvironment.id)) {
+            if (EnvironmentManager.main != null && EnvironmentManager.main.activeEnvironment != null && !string.IsNullOrWhiteSpace(EnvironmentManager.main.activeEnvironment.id))
+            {
                 discoveredNodes.TryGetValue(EnvironmentManager.main.activeEnvironment.ownerId, out leaderNodeInfo);
             }
         }
     }
-    public static void OnNodesDiscovered(DiscoveredNodeInfo discoveredMiddleman, List<DiscoveredNodeInfo> discoveredNodeInfos) {
+
+    public static void OnNodesDiscovered(DiscoveredNodeInfo discoveredMiddleman, List<DiscoveredNodeInfo> discoveredNodeInfos)
+    {
         middleman = discoveredMiddleman;
-        for (int i = 0; i < discoveredNodeInfos.Count; i++) {
+        for (int i = 0; i < discoveredNodeInfos.Count; i++)
+        {
             OnNodeDiscovered(discoveredNodeInfos[i]);
         }
     }
 
+    public IEnumerator Commit(EnvironmentInfo environmentInfo, RobotEnvironment.EnvironmentCommit commit, bool retry, Action<RobotEnvironment.EnvironmentCommit, bool> commitCallback)
+    {
 
-
-    public IEnumerator Commit(EnvironmentInfo environmentInfo, RobotEnvironment.EnvironmentCommit commit, bool retry, Action<RobotEnvironment.EnvironmentCommit, bool> commitCallback) {
-
-        while (true) {
+        while (true)
+        {
             bool done = false;
             float newRequestDelay = 1;
             DiscoveredNodeInfo requestNode;
-            if (middleman.Valid) {
+            if (middleman.Valid)
+            {
                 requestNode = middleman;
-            } else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode)) {
+            }
+            else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode))
+            {
 
-            } else {
+            }
+            else
+            {
                 requestNode = null;
             }
-            if (requestNode != null) {
+            if (requestNode != null)
+            {
                 var postData = commit.Serialize();
 
-                yield return PostRequest(requestNode, new("api/commit", ("environmentId", environmentInfo.id)), postData, delegate (bool success) {
-                    if (success) {
+                yield return PostRequest(requestNode, new("api/commit", ("environmentId", environmentInfo.id)), postData, delegate (bool success)
+                {
+                    if (success)
+                    {
                         newRequestDelay = newRequestDelay * 2;
-                        try {
+                        try
+                        {
                             commitCallback.Invoke(commit, true);
-                        } catch (Exception e) {
+                        }
+                        catch (Exception e)
+                        {
                             UnityEngine.Debug.LogException(e);
                         }
-                    } else {
+                    }
+                    else
+                    {
                         newRequestDelay = 1;
                     }
                     done = success;
                 });
-            } else {
+            }
+            else
+            {
                 Debug.LogError($"Commit failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
                 newRequestDelay = 1;
             }
 
-
-            if (done) {
+            if (done)
+            {
                 yield break;
             }
 
-            if (!retry) {
-                try {
+            if (!retry)
+            {
+                try
+                {
                     commitCallback.Invoke(commit, false);
-                } catch (Exception e) {
+                }
+                catch (Exception e)
+                {
                     Debug.LogException(e);
                 }
                 yield break;
@@ -143,82 +166,119 @@ public class Cluster : MonoBehaviour {
         }
     }
 
-    public IEnumerator Pull(EnvironmentInfo environmentInfo, long lastCommitState, Action<bool, string> pullCallback) {
+    public IEnumerator Pull(EnvironmentInfo environmentInfo, long lastCommitState, Action<bool, string> pullCallback)
+    {
         DiscoveredNodeInfo requestNode;
-        if (middleman.Valid) {
+        if (middleman.Valid)
+        {
             requestNode = middleman;
-        } else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode)) {
+        }
+        else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode))
+        {
 
-        } else {
+        }
+        else
+        {
             requestNode = null;
         }
-        if (requestNode != null) {
-            yield return GetRequest(requestNode, new("api/pull", ("environmentId", environmentInfo.id),("state", lastCommitState)), pullCallback);
-        } else {
+        if (requestNode != null)
+        {
+            yield return GetRequest(requestNode, new("api/pull", ("environmentId", environmentInfo.id), ("state", lastCommitState)), pullCallback);
+        }
+        else
+        {
             Debug.LogError($"Pull failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
         }
     }
 
-
-    public IEnumerator GetRealtime(EnvironmentInfo environmentInfo, string robotId, Action<bool, string> realtimeCallback) {
+    public IEnumerator GetRealtime(EnvironmentInfo environmentInfo, string robotId, Action<bool, string> realtimeCallback)
+    {
         DiscoveredNodeInfo requestNode;
-        if (middleman.Valid) {
+        if (middleman.Valid)
+        {
             requestNode = middleman;
-        } else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode)) {
+        }
+        else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode))
+        {
 
-        } else {
+        }
+        else
+        {
             requestNode = null;
         }
-        if (requestNode != null) {
+        if (requestNode != null)
+        {
             yield return GetRequest(requestNode, new("api/realtime", ("robotid", robotId)), realtimeCallback);
-        } else {
+        }
+        else
+        {
             Debug.LogError($"GetRealtime failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
         }
     }
 
-
-
-    public IEnumerator Clone(EnvironmentInfo environmentInfo, bool retry, Action<string> cloneCallback) {
-        while (true) {
+    public IEnumerator Clone(EnvironmentInfo environmentInfo, bool retry, Action<string> cloneCallback)
+    {
+        while (true)
+        {
             bool done = false;
             float newRequestDelay = 1;
             DiscoveredNodeInfo requestNode;
-            if (middleman.Valid) {
+            if (middleman.Valid)
+            {
                 requestNode = middleman;
-            } else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode)) {
+            }
+            else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode))
+            {
 
-            } else {
+            }
+            else
+            {
                 requestNode = null;
             }
-            if (requestNode != null) {
-                yield return GetRequest(requestNode, new("api/clone", ("environmentId", environmentInfo.id)), delegate (bool success, string serializedPull) {
+            if (requestNode != null)
+            {
+                yield return GetRequest(requestNode, new("api/clone", ("environmentId", environmentInfo.id)), delegate (bool success, string serializedPull)
+                {
 
-                    if (success) {
+                    if (success)
+                    {
                         newRequestDelay = newRequestDelay * 2;
-                        try {
+                        try
+                        {
                             cloneCallback(serializedPull);
-                        } catch (Exception e) {
+                        }
+                        catch (Exception e)
+                        {
                             UnityEngine.Debug.LogException(e);
                             success = false;
                         }
-                    } else {
+                    }
+                    else
+                    {
                         newRequestDelay = 1;
                     }
                     done = success;
                 });
-            } else {
+            }
+            else
+            {
                 Debug.LogError($"Clone failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
                 newRequestDelay = 1;
             }
 
-            if (done) {
+            if (done)
+            {
                 yield break;
             }
 
-            if (!retry) {
-                try {
+            if (!retry)
+            {
+                try
+                {
                     cloneCallback.Invoke(null);
-                } catch (Exception e) {
+                }
+                catch (Exception e)
+                {
                     Debug.LogException(e);
                 }
                 yield break;
@@ -230,59 +290,126 @@ public class Cluster : MonoBehaviour {
         }
     }
 
-   
-    static string GenerateURL(DiscoveredNodeInfo nodeInfo, string method, (string name, object val)[] parameters) {
+    public IEnumerator Login(EnvironmentInfo environmentInfo, string user, string pw, Action<bool, string> callback)
+    {
+        DiscoveredNodeInfo requestNode;
+        if (middleman.Valid)
+        {
+            requestNode = middleman;
+        }
+        else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode))
+        {
+
+        }
+        else
+        {
+            requestNode = null;
+        }
+        if (requestNode != null)
+        {
+            yield return GetRequest(requestNode, new("session/login", ("user", user), ("pw", pw)), callback);
+        }
+        else
+        {
+            Debug.LogError($"GetRealtime failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
+        }
+    }
+
+    public IEnumerator UpdateSession(EnvironmentInfo environmentInfo, Dictionary<string, List<string>> requestedFields, Action<bool> callback)
+    {
+        DiscoveredNodeInfo requestNode;
+        if (middleman.Valid)
+        {
+            requestNode = middleman;
+        }
+        else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode))
+        {
+
+        }
+        else
+        {
+            requestNode = null;
+        }
+        if (requestNode != null)
+        {
+            string data = JsonConvert.SerializeObject(requestedFields);
+            yield return PostRequest(requestNode, new("session/login", ("id", sessionId)), data, callback);
+        }
+        else
+        {
+            Debug.LogError($"GetRealtime failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
+        }
+    }
+
+    static string GenerateURL(DiscoveredNodeInfo nodeInfo, string method, (string name, object val)[] parameters)
+    {
         string url = method;
-        if (parameters.Length > 0) {
+        if (parameters.Length > 0)
+        {
             url += "?";
         }
         url += string.Join("&", parameters.Select(val => val.name + "=" + HttpUtility.UrlEncode(val.val.ToString())));
         return "http://" + UserAuth.main.GetAuth() + nodeInfo.ip + ":" + ApiPort + "/" + url;
     }
 
-    public class RequestInfo {
+    public class RequestInfo
+    {
         public string methodName;
         public (string name, object val)[] parameters;
-        public RequestInfo(string methodName, params (string name, object val)[] parameters) {
+        public RequestInfo(string methodName, params (string name, object val)[] parameters)
+        {
             this.methodName = methodName;
             this.parameters = parameters;
         }
     }
 
-    
-
-    IEnumerator GetRequest<T>(DiscoveredNodeInfo nodeInfo, RequestInfo requestInfo, Action<bool, T> callback) {
+    IEnumerator GetRequest<T>(DiscoveredNodeInfo nodeInfo, RequestInfo requestInfo, Action<bool, T> callback)
+    {
         string path = null;
-        try {
-        //return userIdentity != null && userIdentity.Name == "truuser" && userIdentity.Password == "3fsd0i=)I";
+        try
+        {
+            //return userIdentity != null && userIdentity.Name == "truuser" && userIdentity.Password == "3fsd0i=)I";
             //
             path = GenerateURL(nodeInfo, requestInfo.methodName, requestInfo.parameters);
-            
-        } catch (Exception e) {
+
+        }
+        catch (Exception e)
+        {
             Debug.LogException(e);
             callback?.Invoke(false, default(T));
             yield break;
         }
 
-        using (UnityWebRequest webRequest = UnityWebRequest.Get(path)) {
+        using (UnityWebRequest webRequest = UnityWebRequest.Get(path))
+        {
             yield return webRequest.SendWebRequest();
 
-            switch (webRequest.result) {
+            switch (webRequest.result)
+            {
                 case UnityWebRequest.Result.Success:
-                    try {
+                    try
+                    {
                         //Debug.Log(path + "\n" + webRequest.downloadHandler.text);
                         T result;
-                        if(typeof(T) == typeof(string)) {
+                        if (typeof(T) == typeof(string))
+                        {
                             result = (T)(object)webRequest.downloadHandler.text;
-                        } else {
+                        }
+                        else
+                        {
                             result = JsonUtility.FromJson<T>(webRequest.downloadHandler.text);
                         }
-                        try {
+                        try
+                        {
                             callback?.Invoke(true, result);
-                        } catch (Exception e) {
+                        }
+                        catch (Exception e)
+                        {
                             Debug.LogException(e);
                         }
-                    } catch (Exception e) {
+                    }
+                    catch (Exception e)
+                    {
                         Debug.LogException(e);
                         callback?.Invoke(false, default(T));
                     }
@@ -303,22 +430,28 @@ public class Cluster : MonoBehaviour {
     }
 
     IEnumerator PostRequest(DiscoveredNodeInfo nodeInfo, RequestInfo requestInfo, object postData, Action<bool> callback) {
+
         string path = null;
-        try {
+        try
+        {
             path = GenerateURL(nodeInfo, requestInfo.methodName, requestInfo.parameters);
-        } catch (Exception e) {
+        }
+        catch (Exception e)
+        {
             Debug.LogException(e);
             callback?.Invoke(false);
             yield break;
         }
         string postString = postData.ToString();
-        using (UnityWebRequest webRequest = UnityWebRequest.Post(path, postString, "application/json")) {
-   
+        using (UnityWebRequest webRequest = UnityWebRequest.Post(path, postString, "application/json"))
+        {
 
-        //using (UnityWebRequest webRequest = UnityWebRequest.PostWwwForm(path, postData.ToString())) {
-        //    webRequest.SetRequestHeader("content-type", "application/json");
+
+            //using (UnityWebRequest webRequest = UnityWebRequest.PostWwwForm(path, postData.ToString())) {
+            //    webRequest.SetRequestHeader("content-type", "application/json");
             yield return webRequest.SendWebRequest();
-            switch (webRequest.result) {
+            switch (webRequest.result)
+            {
                 case UnityWebRequest.Result.Success:
                     callback?.Invoke(true);
                     break;
@@ -332,25 +465,37 @@ public class Cluster : MonoBehaviour {
         }
     }
 
-    public IEnumerator ListFiles(string path, string[] extensions, Action<bool, FileInformations> callback) {
-        if(node.state == ClusterNode.NodeState.Guest) {
+    public IEnumerator ListFiles(string path, string[] extensions, Action<bool, FileInformations> callback)
+    {
+        if (node.state == ClusterNode.NodeState.Guest)
+        {
             yield return GetRequest(middleman, new("file/list", ("path", path), ("extensions", string.Join("|", extensions))), callback);
-        } else {
+        }
+        else
+        {
             callback.Invoke(true, FileManager.main.ListFiles(path, extensions));
         }
     }
-    public IEnumerator SaveFile(string path, string content, Action<bool> callback) {
-        if (node.state == ClusterNode.NodeState.Guest) {
+    public IEnumerator SaveFile(string path, string content, Action<bool> callback)
+    {
+        if (node.state == ClusterNode.NodeState.Guest)
+        {
             yield return PostRequest(middleman, new("file/save", ("path", path)), content, callback);
-        } else {
+        }
+        else
+        {
             FileManager.main.SaveFile(path, content);
             callback.Invoke(true);
         }
     }
-    public IEnumerator LoadFile(string path, Action<bool, string> callback) {
-        if (node.state == ClusterNode.NodeState.Guest) {
+    public IEnumerator LoadFile(string path, Action<bool, string> callback)
+    {
+        if (node.state == ClusterNode.NodeState.Guest)
+        {
             yield return GetRequest(middleman, new("file/load", ("path", path)), callback);
-        } else {
+        }
+        else
+        {
             callback.Invoke(true, FileManager.main.LoadFile(path));
         }
     }

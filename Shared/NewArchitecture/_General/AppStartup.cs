@@ -54,5 +54,17 @@ public class AppStartup : MonoBehaviour
         yield return Cluster.main.node.StartAPIServer();
 #endif
 
+
+#if UI
+        yield return Cluster.main.Login(new EnvironmentInfo(EnvironmentManager.main.activeEnvironment), "truuser", "1234567890!",
+            delegate (bool s, string id) {
+                if (s)
+                {
+                    Cluster.main.sessionId = id;
+                    Debug.Log($"Got session id: {id}");
+                }
+            });
+#endif
+
     }
 }

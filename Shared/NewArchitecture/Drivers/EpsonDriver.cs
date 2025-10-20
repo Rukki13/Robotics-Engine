@@ -64,7 +64,6 @@ public class EpsonDriver : Driver, IArmDriver
     {
         if (ownership == Ownership.Local)
         {
-
             CloseConnection();
         }
     }
@@ -569,7 +568,7 @@ public class EpsonDriver : Driver, IArmDriver
             }
             // BS: Without this catch, stopping the program caused around half a million (+- 100000) exceptions to be thrown,
             // which meant that the log file for that run was always 2+GB big.
-            catch (AggregateException agEx) 
+            catch (AggregateException agEx)
             {
                 foreach (Exception ex in agEx.Flatten().InnerExceptions)
                 {
@@ -873,7 +872,8 @@ public class EpsonDriver : Driver, IArmDriver
         }
     }
 
-    void IArmDriver.Reset() {
+    void IArmDriver.Reset()
+    {
         throw new NotImplementedException();
     }
 
