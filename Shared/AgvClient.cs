@@ -22,7 +22,7 @@ public class AgvClient : MonoBehaviour
         {
             if (_main == null)
             {
-                _main = FindObjectOfType<AgvClient>();
+                _main = FindAnyObjectByType<AgvClient>();
             }
             return _main;
         }

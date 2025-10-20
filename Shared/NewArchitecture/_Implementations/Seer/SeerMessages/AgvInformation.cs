@@ -77,14 +77,19 @@ namespace SeerApi
             [JsonProperty("features")]
             public List<FML>? Features { get; set; }
 
-
-            public class FML {
-            [JsonProperty("active")]
+            public class FML
+            {
+                [JsonProperty("active")]
                 public bool active;
-            [JsonProperty("expiry_date")]
-                public string expiry_date;
-            [JsonProperty("name")]
-                public string name;
+                [JsonProperty("expiry_date")]
+                public string? expiry_date;
+                [JsonProperty("name")]
+                public string? name;
+
+                public override string ToString()
+                {
+                    return $"[{name} ; active: {active} ; expiry date: {expiry_date}]";
+                }
             }
 
             public override string ToString()
@@ -116,7 +121,7 @@ namespace SeerApi
                 sb.AppendLine($"Echoid: {Echoid}");
                 if (Features != null)
                 {
-                    sb.AppendLine($"Features: {string.Join(" ",Features)}");
+                    sb.AppendLine($"Features: {string.Join(" ", Features)}");
                 }
 
                 return sb.ToString();

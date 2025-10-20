@@ -2,16 +2,18 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using UnityEngine;
 
 public class UIComponentRealtimeControllManager : MonoBehaviour
 {
     private static UIComponentRealtimeControllManager _main;
-    public static UIComponentRealtimeControllManager main {
-        get {
-            if (_main == null) {
-                _main = FindObjectOfType<UIComponentRealtimeControllManager>();
+    public static UIComponentRealtimeControllManager main
+    {
+        get
+        {
+            if (_main == null)
+            {
+                _main = FindAnyObjectByType<UIComponentRealtimeControllManager>();
             }
 
             return _main;
@@ -24,31 +26,38 @@ public class UIComponentRealtimeControllManager : MonoBehaviour
     public RectTransform container;
 
 
-    public IEnumerator Initialize() {
-        RobotConrigurationRoot configurationRoot = GameObject.FindObjectOfType<RobotConrigurationRoot>();
-        var components = configurationRoot.GetComponentsInChildren<RobotBehaviour>().Where(val => val.controllable == true).ToArray();
-        for (int i = 0; i < components.Length; i++) {
-            var component = components[i];
-            var customController = realtimeControllFieldPrefabs.FirstOrDefault(val => val.GetType().BaseType.GenericTypeArguments[0] == component.GetType());
-            if(customController != null) {
+    public IEnumerator Initialize()
+    {
+        RobotConrigurationRoot configurationRoot = FindAnyObjectByType<RobotConrigurationRoot>();
+        RobotBehaviour[] components = configurationRoot.GetComponentsInChildren<RobotBehaviour>().Where(val => val.controllable == true).ToArray();
+        for (int i = 0; i < components.Length; i++)
+        {
+            RobotBehaviour component = components[i];
+            UICompnentRealtimeControllField customController = realtimeControllFieldPrefabs.FirstOrDefault(val => val.GetType().BaseType.GenericTypeArguments[0] == component.GetType());
+            if (customController != null)
+            {
 
-            } else {
+            }
+            else
+            {
                 Instantiate(realtimeControllHolderPrefab, container).Initialize(component);
             }
         }
         yield return null;
     }
 
-
-
-    public UICompnentRealtimeControllField GetRealtimeControllPrefab(Type type, ValueDisplayType displayType) {
+    public UICompnentRealtimeControllField GetRealtimeControllPrefab(Type type, ValueDisplayType displayType)
+    {
         //return realtimeControllPrefabs.FirstOrDefault(val => val.fieldType.BaseType.GenericTypeArguments[0] == type && val.displayType == displayType);
-        return realtimeControllFieldPrefabs.FirstOrDefault(val => {
-            var realtimeControllType = val.GetType();
-            while(!realtimeControllType.IsGenericType && realtimeControllType != null) {
+        return realtimeControllFieldPrefabs.FirstOrDefault(val =>
+        {
+            Type realtimeControllType = val.GetType();
+            while (!realtimeControllType.IsGenericType && realtimeControllType != null)
+            {
                 realtimeControllType = realtimeControllType.BaseType;
             }
-            if(realtimeControllType != null) {
+            if (realtimeControllType != null)
+            {
                 return realtimeControllType.GenericTypeArguments[0] == type && val.displayType == displayType;
             }
             return false;

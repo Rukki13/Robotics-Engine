@@ -36,6 +36,26 @@ namespace SeerApi
 
                 return sb.ToString();
             }
+
+            // This is so that Newtonsoft.Json does not serialize the members of this class, only deserialize. The function
+            // names have to be exactly this, so that Newtonsoft.Json can find them.
+            //
+            // The reason for this is so that the AGV's answer can be easily sent back to the AGV, without these three members.
+            // (This might only be relevant for SeerMap, though)
+            public bool ShouldSerializeRetCode()
+            {
+                return false;
+            }
+
+            public bool ShouldSerializeCreateOn()
+            {
+                return false;
+            }
+
+            public bool ShouldSerializeErrMsg()
+            {
+                return false;
+            }
         }
     }
 }

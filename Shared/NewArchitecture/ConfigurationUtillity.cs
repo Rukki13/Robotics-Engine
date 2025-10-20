@@ -266,7 +266,6 @@ public class SerializedField {
                 } else {
                     {
                         try {
-
                             value = Activator.CreateInstance(type);
 
                             for (int i = 0; i < childFields.Count; i++) {
