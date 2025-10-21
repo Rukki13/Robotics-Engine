@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using System.Text;
+using Newtonsoft.Json;
 
 namespace SeerApi
 {
@@ -39,6 +40,26 @@ namespace SeerApi
 
             [JsonProperty("voltage")]
             public double Voltage { get; set; }
+
+            public override string ToString() {
+                StringBuilder sb = new StringBuilder();
+
+                sb.Append(base.ToString());
+
+                sb.AppendLine($"AutoCharge: {AutoCharge}");
+                sb.AppendLine($"BatteryCycle: {BatteryCycle}");
+                sb.AppendLine($"BatteryLevel: {BatteryLevel}");
+                sb.AppendLine($"BatteryTemp: {BatteryTemp}");
+                sb.AppendLine($"BatteryUserData: {BatteryUserData}");
+                sb.AppendLine($"Charging: {Charging}");
+                sb.AppendLine($"Current: {Current}");
+                sb.AppendLine($"ManualCharge: {ManualCharge}");
+                sb.AppendLine($"MaxChargeCurrent: {MaxChargeCurrent}");
+                sb.AppendLine($"MaxChargeVoltage: {MaxChargeVoltage}");
+                sb.AppendLine($"Voltage: {Voltage}");
+
+                return sb.ToString();
+            }
         }
     }
 }

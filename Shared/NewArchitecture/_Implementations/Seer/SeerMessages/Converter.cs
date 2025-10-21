@@ -12,9 +12,9 @@ namespace SeerApi.SeerMessages
             DateParseHandling = DateParseHandling.None,
             Converters =
             {
-                ClassNameConverter.Singleton,
-                KeyConverter.Singleton,
-                TypeEnumConverter.Singleton,
+                //ClassNameConverter.Singleton,
+                //KeyConverter.Singleton,
+                //TypeEnumConverter.Singleton,
                 SourceConverter.Singleton,
                 MethodConverter.Singleton,
                 new IsoDateTimeConverter { DateTimeStyles = DateTimeStyles.AssumeUniversal }

@@ -389,5 +389,8 @@ public class MiRDriver : Driver, ILocalizationDriver, IBatteryDriver {
         return new BatteryChargeInfo(battery_percentage, false);
     }
 
- 
+    void ILocalizationDriver.ImportCurrentMap(EnvironmentMap map)
+    {
+        throw new NotImplementedException();
+    }
 }

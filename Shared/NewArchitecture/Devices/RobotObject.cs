@@ -1,22 +1,21 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.IO;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
 
-public enum OperationState {
+public enum OperationState
+{
     Off,
     Connecting,
     Initializing,
     Ready,
     Fault,
 }
-public abstract class RobotObject : MonoBehaviour {
 
+public abstract class RobotObject : MonoBehaviour
+{
     public RobotTransform _robotTransform;
     public RobotTransform robotTransform { get { return _robotTransform; } }
 
@@ -37,101 +36,111 @@ public abstract class RobotObject : MonoBehaviour {
     [SerializeField]
     private Ownership _ownership;
     public Ownership ownership { get { _ownership = OwnerShipManager.GetOwnership(this); return _ownership == Ownership.Undefined ? throw new Exception("Ownership not defined!") : _ownership; } }
-    
-
 
     [Configurable]
     public long lastChange;
     public bool controllable = true;
     public bool configurable = true;
+
     [Configurable(permissionLevel = Configurable.PermissionLevel.Developer)]
     public int initializationOrder;
 
 
-    public RobotObject() {
+    public RobotObject()
+    {
         id = GetType().FullName + Guid.NewGuid().ToString();
         name = GetType().Name;
     }
 
 
-    public virtual void Initialize() {
+    public virtual void Initialize()
+    {
         _robotTransform = GetComponent<RobotTransform>();
-        if(_robotTransform == null) {
+        if (_robotTransform == null)
+        {
             Debug.LogError("Could not find a robottransform attached!");
         }
         _ownership = OwnerShipManager.GetOwnership(this);
         lastChange = DateTime.Now.Ticks;
 
-
         var persistentFields = this.GetType().GetFields().Where(val => val.GetCustomAttribute(typeof(Persistent)) != null).ToArray();
         //todo load persistent values But in configuartionmanager
-
-
     }
 
-
-    protected virtual void OnDisable() {
+    protected virtual void OnDisable()
+    {
         RealtimeControllManager.main?.RemoveFromRealtimeInfo(this);
     }
 
-    public virtual void OnReltimeUpdate() {
+    public virtual void OnReltimeUpdate()
+    {
 
     }
 
     public bool isDirty;
-    public virtual void SetDirty() {
-        lock (EnvironmentManager.main.activeEnvironment.dirtyObjects) {
-            if (!isDirty) {
+    public virtual void SetDirty()
+    {
+        lock (EnvironmentManager.main.activeEnvironment.dirtyObjects)
+        {
+            if (!isDirty)
+            {
                 isDirty = true;
                 EnvironmentManager.main.activeEnvironment.dirtyObjects.Add(this);
-                try { OnSetDirty(); }catch(Exception e) { Debug.LogException(e); }
+                try { OnSetDirty(); } catch (Exception e) { Debug.LogException(e); }
             }
         }
     }
 
-    protected virtual void OnSetDirty() {
+    protected virtual void OnSetDirty()
+    {
 
     }
 
 
-    protected virtual void Update() {
+    protected virtual void Update()
+    {
 
     }
 
-    protected virtual void OnEnable() {
+    protected virtual void OnEnable()
+    {
 
     }
 
-    protected virtual void OnDestroy() {
+    protected virtual void OnDestroy()
+    {
 
     }
 
-    protected virtual void OnApplicationQuit() {
+    protected virtual void OnApplicationQuit()
+    {
 
     }
 
 }
 
 
-public abstract class RobotBehaviour : RobotObject {
+public abstract class RobotBehaviour : RobotObject
+{
 
     [Realtime(Realtime.RealtimeLevel.Always)]
     public List<string> errors = new List<string>();
-   //[Serializable]
-   //public class ComponentError {
-   //    public string code;
-   //    public string message;
-   //
-   //    public ComponentError() {
-   //    }
-   //
-   //    public ComponentError(string code, string message) {
-   //        this.code = code;
-   //        this.message = message;
-   //    }
-   //}
+    //[Serializable]
+    //public class ComponentError {
+    //    public string code;
+    //    public string message;
+    //
+    //    public ComponentError() {
+    //    }
+    //
+    //    public ComponentError(string code, string message) {
+    //        this.code = code;
+    //        this.message = message;
+    //    }
+    //}
 
-    public override void Initialize() {
+    public override void Initialize()
+    {
         base.Initialize();
         _robotTransform = GetComponent<RobotTransform>();
         _robotTransform._AddRobotComponent(this);
@@ -139,23 +148,22 @@ public abstract class RobotBehaviour : RobotObject {
 
     }
 
-    protected override void OnDestroy() {
+    protected override void OnDestroy()
+    {
         base.OnDestroy();
         _robotTransform?._RemoveRobotComponent(this);
     }
 
 
 
-    public virtual void StopExecution() {
+    public virtual void StopExecution()
+    {
 
     }
 }
 
-public class RobotDevice : RobotBehaviour {
-
-
+public class RobotDevice : RobotBehaviour
+{
     [Configurable]
     public Driver driver;
-
-
 }

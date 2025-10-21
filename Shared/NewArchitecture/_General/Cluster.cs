@@ -166,7 +166,7 @@ public class Cluster : MonoBehaviour
         }
     }
 
-    public IEnumerator Pull(EnvironmentInfo environmentInfo, long lastCommitState, Action<bool, string> pullCallback)
+    private static DiscoveredNodeInfo GetRequestNode(EnvironmentInfo environmentInfo)
     {
         DiscoveredNodeInfo requestNode;
         if (middleman.Valid)
@@ -181,6 +181,14 @@ public class Cluster : MonoBehaviour
         {
             requestNode = null;
         }
+
+        return requestNode;
+    }
+
+    public IEnumerator Pull(EnvironmentInfo environmentInfo, long lastCommitState, Action<bool, string> pullCallback)
+    {
+        DiscoveredNodeInfo requestNode = GetRequestNode(environmentInfo);
+
         if (requestNode != null)
         {
             yield return GetRequest(requestNode, new("api/pull", ("environmentId", environmentInfo.id), ("state", lastCommitState)), pullCallback);
@@ -193,19 +201,8 @@ public class Cluster : MonoBehaviour
 
     public IEnumerator GetRealtime(EnvironmentInfo environmentInfo, string robotId, Action<bool, string> realtimeCallback)
     {
-        DiscoveredNodeInfo requestNode;
-        if (middleman.Valid)
-        {
-            requestNode = middleman;
-        }
-        else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode))
-        {
+        DiscoveredNodeInfo requestNode = GetRequestNode(environmentInfo);
 
-        }
-        else
-        {
-            requestNode = null;
-        }
         if (requestNode != null)
         {
             yield return GetRequest(requestNode, new("api/realtime", ("robotid", robotId)), realtimeCallback);
@@ -222,19 +219,7 @@ public class Cluster : MonoBehaviour
         {
             bool done = false;
             float newRequestDelay = 1;
-            DiscoveredNodeInfo requestNode;
-            if (middleman.Valid)
-            {
-                requestNode = middleman;
-            }
-            else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode))
-            {
-
-            }
-            else
-            {
-                requestNode = null;
-            }
+            DiscoveredNodeInfo requestNode = GetRequestNode(environmentInfo);
             if (requestNode != null)
             {
                 yield return GetRequest(requestNode, new("api/clone", ("environmentId", environmentInfo.id)), delegate (bool success, string serializedPull)
@@ -292,52 +277,30 @@ public class Cluster : MonoBehaviour
 
     public IEnumerator Login(EnvironmentInfo environmentInfo, string user, string pw, Action<bool, string> callback)
     {
-        DiscoveredNodeInfo requestNode;
-        if (middleman.Valid)
-        {
-            requestNode = middleman;
-        }
-        else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode))
-        {
+        DiscoveredNodeInfo requestNode = GetRequestNode(environmentInfo);
 
-        }
-        else
-        {
-            requestNode = null;
-        }
         if (requestNode != null)
         {
             yield return GetRequest(requestNode, new("session/login", ("user", user), ("pw", pw)), callback);
         }
         else
         {
-            Debug.LogError($"GetRealtime failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
+            Debug.LogError($"Login failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
         }
     }
 
-    public IEnumerator UpdateSession(EnvironmentInfo environmentInfo, Dictionary<string, List<string>> requestedFields, Action<bool> callback)
+    public IEnumerator UpdateSession(EnvironmentInfo environmentInfo, SessionData sessionData, Action<bool> callback)
     {
-        DiscoveredNodeInfo requestNode;
-        if (middleman.Valid)
-        {
-            requestNode = middleman;
-        }
-        else if (discoveredNodes.TryGetValue(environmentInfo.owner, out requestNode))
-        {
+        DiscoveredNodeInfo requestNode = GetRequestNode(environmentInfo);
 
-        }
-        else
-        {
-            requestNode = null;
-        }
         if (requestNode != null)
         {
-            string data = JsonConvert.SerializeObject(requestedFields);
+            string data = JsonConvert.SerializeObject(sessionData);
             yield return PostRequest(requestNode, new("session/login", ("id", sessionId)), data, callback);
         }
         else
         {
-            Debug.LogError($"GetRealtime failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
+            Debug.LogError($"UpdateSession failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
         }
     }
 

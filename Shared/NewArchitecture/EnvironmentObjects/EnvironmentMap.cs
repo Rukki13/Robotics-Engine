@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.AI;
@@ -13,7 +11,7 @@ public class EnvironmentMap : EnvironmentObject3D
     public Transform mapQuad;
     [Configurable]
     public Texture2D mapTexture;
-    
+
     [Configurable]
     public Vector2 mapOrigin;
     [Configurable]
@@ -28,68 +26,59 @@ public class EnvironmentMap : EnvironmentObject3D
     public MeshFilter meshFilter;
     public MeshRenderer meshRenderer;
     public MeshCollider meshCollider;
-    public override void Initialize() {
+    public override void Initialize()
+    {
         base.Initialize();
-        if(meshRenderer == null) {
+        if (meshRenderer == null)
+        {
             meshRenderer = gameObject.AddComponent<MeshRenderer>();
             meshRenderer.material = EnvironmentPrefabs.main.defaultMaterial;
             meshCollider = gameObject.AddComponent<MeshCollider>();
         }
         meshRenderer.material.mainTexture = mapTexture;
         var mesh = new Mesh();
-        mesh.vertices = new Vector3[] { new Vector3(0, 0, 0)- mapOrigin.AsVector3(), new Vector3(size.x, 0, 0) - mapOrigin.AsVector3(), new Vector3(size.x, 0, size.y) - mapOrigin.AsVector3(), new Vector3(0, 0, size.y) - mapOrigin.AsVector3() };
+        mesh.vertices = new Vector3[] { new Vector3(0, 0, 0) - mapOrigin.AsVector3(), new Vector3(size.x, 0, 0) - mapOrigin.AsVector3(), new Vector3(size.x, 0, size.y) - mapOrigin.AsVector3(), new Vector3(0, 0, size.y) - mapOrigin.AsVector3() };
         mesh.triangles = new int[] { 0, 2, 1, 0, 3, 2 };
         mesh.uv = new Vector2[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) };
         mesh.normals = new Vector3[] { new Vector3(0, 1, 0), new Vector3(0, 1, 0), new Vector3(0, 1, 0), new Vector3(0, 1, 0) };
-        if (meshFilter == null) {
+        if (meshFilter == null)
+        {
             meshFilter = gameObject.AddComponent<MeshFilter>();
         }
         meshFilter.mesh = mesh;
         meshCollider.sharedMesh = mesh;
 
-        if(ownership == Ownership.Local) {
+        if (ownership == Ownership.Local)
+        {
             mapMesh = GenerateMapMesh();
-
-            //Debug.Log("mapHash " + mapTexture.imageContentsHash);
-            //string currentMapHash = mapTexture.imageContentsHash.ToString();
-            //if (currentMapHash != mapImageHash) {
-            //    mapMesh = GenerateMapMesh();
-            //    mapImageHash = currentMapHash;
-            //    SetDirty();
-            //}
         }
     }
 
-
-
-
-
-
-
-
-
-    public Mesh GenerateMapMesh() {
+    public Mesh GenerateMapMesh()
+    {
         Debug.Log("GenerateNavigationMap ");
         Transform buildRoot = new GameObject("NavmeshBuildRoot").transform;
         var floorCollider = buildRoot.gameObject.AddComponent<BoxCollider>();
         floorCollider.size = new Vector3(size.x + 2, 1, size.y + 2);
         //floorCollider.center = new Vector3((size.x + 2) / 2, -0.5f, (size.y + 2) / 2);
-        floorCollider.center = new Vector3(- mapOrigin.x +(size.x ) / 2, -0.5f,- mapOrigin.y +(size.y) / 2);
-        
+        floorCollider.center = new Vector3(-mapOrigin.x + (size.x) / 2, -0.5f, -mapOrigin.y + (size.y) / 2);
+
         var obstacle = new GameObject("Static Obstacle");
         Vector2 texelSize = size / new Vector2(mapTexture.width, mapTexture.height);
         var obstacleCollider = obstacle.AddComponent<BoxCollider>();
         obstacleCollider.transform.localScale = new Vector3(Mathf.Max(0.15f, texelSize.x), 1, Mathf.Max(0.15f, texelSize.y));
         bool[] obstaclePixels = mapTexture.GetPixels32().Select(val => val.r < 64).ToArray();
         int pixelIndex = 0;
-        for (int y = 0; y < mapTexture.height; y++) {
-            for (int x = 0; x < mapTexture.width; x++, pixelIndex++) {
-                if (obstaclePixels[pixelIndex]) {
+        for (int y = 0; y < mapTexture.height; y++)
+        {
+            for (int x = 0; x < mapTexture.width; x++, pixelIndex++)
+            {
+                if (obstaclePixels[pixelIndex])
+                {
                     Instantiate(obstacle, new Vector3((x + 0.5f) * texelSize.x - mapOrigin.x, 0, (y + 0.5f) * texelSize.y - mapOrigin.y), Quaternion.identity, buildRoot);
                 }
             }
         }
-
 
         //Setup
         int layermaskAll = ~0;
@@ -99,8 +88,7 @@ public class EnvironmentMap : EnvironmentObject3D
                 new NavMeshBuildMarkup() { area = 0, ignoreFromBuild = false}
             };
         List<NavMeshBuildSource> sources = new List<NavMeshBuildSource>();
-        
-      
+
         NavMeshBuilder.CollectSources(buildRoot, layermaskAll, NavMeshCollectGeometry.PhysicsColliders, 0, markups, sources);
 
         //Build Border Areas
@@ -117,22 +105,17 @@ public class EnvironmentMap : EnvironmentObject3D
         mesh.triangles = triangulation.indices;
         mesh.RecalculateBounds();
 
-
-
-        if (Application.isPlaying) {
+        if (Application.isPlaying)
+        {
             Destroy(buildRoot.gameObject);
             Destroy(obstacle);
-        } else {
+        }
+        else
+        {
             DestroyImmediate(buildRoot.gameObject);
             DestroyImmediate(obstacle);
         }
 
-
         return mesh;
-
-
     }
-
-
-
 }

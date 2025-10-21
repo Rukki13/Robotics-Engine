@@ -96,4 +96,24 @@ public class SimLocalization : Driver, ILocalizationDriver {
         localizationTransform.localPosition = transformation.translation;
         localizationTransform.localRotation = Quaternion.Euler(transformation.rotation);
     }
+
+    void ILocalizationDriver.ImportCurrentMap(EnvironmentMap map)
+    {
+        throw new System.NotImplementedException();
+    }
+
+    void ILocalizationDriver.StartMapping(EnvironmentMap map)
+    {
+        throw new System.NotImplementedException();
+    }
+
+    void ILocalizationDriver.StopMapping()
+    {
+        throw new System.NotImplementedException();
+    }
+
+    void ILocalizationDriver.SetSeedPosition(Transformation seedTransformation)
+    {
+        throw new System.NotImplementedException();
+    }
 }

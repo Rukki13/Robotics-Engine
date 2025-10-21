@@ -121,7 +121,8 @@ public class ClusterNode : MonoBehaviour
     {
         public string id = Guid.NewGuid().ToString();
         public string user;
-        public Dictionary<string, List<string>> requestedFields = new();
+        public SessionData data;
+
     }
     static Dictionary<string, SessionInfo> sessions = new Dictionary<string, SessionInfo>();
 
@@ -333,7 +334,7 @@ public class ClusterNode : MonoBehaviour
                 if (request.HttpMethod == "GET" && request.Url.AbsolutePath == "/session/login")
                 {
                     properRequest = true;
-                    await HandleLogin(response, request);
+                    await HandleSessionLogin(response, request);
                 }
                 else if (request.HttpMethod == "POST" && request.Url.AbsolutePath == "/session/update")
                 {
@@ -646,7 +647,7 @@ public class ClusterNode : MonoBehaviour
         await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
     }
 
-    private static async Task HandleLogin(HttpListenerResponse response, HttpListenerRequest request)
+    private static async Task HandleSessionLogin(HttpListenerResponse response, HttpListenerRequest request)
     {
         string json = "{}";
         bool success = false;
@@ -662,13 +663,6 @@ public class ClusterNode : MonoBehaviour
             // TODO actual user management
             if (user == "truuser" && pw == "1234567890!")
             {
-                bool authorized;
-                //if (!IsAuthorized(user.Identity as HttpListenerBasicIdentity)) { //AUTHDISABLE
-                //    context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
-                //    context.Response.Close();
-                //    return;
-                //}
-                authorized = true;
                 SessionInfo newSession = new();
                 sessions.Add(newSession.id, newSession);
 
@@ -717,7 +711,7 @@ public class ClusterNode : MonoBehaviour
             // TODO actual user management
             if (sessions.ContainsKey(id))
             {
-                sessions[id].requestedFields = JsonConvert.DeserializeObject<Dictionary<string,List<string>>>(requestBody);
+                sessions[id].data = JsonConvert.DeserializeObject<SessionData>(requestBody);
                 success = true;
                 Debug.Log($"Updated session for id {id}");
             }
@@ -886,4 +880,10 @@ public class DiscoveryMessage
         this.nodeId = nodeId;
         this.envInfo = envInfo;
     }
+}
+
+[Serializable]
+public class SessionData
+{
+    public Dictionary<string, List<string>> requestedFields = new();
 }

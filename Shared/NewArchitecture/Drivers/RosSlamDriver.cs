@@ -19,7 +19,8 @@ public static class FLU {
     //public static Vector3 ConvertAngularVelocityToRUF(Vector3 angularVelocity) => -FLU.ConvertToRUF(angularVelocity);
 
 }
-public class RosSlamDriver : Driver, ILocalizationDriver {
+public class RosSlamDriver : Driver, ILocalizationDriver
+{
 
     [Configurable]
     public RosDevice ros;
@@ -222,6 +223,8 @@ public class RosSlamDriver : Driver, ILocalizationDriver {
 
     }
 
-
-
+    void ILocalizationDriver.ImportCurrentMap(EnvironmentMap map)
+    {
+        throw new NotImplementedException();
+    }
 }

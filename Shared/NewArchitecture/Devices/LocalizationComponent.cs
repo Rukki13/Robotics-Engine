@@ -1,4 +1,5 @@
 using System;
+using System.Reactive.Joins;
 using UnityEngine;
 
 public class LocalizationComponent : RobotDevice
@@ -18,39 +19,49 @@ public class LocalizationComponent : RobotDevice
     private bool isMapping;
 
     [RealtimeControll("Import Map", ValueDisplayType.Default)]
-    public Action importMap = () => { Debug.Log($"IMPORT?"); };
+    public Action importMap = null;
+
+    [RealtimeControll("Start Import", ValueDisplayType.None)]
+    public bool StartImport { set { _startImport = value; } }
 
     [RealtimeControll("Seed Transformation", ValueDisplayType.None)]
     public Transformation seedTransformation = Transformation.Nan;
 
-
     public RobotConrigurationRoot root;
+
+    private bool _importMap = false;
+    private bool _startImport = false;
+
+    private bool useBlend;
+    private Vector3 blendPosition;
+    private Quaternion blendRotation;
+    private Vector3 blendPosition1;
+    private Quaternion blendRotation1;
+
     public override void Initialize()
     {
         base.Initialize();
+        importMap = () => { _importMap = true; };
 
         root = GetComponentInParent<RobotConrigurationRoot>();
 
         var map = root.GetComponentInParent<EnvironmentMap>();
         if (map == null)
         {
-            root.robotTransform.SetParent(FindObjectOfType<EnvironmentMap>().robotTransform);
+            root.robotTransform.SetParent(FindAnyObjectByType<EnvironmentMap>().robotTransform);
         }
         if (localizationDriver == null)
         {
             Debug.LogError("No Localization Driver :(");
             return;
         }
-        seedTransformation = savedPosition;
+        localizationDriver.SetSeedPosition(savedPosition);
 
         operationState = OperationState.Ready;
-
     }
 
-
-    protected override void Update () {
-        base.Update();
-
+    protected override void Update()
+    {
         if (operationState != OperationState.Ready) { return; }
         if (useBlend)
         {
@@ -82,9 +93,30 @@ public class LocalizationComponent : RobotDevice
                 StopMapping();
             }
         }
-        if (!seedTransformation.IsNan()) {
-            Debug.Log("Seed asdf");
 
+        // Map import begin
+        if (_importMap)
+        {
+            _importMap = false;
+            if (ownership == Ownership.Remote)
+            {
+                AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(StartImport), true)));
+            }
+            else
+            {
+                _startImport = true;
+            }
+        }
+
+        if (_startImport)
+        {
+            _startImport = false;
+            ImportMap(FindAnyObjectByType<EnvironmentMap>());
+        }
+        // Map import done
+
+        if (!seedTransformation.IsNan())
+        {
             //seedTransformation.position = root.GetComponentInParent<EnvironmentMap>().transform.InverseTransformPoint(seedTransformation.position);
             //seedTransformation.rotation = root.GetComponentInParent<EnvironmentMap>().transform.InverseTransformDirection(seedTransformation.rotation);
             localizationDriver.SetSeedPosition(seedTransformation);
@@ -110,11 +142,11 @@ public class LocalizationComponent : RobotDevice
         useBlend = true;
 
     }
-    bool useBlend;
-    Vector3 blendPosition;
-    Quaternion blendRotation;
-    Vector3 blendPosition1;
-    Quaternion blendRotation1;
+
+    public void ImportMap(EnvironmentMap map)
+    {
+        localizationDriver.ImportCurrentMap(map);
+    }
 
     public void StartMapping(EnvironmentMap map)
     {
@@ -139,7 +171,7 @@ public class LocalizationComponent : RobotDevice
 
 public interface ILocalizationDriver : IDriver
 {
-   // public void ImportCurrentMap(EnvironmentMap map);
+    public void ImportCurrentMap(EnvironmentMap map);
 
     public void StartMapping(EnvironmentMap map);
 

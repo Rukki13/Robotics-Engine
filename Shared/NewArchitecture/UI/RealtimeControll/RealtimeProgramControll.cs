@@ -1,11 +1,7 @@
-using System.Collections;
-using System.Collections.Generic;
-using System.Reflection;
-using UnityEngine;
 using UnityEngine.UI;
 
-public class RealtimeProgramControll : UICompnentRealtimeControllField<ProgramControll> {
-
+public class RealtimeProgramControll : UICompnentRealtimeControllField<ProgramControll>
+{
     //public CustomToggle toggle;
     public Button PlayPauseButton;
 
@@ -14,17 +10,23 @@ public class RealtimeProgramControll : UICompnentRealtimeControllField<ProgramCo
     public TMPro.TMP_Text activeProgramName;
     public ContextMenu AddMissionToQueue;
     IProgramControll programControll;
-    public override void Initialize(RobotBehaviour component, VarInfo field) {
+
+    public override void Initialize(RobotBehaviour component, VarInfo field)
+    {
         base.Initialize(component, field);
         programControll = component as IProgramControll;
     }
 
 
-    public void Update() {
-        if (programControll.IsPlaying()) {
+    public void Update()
+    {
+        if (programControll.IsPlaying())
+        {
             playImage.gameObject.SetActive(false);
             pauseImage.gameObject.SetActive(true);
-        } else {
+        }
+        else
+        {
             playImage.gameObject.SetActive(true);
             pauseImage.gameObject.SetActive(false);
         }
@@ -32,20 +34,26 @@ public class RealtimeProgramControll : UICompnentRealtimeControllField<ProgramCo
         activeProgramName.text = programControll.ActiveProgram();
     }
 
-    public void OnClickPlayPause() {
-        if (programControll.IsPlaying()) {
+    public void OnClickPlayPause()
+    {
+        if (programControll.IsPlaying())
+        {
             programControll.Pause();
-        } else {
+        }
+        else
+        {
             programControll.Play();
         }
     }
 
 
-    public void OnClickStop() {
+    public void OnClickStop()
+    {
         programControll.Stop();
     }
 
-    public void OnToggleSendCommand() {
+    public void OnToggleSendCommand()
+    {
         //bool value = toggle.isOn;
         //if (realtimeAttribute.ask != null) {
         //    PopupManager.main.GetDefaultPopup().Show(title.text, realtimeAttribute.ask[Mathf.Clamp(value ? 1 : 0, 0, realtimeAttribute.ask.Length)], new List<DefaultPopup.PopupOption>{

@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Newtonsoft.Json;
 
 namespace SeerApi.SeerMessages
@@ -37,7 +36,7 @@ namespace SeerApi.SeerMessages
     public class AdvancedCurve
     {
         [JsonProperty("className", NullValueHandling = NullValueHandling.Ignore)]
-        public ClassName ClassName { get; set; }
+        public string? ClassName { get; set; }
 
         [JsonProperty("instanceName", NullValueHandling = NullValueHandling.Ignore)]
         public string? InstanceName { get; set; }
@@ -61,10 +60,10 @@ namespace SeerApi.SeerMessages
     public class MapProperty
     {
         [JsonProperty("key", NullValueHandling = NullValueHandling.Ignore)]
-        public Key? PropertyKey { get; set; }
+        public string? PropertyKey { get; set; }
 
         [JsonProperty("type", NullValueHandling = NullValueHandling.Ignore)]
-        public TypeEnum Type { get; set; }
+        public string Type { get; set; }
 
         [JsonProperty("value", NullValueHandling = NullValueHandling.Ignore)]
         public string? Value { get; set; }
@@ -76,7 +75,7 @@ namespace SeerApi.SeerMessages
         public double? DoubleValue { get; set; }
 
         [JsonProperty("Key", NullValueHandling = NullValueHandling.Ignore)]
-        public Key? Key { get; set; }
+        public string? Key { get; set; }
 
         [JsonProperty("boolValue", NullValueHandling = NullValueHandling.Ignore)]
         public bool? BoolValue { get; set; }
@@ -98,6 +97,9 @@ namespace SeerApi.SeerMessages
 
         [JsonProperty("dir", NullValueHandling = NullValueHandling.Ignore)]
         public double Dir { get; set; }
+
+        [JsonProperty("property", NullValueHandling = NullValueHandling.Ignore)]
+        public List<MapProperty>? Property { get; set; }
 
         [JsonProperty("attribute", NullValueHandling = NullValueHandling.Ignore)]
         public Attribute? Attribute { get; set; }
@@ -142,7 +144,7 @@ namespace SeerApi.SeerMessages
     public class AdvancedLine
     {
         [JsonProperty("className", NullValueHandling = NullValueHandling.Ignore)]
-        public ClassName ClassName { get; set; }
+        public string? ClassName { get; set; }
 
         [JsonProperty("instanceName", NullValueHandling = NullValueHandling.Ignore)]
         public string? InstanceName { get; set; }
@@ -181,7 +183,7 @@ namespace SeerApi.SeerMessages
         public List<MapProperty>? Property { get; set; }
 
         [JsonProperty("ignoreDir", NullValueHandling = NullValueHandling.Ignore)]
-        public bool IgnoreDir { get; set; }
+        public bool? IgnoreDir { get; set; }
     }
 
     public class Header
@@ -203,177 +205,5 @@ namespace SeerApi.SeerMessages
 
         [JsonProperty("version", NullValueHandling = NullValueHandling.Ignore)]
         public string? Version { get; set; }
-    }
-
-    public enum Key { Direction, DirectionPosX, DirectionPosY, Movestyle, Maxspeed, ObsDecDist, ObsDecSpeed, ObsExpansion, ObsStopDist, Spin };
-
-    public enum TypeEnum { Double, Int32, Bool, String, Int };
-
-    public enum ClassName { FeatureLine, ArcPath, BezierPath, StraightPath, ForbiddenLine, DegenerateBezier };
-
-    internal class ClassNameConverter : JsonConverter
-    {
-        public override bool CanConvert(Type t) => t == typeof(ClassName) || t == typeof(ClassName?);
-
-        public override object? ReadJson(JsonReader reader, Type t, object? existingValue, JsonSerializer serializer)
-        {
-            if (reader.TokenType == JsonToken.Null) return null;
-            string? value = serializer.Deserialize<string>(reader);
-            return value switch
-            {
-                "ArcPath" => ClassName.ArcPath,
-                "BezierPath" => ClassName.BezierPath,
-                "StraightPath" => ClassName.StraightPath,
-                "ForbiddenLine" => ClassName.ForbiddenLine,
-                "FeatureLine" => (object)ClassName.FeatureLine,
-                _ => throw new Exception("Cannot unmarshal type ClassName"),
-            };
-        }
-
-        public override void WriteJson(JsonWriter writer, object? untypedValue, JsonSerializer serializer)
-        {
-            if (untypedValue == null)
-            {
-                serializer.Serialize(writer, null);
-                return;
-            }
-            ClassName value = (ClassName)untypedValue;
-            switch (value)
-            {
-                case ClassName.ArcPath:
-                    serializer.Serialize(writer, "ArcPath");
-                    return;
-                case ClassName.BezierPath:
-                    serializer.Serialize(writer, "BezierPath");
-                    return;
-                case ClassName.StraightPath:
-                    serializer.Serialize(writer, "StraightPath");
-                    return;
-                case ClassName.ForbiddenLine:
-                    serializer.Serialize(writer, "ForbiddenLine");
-                    return;
-                case ClassName.FeatureLine:
-                    serializer.Serialize(writer, "FeatureLine");
-                    return;
-            }
-            throw new Exception("Cannot marshal type ClassName");
-        }
-
-        public static readonly ClassNameConverter Singleton = new ClassNameConverter();
-    }
-
-    internal class KeyConverter : JsonConverter
-    {
-        public override bool CanConvert(Type t) => t == typeof(Key) || t == typeof(Key?);
-
-        public override object? ReadJson(JsonReader reader, Type t, object? existingValue, JsonSerializer serializer)
-        {
-            if (reader.TokenType == JsonToken.Null) return null;
-            string? value = serializer.Deserialize<string>(reader);
-            return value switch
-            {
-                "direction" => Key.Direction,
-                "maxspeed" => Key.Maxspeed,
-                "movestyle" => Key.Movestyle,
-                "obsDecDist" => Key.ObsDecDist,
-                "obsDecSpeed" => Key.ObsDecSpeed,
-                "obsExpansion" => Key.ObsExpansion,
-                "obsStopDist" => (object)Key.ObsStopDist,
-                "directionPosX" => Key.DirectionPosX,
-                "directionPosY" => Key.DirectionPosY,
-                _ => throw new Exception("Cannot unmarshal type Key"),
-            };
-        }
-
-        public override void WriteJson(JsonWriter writer, object? untypedValue, JsonSerializer serializer)
-        {
-            if (untypedValue == null)
-            {
-                serializer.Serialize(writer, null);
-                return;
-            }
-            Key value = (Key)untypedValue;
-            switch (value)
-            {
-                case Key.Direction:
-                    serializer.Serialize(writer, "direction");
-                    return;
-                case Key.Maxspeed:
-                    serializer.Serialize(writer, "maxspeed");
-                    return;
-                case Key.Movestyle:
-                    serializer.Serialize(writer, "movestyle");
-                    return;
-                case Key.ObsDecDist:
-                    serializer.Serialize(writer, "obsDecDist");
-                    return;
-                case Key.ObsDecSpeed:
-                    serializer.Serialize(writer, "obsDecSpeed");
-                    return;
-                case Key.ObsExpansion:
-                    serializer.Serialize(writer, "obsExpansion");
-                    return;
-                case Key.ObsStopDist:
-                    serializer.Serialize(writer, "obsStopDist");
-                    return;
-                case Key.DirectionPosX:
-                    serializer.Serialize(writer, "directionPosX");
-                    return;
-                case Key.DirectionPosY:
-                    serializer.Serialize(writer, "directionPosY");
-                    return;
-            }
-            throw new Exception("Cannot marshal type Key");
-        }
-
-        public static readonly KeyConverter Singleton = new KeyConverter();
-    }
-
-    internal class TypeEnumConverter : JsonConverter
-    {
-        public override bool CanConvert(Type t) => t == typeof(TypeEnum) || t == typeof(TypeEnum?);
-
-        public override object? ReadJson(JsonReader reader, Type t, object? existingValue, JsonSerializer serializer)
-        {
-            if (reader.TokenType == JsonToken.Null) return null;
-            string? value = serializer.Deserialize<string>(reader);
-            return value switch
-            {
-                "double" => TypeEnum.Double,
-                "int" => TypeEnum.Int32,
-                "int32" => TypeEnum.Int32,
-                "bool" => TypeEnum.Bool,
-                "string" => (object)TypeEnum.String,
-                _ => throw new Exception("Cannot unmarshal type TypeEnum"),
-            };
-        }
-
-        public override void WriteJson(JsonWriter writer, object? untypedValue, JsonSerializer serializer)
-        {
-            if (untypedValue == null)
-            {
-                serializer.Serialize(writer, null);
-                return;
-            }
-            TypeEnum value = (TypeEnum)untypedValue;
-            switch (value)
-            {
-                case TypeEnum.Double:
-                    serializer.Serialize(writer, "double");
-                    return;
-                case TypeEnum.Int32:
-                    serializer.Serialize(writer, "int");
-                    return;
-                case TypeEnum.Bool:
-                    serializer.Serialize(writer, "bool");
-                    break;
-                case TypeEnum.String:
-                    serializer.Serialize(writer, "string");
-                    break;
-            }
-            throw new Exception("Cannot marshal type TypeEnum");
-        }
-
-        public static readonly TypeEnumConverter Singleton = new TypeEnumConverter();
     }
 }
