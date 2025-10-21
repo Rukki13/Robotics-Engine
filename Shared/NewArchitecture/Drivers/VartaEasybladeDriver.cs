@@ -139,6 +139,7 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
     public readonly SDO<int, int> shutdownCurrent = new SDO<int, int>(0x3f00, 0x05);
     public readonly SDO<DeepSleepDeviceCommand, DeepSleepDeviceCommand> setDeepSleeDevice = new SDO<DeepSleepDeviceCommand, DeepSleepDeviceCommand>(0x2010, 0x09);
     public readonly SDO<uint, uint> chargerStandbytoOFFDelay = new SDO<uint, uint>(0x3f00, 0x09);
+    public readonly SDO<int, int> batteryDischargeCurrent = new SDO<int, int>(0x3f00, 0x05);
 
     //If you want to switch off a single battery you have to send the command 0x03F3 to object 0x2010 sub. 9
     public enum CodeNumber : ushort {
@@ -160,11 +161,98 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
     public int realCapacity;
 
     bool logTimers = true;
+
+
+    bool configChecked = false;
+
+
+    static uint configChargeMaxCurrent = 30000;
+
+
      void UpdateValues() {
         try {
             while(canBus.operationState != OperationState.Ready) {
                 operationState = OperationState.Connecting;
                 Thread.Sleep(10);
+            }
+
+            if (!configChecked) {
+               if(canBus.ReadSdo(nodeId, BatteryChargeMaxCurrent) != configChargeMaxCurrent) {
+                    setConfigurationValues = true;
+                    Debug.Log("Varta needs Configuration...");
+                } else {
+                    Debug.Log("Varta Configured already");
+                }
+                    configChecked = true;
+            }
+
+
+            //Keep power timer
+            if (setConfigurationValues) {
+                bool success = true;
+
+                try {
+                    Debug.Log("Starting Varta Configuration...");
+
+
+                    Thread.Sleep(1000);
+                    
+
+
+                    canBus.WriteSdo(nodeId, codeNumber, CodeNumber.EnableWritePermissionKeepPowerTimer);
+                    canBus.WriteSdo(nodeId, keepPowerTimer, (uint)TimeSpan.FromDays(31).TotalSeconds);
+                    canBus.WriteSdo(nodeId, codeNumber, CodeNumber.SaveParameterPermanent);
+                    Debug.Log("Varta Config keepPowerTimer: " + canBus.ReadSdo(nodeId, keepPowerTimer));
+
+
+                    canBus.WriteSdo(nodeId, codeNumber, CodeNumber.EnableWritePermissionShutdownTimer);
+                    canBus.WriteSdo(nodeId, batteryDischargeCurrent, -2147483648);
+                    canBus.WriteSdo(nodeId, codeNumber, CodeNumber.SaveParameterPermanent);
+                    Debug.Log("Varta Config batteryDischargeCurrent: " + canBus.ReadSdo(nodeId, batteryDischargeCurrent));
+
+
+                    
+                    canBus.WriteSdo(nodeId, codeNumber, CodeNumber.EnableWritePermissionShutdownTimer);
+                    canBus.WriteSdo(nodeId, shutdownTimer, (uint)TimeSpan.FromDays(31).TotalSeconds);
+                    canBus.WriteSdo(nodeId, codeNumber, CodeNumber.SaveParameterPermanent);
+                    Debug.Log("Varta Config shutdownTimer: " + canBus.ReadSdo(nodeId, shutdownTimer));
+                
+                    canBus.WriteSdo(nodeId, codeNumber, CodeNumber.EnableWritePermissionShutdownTimer);
+                    canBus.WriteSdo(nodeId, BatteryChargeMaxCurrent, configChargeMaxCurrent);
+                    canBus.WriteSdo(nodeId, codeNumber, CodeNumber.SaveParameterPermanent);
+                    Debug.Log("Varta Config BatteryChargeMaxCurrent: " + canBus.ReadSdo(nodeId, BatteryChargeMaxCurrent));
+
+
+                    //success &= canBus.WriteSdo(nodeId, codeNumber, CodeNumber.EnableWritePermission);
+                    //Debug.Log("Varta EnableWritePermission " + (success ? "success" : "failed"));
+                    //success &= canBus.WriteSdo(nodeId, chargerStandbytoOFFDelay, (uint)TimeSpan.FromDays(365).TotalSeconds);
+                    //Debug.Log("Varta chargerStandbytoOFFDelay " + (success ? "success" : "failed"));
+                    //success &= canBus.WriteSdo(nodeId, codeNumber, CodeNumber.SaveParameterPermanent);
+                    //Debug.Log("Varta SaveParameterPermanent " + (success ? "success" : "failed"));
+                    //canBus.WriteSdo(nodeId, new SDO<uint, uint>(0x3F00, 0x09), (uint)0xffff);
+
+
+
+                    //canBus.WriteSdo(nodeId, new SDO<uint, uint>(0x3F00, 0x09), (uint)0xffff);
+                    //System.Threading.Thread.Sleep(1000);
+                    //canBus.WriteSdo(nodeId, new SDO<uint, uint>(0x3d00, 0x0c), (uint)0xffff);
+
+                    //System.Threading.Thread.Sleep(1000);
+                    //canBus.WriteSdo(nodeId, new SDO<ushort, ushort>(0x2010, 0x01), (ushort)0x1c2b);
+
+
+                    //System.Threading.Thread.Sleep(1000);
+                    //canBus.WriteSdo(nodeId, new SDO<ushort, ushort>(0x2010, 0x01), (ushort)0x0717);
+                    //System.Threading.Thread.Sleep(1000);
+                    //canBus.WriteSdo(nodeId, new SDO<uint, uint>(0x3F00, 0x04), (uint)604800);
+                    //System.Threading.Thread.Sleep(1000);
+                    //canBus.WriteSdo(nodeId, new SDO<ushort, ushort>(0x2010, 0x01), (ushort)0x1c2b);
+                    Debug.Log("Varta Config Success " );
+
+                    setConfigurationValues = false;
+                } catch (Exception ex) {
+                    Debug.LogException(ex);
+                }
             }
             //Debug.Log("BatteryChargeMaxCurrent: " + canBus.ReadSdo(nodeId, BatteryChargeMaxCurrent));
 
@@ -176,7 +264,7 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
             if (logTimers) {
                 logTimers = false;
                 Debug.Log("Shutdowntimer is: " + TimeSpan.FromSeconds(canBus.ReadSdo(nodeId, shutdownTimer)).ToString());
-                Debug.Log("keeppowertimer is: " + TimeSpan.FromSeconds(canBus.ReadSdo(nodeId, new SDO<uint, uint>(0x3d00, 0x0c))).ToString());
+                Debug.Log("keeppowertimer is: " + TimeSpan.FromSeconds(canBus.ReadSdo(nodeId, keepPowerTimer)).ToString());
             }
 
             realCapacity = canBus.ReadSdo(nodeId, RemainingCapacity);
