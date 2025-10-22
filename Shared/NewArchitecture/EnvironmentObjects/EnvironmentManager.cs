@@ -1,14 +1,15 @@
-using Newtonsoft.Json;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
+using Newtonsoft.Json;
 using UnityEngine;
 using static RobotEnvironment;
+
 [Serializable]
-public class EnvironmentInfo {
+public class EnvironmentInfo
+{
     public string name;
     public string id;
     public string owner;
@@ -19,18 +20,21 @@ public class EnvironmentInfo {
     public string commitPath { get { return basePath + "Commits/"; } }
 
     public string environmentInfoPath { get { return basePath + "EnvironmentInfo.json"; } }
-    public EnvironmentInfo() {
+    public EnvironmentInfo()
+    {
 
     }
-    public EnvironmentInfo(RobotEnvironment robotEnvironment) {
+    public EnvironmentInfo(RobotEnvironment robotEnvironment)
+    {
         name = robotEnvironment.name;
         id = robotEnvironment.id;
         owner = robotEnvironment.ownerId;
     }
 
- 
 
-    public static EnvironmentInfo CreateDefault() {
+
+    public static EnvironmentInfo CreateDefault()
+    {
         EnvironmentInfo result = new EnvironmentInfo();
         result.name = "Default";
         result.id = nameof(RobotEnvironment) + Guid.NewGuid().ToString();
@@ -38,8 +42,10 @@ public class EnvironmentInfo {
         return result;
     }
 
-    public bool Valid {
-        get {
+    public bool Valid
+    {
+        get
+        {
             return !string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(id) && !string.IsNullOrWhiteSpace(owner);
         }
     }
@@ -47,10 +53,13 @@ public class EnvironmentInfo {
 public class EnvironmentManager : MonoBehaviour
 {
     private static EnvironmentManager _main;
-    public static EnvironmentManager main {
-        get {
-            if (_main == null) {
-                _main = FindObjectOfType<EnvironmentManager>();
+    public static EnvironmentManager main
+    {
+        get
+        {
+            if (_main == null)
+            {
+                _main = FindAnyObjectByType<EnvironmentManager>();
             }
 
             return _main;
@@ -64,9 +73,11 @@ public class EnvironmentManager : MonoBehaviour
 
 
 
-    
-    public IEnumerator Initialize() {
-        while (DEBUG_PreventInitialization) {
+
+    public IEnumerator Initialize()
+    {
+        while (DEBUG_PreventInitialization)
+        {
             yield return null;
         }
 #if ROBOT
@@ -115,7 +126,8 @@ public class EnvironmentManager : MonoBehaviour
 
 
 #if UI
-        while(Cluster.middleman == null || !Cluster.middleman.Valid) {
+        while (Cluster.middleman == null || !Cluster.middleman.Valid)
+        {
             Debug.LogError("Middleman not initialized.. waiting");
             yield return new WaitForSeconds(1);
         }
@@ -123,23 +135,29 @@ public class EnvironmentManager : MonoBehaviour
 #endif
 
         SerializedTransform serializedEnvironment = null;
-        if(activeEnvironmentInfo.owner == OwnerShipManager.OwnershipId) {
+        if (activeEnvironmentInfo.owner == OwnerShipManager.OwnershipId)
+        {
             activeEnvironment = RobotEnvironment.Load(activeEnvironmentInfo);
-        } else {
+        }
+        else
+        {
             string serializedClone = "";
 
-            yield return Cluster.main.Clone(activeEnvironmentInfo, true, delegate(string _serializedClone) {//does not return unitil got anser from leader
+            yield return Cluster.main.Clone(activeEnvironmentInfo, true, delegate (string _serializedClone)
+            {//does not return unitil got anser from leader
                 serializedClone = _serializedClone;
             });
             var commit = RobotEnvironment.EnvironmentCommit.Deserialize(serializedClone);
             activeEnvironment = LoadClone(commit);
-            if(Cluster.main.node.state != ClusterNode.NodeState.Guest) {
+            if (Cluster.main.node.state != ClusterNode.NodeState.Guest)
+            {
                 RobotEnvironment.ClearSource(activeEnvironmentInfo);
                 activeEnvironment.WriteCommit(commit);
             }
         }
         yield return null;
-        if(ConfigurationManager.main != null) {
+        if (ConfigurationManager.main != null)
+        {
             yield return ConfigurationManager.main.InstantiateOrOverride();
             yield return null;
             //activeEnvironment.WriteCommit(new EnvironmentCommit(activeEnvironment.GetComponentsInChildren<RobotComponent>().ToList(), new List<string>(), OwnerShipManager.OwnershipId));
@@ -155,7 +173,8 @@ public class EnvironmentManager : MonoBehaviour
     }
 
 
-    void CreateEnvironment(EnvironmentInfo environmentInfo) {
+    void CreateEnvironment(EnvironmentInfo environmentInfo)
+    {
         var environment = RobotEnvironment.CreateDefault(environmentInfo);
         RobotEnvironment.Init(environmentInfo);
         var commit = new EnvironmentCommit(environment.GetComponentsInChildren<RobotObject>().ToList(), new List<string>(), OwnerShipManager.OwnershipId);
@@ -170,7 +189,8 @@ public class EnvironmentManager : MonoBehaviour
 
 
 
-    SerializedTransform CheckoutEnvironment(EnvironmentInfo environmentInfo) {
+    SerializedTransform CheckoutEnvironment(EnvironmentInfo environmentInfo)
+    {
         return ConfigurationUtillity.DeserializeConfiguration(File.ReadAllText(environmentPath + "/" + environmentInfo.id + "/" + environmentInfo.id + ".json"));
 
     }
@@ -191,9 +211,11 @@ public class EnvironmentManager : MonoBehaviour
 
 
 
-    SerializedTransform ReadFromDisk(EnvironmentInfo environmentInfo) {
-        
-        if (!File.Exists(environmentPath + "/" + environmentInfo.id + "/" + environmentInfo.id + ".json")) {
+    SerializedTransform ReadFromDisk(EnvironmentInfo environmentInfo)
+    {
+
+        if (!File.Exists(environmentPath + "/" + environmentInfo.id + "/" + environmentInfo.id + ".json"))
+        {
             var environment = RobotEnvironment.CreateDefault(environmentInfo);
             Save(environment);
             Destroy(environment.gameObject);
@@ -201,14 +223,17 @@ public class EnvironmentManager : MonoBehaviour
         return ConfigurationUtillity.DeserializeConfiguration(File.ReadAllText(environmentPath + "/" + environmentInfo.id + "/" + environmentInfo.id + ".json"));
     }
 
-    void LoadEnvironment(SerializedTransform serializedEnvironment) {
-        if (activeEnvironment != null) {
+    void LoadEnvironment(SerializedTransform serializedEnvironment)
+    {
+        if (activeEnvironment != null)
+        {
             Destroy(activeEnvironment.gameObject);
         }
         activeEnvironment = serializedEnvironment.Instantiate(transform).GetComponent<RobotEnvironment>();
     }
 
-    void Save(RobotEnvironment environment) {
+    void Save(RobotEnvironment environment)
+    {
         string path = environmentPath + environment.id + ".json";
         File.WriteAllText(path, ConfigurationUtillity.SerializeConfiguration(environment.transform, typeof(Configurable), out _, true));
         File.WriteAllText(environmentPath + environment.id + "EnvironmentInfo.json", JsonUtility.ToJson(new EnvironmentInfo(environment)));
@@ -217,44 +242,53 @@ public class EnvironmentManager : MonoBehaviour
 
 
 
-    public void Save() {
+    public void Save()
+    {
         Save(activeEnvironment);
     }
 
 
-    public EnvironmentChanges GetEnvironmentChanges(long lastStateTime) {
+    public EnvironmentChanges GetEnvironmentChanges(long lastStateTime)
+    {
         EnvironmentChanges resullt = new EnvironmentChanges();
         resullt.stateTime = DateTime.Now.Ticks;
 
-        if(lastStateTime != 0) {
+        if (lastStateTime != 0)
+        {
             var environmentObjects = activeEnvironment.gameObject.GetComponentsInChildren<EnvironmentObject>();
-            for (int i = 0; i < environmentObjects.Length; i++) {
+            for (int i = 0; i < environmentObjects.Length; i++)
+            {
                 var environmentObject = environmentObjects[i];
 
-                if (environmentObject.lastChange > lastStateTime) {
+                if (environmentObject.lastChange > lastStateTime)
+                {
                     Debug.Log("Environment Changes " + environmentObject.id);
                     resullt.changes.Add(new SerializedComponent(environmentObject, typeof(Configurable)));
                 }
             }
         }
-        
+
         return resullt;
     }
 
 
-   
+
 
 
     [Serializable]
-    public class EnvironmentChanges {
+    public class EnvironmentChanges
+    {
 
         public long stateTime;
         public List<SerializedComponent> changes = new List<SerializedComponent>();
 
-        public string Serialize() {
+        public string Serialize()
+        {
 
-            using (System.IO.TextWriter twriter = new System.IO.StringWriter()) {
-                using (JsonTextWriter writer = new JsonTextWriter(twriter)) {
+            using (System.IO.TextWriter twriter = new System.IO.StringWriter())
+            {
+                using (JsonTextWriter writer = new JsonTextWriter(twriter))
+                {
                     writer.WriteStartObject();
 
                     writer.WritePropertyName("stateTime");
@@ -262,7 +296,8 @@ public class EnvironmentManager : MonoBehaviour
 
                     writer.WritePropertyName("changes");
                     writer.WriteStartArray();
-                    for (int i = 0; i < changes.Count; i++) {
+                    for (int i = 0; i < changes.Count; i++)
+                    {
                         changes[i].Write(writer, typeof(Configurable));
                     }
                     writer.WriteEndArray();
@@ -274,18 +309,22 @@ public class EnvironmentManager : MonoBehaviour
             }
         }
 
-        public static EnvironmentChanges Deserialize(string serialized) {
+        public static EnvironmentChanges Deserialize(string serialized)
+        {
             EnvironmentChanges result = new EnvironmentChanges();
 
             List<SerializedComponent> serializedComponents = new List<SerializedComponent>();
-            using (System.IO.TextReader treader = new System.IO.StringReader(serialized)) {
-                using (JsonTextReader reader = new JsonTextReader(treader)) {
+            using (System.IO.TextReader treader = new System.IO.StringReader(serialized))
+            {
+                using (JsonTextReader reader = new JsonTextReader(treader))
+                {
                     reader.Read();
                     if (reader.TokenType != JsonToken.StartObject) { throw new Exception("Expected StartObject"); }
                     reader.Read();
                     result.stateTime = SerializationUtility.ReadProperty<long>("stateTime", reader);
 
-                    SerializationUtility.ReadArray("changes", reader, () => {
+                    SerializationUtility.ReadArray("changes", reader, () =>
+                    {
                         result.changes.Add(new SerializedComponent(reader));
                         reader.Read();
 
@@ -297,12 +336,15 @@ public class EnvironmentManager : MonoBehaviour
             return result;
         }
 
-        public void OverrideChanges(EnvironmentObject[] environmentObjects) {
+        public void OverrideChanges(EnvironmentObject[] environmentObjects)
+        {
             Dictionary<string, RobotObject> referenceLookup = new Dictionary<string, RobotObject>();
-            for (int i = 0; i < environmentObjects.Length; i++) {
+            for (int i = 0; i < environmentObjects.Length; i++)
+            {
                 referenceLookup.Add(environmentObjects[i].id, environmentObjects[i]);
             }
-            for (int i = 0; i < changes.Count; i++) {
+            for (int i = 0; i < changes.Count; i++)
+            {
                 Debug.Log("Environment Changes " + changes[i].id);
 
                 changes[i].UnpackFields(referenceLookup);
