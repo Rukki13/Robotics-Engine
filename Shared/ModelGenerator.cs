@@ -6,6 +6,7 @@ using UnityEngine;
 [ExecuteInEditMode]
 public class ModelGenerator : MonoBehaviour
 {
+    public Transform root;
     public bool generate;
     public bool save;
     public string savePath;
@@ -13,7 +14,6 @@ public class ModelGenerator : MonoBehaviour
 
     public RobotModel target;
     public float normalScale = 0;
-
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -23,7 +23,7 @@ public class ModelGenerator : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        var meshes = GetComponentsInChildren<MeshFilter>().ToList();
+        var meshes = root.GetComponentsInChildren<MeshFilter>().ToList();
         meshes.Remove(GetComponent<MeshFilter>());
 
         for (int i = 0; i < meshes.Count; i++) {
@@ -53,7 +53,7 @@ public class ModelGenerator : MonoBehaviour
                 }
                 
                 tris.AddRange(mesh.triangles.Select(val => val + verts.Count));
-                verts.AddRange(meshVerts.Select(val => trans.TransformPoint(val)));
+                verts.AddRange(meshVerts.Select(val => root.InverseTransformPoint(trans.TransformPoint(val))));
                 cols.AddRange(mesh.vertices.Select(val => col));
             }
 
@@ -62,13 +62,14 @@ public class ModelGenerator : MonoBehaviour
             resultMesh.triangles = tris.ToArray();
             resultMesh.RecalculateNormals();
             GetComponent<MeshFilter>().mesh = resultMesh;
-            target.mesh = resultMesh;
-
+            if (target != null) {
+                target.mesh = resultMesh;
+            }
         }
 
         if (save) {
             save = false;
-            AssetDatabase.CreateAsset(resultMesh, savePath);
+            AssetDatabase.CreateAsset(resultMesh, savePath + "/" + root.name + ".asset");
         }
 
     }

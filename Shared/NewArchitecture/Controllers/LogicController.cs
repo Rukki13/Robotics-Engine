@@ -29,7 +29,7 @@ public class LogicController : RobotController
         {
             for (int j = 0; j < ifCommands.Count; j++)
             {
-                ifCommands[j].ExecuteInstruction();
+                elseCommands[j].ExecuteInstruction();
             }
         }
     }

@@ -27,6 +27,8 @@ public class UIProgramBlockInlineDefine : UIProgramBlock {
             Instantiate(UIPrefabs.main.stringField, parameterHolder).text = value != null ? value.ToString() : "";
         } else if (typeof(EnvironmentObject).IsAssignableFrom(type)) {
             Instantiate(UIPrefabs.main.defaultEnvironmentObject, parameterHolder);
+        } else if (typeof(RobotTransform).IsAssignableFrom(type)) {
+            Instantiate(UIPrefabs.main.defaultEnvironmentObject, parameterHolder);
         } else if (type != null && type.IsEnum) {
             Instantiate(UIPrefabs.main.enumField, parameterHolder).Initialize(returnType);
         } else {

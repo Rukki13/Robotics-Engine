@@ -282,7 +282,7 @@ public class ProgramFunction : ProgramInstruction
             parameterValues[i] = parameters[i].ExecuteInstruction();
         }
 
-        Debug.Log($"Executing: {name} ({string.Join(" ", parameterValues)})");
+       // Debug.Log($"Executing: {name} ({string.Join(" ", parameterValues)})");
         //Execute
         return method.Invoke(targetComponent, parameterValues);
     }

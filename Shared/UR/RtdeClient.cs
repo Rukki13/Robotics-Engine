@@ -98,7 +98,7 @@ namespace URModule
 
                 // The frequency of messages is set here in the first parameter (in Hz).
                 // Maximum: 500 Hz (e-Series) / 125 Hz (CB-series)
-                ControlPackageSetupOutputsV2 setupMessage = new(10, setupMessageString);
+                ControlPackageSetupOutputsV2 setupMessage = new(125, setupMessageString);
 
                 byte[] bts = setupMessage.ToBytes();
                 connection.Send(bts);

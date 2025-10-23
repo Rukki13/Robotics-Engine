@@ -617,6 +617,24 @@ namespace URModule
             });
         }
 
+        public void WaitForProgramDone() {
+            RuntimeState = Runtime_State.Undefined;
+            while (RuntimeState == Runtime_State.Undefined) {
+                Thread.Sleep(1);
+            }
+            RuntimeState = Runtime_State.Undefined;
+            while (RuntimeState == Runtime_State.Undefined) {
+                Thread.Sleep(1);
+            }
+            System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
+            while (sw.ElapsedMilliseconds < 100 && RuntimeState != Runtime_State.Playing) {
+                Thread.Sleep(1);
+            }
+            while (RuntimeState != Runtime_State.Stopped) {
+                Thread.Sleep(1);
+            } 
+        }
+
         // returns false if goal was not reached after maxWait
         public Task<bool> WaitForTcpGoalReached(double goalX, double goalY, double goalZ, double goalRx, double goalRy, double goalRz, TimeSpan maxWait)
         {
@@ -1826,13 +1844,29 @@ namespace URModule
                 return rtdeClient.Int32Data[index];
             }
         }
-
-        public uint RuntimeState
+        public enum Runtime_State : uint{
+            Undefined = 69,
+            Stopping = 0,
+            Stopped = 1,
+            Playing = 2,
+            Pausing = 3,
+            Paused = 4,
+            Resuming = 5,
+        }
+        public Runtime_State RuntimeState
         {
             get
             {
                 int index = rtdeClient.requestToTypeAndIndexMap[RtdeClient.RtdeRequestableData.runtime_state].index;
-                return rtdeClient.Uint32Data[index];
+
+
+                return (Runtime_State)rtdeClient.Uint32Data[index];
+            }
+            set {
+                int index = rtdeClient.requestToTypeAndIndexMap[RtdeClient.RtdeRequestableData.runtime_state].index;
+
+
+                rtdeClient.Uint32Data[index] = (uint)value;
             }
         }
 
