@@ -17,14 +17,6 @@ public class RobotEnvironment : EnvironmentObject
     public List<RobotObject> DEBUG_CommitObjects = new List<RobotObject>();
     public bool DEBUG_Commit;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        StartCoroutine(PullRoutine());
-    }
-
-
     protected override void Update()
     {
         if (DEBUG_Commit)
@@ -32,11 +24,9 @@ public class RobotEnvironment : EnvironmentObject
             DEBUG_Commit = false;
             Commit(new EnvironmentCommit(DEBUG_CommitObjects, new List<string>(), OwnerShipManager.OwnershipId), delegate (EnvironmentCommit commit, bool success)
             {
-                Debug.Log("DEBUG commit " + (success ? "success" : "fail"));
+                Debug.Log("DEBUGDEBUG commit " + (success ? "success" : "fail"));
             });
         }
-
-
     }
 
     private void LateUpdate()
@@ -53,7 +43,6 @@ public class RobotEnvironment : EnvironmentObject
                 }
                 dirtyCommit = new EnvironmentCommit(dirtyObjects, dirtyDeletedComponents, OwnerShipManager.OwnershipId);
 
-
                 dirtyDeletedComponents.Clear();
                 dirtyObjects.Clear();
             }
@@ -67,19 +56,22 @@ public class RobotEnvironment : EnvironmentObject
         }
     }
 
+    public override void Initialize()
+    {
+        base.Initialize();
+        StartCoroutine(PullRoutine());
+    }
+
     public IEnumerator PullRoutine()
     {
-
         if (OwnerShipManager.GetOwnership(this) == Ownership.Remote)
         {
-
             while (true)
             {
                 yield return Cluster.main.Pull(new EnvironmentInfo(this), commitState, delegate (bool success, string serializedPull)
                 {
                     if (success)
                     {
-
                         try
                         {
                             if (string.IsNullOrEmpty(serializedPull))
@@ -94,8 +86,6 @@ public class RobotEnvironment : EnvironmentObject
                                 ApplyCommitChangesToLoadedEnvironment(commit);
                                 commitState = commit.stateTime;
                             }
-
-
                         }
                         catch (Exception e)
                         {
@@ -108,7 +98,6 @@ public class RobotEnvironment : EnvironmentObject
             }
         }
     }
-
 
     public static RobotEnvironment CreateDefault(EnvironmentInfo environmentInfo)
     {
@@ -130,6 +119,7 @@ public class RobotEnvironment : EnvironmentObject
     {
         return GetComponentsInChildren<RobotObject>().FirstOrDefault(val => val.id == id);
     }
+
     public EnvironmentObject FindEnvironmentObjectById(string id)
     {
         return GetComponentsInChildren<EnvironmentObject>().FirstOrDefault(val => val.id == id);
@@ -140,7 +130,6 @@ public class RobotEnvironment : EnvironmentObject
         Dictionary<string, RobotObject> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotObject>().ToDictionary(key => key.id, val => val);//todo make constant tracked dictionary
 
         ConfigurationUtillity.InstantiateConfigurationV2(commit.changes, referenceLookup);
-
 
         for (int i = 0; i < commit.delete.Count; i++)
         {
@@ -177,11 +166,7 @@ public class RobotEnvironment : EnvironmentObject
                 Debug.LogException(e);
             }
         }
-
-
     }
-
-
 
     public void Commit(EnvironmentCommit commit, Action<EnvironmentCommit, bool> commitCallback)
     {//TODO AddToCurrentCommit and Push function maybe merge | general cleanup
@@ -219,7 +204,7 @@ public class RobotEnvironment : EnvironmentObject
 
     public EnvironmentObject CreateEnvironmentObject(Type type, string name, EnvironmentObject parent, Vector3 position, Quaternion rotation, Action<EnvironmentCommit, bool> commitCallback)
     {
-        Debug.Log($"HELLO!!!! {type} {name} {parent.name} {position} {rotation}");
+        //Debug.Log($"HELLO!!!! {type} {name} {parent.name} {position} {rotation}");
 
         EnvironmentObject result = Instantiate(EnvironmentPrefabs.main.GetPrefab(type), parent.transform);
 

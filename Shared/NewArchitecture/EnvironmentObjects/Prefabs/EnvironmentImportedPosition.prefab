@@ -9,10 +9,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2714063485686157099}
+  - component: {fileID: -8326030453515823614}
   - component: {fileID: 3080223951832597718}
   - component: {fileID: -7437323053538208987}
   - component: {fileID: 3847259382602398986}
-  - component: {fileID: -8326030453515823614}
   m_Layer: 0
   m_Name: EnvironmentImportedPosition
   m_TagString: Untagged
@@ -35,6 +35,31 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &-8326030453515823614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8326429809075524306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30c2f83976d1724ab8833ca50ce7e30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: EnvironmentImportedPosition
+  id: EnvironmentImportedPosition70d3ae38-2bfc-4212-b351-ef4b866e6a6f
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  movableInEnvironment: 0
 --- !u!114 &3080223951832597718
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -135,27 +160,3 @@ MonoBehaviour:
     listeners: []
   onDeSlectEvent:
     listeners: []
---- !u!114 &-8326030453515823614
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8326429809075524306}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d30c2f83976d1724ab8833ca50ce7e30, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: EnvironmentImportedPosition
-  id: EnvironmentImportedPosition70d3ae38-2bfc-4212-b351-ef4b866e6a6f
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  errors: []

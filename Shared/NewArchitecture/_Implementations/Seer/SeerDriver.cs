@@ -96,8 +96,8 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             batteryPercentage = 69;
             batteryCharging = false;
 
-            localizationComponent.position = new Vector3(6.0f, 0, -5.0f);
-            localizationComponent.rotation = Quaternion.Euler(new Vector3(0, -1.7f * Mathf.Rad2Deg, 0));
+            localizationComponent.position = new Vector3(-6.0f, 0, 5.0f);
+            localizationComponent.rotation = Quaternion.Euler(new Vector3(0, 1.7f * Mathf.Rad2Deg, 0));
             localizationComponent.root.robotTransform.localPosition = localizationComponent.position;
             localizationComponent.root.robotTransform.localRotation = localizationComponent.rotation;
 #endif
@@ -195,7 +195,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             Vector2 size = max - min;
             Vector2Int bitmapSize = Vector2Int.RoundToInt(size / 0.05f);
             Texture2D tex = new Texture2D(bitmapSize.x, bitmapSize.y);
-            tex.SetPixels(Enumerable.Repeat(Color.white, bitmapSize.x * bitmapSize.y).ToArray());
+            tex.SetPixels(Enumerable.Repeat(new Color(0.7f, 0.7f, 0.7f, 1), bitmapSize.x * bitmapSize.y).ToArray());
             Vector2Int[] mapPoints = seeerMap.NormalPosList.Select(val => new Vector2((float)val.X, (float)val.Y) - min).Select(val => Vector2Int.RoundToInt(val / 0.05f)).ToArray();
             for (int i = 0; i < mapPoints.Length; i++)
             {
@@ -219,8 +219,6 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             map.Initialize();
             map.SetDirty();
 
-            // TODO: Extract Positions from SeerMap and add to Environment as EnvironmentPositions
-
             EnvironmentObject[] eos = FindObjectsByType<EnvironmentImportedPosition>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             foreach (var imported in eos)
             {
@@ -239,20 +237,20 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
                     rot = Quaternion.identity;
                 }
 
-                    EnvironmentObject result = EnvironmentManager.main.activeEnvironment.CreateEnvironmentObject(
-                        typeof(EnvironmentImportedPosition), point.InstanceName, map,
-                        new((float)point.Pos.X, 0, (float)point.Pos.Y), rot,
-                        delegate (RobotEnvironment.EnvironmentCommit commit, bool success)
+                EnvironmentObject result = EnvironmentManager.main.activeEnvironment.CreateEnvironmentObject(
+                    typeof(EnvironmentImportedPosition), point.InstanceName, map,
+                    new((float)point.Pos.X, 0, (float)point.Pos.Y), rot,
+                    delegate (RobotEnvironment.EnvironmentCommit commit, bool success)
+                    {
+                        if (success)
                         {
-                            if (success)
-                            {
-                                Debug.Log($"Imported point {point.InstanceName}");
-                            }
-                            else
-                            {
-                                Debug.Log($"Could not imported point {point.InstanceName}");
-                            }
-                        });
+                            Debug.Log($"Imported point {point.InstanceName}");
+                        }
+                        else
+                        {
+                            Debug.Log($"Could not import point {point.InstanceName}");
+                        }
+                    });
             }
 
         }).WaitOne(10_000);

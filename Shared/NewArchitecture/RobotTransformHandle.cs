@@ -1,10 +1,7 @@
 using System;
-using UnityEngine;
-using UnityEngine.Events;
 
-public class RobotTransformHandle : RobotBehaviour {
-
-
+public class RobotTransformHandle : RobotBehaviour
+{
     [Configurable(Configurable.PermissionLevel.Developer)]
     public TransfromSpace transfromSpace;
     [Configurable(Configurable.PermissionLevel.Developer)]
@@ -27,57 +24,44 @@ public class RobotTransformHandle : RobotBehaviour {
     public float size = 1;
     public RobotTransfromHandleModel transformHandleModel;
 
-
-    [System.Flags]
-    public enum TransfromSpace {
+    [Flags]
+    public enum TransfromSpace
+    {
         Local,
         Global,
         Relative,
     }
 
-
     public bool active;
 
-    public void Activate() {
+    public void Activate()
+    {
         active = true;
         transformHandleModel = Instantiate(EnvironmentView.main.transformHandleModel);
         transformHandleModel.Initialize(this);
     }
 
-    public void Deactivate() {
+    public void Deactivate()
+    {
         active = false;
         Destroy(transformHandleModel.gameObject);
-       
+
     }
 
     [Configurable(Configurable.PermissionLevel.Developer)]
     public RobotEvent<RobotTransformHandle> onChangeEvent;
-    public void OnChange() {
-        if(onChangeEvent.listeners.Count > 0) {
+    public void OnChange()
+    {
+        if (onChangeEvent.listeners.Count > 0)
+        {
             onChangeEvent.Invoke(this);
-        } else {
-
         }
     }
-    
-
-
-    private void Update() {
-        
-        if (active) {
-            
-         
-            //if (onChange.GetPersistentEventCount() == 0) {
-            //
-            //} else {
-            //
-            //}
-        }
-    }
-
 }
+
 [Serializable]
-public struct Vector3Bool {
+public struct Vector3Bool
+{
     public bool x;
     public bool y;
     public bool z;
@@ -85,7 +69,8 @@ public struct Vector3Bool {
     public readonly static Vector3Bool Enabled = new Vector3Bool(true, true, true);
     public readonly static Vector3Bool Disabled = new Vector3Bool(false, false, false);
 
-    public Vector3Bool(bool x, bool y, bool z) {
+    public Vector3Bool(bool x, bool y, bool z)
+    {
         this.x = x;
         this.y = y;
         this.z = z;
