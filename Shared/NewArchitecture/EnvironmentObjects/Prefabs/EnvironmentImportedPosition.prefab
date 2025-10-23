@@ -1,0 +1,162 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8326429809075524306
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2714063485686157099}
+  - component: {fileID: -8326030453515823614}
+  - component: {fileID: 3080223951832597718}
+  - component: {fileID: -7437323053538208987}
+  - component: {fileID: 3847259382602398986}
+  m_Layer: 0
+  m_Name: EnvironmentImportedPosition
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2714063485686157099
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8326429809075524306}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &-8326030453515823614
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8326429809075524306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d30c2f83976d1724ab8833ca50ce7e30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: EnvironmentImportedPosition
+  id: EnvironmentImportedPosition70d3ae38-2bfc-4212-b351-ef4b866e6a6f
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  movableInEnvironment: 0
+--- !u!114 &3080223951832597718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8326429809075524306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotTransform
+  id: RobotTransform8238546f-69a5-4adc-b33c-b6581960b1aa
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!114 &-7437323053538208987
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8326429809075524306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31e895fced3be9b43993d20d25a06ca6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotTransformHandle
+  id: RobotTransformHandle9d7f0cda-65ae-495b-904c-d0541f39ace0
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  transfromSpace: 0
+  relativeSpaceReference: {fileID: 0}
+  translationConstraints:
+    x: 1
+    y: 1
+    z: 1
+  rotationConstraints:
+    x: 1
+    y: 1
+    z: 1
+  delayed: 0
+  ghost: 0
+  floored: 0
+  constantSize: 0
+  size: 1
+  transformHandleModel: {fileID: 0}
+  active: 0
+  onChangeEvent:
+    listeners: []
+--- !u!114 &3847259382602398986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8326429809075524306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b971978750c62340ae871e35cfd16a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotModel
+  id: RobotModel9bafc313-2936-4c5b-9b8d-0151fc8aa475
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  mesh: {fileID: 4300000, guid: 2c765392860077841a3efa25619ecdfa, type: 2}
+  selectable: 0
+  componentPointer: {fileID: 0}
+  onSelectEvent:
+    listeners: []
+  onDeSlectEvent:
+    listeners: []

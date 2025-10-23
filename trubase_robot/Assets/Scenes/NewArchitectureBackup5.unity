@@ -6084,6 +6084,42 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 0
+--- !u!114 &283305312
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 283305311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a34772cb9d5e4342bd7836d7dd4856e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: AMR
+  id: AMR
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  battery: {fileID: 0}
+  lidars:
+  - {fileID: 0}
+  - {fileID: 0}
+  drive: {fileID: 2122908195}
+  footprint: {fileID: 0}
+  speed: 0
+  localization: {fileID: 0}
+  asdfasdf:
+    ioDevice: {fileID: 0}
+    index: 69
+    invert: 0
 --- !u!114 &283305313
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -44239,7 +44275,7 @@ MonoBehaviour:
   rosComType: 1
   targetObject: {fileID: 8351678667680894185}
   variableName: actualRPM
-  messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Std.Float64
+  messageTypeName: 
 --- !u!114 &1766813749
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -44269,7 +44305,7 @@ MonoBehaviour:
   rosComType: 1
   targetObject: {fileID: 5238060117024590590}
   variableName: actualRPM
-  messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Std.Float64
+  messageTypeName: 
 --- !u!1 &1767279296
 GameObject:
   m_ObjectHideFlags: 0
@@ -46373,7 +46409,7 @@ MonoBehaviour:
   initializationOrder: 0
   isDirty: 0
   errors: []
-  mesh: {fileID: 0}
+  mesh: {fileID: 4300000, guid: c0ebebba276255e4ea33b45f3efeff5e, type: 2}
   selectable: 0
   componentPointer: {fileID: 0}
   onSelectEvent:
@@ -46514,7 +46550,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
-  localRotation: {x: 0, y: 0, z: 0, w: 1}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!21 &1835920260
 Material:
   serializedVersion: 8
@@ -58381,7 +58417,7 @@ MonoBehaviour:
   initializationOrder: 0
   isDirty: 0
   errors: []
-  driver: {fileID: 7817511297070543503}
+  driver: {fileID: 0}
   position: {x: 0, y: 0, z: 0}
   rotation: {x: 0, y: 0, z: 0, w: 0}
   savedPosition:

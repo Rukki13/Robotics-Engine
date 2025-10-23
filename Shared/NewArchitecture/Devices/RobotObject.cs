@@ -23,12 +23,10 @@ public abstract class RobotObject : MonoBehaviour
     protected OperationState _operationState;
     public OperationState operationState { get { return _operationState; } protected set { _operationState = value; } }
 
-
     [Configurable]
-    public string name;
+    new public string name;
 
     public string id = Guid.NewGuid().ToString();
-
 
     [Configurable(permissionLevel = Configurable.PermissionLevel.Developer)]
     public string ownerId;
@@ -39,19 +37,36 @@ public abstract class RobotObject : MonoBehaviour
 
     [Configurable]
     public long lastChange;
-    public bool controllable = true;
+    public bool controllable = true;  // Related to ProgramEditor
     public bool configurable = true;
 
     [Configurable(permissionLevel = Configurable.PermissionLevel.Developer)]
     public int initializationOrder;
 
+    public bool isDirty;
+
+    protected virtual void Update()
+    { }
+
+    protected virtual void OnEnable()
+    { }
+
+    protected virtual void OnDestroy()
+    { }
+
+    protected virtual void OnApplicationQuit()
+    { }
+
+    protected virtual void OnDisable()
+    {
+        RealtimeControllManager.main?.RemoveFromRealtimeInfo(this);
+    }
 
     public RobotObject()
     {
         id = GetType().FullName + Guid.NewGuid().ToString();
         name = GetType().Name;
     }
-
 
     public virtual void Initialize()
     {
@@ -63,21 +78,13 @@ public abstract class RobotObject : MonoBehaviour
         _ownership = OwnerShipManager.GetOwnership(this);
         lastChange = DateTime.Now.Ticks;
 
-        var persistentFields = this.GetType().GetFields().Where(val => val.GetCustomAttribute(typeof(Persistent)) != null).ToArray();
+        FieldInfo[] persistentFields = this.GetType().GetFields().Where(val => val.GetCustomAttribute(typeof(Persistent)) != null).ToArray();
         //todo load persistent values But in configuartionmanager
     }
 
-    protected virtual void OnDisable()
-    {
-        RealtimeControllManager.main?.RemoveFromRealtimeInfo(this);
-    }
-
     public virtual void OnReltimeUpdate()
-    {
+    { }
 
-    }
-
-    public bool isDirty;
     public virtual void SetDirty()
     {
         lock (EnvironmentManager.main.activeEnvironment.dirtyObjects)
@@ -92,52 +99,18 @@ public abstract class RobotObject : MonoBehaviour
     }
 
     protected virtual void OnSetDirty()
-    {
-
-    }
-
-
-    protected virtual void Update()
-    {
-
-    }
-
-    protected virtual void OnEnable()
-    {
-
-    }
-
-    protected virtual void OnDestroy()
-    {
-
-    }
-
-    protected virtual void OnApplicationQuit()
-    {
-
-    }
-
+    { }
 }
-
 
 public abstract class RobotBehaviour : RobotObject
 {
-
     [Realtime(Realtime.RealtimeLevel.Always)]
     public List<string> errors = new List<string>();
-    //[Serializable]
-    //public class ComponentError {
-    //    public string code;
-    //    public string message;
-    //
-    //    public ComponentError() {
-    //    }
-    //
-    //    public ComponentError(string code, string message) {
-    //        this.code = code;
-    //        this.message = message;
-    //    }
-    //}
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+        _robotTransform?._RemoveRobotComponent(this);
+    }
 
     public override void Initialize()
     {
@@ -145,21 +118,10 @@ public abstract class RobotBehaviour : RobotObject
         _robotTransform = GetComponent<RobotTransform>();
         _robotTransform._AddRobotComponent(this);
         RealtimeControllManager.main?.AddRealtimeInfo(this);
-
     }
-
-    protected override void OnDestroy()
-    {
-        base.OnDestroy();
-        _robotTransform?._RemoveRobotComponent(this);
-    }
-
-
 
     public virtual void StopExecution()
-    {
-
-    }
+    { }
 }
 
 public class RobotDevice : RobotBehaviour

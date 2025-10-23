@@ -178,5 +178,4 @@ public interface ILocalizationDriver : IDriver
     public void StopMapping();
 
     public void SetSeedPosition(Transformation seedTransformation);
-
 }

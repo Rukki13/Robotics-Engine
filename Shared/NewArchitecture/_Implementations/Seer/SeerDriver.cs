@@ -1,13 +1,18 @@
-using UnityEngine;
-using SeerApi;
-using System.Threading;
+#define MAP_TESTING
+
 using System;
-using System.Linq;
 using System.IO;
-using Newtonsoft.Json;
+using System.Linq;
+using System.Threading;
+using SeerApi;
 using SeerApi.SeerMessages;
-using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+#if !MAP_TESTING
 using System.Collections.Generic;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+#endif
 
 public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
 {
@@ -40,7 +45,11 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
         if (ownership == Ownership.Local)
         {
             api = new SeerAgvApi(ip);
+#if !MAP_TESTING
             api.Connect();
+#else
+            Debug.Log("SEER: Map test mode. Loads map from file, cannot do anything else!");
+#endif
 
             manualMove = new Vector2(float.NaN, float.NaN);
             StartAsyncRoutine(100, ControllThread);
@@ -49,21 +58,31 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
 
     void ControllThread()
     {
+#if MAP_TESTING
+        // Without this, localizationComponent.root is sometimes to initialized. Race condition?
+        Thread.Sleep(1);
+#endif
+
         try
         {
             if (cancel)
             {
                 cancel = false;
+#if !MAP_TESTING
                 api.CancelNavigation();
+#endif
             }
 
             if (!float.IsNaN(manualMove.x) && !float.IsNaN(manualMove.y))
             {
                 Debug.Log("Manual Move " + manualMove);
+#if !MAP_TESTING
                 api.OpenLoopMotion(manualMove.x, manualMove.y, 100);
+#endif
                 manualMove = new Vector2(float.NaN, float.NaN);
             }
 
+#if !MAP_TESTING
             RobotBatteryStatus b = api.GetRobotBatteryStatus();
             batteryPercentage = Mathf.RoundToInt((float)b.BatteryLevel * 100);
             batteryCharging = b.Charging;
@@ -73,6 +92,15 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             localizationComponent.rotation = Quaternion.Euler(new Vector3(0, -(float)l.Angle * Mathf.Rad2Deg, 0));
             localizationComponent.root.robotTransform.localPosition = localizationComponent.position;
             localizationComponent.root.robotTransform.localRotation = localizationComponent.rotation;
+#else
+            batteryPercentage = 69;
+            batteryCharging = false;
+
+            localizationComponent.position = new Vector3(-6.0f, 0, 5.0f);
+            localizationComponent.rotation = Quaternion.Euler(new Vector3(0, 1.7f * Mathf.Rad2Deg, 0));
+            localizationComponent.root.robotTransform.localPosition = localizationComponent.position;
+            localizationComponent.root.robotTransform.localRotation = localizationComponent.rotation;
+#endif
         }
         catch (Exception ex)
         {
@@ -83,6 +111,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
     [ExportFunction("PlayProgram")]
     public void PlayProgram(string name)
     {
+#if !MAP_TESTING
         api.ExecuteTaskChain(name);
         TaskChainInfo info;
         do
@@ -99,7 +128,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
         {
             throw new Exception("Task Overtime");
         }
-
+#endif
     }
 
     public override void StopExecution()
@@ -151,8 +180,13 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
     {
         Debug.Log("Import Map " + map.name);
 
+#if !MAP_TESTING
         AgvInformation seerInfo = api.GetAgvInformation();
         SeerMap seeerMap = api.GetMap(seerInfo.CurrentMap);
+#else
+        string loadedJson = File.ReadAllText(@"D:\Stuff\Seer\maps\downloadedSeerMap.json");
+        SeerMap seeerMap = api.DeserializeMap(loadedJson);
+#endif
 
         PlayerLoopActionManager.main.AddPlayerLoopAction(delegate ()
         {
@@ -161,7 +195,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             Vector2 size = max - min;
             Vector2Int bitmapSize = Vector2Int.RoundToInt(size / 0.05f);
             Texture2D tex = new Texture2D(bitmapSize.x, bitmapSize.y);
-            tex.SetPixels(Enumerable.Repeat(Color.white, bitmapSize.x * bitmapSize.y).ToArray());
+            tex.SetPixels(Enumerable.Repeat(new Color(0.7f, 0.7f, 0.7f, 1), bitmapSize.x * bitmapSize.y).ToArray());
             Vector2Int[] mapPoints = seeerMap.NormalPosList.Select(val => new Vector2((float)val.X, (float)val.Y) - min).Select(val => Vector2Int.RoundToInt(val / 0.05f)).ToArray();
             for (int i = 0; i < mapPoints.Length; i++)
             {
@@ -185,7 +219,40 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             map.Initialize();
             map.SetDirty();
 
-            // TODO: Extract Positions from SeerMap and add to Environment as EnvironmentPositions
+            EnvironmentObject[] eos = FindObjectsByType<EnvironmentImportedPosition>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (var imported in eos)
+            {
+                EnvironmentManager.main.activeEnvironment.DeleteEnvironmentObject(imported);
+            }
+
+            foreach (AdvancedPoint point in seeerMap.AdvancedPointList)
+            {
+                Quaternion rot;
+                if (point.Dir != null)
+                {
+                    rot = Quaternion.Euler(new(0, (float)point.Dir * Mathf.Rad2Deg, 0));
+                }
+                else
+                {
+                    rot = Quaternion.identity;
+                }
+
+                EnvironmentObject result = EnvironmentManager.main.activeEnvironment.CreateEnvironmentObject(
+                    typeof(EnvironmentImportedPosition), point.InstanceName, map,
+                    new((float)point.Pos.X, 0, (float)point.Pos.Y), rot,
+                    delegate (RobotEnvironment.EnvironmentCommit commit, bool success)
+                    {
+                        if (success)
+                        {
+                            Debug.Log($"Imported point {point.InstanceName}");
+                        }
+                        else
+                        {
+                            Debug.Log($"Could not import point {point.InstanceName}");
+                        }
+                    });
+            }
+
         }).WaitOne(10_000);
     }
 
@@ -199,7 +266,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
     [ExportFunction("Test")]
     public void MoveTo([ExportParameter("Target Position")] EnvironmentPosition environmentPosition/*, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true)] float timeout*/)
     {
-        Debug.Log($"Hello {environmentPosition}");  
+        Debug.Log($"Hello {environmentPosition}");
     }
 
     void ILocalizationDriver.SetSeedPosition(Transformation seedTransformation)
@@ -213,6 +280,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
         return new BatteryChargeInfo(batteryPercentage, batteryCharging);
     }
 
+#if !MAP_TESTING
     /// <summary>
     /// Units are m and rad.
     /// </summary>
@@ -364,6 +432,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             return true;
         }
     }
+#endif
 
     public void ImportCurrentMap(EnvironmentMap map)
     {

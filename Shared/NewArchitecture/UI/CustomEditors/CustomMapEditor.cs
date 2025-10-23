@@ -1,35 +1,31 @@
-using System;
-using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class CustomMapEditor : CustomRobotEditor<EnvironmentMap> {
-
-
-
+public class CustomMapEditor : CustomRobotEditor<EnvironmentMap>
+{
     public float radius = 1;
-
-
-
     public RenderTexture editingTexture;
-
     public Material drawShader;
-
     public DrawMode drawMode;
-    public enum DrawMode {
+    public enum DrawMode
+    {
         None = -1,
         Erase = 0,
         Draw = 1,
     }
 
-
     public Toggle drawToggle;
     public Toggle eraseToggle;
     public Button saveButton;
 
-    public UnityEngine.UI.Slider radiusSlider;
+    Vector2 lastTexturePoint;
 
-    public void ClickSave() {
+    public Slider radiusSlider;
+
+    public bool changes;
+
+    public void ClickSave()
+    {
         RenderTexture.active = editingTexture;
         target.mapTexture.ReadPixels(new Rect(0, 0, target.mapTexture.width, target.mapTexture.height), 0, 0);
         target.mapTexture.Apply();
@@ -38,37 +34,43 @@ public class CustomMapEditor : CustomRobotEditor<EnvironmentMap> {
         changes = false;
     }
 
-    public void ClickExit() {
+    public void ClickExit()
+    {
         EnvironmentView.main.ForceHideEditor();
     }
 
-    public void ToggleDraw(bool value) {
-        if (value) {
+    public void ToggleDraw(bool value)
+    {
+        if (value)
+        {
             eraseToggle.isOn = false;
             drawMode = DrawMode.Draw;
             radiusSlider.gameObject.SetActive(true);
-        } else {
+        }
+        else
+        {
             radiusSlider.gameObject.SetActive(false);
             drawMode = DrawMode.None;
         }
-
     }
-    public void ToggleErase(bool value) {
-        if (value) {
+
+    public void ToggleErase(bool value)
+    {
+        if (value)
+        {
             drawToggle.isOn = false;
             drawMode = DrawMode.Erase;
             radiusSlider.gameObject.SetActive(true);
-        } else {
+        }
+        else
+        {
             radiusSlider.gameObject.SetActive(false);
             drawMode = DrawMode.None;
         }
     }
 
-
-
-    public bool changes;
-
-    public override void OnShow() {
+    public override void OnShow()
+    {
         base.OnShow();
         editingTexture = new RenderTexture(target.mapTexture.width, target.mapTexture.height, 0);
         editingTexture.filterMode = FilterMode.Point;
@@ -80,16 +82,16 @@ public class CustomMapEditor : CustomRobotEditor<EnvironmentMap> {
         target.meshRenderer.material.mainTexture = editingTexture;
     }
 
-
-    public override void OnHide() {
+    public override void OnHide()
+    {
         target.meshRenderer.material.mainTexture = target.mapTexture;
         Destroy(editingTexture);
-
     }
-    Vector2 lastTexturePoint;
-    public override bool OnInput(EnvironmentView.UIInput input) {
+
+    public override bool OnInput(EnvironmentView.UIInput input)
+    {
         var map = target;
-        Vector3 worldPoint =  GeometryUtility.RayPlaneIntersection(map.robotTransform.position, Vector3.up, input.mouseRay);
+        Vector3 worldPoint = GeometryUtility.RayPlaneIntersection(map.robotTransform.position, Vector3.up, input.mouseRay);
 
         Vector2 localPoint = WorldToMap(worldPoint);
         Vector2 texturePoint = localPoint + map.mapOrigin;
@@ -101,20 +103,19 @@ public class CustomMapEditor : CustomRobotEditor<EnvironmentMap> {
         saveButton.interactable = changes;
         radius = radiusSlider.value;
 
-        if (input.primaryDrag && drawMode != DrawMode.None) {
+        if (input.primaryDrag && drawMode != DrawMode.None)
+        {
             changes = true;
             float pixelSize = (map.size.x / editingTexture.width);
 
             drawShader.SetInt("_DrawChannel", 0);
             drawShader.SetFloat("_Value", (int)drawMode);
 
-
             drawShader.SetVector("_Pos", pointA / pixelSize);
             drawShader.SetVector("_Pos2", pointB / pixelSize);
             drawShader.SetFloat("_Radius", radius / pixelSize);
             drawShader.SetTexture("_MainTex", editingTexture);
             drawShader.SetVector("_Dim", new Vector2(editingTexture.width, editingTexture.height));
-
 
             var tempTex = RenderTexture.GetTemporary(editingTexture.width, editingTexture.height, 0);
             Graphics.Blit(editingTexture, tempTex, drawShader);
@@ -124,18 +125,16 @@ public class CustomMapEditor : CustomRobotEditor<EnvironmentMap> {
             return true;
         }
 
-
-
         return false;
     }
 
-
-    Vector2 WorldToMap(Vector3 worldPosition) {
-       return target.robotTransform.worldToLocalMatrix.MultiplyPoint(worldPosition).AsVector2();
+    Vector2 WorldToMap(Vector3 worldPosition)
+    {
+        return target.robotTransform.worldToLocalMatrix.MultiplyPoint(worldPosition).AsVector2();
     }
 
-    public override bool RequestHide() {
-        
+    public override bool RequestHide()
+    {
         return !changes;
     }
 }

@@ -4,6 +4,9 @@ using UnityEngine;
 [Serializable]
 public abstract class EnvironmentObject : RobotBehaviour
 {
+    [Configurable]
+    public bool movableInEnvironment = true;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -87,6 +90,7 @@ public class EnvironmentDoor : EnvironmentObject2D
     }
     public Vector3 knobPosition;
 }
+
 
 
 
