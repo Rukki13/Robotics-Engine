@@ -42,6 +42,7 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
         //    asdfasdfasdf[i] = t;
         //}
     }
+    public UrControl.Runtime_State asdf;
 
     protected override void Update()
     {
@@ -118,7 +119,9 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
                 //        z++;
                 //    }
                 //}
+            asdf = _ur.RuntimeState;
             }
+
         }
     }
 

@@ -20,7 +20,7 @@ public interface ICanDriver : IDriver {
     public void Send(CanMessage message);
     public void SetReceiveEvent(Action<CanMessage> onMessage);
 }
-
+[ExecuteInEditMode]
 public class CanMasterDevice : RobotDevice
 {
     public ICanDriver canDriver { get { return driver as ICanDriver; } }
@@ -173,8 +173,12 @@ public class CanMasterDevice : RobotDevice
 
 
     private List<CanSdoRequest> requestQueue = new List<CanSdoRequest>();
-
+    
+    public void DebugConstructMessage(CanSdoRequest request) {
+        Debug.Log(BitConverter.ToString(request.ToBytes()));
+    }
     protected override void Update() {
+
         switch (driver.operationState) {
             case OperationState.Off:
                 operationState = OperationState.Initializing;

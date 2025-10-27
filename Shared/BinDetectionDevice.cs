@@ -9,6 +9,7 @@ public class BinDetectionDevice : RobotDevice
 {
     [Configurable]
     public RosDevice ros;
+
     public static Vector3 Ros2Unity( Vector3 vector3) {
         return new Vector3(vector3.y, vector3.z, -vector3.x);
     }
@@ -23,12 +24,13 @@ public class BinDetectionDevice : RobotDevice
             Thread.Sleep(100);
         }
         Debug.Log(response.success);
-        var transformation = new Transformation(Ros2Unity(new Vector3((float)response.position.x, (float)response.position.y, (float)response.position.z)), 
-            Ros2Unity(new Vector3((float)response.rpy_orientation.x, (float)response.rpy_orientation.y, (float)response.rpy_orientation.z))
+        var transformation = new Transformation(Ros2Unity(new Vector3((float)response.position.x, (float)response.position.y, (float)response.position.z)),
+            Ros2Unity(new Vector3((float)response.rpy_orientation.x * 0, (float)response.rpy_orientation.y * 0, -(float)response.rpy_orientation.z) * Mathf.Rad2Deg) 
             //Vector3.zero
             );
         Debug.Log(transformation);
-        Debug.Log(Ros2Unity(new Vector3((float)response.rpy_orientation.x, (float)response.rpy_orientation.y, (float)response.rpy_orientation.z) * Mathf.Rad2Deg));
+        
+        Debug.Log(transformation);
         result.SetValue(transformation);
        //
        return response.success;

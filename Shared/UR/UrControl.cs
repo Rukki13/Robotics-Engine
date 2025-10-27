@@ -616,7 +616,6 @@ namespace URModule
                 }
             });
         }
-
         public void WaitForProgramDone() {
             RuntimeState = Runtime_State.Undefined;
             while (RuntimeState == Runtime_State.Undefined) {

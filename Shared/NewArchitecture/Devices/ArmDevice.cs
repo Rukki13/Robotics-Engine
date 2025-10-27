@@ -220,11 +220,18 @@ public class ArmDevice : RobotDevice
 
             ))));
     }
-    public bool doOnlyDebugTransform;
+    public bool doOnlyDebugTransform = true;
     [ExportFunction("Linear Move")]
     public void MoveCartesian([ExportParameter("Speed")] float speed, [ExportParameter("Blend")] float blend,
         [ExportParameter("Pos", realtimeParameterName = nameof(tcpTransformation), detail = true)] Transformation position)
     {
+        PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
+            var s = new GameObject();
+            s.name = "Debug point ";
+            s.transform.parent = transform;
+            s.transform.localPosition = position.translation;
+            s.transform.localRotation = Quaternion.Euler(position.rotation);
+        });
         if (doOnlyDebugTransform) {
             PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
                 var s = new GameObject();
