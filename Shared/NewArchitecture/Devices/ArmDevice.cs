@@ -220,7 +220,7 @@ public class ArmDevice : RobotDevice
 
             ))));
     }
-    public bool doOnlyDebugTransform = true;
+    public bool doOnlyDebugTransform = false;
     [ExportFunction("Linear Move")]
     public void MoveCartesian([ExportParameter("Speed")] float speed, [ExportParameter("Blend")] float blend,
         [ExportParameter("Pos", realtimeParameterName = nameof(tcpTransformation), detail = true)] Transformation position)

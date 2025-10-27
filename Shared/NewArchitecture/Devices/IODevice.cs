@@ -43,6 +43,10 @@ public class IODevice : RobotDevice
         dOut[index] = value;
         ioDriver.SetOutput(index + outputOffset, value);
     }
+    [ExportFunction("GetOutput")]
+    public bool GetOutput(int index) {
+        return ioDriver.outputs[index];
+    }
 
     [ExportFunction("GetInput")]
     public bool GetInput(int index)

@@ -34,7 +34,7 @@ public class CanMasterDevice : RobotDevice
     public bool isSyncProducer;
 
     [Configurable]
-    public float syncCycleTime = 10;
+    public float syncCycleTime = 0.01f;
 
 
     Thread syncThread;
