@@ -64,7 +64,7 @@ public class ClusterNode : MonoBehaviour
     {
         while (true)
         {
-            Debug.Log("GetNodes Start");
+            //Debug.Log("GetNodes Start");
             bool success = false;
             yield return AgvClient.main.GetClusterNodes(delegate (DiscoveredNodeInfo middleman, List<DiscoveredNodeInfo> discoveredNodeInfos)
             {
@@ -74,7 +74,7 @@ public class ClusterNode : MonoBehaviour
                     success = true;
                 }
             });
-            Debug.Log("GetNodes Done");
+            //Debug.Log("GetNodes Done");
 
             if (success)
             {
@@ -171,7 +171,7 @@ public class ClusterNode : MonoBehaviour
                 UdpReceiveResult result = receiveTask.Result;
                 string message = Encoding.UTF8.GetString(result.Buffer);
                 IPEndPoint sender = result.RemoteEndPoint;
-                Debug.Log($"[RECV] '{message}' from {sender}");
+                //Debug.Log($"[RECV] '{message}' from {sender}");
                 try
                 {
                     DiscoveryMessage discoveryMessage = JsonUtility.FromJson<DiscoveryMessage>(message);
@@ -251,7 +251,7 @@ public class ClusterNode : MonoBehaviour
                 byte[] message = Encoding.UTF8.GetBytes(JsonUtility.ToJson(nodeDiscoveryMessage));
 
                 await udpClient.SendAsync(message, message.Length, endpoint);
-                Debug.Log("[BROADCAST] Discovery message sent.");
+                //Debug.Log("[BROADCAST] Discovery message sent.");
                 await Task.Delay(5000, token);
             }
             catch (TaskCanceledException)

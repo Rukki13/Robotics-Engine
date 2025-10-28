@@ -218,8 +218,8 @@ namespace SeerApi
 
             socket = new Socket(endPoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp)
             {
-                SendTimeout = 1000,
-                ReceiveTimeout = 1000
+                SendTimeout = 10000,
+                ReceiveTimeout = 10000
             };
 
             socket.Connect(endPoint);

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Text;
 using Newtonsoft.Json;
 
 namespace SeerApi
@@ -52,6 +53,22 @@ namespace SeerApi
 
             [JsonProperty("move_status_info")]
             public string? MoveStatusInfo { get; set; }
+
+            public override string ToString()
+            {
+                StringBuilder sb = new StringBuilder();
+
+                sb.AppendLine($"TaskStatus: {TaskStatus}");
+                sb.AppendLine($"TaskType: {TaskType}");
+                sb.AppendLine($"TargetId: {TargetId}");
+                sb.AppendLine($"FinishedPath: {string.Join(", ", FinishedPath)}");
+                sb.AppendLine($"UnfinishedPath: {string.Join(", ", UnfinishedPath)}");
+                sb.AppendLine($"TargetPoint: {string.Join(", ", TargetPoint)}");
+                sb.AppendLine($"Containers Count: {Containers.Count}");
+                sb.AppendLine($"MoveStatusInfo: {MoveStatusInfo}");
+
+                return sb.ToString();
+            }
         }
 
         public class Container

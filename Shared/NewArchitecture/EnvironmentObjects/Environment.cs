@@ -204,8 +204,6 @@ public class RobotEnvironment : EnvironmentObject
 
     public EnvironmentObject CreateEnvironmentObject(Type type, string name, EnvironmentObject parent, Vector3 position, Quaternion rotation, Action<EnvironmentCommit, bool> commitCallback)
     {
-        //Debug.Log($"HELLO!!!! {type} {name} {parent.name} {position} {rotation}");
-
         EnvironmentObject result = Instantiate(EnvironmentPrefabs.main.GetPrefab(type), parent.transform);
 
         Vector3 localPosition = parent.transform.InverseTransformPoint(position);
