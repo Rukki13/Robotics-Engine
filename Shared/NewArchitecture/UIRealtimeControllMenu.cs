@@ -25,6 +25,8 @@ public class UIRealtimeControllMenu : MonoBehaviour
                 .Select(field => VarInfo.Create(field)))
             .ToArray();
 
+
+        int fieldsCount = 0;
         for (int i = 0; i < fields.Length; i++)
         {
             VarInfo field = fields[i];
@@ -38,12 +40,12 @@ public class UIRealtimeControllMenu : MonoBehaviour
                         $"(RobotBehaviour: {component.name}/{component.gameObject.name}");
                     continue;
                 }
-
+                fieldsCount++;
                 Instantiate(prefab, functionsContainer).Initialize(component, field);
             }
         }
 
-        if (fields.Length == 0)
+        if (fieldsCount == 0)
         {
             gameObject.SetActive(false);
         }

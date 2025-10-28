@@ -104,7 +104,9 @@ public class ArmDevice : RobotDevice
 
     System.Diagnostics.Stopwatch jogStopwatch = new System.Diagnostics.Stopwatch();
 
-
+    [Configurable]
+    public RobotTransform tcpTransform;
+    
 
     public float[] jogTargetJoints;
     public Transformation targetTransformation;
@@ -154,6 +156,12 @@ public class ArmDevice : RobotDevice
                         break;
                 }
             }
+        }
+
+
+        if(tcpTransform != null) {
+            tcpTransform.localPosition = _tcpTransformation.translation;
+            tcpTransform.localRotation = Quaternion.Euler(_tcpTransformation.rotation);
         }
     }
 
@@ -212,11 +220,32 @@ public class ArmDevice : RobotDevice
 
             ))));
     }
+    public bool doOnlyDebugTransform = false;
     [ExportFunction("Linear Move")]
     public void MoveCartesian([ExportParameter("Speed")] float speed, [ExportParameter("Blend")] float blend,
-        [ExportParameter("", realtimeParameterName = nameof(tcpTransformation), detail = true)] Transformation position)
+        [ExportParameter("Pos", realtimeParameterName = nameof(tcpTransformation), detail = true)] Transformation position)
     {
-        armDriver.MoveCartesian(position.translation, position.rotation, speed, 0.1f, speed, 0.1f);
+        PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
+            var s = new GameObject();
+            s.name = "Debug point ";
+            s.transform.parent = transform;
+            s.transform.localPosition = position.translation;
+            s.transform.localRotation = Quaternion.Euler(position.rotation);
+        });
+        if (doOnlyDebugTransform) {
+            PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
+                var s = new GameObject();
+                s.name = "Debug point ";
+                s.transform.parent = transform;
+                s.transform.localPosition = position.translation;
+                s.transform.localRotation = Quaternion.Euler(position.rotation);
+            });
+        } else {
+            armDriver.MoveCartesian(position.translation, position.rotation, speed, 0.1f, speed, 0.1f);
+        }
+          
+
+        //
     }
 
     [ExportFunction("Joint Move")]

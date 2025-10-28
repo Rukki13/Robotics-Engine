@@ -121,6 +121,15 @@ public class VariableSelectionPopup : MonoBehaviour
 
             }
         }
+        var robbottrans = FindObjectOfType<RobotEnvironment>().transform.GetComponentsInChildren<RobotTransform>();
+        for (int i = 0; i < robbottrans.Length; i++) {
+            var current = robbottrans[i];
+            var envVar = new ProgramVariableReference(current);
+            if (!VariableExists(envVar)) {
+                AddVariable(envVar);
+
+            }
+        }
 
         this.receiver = receiver;
         targetType = receiver.type;

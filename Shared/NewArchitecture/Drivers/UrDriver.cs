@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Net;
 using System.Threading;
 using UnityEngine;
@@ -34,30 +35,123 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
             _ur = new(ip, true, true, false, false);
             _ur.Start();
         }
+        //asdfasdfasdf = new Transform[6 * 16];
+        //for (int i = 0; i < 6 * 16; i++) {
+        //    var t = new GameObject().transform;
+        //    t.parent = transform;
+        //    asdfasdfasdf[i] = t;
+        //}
     }
+    public UrControl.Runtime_State asdf;
 
     protected override void Update()
     {
         base.Update();
         if (ownership == Ownership.Local)
         {
-            if (_ur != null)
-            {
-                if (_ur.DigitalOutput.Length >= 18)
-                {
+            if (_ur != null) {
+                if (_ur.DigitalOutput.Length >= 18) {
                     Array.Copy(_ur.DigitalOutput, outputs, 18);
                 }
-                if (_ur.DigitalInput.Length >= 18)
-                {
+                if (_ur.DigitalInput.Length >= 18) {
                     Array.Copy(_ur.DigitalInput, inputs, 18);
                 }
 
-                for (int i = 0; i < 6; i++)
-                {
-                    arm._jointAngles[i] = (float)_ur.JointState[i];
+                for (int i = 0; i < 6; i++) {
+                    arm._jointAngles[i] = (float)_ur.JointState[i] * Mathf.Rad2Deg;
                 }
+                var tcpArray = _ur.TcpPose.Select(val => (float)val).ToArray();
+                //Quaternion rot = URRotationToQuaternion(tcpArray[Mathf.Abs(asdfasdf.x)] * Mathf.Sign(asdfasdf.x), tcpArray[Mathf.Abs(asdfasdf.y)] * Mathf.Sign(asdfasdf.y), tcpArray[Mathf.Abs(asdfasdf.z)] * Mathf.Sign(asdfasdf.z));
+                Quaternion rot = URRotationToQuaternion(tcpArray[3] , tcpArray[4], tcpArray[5]);
+                //Quaternion rotUnity = new Quaternion(rot.x, -rot.y, -rot.z, rot.w);
+                Quaternion rotUnity = new Quaternion(-rot.y, -rot.z, rot.x, rot.w);
+                var tcpPos = new Vector3(tcpArray[1], tcpArray[2], -tcpArray[0]);
+                arm._tcpTransformation = new Transformation(tcpPos, rotUnity.eulerAngles);
+
+
+
+                var urPos = new Vector3(-tcpPos[2], tcpPos[0], tcpPos[1]);
+
+                var unityRot = Quaternion.Euler(rotUnity.eulerAngles);
+                //new Quaternion(-rot.y, -rot.z, rot.x, rot.w);
+                var urRot = QuaternionToURRotation(new Quaternion(unityRot.z, -unityRot.x, -unityRot.y, unityRot.w));
+
+                //int[][] indices = new int[][] {
+                //    new int[]{0,1,2},
+                //    new int[]{0,2,1},
+                //    new int[]{1,0,2},
+                //    new int[]{1,2,0},
+                //    new int[]{2,1,0},
+                //    new int[]{2,0,1},
+                //};
+                //int[][] signs = new int[][] {
+                //    new int[]{ 1, 1, 1, 1},
+                //    new int[]{ 1, 1, 1,-1},
+                //    new int[]{ 1, 1,-1, 1},
+                //    new int[]{ 1, 1,-1,-1},
+                //    new int[]{ 1,-1, 1, 1},
+                //    new int[]{ 1,-1, 1,-1},
+                //    new int[]{ 1,-1,-1, 1},
+                //    new int[]{ 1,-1,-1,-1},
+                //    new int[]{-1, 1, 1, 1},
+                //    new int[]{-1, 1, 1,-1},
+                //    new int[]{-1, 1,-1, 1},
+                //    new int[]{-1, 1,-1,-1},
+                //    new int[]{-1,-1, 1, 1},
+                //    new int[]{-1,-1, 1,-1},
+                //    new int[]{-1,-1,-1, 1},
+                //    new int[]{-1,-1,-1,-1},
+                //};
+                //
+                //int z = 0;
+                //
+                //
+                //for (int i = 0; i < indices.Length; i++) {
+                //    rot = URRotationToQuaternion(tcpArray[3], tcpArray[4], tcpArray[5]);
+                //
+                //    for (int j = 0; j < signs.Length; j++) {
+                //        asdfasdfasdf[z].localPosition = tcpPos;
+                //
+                //        rotUnity = new Quaternion(rot[indices[i][0]] * signs[j][0], rot[indices[i][1]] * signs[j][1], rot[indices[i][2]] * signs[j][2], rot.w * signs[j][3]);
+                //        asdfasdfasdf[z].localRotation = rotUnity;
+                //
+                //        Debug.Log("UR Trans " + z + ": "+ (indices[i][0] + "" + signs[j][0]) + ", " + (indices[i][1] + "" + signs[j][1]) + ", " + (indices[i][2] + "" + signs[j][2]) + ", " +  signs[j][3]);
+                //        z++;
+                //    }
+                //}
+            asdf = _ur.RuntimeState;
             }
+
         }
+    }
+
+    public Transform[] asdfasdfasdf;
+    public Vector3Int asdfasdf;
+
+    private Quaternion URRotationToQuaternion(float rx, float ry, float rz) {
+        var axis = new Vector3(rx, ry, rz);
+        var angle = axis.magnitude;
+        var axisNormal = axis.normalized;
+        Quaternion q = Quaternion.identity;
+        q.x = axisNormal.x * Mathf.Sin(angle / 2);
+        q.y = axisNormal.y * Mathf.Sin(angle / 2);
+        q.z = axisNormal.z * Mathf.Sin(angle / 2);
+        q.w = Mathf.Cos(angle / 2);
+
+        return q;
+
+    }
+
+    private Vector3 QuaternionToURRotation(Quaternion q) {
+        Vector3 axisNormal = new Vector3();
+        float angle = Mathf.Acos(q.w) * 2;
+        axisNormal.x = q.x / Mathf.Sin(angle / 2);
+        axisNormal.y = q.y / Mathf.Sin(angle / 2);
+        axisNormal.z = q.z / Mathf.Sin(angle / 2);
+
+        Vector3 axis = axisNormal * angle;
+        return axis;
+
     }
 
     protected override void OnApplicationQuit()
@@ -101,14 +195,33 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
 
     void IArmDriver.MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
     {
+
+        //Quaternion rot = URRotationToQuaternion(tcpArray[3], tcpArray[4], tcpArray[5]);
+        //Quaternion rotUnity = new Quaternion(rot.x, -rot.y, -rot.z, rot.w);
+       // Quaternion rotUnity = new Quaternion(-rot.y, -rot.z, rot.x, rot.w);
+       //var tcpPos = new Vector3(tcpArray[1], tcpArray[2], -tcpArray[0]);
+       //arm._tcpTransformation = new Transformation(tcpPos, rotUnity.eulerAngles);
+                    //new Vector3(tcpArray[1], tcpArray[2], -tcpArray[0]);
+        var urPos = new Vector3(-position[2], position[0], position[1]);
+
+        var unityRot = Quaternion.Euler(rotation);
+        //new Quaternion(-rot.y, -rot.z, rot.x, rot.w);
+        var urRot = QuaternionToURRotation(new Quaternion(unityRot.z, -unityRot.x, -unityRot.y, unityRot.w));
+
+
+
         _ur.MoveTcpInTcpCoord(
-            position.x, position.y, position.z, 
-            rotation.x, rotation.y, rotation.z,
+            urPos.x, urPos.y, urPos.z,
+            urRot.x, urRot.y, urRot.z,
             linearVelocity, accelerationLinear);
+        _ur.WaitForProgramDone();
     }
 
     void IArmDriver.MoveJoints(float[] angles, float angularVelocity, float angularAcceleration)
     {
+        for (int i = 0; i < angles.Length; i++) {
+            angles[i] = angles[i] * Mathf.Deg2Rad;
+        }
         _ur.MoveTcpInJointCoord(angles[0],
                                 angles[1],
                                 angles[2],
@@ -117,6 +230,8 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
                                 angles[5],
                                 angularAcceleration,
                                 angularVelocity);
+        _ur.WaitForProgramDone();
+
     }
 
     void IArmDriver.Pause()

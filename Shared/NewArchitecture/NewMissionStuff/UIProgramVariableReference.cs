@@ -92,6 +92,15 @@ public class ProgramVariableReference : ProgramInstruction {
         referenceId = environmentObject.id;
         variableType = VariableType.environmentObject;
     }
+    public ProgramVariableReference(RobotTransform robTrans) {
+        type = robTrans.GetType();
+        typeName = type.FullName;
+        name = robTrans.name;
+        readable = true;
+        writeable = false;
+        referenceId = robTrans.id;
+        variableType = VariableType.environmentObject;
+    }
 
     protected override object Execute() {
         return GetValue();
@@ -123,7 +132,18 @@ public class ProgramVariableReference : ProgramInstruction {
             case VariableType.componentFunction:
                 break;
             case VariableType.environmentObject:
-                return EnvironmentManager.main.activeEnvironment.robotTransform.FindComponentsInChildren(type).FirstOrDefault(val => val.id == referenceId);
+                if(type == typeof(RobotTransform)) {
+
+                    RobotTransform result = null;
+                    PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
+                        result = EnvironmentManager.main.activeEnvironment.gameObject.GetComponentsInChildren<RobotTransform>().FirstOrDefault(val => val.id == referenceId);
+                    }).WaitOne(1000000);
+                    return result;
+
+                } else {
+                    return EnvironmentManager.main.activeEnvironment.robotTransform.FindComponentsInChildren(type).FirstOrDefault(val => val.id == referenceId);
+
+                }
                 break;
             default:
                 break;

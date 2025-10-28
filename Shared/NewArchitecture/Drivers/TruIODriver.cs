@@ -244,8 +244,10 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
     void ICanDriver.SetReceiveEvent(Action<CanMessage> onMessage) {
         canMessageEvent = onMessage;
     }
+    
     void ICanDriver.Send(CanSdoRequest request) {
 #if ROBOT
+       
         Write("wc", request.ToBytes());
 #endif
     }

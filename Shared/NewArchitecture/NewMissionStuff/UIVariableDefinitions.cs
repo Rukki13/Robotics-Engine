@@ -13,6 +13,8 @@ public class UIVariableDefinitions : MonoBehaviour {
         typeof(string),
         typeof(EnvironmentPosition),
         typeof(EnvironmentMarker),
+        typeof(Transformation),
+        typeof(RobotTransform),
     };
     public UIVariableDefinition definitionPrefab;
     public List<UIVariableDefinition> uiLocalVariables = new List<UIVariableDefinition>();

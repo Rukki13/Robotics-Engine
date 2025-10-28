@@ -76,22 +76,28 @@ public class DashImage : MonoBehaviour
         }
     }
 
+    System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
+
     IEnumerator PlayStartProgram()
     {
 
         yield return null;
         Debug.Log("Playing");
-        FindObjectOfType<ProgramController>().AddProgramToQueueByName(programPath);
-       // yield return Cluster.main.LoadFile(programPath, delegate (bool success, string content)
-       // {
-       //     if (success)
-       //     {
-       //         ProgramEditor.main.LoadProgram(content);
-       //         Debug.Log("Loaded Start Program");
-       //         ProgramEditor.main.OnClickPlay();
-       //         Debug.Log("Played Start Program");
-       //     } else
-       //         Debug.LogError("Loading Start Program failed");
-       // });
+        
+        if ((!sw.IsRunning || sw.ElapsedMilliseconds > 5000) && FindObjectOfType<ProgramController>().queue.Count == 0) {
+            sw.Restart();
+            FindObjectOfType<ProgramController>().AddProgramToQueueByName(programPath);
+        }
+        // yield return Cluster.main.LoadFile(programPath, delegate (bool success, string content)
+        // {
+        //     if (success)
+        //     {
+        //         ProgramEditor.main.LoadProgram(content);
+        //         Debug.Log("Loaded Start Program");
+        //         ProgramEditor.main.OnClickPlay();
+        //         Debug.Log("Played Start Program");
+        //     } else
+        //         Debug.LogError("Loading Start Program failed");
+        // });
     }
 }
