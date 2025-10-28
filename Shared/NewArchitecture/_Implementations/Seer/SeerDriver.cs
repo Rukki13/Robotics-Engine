@@ -459,19 +459,47 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
 
     // from NavigationController.cs
     [ExportFunction("MoveTo")]
-    public void MoveTo([ExportParameter("Target Position")] EnvironmentPosition environmentPosition/*, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true)] float timeout*/)
+    public void MoveTo([ExportParameter("Target Position")] EnvironmentPosition environmentPosition,
+        [ExportParameter("Check Existence", ExportParameter.DisplayType.Default)] bool checkExistence /*, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true)] float timeout*/)
     {
-        //MoveToCustom(new Transformation(environmentPosition.robotTransform.position, environmentPosition.robotTransform.rotation.eulerAngles)/*, timeout*/);
+        string remoteName;
+        if (environmentPosition is EnvironmentImportedPosition eip && eip.importSource == importExportId)
+        {
+            remoteName = eip.remoteName;
+        }
+        else if (environmentPosition.WasExportedTo(importExportId))
+        {
+            remoteName = environmentPosition.exportData[importExportId];
+        }
+        else
+        {
+            throw new Exception($"Position {environmentPosition.name} not known to Seer.");
+        }
+
+        if (checkExistence)
+        {
+            AgvInformation information = _api.GetAgvInformation();
+            if (!CheckApiResponse(information, "GetAgvInformation"))
+            {
+                return;
+            }
+
+            SeerMap map = _api.GetMap(information.CurrentMap);
+            if (!CheckApiResponse(map, "GetMap"))
+            {
+                return;
+            }
+
+            if (map.AdvancedPointList.Select(val => val.InstanceName).Contains(remoteName))
+            {
+                throw new Exception($"Position {environmentPosition.name} not known to Seer.");
+            }
+        }
 
         RobotLocation location = _api.GetAgvLocation();
         if (!CheckApiResponse(location, "GetAgvLocation"))
         {
             return;
-        }
-
-        if (environmentPosition is not EnvironmentImportedPosition)
-        {
-            Debug.LogError("Works currently only for imported positions");
         }
 
         Debug.Log($"SEER: Starting navigation");
@@ -531,18 +559,6 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
                 Debug.Log($"Move to position {environmentPosition.name} cancelled");
                 break;
         }
-    }
-
-    [ExportFunction("Test")]
-    public void Test([ExportParameter("Target Position")] EnvironmentPosition environmentPosition/*, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true)] float timeout*/)
-    {
-        Debug.Log($"POS! {environmentPosition}");
-    }
-
-    [ExportFunction("Test2")]
-    public void Test2([ExportParameter("Target Path")] EnvironmentPath environmentPath)
-    {
-        Debug.Log($"PAT! {environmentPath}");
     }
 
     void ILocalizationDriver.SetSeedPosition(Transformation seedTransformation)
