@@ -1,12 +1,13 @@
-#define MAP_TESTING
+//#define MAP_TESTING
 
 using System;
-using System.IO;
 using System.Linq;
 using System.Threading;
 using SeerApi;
 using SeerApi.SeerMessages;
 using UnityEngine;
+using System.IO;
+
 
 #if !MAP_TESTING
 using System.Collections.Generic;
@@ -16,14 +17,24 @@ using Newtonsoft.Json.Linq;
 
 public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
 {
-    public SeerAgvApi api;
+    private SeerAgvApi _api;
+
     [Configurable]
     public string ip;
+
     [Configurable]
     public LocalizationComponent localizationComponent;
 
     [RealtimeControll("Move", ValueDisplayType.Joystick, delayCutoff = 0.3f)]
     public Vector2 manualMove;
+
+    [RealtimeControll("Export Positions", ValueDisplayType.Default)]
+    public Action exportPositions = null;
+
+    [RealtimeControll("Start Export Positions", ValueDisplayType.None)]
+    public bool StartExportPositions { set => _startExportPositions = value; }
+    private bool _exportPositions = false;
+    private bool _startExportPositions = false;
 
     private int batteryPercentage = 0;
     private bool batteryCharging;
@@ -32,11 +43,42 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
     private Thread recordingThread;
     private bool cancel;
 
+    public readonly float angleCorrection = 90f;
+
+    private string importExportId = string.Empty;
+
+
     protected override void OnApplicationQuit()
     {
-        api?.Disconnect();
+        _api?.Disconnect();
         base.OnApplicationQuit();
         recordingThread?.Abort();
+    }
+
+    protected override void Update()
+    {
+        base.Update();
+
+        // Point export begin
+        if (_exportPositions)
+        {
+            _exportPositions = false;
+            if (ownership == Ownership.Remote)
+            {
+                AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(StartExportPositions), true)));
+            }
+            else
+            {
+                _startExportPositions = true;
+            }
+        }
+
+        if (_startExportPositions)
+        {
+            _startExportPositions = false;
+            ExportPathsAndPositions();
+        }
+        // Point export done
     }
 
     public override void Initialize()
@@ -44,22 +86,34 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
         base.Initialize();
         if (ownership == Ownership.Local)
         {
-            api = new SeerAgvApi(ip);
+            _api = new SeerAgvApi(ip);
 #if !MAP_TESTING
-            api.Connect();
+            _api.Connect();
+            AgvInformation info = _api.GetAgvInformation();
+            if (!CheckApiResponse(info, "GetAgvInformation"))
+            {
+                Debug.LogError($"Could not get SEER Information.");
+                return;
+            }
+            importExportId = $"SEER {info.VehicleId}{info.Id}{info.Model}";
 #else
+            importExportIdString = "SEER AMB-0107107644SOF-300EU";
             Debug.Log("SEER: Map test mode. Loads map from file, cannot do anything else!");
 #endif
 
             manualMove = new Vector2(float.NaN, float.NaN);
             StartAsyncRoutine(100, ControllThread);
         }
+        else
+        {
+            exportPositions = () => { _exportPositions = true; };
+        }
     }
 
     void ControllThread()
     {
 #if MAP_TESTING
-        // Without this, localizationComponent.root is sometimes to initialized. Race condition?
+        // Without this, localizationComponent.root is sometimes not initialized. Race condition?
         Thread.Sleep(1);
 #endif
 
@@ -69,7 +123,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             {
                 cancel = false;
 #if !MAP_TESTING
-                api.CancelNavigation();
+                _api.CancelNavigation();
 #endif
             }
 
@@ -77,19 +131,22 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             {
                 Debug.Log("Manual Move " + manualMove);
 #if !MAP_TESTING
-                api.OpenLoopMotion(manualMove.x, manualMove.y, 100);
+                _api.OpenLoopMotion(manualMove.x, manualMove.y, 100);
 #endif
                 manualMove = new Vector2(float.NaN, float.NaN);
             }
 
 #if !MAP_TESTING
-            RobotBatteryStatus b = api.GetRobotBatteryStatus();
+            RobotBatteryStatus b = _api.GetRobotBatteryStatus();
             batteryPercentage = Mathf.RoundToInt((float)b.BatteryLevel * 100);
             batteryCharging = b.Charging;
 
-            RobotLocation l = api.GetAgvLocation();
+            RobotLocation l = _api.GetAgvLocation();
+            float angle = -(float)(l.Angle * Mathf.Rad2Deg);
+            angle += angleCorrection;
+
             localizationComponent.position = new Vector3((float)l.X, 0, (float)l.Y);
-            localizationComponent.rotation = Quaternion.Euler(new Vector3(0, -(float)l.Angle * Mathf.Rad2Deg, 0));
+            localizationComponent.rotation = Quaternion.Euler(new Vector3(0, angle, 0));
             localizationComponent.root.robotTransform.localPosition = localizationComponent.position;
             localizationComponent.root.robotTransform.localRotation = localizationComponent.rotation;
 #else
@@ -112,12 +169,12 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
     public void PlayProgram(string name)
     {
 #if !MAP_TESTING
-        api.ExecuteTaskChain(name);
+        _api.ExecuteTaskChain(name);
         TaskChainInfo info;
         do
         {
             Thread.Sleep(1000);
-            info = api.GetTaskChainInfo(name);
+            info = _api.GetTaskChainInfo(name);
         } while (info.TasklistStatus.TaskListStatus < 4);
 
         if (info.TasklistStatus.TaskListStatus == 5)
@@ -157,6 +214,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
         try
         {
             Debug.Log("Start Mapping");
+            // TODO: mapping
             long recordingStart = DateTime.Now.Ticks;
 
             while (mapping)
@@ -176,13 +234,88 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
         }
     }
 
+    private void ExportPathsAndPositions()
+    {
+        Debug.Log($"Export Positions and Paths on map to Seer");
+
+        JObject mapJo = GetMapJobject();
+
+        EnvironmentPosition[] epos = FindObjectsByType<EnvironmentPosition>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        EnvironmentPath[] epat = FindObjectsByType<EnvironmentPath>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+
+        //Dictionary<EnvironmentPosition, string> instanceNames = new();
+        foreach (EnvironmentPosition pos in epos)
+        {
+            // Do not export positions that originally were imported.
+            // Do not export positions twice.
+            if ((pos is EnvironmentImportedPosition ipos && ipos.importSource == importExportId)
+                || pos.WasExportedTo(importExportId))
+            {
+                continue;
+            }
+
+            AdvancedPoint ap = CreateAdvancedPoint(mapJo, pos);
+            //instanceNames.Add(pos, ap.InstanceName);
+            pos.SetExportData(importExportId, ap.InstanceName);
+            AddPointToMapJobject(mapJo, ap);
+        }
+
+        foreach (EnvironmentPath path in epat)
+        {
+            if (path is EnvironmentImportedPath)
+            {
+                // Do not export paths that originally were imported.
+                // TODO: Maybe differentiate with importSource.
+                continue;
+            }
+
+            for (int i = 1; i < path.pathNodes.Count; i++)
+            {
+                EnvironmentPosition posStart = path.pathNodes[i - 1];
+                EnvironmentPosition posEnd = path.pathNodes[i];
+
+                string startName;
+                string endName;
+
+                if (posStart is EnvironmentImportedPosition eipStart && eipStart.importSource == importExportId)
+                {
+                    startName = eipStart.remoteName;
+                }
+                else
+                {
+                    //startName = instanceNames[posStart];
+                    startName = posStart.exportData[importExportId];
+                }
+
+                if (posEnd is EnvironmentImportedPosition eipEnd && eipEnd.importSource == importExportId)
+                {
+                    endName = eipEnd.remoteName;
+                }
+                else
+                {
+                    //endName = instanceNames[posEnd];
+                    endName = posEnd.exportData[importExportId];
+                }
+
+                AddCurveToMapJobject(mapJo, CreateAdvancedCurve(startName, posStart.position.x, posStart.position.y,
+                    endName, posEnd.position.x, posEnd.position.y));
+            }
+        }
+
+        ApiResponse resp = _api.UploadMapToAgv(JsonConvert.SerializeObject(mapJo), true);
+        if (!CheckApiResponse(resp, "UploadMapToAgv"))
+        {
+            return;
+        }
+    }
+
     private void ImportMap(EnvironmentMap map, long recordingStart = 0)
     {
         Debug.Log("Import Map " + map.name);
 
 #if !MAP_TESTING
-        AgvInformation seerInfo = api.GetAgvInformation();
-        SeerMap seeerMap = api.GetMap(seerInfo.CurrentMap);
+        AgvInformation seerInfo = _api.GetAgvInformation();
+        SeerMap seeerMap = _api.GetMap(seerInfo.CurrentMap);
 #else
         string loadedJson = File.ReadAllText(@"D:\Stuff\Seer\maps\downloadedSeerMap.json");
         SeerMap seeerMap = api.DeserializeMap(loadedJson);
@@ -219,18 +352,34 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             map.Initialize();
             map.SetDirty();
 
-            EnvironmentObject[] eos = FindObjectsByType<EnvironmentImportedPosition>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            foreach (var imported in eos)
+
+            EnvironmentImportedPosition[] eipos = FindObjectsByType<EnvironmentImportedPosition>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            EnvironmentImportedPath[] eipat = FindObjectsByType<EnvironmentImportedPath>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (EnvironmentImportedPosition imported in eipos)
             {
-                EnvironmentManager.main.activeEnvironment.DeleteEnvironmentObject(imported);
+                if (imported.importSource == importExportId)
+                {
+                    EnvironmentManager.main.activeEnvironment.DeleteEnvironmentObject(imported);
+                }
+            }
+            foreach (EnvironmentImportedPath imported in eipat)
+            {
+                if (imported.importSource == importExportId)
+                {
+                    EnvironmentManager.main.activeEnvironment.DeleteEnvironmentObject(imported);
+                }
             }
 
+            Dictionary<string, EnvironmentImportedPosition> importedPoints = new();
             foreach (AdvancedPoint point in seeerMap.AdvancedPointList)
             {
                 Quaternion rot;
-                if (point.Dir != null)
+                // point.IgnoreDir defaults to false
+                if (point.Dir != null && (point.IgnoreDir == null || !point.IgnoreDir.Value))
                 {
-                    rot = Quaternion.Euler(new(0, (float)point.Dir * Mathf.Rad2Deg, 0));
+                    float angle = -(float)(point.Dir * Mathf.Rad2Deg);
+                    angle += angleCorrection;
+                    rot = Quaternion.Euler(new(0, angle, 0));
                 }
                 else
                 {
@@ -251,27 +400,170 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
                             Debug.Log($"Could not import point {point.InstanceName}");
                         }
                     });
+                EnvironmentImportedPosition eip = result as EnvironmentImportedPosition;
+                eip.importSource = importExportId;
+                eip.remoteName = point.InstanceName;
+                eip.SetDirty();
+
+                Debug.Log(eip);
+
+                importedPoints.Add(point.InstanceName, eip);
+            }
+
+            foreach (AdvancedCurve curve in seeerMap.AdvancedCurveList)
+            {
+                if (curve.StartPos != null && curve.EndPos != null)
+                {
+                    if (importedPoints.ContainsKey(curve.StartPos.InstanceName) &&
+                    importedPoints.ContainsKey(curve.EndPos.InstanceName))
+                    {
+                        // TODO: Bezier stuff. Currently curves are reduced to lines.
+                        // Not sure how important, since Seer discourages the use of curved paths.
+
+                        EnvironmentObject result = EnvironmentManager.main.activeEnvironment.CreateEnvironmentObject(
+                            typeof(EnvironmentImportedPath), curve.InstanceName, map,
+                            Vector3.zero, Quaternion.identity,
+                            delegate (RobotEnvironment.EnvironmentCommit commit, bool success)
+                            {
+                                if (success)
+                                {
+                                    Debug.Log($"Imported curve {curve.InstanceName}");
+                                }
+                                else
+                                {
+                                    Debug.Log($"Could not import curve {curve.InstanceName}");
+                                }
+                            });
+
+                        EnvironmentImportedPath path = result as EnvironmentImportedPath;
+                        path.importSource = importExportId;
+                        path.LineColorR = 0;
+                        path.LineColorG = 190;
+                        path.LineColorB = 255;
+                        path.AddPathNode(importedPoints[curve.StartPos.InstanceName]);
+                        path.AddPathNode(importedPoints[curve.EndPos.InstanceName]);
+                    }
+                    else
+                    {
+                        Debug.LogError($"Imported curve has start/end points that were not imported before: {JsonConvert.SerializeObject(curve)}");
+                    }
+                }
+                else
+                {
+                    Debug.LogError($"Imported curve did not have start/end points: {JsonConvert.SerializeObject(curve)}");
+                }
             }
 
         }).WaitOne(10_000);
     }
 
     // from NavigationController.cs
-    //[ExportFunction("MoveTo")]
-    //public void MoveTo([ExportParameter("Target Position")] EnvironmentPosition environmentPosition/*, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true)] float timeout*/)
-    //{
-    //    MoveToCustom(new Transformation(environmentPosition.robotTransform.position, environmentPosition.robotTransform.rotation.eulerAngles)/*, timeout*/);
-    //}
-
-    [ExportFunction("Test")]
-    public void MoveTo([ExportParameter("Target Position")] EnvironmentPosition environmentPosition/*, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true)] float timeout*/)
+    [ExportFunction("MoveTo")]
+    public void MoveTo([ExportParameter("Target Position")] EnvironmentPosition environmentPosition,
+        [ExportParameter("Check Existence", ExportParameter.DisplayType.Default)] bool checkExistence /*, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true)] float timeout*/)
     {
-        Debug.Log($"Hello {environmentPosition}");
+        string remoteName;
+        if (environmentPosition is EnvironmentImportedPosition eip && eip.importSource == importExportId)
+        {
+            remoteName = eip.remoteName;
+        }
+        else if (environmentPosition.WasExportedTo(importExportId))
+        {
+            remoteName = environmentPosition.exportData[importExportId];
+        }
+        else
+        {
+            throw new Exception($"Position {environmentPosition.name} not known to Seer.");
+        }
+
+        if (checkExistence)
+        {
+            AgvInformation information = _api.GetAgvInformation();
+            if (!CheckApiResponse(information, "GetAgvInformation"))
+            {
+                return;
+            }
+
+            SeerMap map = _api.GetMap(information.CurrentMap);
+            if (!CheckApiResponse(map, "GetMap"))
+            {
+                return;
+            }
+
+            if (map.AdvancedPointList.Select(val => val.InstanceName).Contains(remoteName))
+            {
+                throw new Exception($"Position {environmentPosition.name} not known to Seer.");
+            }
+        }
+
+        RobotLocation location = _api.GetAgvLocation();
+        if (!CheckApiResponse(location, "GetAgvLocation"))
+        {
+            return;
+        }
+
+        Debug.Log($"SEER: Starting navigation");
+        ApiResponse resp = _api.PathNavigation(new(location.CurrentStation, environmentPosition.name));
+        if (!CheckApiResponse(resp, "PathNavigation"))
+        {
+            return;
+        }
+
+        // Wait for movement to end
+        RobotNavigationStatus navigationStatus = null;
+        bool end = false;
+        Thread.Sleep(150);
+        while (!end)
+        {
+            Thread.Sleep(100);
+            navigationStatus = _api.GetRobotNavigationStatus();
+            if (!CheckApiResponse(navigationStatus, "GetRobotNavigationStatus"))
+            {
+                break;
+            }
+
+            Debug.Log($"SEER: navigationStatus.TaskStatus: {navigationStatus}");
+
+            switch (navigationStatus.TaskStatus)
+            {
+                case NavigationTaskStatus.None:
+                case NavigationTaskStatus.Waiting:
+                case NavigationTaskStatus.Running:
+                case NavigationTaskStatus.Suspended:
+                    break;
+                case NavigationTaskStatus.Completed:
+                    end = true;
+                    break;
+                case NavigationTaskStatus.Failed:
+                    end = true;
+                    break;
+                case NavigationTaskStatus.Canceled:
+                    end = true;
+                    break;
+                default:
+                    throw new Exception();
+            }
+        }
+
+        Thread.Sleep(250);
+
+        switch (navigationStatus.TaskStatus)
+        {
+            case NavigationTaskStatus.Completed:
+                Debug.Log($"Move to position {environmentPosition.name} finished");
+                break;
+            case NavigationTaskStatus.Failed:
+                Debug.Log($"Move to position {environmentPosition.name} failed");
+                break;
+            case NavigationTaskStatus.Canceled:
+                Debug.Log($"Move to position {environmentPosition.name} cancelled");
+                break;
+        }
     }
 
     void ILocalizationDriver.SetSeedPosition(Transformation seedTransformation)
     {
-        Debug.Log($"HELLO {seedTransformation}");
+        Debug.Log($"Seed position: {seedTransformation}");
         //throw new System.NotImplementedException();
     }
 
@@ -281,56 +573,95 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
     }
 
 #if !MAP_TESTING
-    /// <summary>
-    /// Units are m and rad.
-    /// </summary>
-    /// <param name="x"></param>
-    /// <param name="y"></param>
-    /// <param name="angle"></param>
-    /// <exception cref="Exception"></exception>
-    [ExportFunction("GotoPosition")]
-    public void GotoPosition(float x, float y, float angle)
+    private JObject GetMapJobject()
     {
-        AgvInformation information = api.GetAgvInformation();
+        AgvInformation information = _api.GetAgvInformation();
         if (!CheckApiResponse(information, "GetAgvInformation"))
         {
-            return;
+            return null;
         }
 
-        RobotLocation location = api.GetAgvLocation();
-        if (!CheckApiResponse(location, "GetAgvLocation"))
+        string mapJson = _api.GetMapJson(information.CurrentMap);
+        if (string.IsNullOrEmpty(mapJson))
         {
-            return;
+            Debug.LogError("SEER: Could not get SEER map.");
+            return null;
         }
 
-        //SeerMap map = api.GetMap(information.CurrentMap);
-        //if (!CheckApiResponse(map, "GetMap"))
-        //{
-        //    return;
-        //}
-        //File.WriteAllText(@"C:\Users\Bjoern Schenke\tmp\origSeerMap.json", JsonConvert.SerializeObject(map));
+        return JsonConvert.DeserializeObject<JObject>(mapJson);
+    }
 
-        string mapJson = api.GetMapJson(information.CurrentMap);
-        File.WriteAllText(@"C:\Users\Bjoern Schenke\tmp\origSeerMap.json", mapJson);
-
-        JObject mapJo = JsonConvert.DeserializeObject<JObject>(mapJson);
-
-        string jsonKey = "advancedPointList";
-        if (mapJo != null && mapJo.ContainsKey(jsonKey))
+    // Instance name must be of the form "LM<integer>". I.e. LM5, LM333, LM42069.
+    // Instance names must be unique.
+    private string GetAvailableInstanceName(JObject mapJobject)
+    {
+        string jsonKeyPointList = "advancedPointList";
+        if (mapJobject != null && mapJobject.ContainsKey(jsonKeyPointList))
         {
-            // Create a temporary point from the goal position
-            AdvancedPoint tempPoint = new()
+            JToken pointListToken = mapJobject[jsonKeyPointList];
+            List<AdvancedPoint> pointListObjects = pointListToken.ToObject<List<AdvancedPoint>>();
+
+            List<int> usedNames = new();
+            foreach (AdvancedPoint ap in pointListObjects)
             {
-                ClassName = "LocationMark",
-                InstanceName = "LM999999",
-                Dir = 0,
-                IgnoreDir = true,
-                Pos = new()
+                if (ap.InstanceName.StartsWith("LM"))
                 {
-                    X = x,
-                    Y = y
-                },
-                Property = new()
+                    if (int.TryParse(ap.InstanceName[2..], out int n))
+                    {
+                        usedNames.Add(n);
+                    }
+                }
+            }
+
+            List<int> bigNames = usedNames.FindAll(val => val >= 10000);
+            if (bigNames.Count > 0)
+            {
+                return $"LM{bigNames.Max() + 1}";
+            }
+            else
+            {
+                return $"LM10000";
+            }
+        }
+        else
+        {
+            throw new Exception("Bad map JObject for instance name search");
+        }
+    }
+
+    private AdvancedPoint CreateAdvancedPoint(JObject mapJobject, EnvironmentPosition pos)
+    {
+        if (pos is EnvironmentImportedPosition eip)
+        {
+            return CreateAdvancedPoint(eip.remoteName, pos.position.x, pos.position.y, pos.rotation);
+        }
+        else
+        {
+            return CreateAdvancedPoint(mapJobject, pos.position.x, pos.position.y, pos.rotation);
+        }
+    }
+
+    private AdvancedPoint CreateAdvancedPoint(JObject mapJobject, float x, float y, float angle)
+    {
+        return CreateAdvancedPoint(GetAvailableInstanceName(mapJobject), x, y, angle);
+    }
+
+    // Instance name must be of the form "LM<integer>". I.e. LM5, LM333, LM42069.
+    // Instance names must be unique.
+    private AdvancedPoint CreateAdvancedPoint(string instanceName, float x, float y, float angle)
+    {
+        return new()
+        {
+            ClassName = "LocationMark",
+            InstanceName = instanceName,
+            Dir = angle * Mathf.Deg2Rad,
+            IgnoreDir = false,
+            Pos = new()
+            {
+                X = x,
+                Y = y
+            },
+            Property = new()
                 {
                     new()
                     {
@@ -340,23 +671,167 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
                         BoolValue = false
                     }
                 }
-            };
+        };
+    }
 
-            // Add temp point to current map
-            JToken advancedListToken = mapJo[jsonKey];
-            List<object> advancedListObjects = advancedListToken.ToObject<List<object>>();
-            advancedListObjects.Add(tempPoint);
-            mapJo[jsonKey] = JToken.FromObject(advancedListObjects);
-            File.WriteAllText(@"C:\Users\Bjoern Schenke\tmp\modifiedSeerMap.json", JsonConvert.SerializeObject(mapJo));
+    private AdvancedCurve CreateAdvancedCurve(AdvancedPoint start, AdvancedPoint end)
+    {
+        return CreateAdvancedCurve(start.InstanceName, start.Pos.X, start.Pos.Y, end.InstanceName, end.Pos.X, end.Pos.Y);
+    }
 
-            ApiResponse resp = api.UploadMapToAgv(JsonConvert.SerializeObject(mapJo), true);
+    private AdvancedCurve CreateAdvancedCurve(string startInstanceName,
+                                              double startX,
+                                              double startY,
+                                              string endInstanceName,
+                                              double endX,
+                                              double endY)
+    {
+        return new()
+        {
+            ClassName = "StraightPath",
+            InstanceName = $"{startInstanceName}-{endInstanceName}",
+            StartPos = new()
+            {
+                InstanceName = startInstanceName,
+                Pos = new Pos
+                {
+                    X = startX,
+                    Y = startY
+                }
+            },
+            EndPos = new()
+            {
+                InstanceName = endInstanceName,
+                Pos = new()
+                {
+                    X = endX,
+                    Y = endY
+                }
+            },
+            Property = new(){
+                        new()
+                        {
+                            Key = "direction",
+                            Type = "int",
+                            Value = "MQ==",
+                            Int32Value = 1
+                        },
+                                    new()
+                        {
+                            Key = "movestyle",
+                            Type = "int",
+                            Value = "MA==",
+                            Int32Value = 0
+                        }
+                }
+        };
+    }
+
+    private void AddPointToMapJobject(JObject mapJobject, AdvancedPoint point)
+    {
+        string jsonKeyPointList = "advancedPointList";
+        if (mapJobject != null && mapJobject.ContainsKey(jsonKeyPointList))
+        {
+            JToken pointListToken = mapJobject[jsonKeyPointList];
+            List<object> pointListObjects = pointListToken.ToObject<List<object>>();
+            pointListObjects.Add(point);
+            mapJobject[jsonKeyPointList] = JToken.FromObject(pointListObjects);
+        }
+    }
+
+    private void AddCurveToMapJobject(JObject mapJobject, AdvancedCurve curve)
+    {
+        string jsonKeyCurveList = "advancedCurveList";
+        if (mapJobject != null && mapJobject.ContainsKey(jsonKeyCurveList))
+        {
+            JToken curveListToken = mapJobject[jsonKeyCurveList];
+            List<object> curveListObjects = curveListToken.ToObject<List<object>>();
+            curveListObjects.Add(curve);
+            mapJobject[jsonKeyCurveList] = JToken.FromObject(curveListObjects);
+        }
+    }
+
+    /// <summary>
+    /// Units are m and rad.
+    /// </summary>
+    /// <param name="x"></param>
+    /// <param name="y"></param>
+    /// <param name="angle"></param>
+    /// <exception cref="Exception"></exception>
+    [ExportFunction("GotoXY")]
+    public void GotoXy(float x, float y, float angle)
+    {
+        RobotLocation location = _api.GetAgvLocation();
+        if (!CheckApiResponse(location, "GetAgvLocation"))
+        {
+            return;
+        }
+
+        AgvInformation information = _api.GetAgvInformation();
+        if (!CheckApiResponse(information, "GetAgvInformation"))
+        {
+            return;
+        }
+
+        string mapJson = _api.GetMapJson(information.CurrentMap);
+        if (string.IsNullOrEmpty(mapJson))
+        {
+            Debug.LogError("SEER: Could not get SEER map.");
+            return;
+        }
+
+        JObject mapJo = JsonConvert.DeserializeObject<JObject>(mapJson);
+        SeerMap map = _api.DeserializeMap(mapJson);
+
+        System.Random random = new();
+
+        string jsonKeyPointList = "advancedPointList";
+        string jsonKeyCurveList = "advancedCurveList";
+        if (map != null && mapJo != null && mapJo.ContainsKey(jsonKeyPointList) && mapJo.ContainsKey(jsonKeyCurveList))
+        {
+            // Create a temporary point from the goal position
+            AdvancedPoint tempPoint = CreateAdvancedPoint(mapJo, x, y, angle);
+
+            // find closest existing node
+            JToken pointListToken = mapJo[jsonKeyPointList];
+            List<object> pointListObjects = pointListToken.ToObject<List<object>>();
+
+            AdvancedPoint closest = null;
+            float minDistance = float.MaxValue;
+            foreach (object pointObject in pointListObjects)
+            {
+                AdvancedPoint point = (pointObject as JObject).ToObject<AdvancedPoint>();
+                if (point != null)
+                {
+                    float distance = (new Vector2(x, y) - new Vector2((float)point.Pos.X, (float)point.Pos.Y)).sqrMagnitude;
+                    if (distance < minDistance)
+                    {
+                        minDistance = distance;
+                        closest = point;
+                    }
+                }
+            }
+
+            if (closest == null)
+            {
+                Debug.LogError($"SEER: No closest point found for navigation.");
+                return;
+            }
+
+            AdvancedCurve tempCurve = CreateAdvancedCurve(closest, tempPoint);
+
+            AddPointToMapJobject(mapJo, tempPoint);
+            AddCurveToMapJobject(mapJo, tempCurve);
+
+            ApiResponse resp = _api.UploadMapToAgv(JsonConvert.SerializeObject(mapJo), true);
             if (!CheckApiResponse(resp, "UploadMapToAgv"))
             {
                 return;
             }
 
             // Start navigation and movement to temp point
-            resp = api.PathNavigation(new(location.CurrentStation, tempPoint.InstanceName, angle));
+            Debug.Log($"SEER: Starting navigation");
+            resp = _api.PathNavigation(new(location.CurrentStation, tempPoint.InstanceName));
             if (!CheckApiResponse(resp, "PathNavigation"))
             {
                 return;
@@ -365,16 +840,17 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             // Wait for movement to end
             RobotNavigationStatus navigationStatus = null;
             bool end = false;
+            Thread.Sleep(150);
             while (!end)
             {
                 Thread.Sleep(100);
-                navigationStatus = api.GetRobotNavigationStatus();
+                navigationStatus = _api.GetRobotNavigationStatus();
                 if (!CheckApiResponse(navigationStatus, "GetRobotNavigationStatus"))
                 {
                     break;
                 }
 
-                Debug.Log($"navigationStatus.TaskStatus: {navigationStatus.TaskStatus}");
+                Debug.Log($"SEER: navigationStatus.TaskStatus: {navigationStatus}");
 
                 switch (navigationStatus.TaskStatus)
                 {
@@ -397,8 +873,11 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
                 }
             }
 
+            // Changing the map too quickly after navigation leads to a complaint by the Seer API.
+            Thread.Sleep(250);
+
             // Upload original map
-            resp = api.UploadMapToAgv(mapJson, true);
+            resp = _api.UploadMapToAgv(mapJson, true);
             if (!CheckApiResponse(resp, "UploadMapToAgv"))
             {
                 return;
@@ -407,13 +886,13 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             switch (navigationStatus.TaskStatus)
             {
                 case NavigationTaskStatus.Completed:
-                    Debug.Log($"Move to position ({x}m,{y}m) {angle}rad finished");
+                    Debug.Log($"Move to position ({x}m,{y}m) {angle}° finished");
                     break;
                 case NavigationTaskStatus.Failed:
-                    Debug.Log($"Move to position ({x}m,{y}m) {angle}rad failed");
+                    Debug.Log($"Move to position ({x}m,{y}m) {angle}° failed");
                     break;
                 case NavigationTaskStatus.Canceled:
-                    Debug.Log($"Move to position ({x}m,{y}m) {angle}rad cancelled");
+                    Debug.Log($"Move to position ({x}m,{y}m) {angle}° cancelled");
                     break;
             }
         }

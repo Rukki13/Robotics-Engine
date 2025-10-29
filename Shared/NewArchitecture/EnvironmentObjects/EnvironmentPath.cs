@@ -1,15 +1,54 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using UnityEngine;
 
 public class EnvironmentPath : EnvironmentObject2D
 {
     [Configurable]
-    public List<EnvironmentObject2D> pathNodes = new();
+    public List<EnvironmentPosition> pathNodes = new();
 
     private LineRenderer _renderer = null;
     private readonly object _pathLock = new();
+
+    private int lineColorR = 255;
+    private int lineColorG = 170;
+    private int lineColorB = 30;
+
+    [Configurable]
+    public int LineColorR
+    {
+        get => lineColorR;
+        set
+        {
+            lineColorR = value;
+            SetColor();
+        }
+    }
+
+    [Configurable]
+    public int LineColorG
+    {
+        get => lineColorG;
+        set
+        {
+            lineColorG = value;
+            SetColor();
+        }
+    }
+
+    [Configurable]
+    public int LineColorB
+    {
+        get => lineColorB;
+        set
+        {
+            lineColorB = value;
+            SetColor();
+        }
+    }
+
 
     private void Awake()
     {
@@ -18,28 +57,11 @@ public class EnvironmentPath : EnvironmentObject2D
         //_renderer.material = Graphic.defaultGraphicMaterial;
         _renderer.material = new Material(Shader.Find("Sprites/Default"));
 
-        Color orange = new(255/255f, 170/255f, 30/255f);
-        Gradient colorGradient = new();
-        colorGradient.SetKeys(new GradientColorKey[] {
-            new() { color = orange, time = 0 },
-            new() { color = orange, time = 1 }
-        },
-        new GradientAlphaKey[] {
-            new() {alpha = 1, time = 0},
-            new() {alpha = 1, time = 1}
-        });
+        SetColor();
 
-        _renderer.colorGradient = colorGradient;
-
-        _renderer.widthMultiplier = 0.12f;
+        _renderer.widthMultiplier = 0.1f;
         _renderer.numCapVertices = 12;
         _renderer.numCornerVertices = 12;
-    }
-
-    public override void Initialize()
-    {
-        base.Initialize();
-        transform.localScale = new(0.2f, 0.2f, 0.2f);
     }
 
     protected override void Update()
@@ -59,7 +81,13 @@ public class EnvironmentPath : EnvironmentObject2D
         }
     }
 
-    public void AddPathNode(EnvironmentObject2D node)
+    public override void Initialize()
+    {
+        base.Initialize();
+        transform.localScale = new(0.2f, 0.2f, 0.2f);
+    }
+
+    public void AddPathNode(EnvironmentPosition node)
     {
         lock (_pathLock)
         {
@@ -73,7 +101,7 @@ public class EnvironmentPath : EnvironmentObject2D
         SetDirty();
     }
 
-    public void RemovePathNode(EnvironmentObject2D node)
+    public void RemovePathNode(EnvironmentPosition node)
     {
         lock (_pathLock)
         {
@@ -84,9 +112,21 @@ public class EnvironmentPath : EnvironmentObject2D
         SetDirty();
     }
 
-    public override string ToString()
+    public void SetColor()
     {
-        return $"Environment Path {name}: {position.x:F3}, {position.y:F3} {rotation}°";
+        Color color = new(LineColorR / 255f, LineColorG / 255f, LineColorB / 255f);
+
+        Gradient colorGradient = new();
+        colorGradient.SetKeys(new GradientColorKey[] {
+            new() { color = color, time = 0 },
+            new() { color = color, time = 1 }
+        },
+        new GradientAlphaKey[] {
+            new() {alpha = 1, time = 0},
+            new() {alpha = 1, time = 1}
+        });
+
+        _renderer.colorGradient = colorGradient;
     }
 
     private void UpdatePosition()
@@ -111,5 +151,22 @@ public class EnvironmentPath : EnvironmentObject2D
                 position = new Vector2(xs / pathNodes.Count, ys / pathNodes.Count);
             }
         }
+    }
+
+    public override string ToString()
+    {
+        StringBuilder sb = new();
+
+        sb.Append($"Environment Path {name}: ");
+        EnvironmentObject2D envObj2d;
+        for (int i = 0; i < pathNodes.Count - 1; i++)
+        {
+            envObj2d = pathNodes[i];
+            sb.Append($"{envObj2d.name} -> ");
+        }
+        envObj2d = pathNodes[^1];
+        sb.Append($"{envObj2d.name}");
+
+        return sb.ToString();
     }
 }
