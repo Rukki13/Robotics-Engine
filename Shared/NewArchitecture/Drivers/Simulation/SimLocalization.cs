@@ -97,10 +97,7 @@ public class SimLocalization : Driver, ILocalizationDriver {
         localizationTransform.localRotation = Quaternion.Euler(transformation.rotation);
     }
 
-    void ILocalizationDriver.ImportCurrentMap(EnvironmentMap map)
-    {
-        throw new System.NotImplementedException();
-    }
+ 
 
     void ILocalizationDriver.StartMapping(EnvironmentMap map)
     {

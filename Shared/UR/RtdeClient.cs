@@ -184,7 +184,7 @@ namespace URModule
                             Array.Copy(buffer, recv, received);
                             byteBuffer.AddRange(recv);
 
-                            if (byteBuffer.Count >= rtdeData.contentSize + RtdeMessage.headerSize)
+                            while (byteBuffer.Count >= rtdeData.contentSize + RtdeMessage.headerSize)
                             {
                                 byte[] message = new byte[rtdeData.contentSize + RtdeMessage.headerSize];
                                 Array.Copy(byteBuffer.ToArray(), message, message.Length);

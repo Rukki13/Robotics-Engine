@@ -55,11 +55,6 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver {
 #endif
     }
 
-    void ILocalizationDriver.ImportCurrentMap(EnvironmentMap map)
-    {
-        throw new NotImplementedException();
-    }
-
 
     public override void Initialize() {
         base.Initialize();

@@ -46,7 +46,12 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
     public readonly float angleCorrection = 90f;
 
     private string importExportId = string.Empty;
-
+    [RealtimeControll("Start Import", ValueDisplayType.None)]
+    public bool StartImport { set { _startImport = value; } }
+    [RealtimeControll("Import Map", ValueDisplayType.Default)]
+    public Action importMap = null;
+    private bool _startImport = false;
+    private bool _importMap = false;
 
     protected override void OnApplicationQuit()
     {
@@ -78,6 +83,20 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             _startExportPositions = false;
             ExportPathsAndPositions();
         }
+        // Map import begin
+        if (_importMap) {
+            _importMap = false;
+            if (ownership == Ownership.Remote) {
+                AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(StartImport), true)));
+            } else {
+                _startImport = true;
+            }
+        }
+
+        if (_startImport) {
+            _startImport = false;
+            ImportMap(FindAnyObjectByType<EnvironmentMap>());
+        }
         // Point export done
     }
 
@@ -86,6 +105,8 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
         base.Initialize();
         if (ownership == Ownership.Local)
         {
+            importMap = () => { _importMap = true; };
+
             _api = new SeerAgvApi(ip);
 #if !MAP_TESTING
             _api.Connect();
@@ -913,8 +934,4 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
     }
 #endif
 
-    public void ImportCurrentMap(EnvironmentMap map)
-    {
-        ImportMap(map);
-    }
 }

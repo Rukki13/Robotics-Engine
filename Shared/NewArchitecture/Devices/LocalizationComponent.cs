@@ -18,19 +18,15 @@ public class LocalizationComponent : RobotDevice
     public bool enableMapping;
     private bool isMapping;
 
-    [RealtimeControll("Import Map", ValueDisplayType.Default)]
-    public Action importMap = null;
+  
 
-    [RealtimeControll("Start Import", ValueDisplayType.None)]
-    public bool StartImport { set { _startImport = value; } }
+  
 
     [RealtimeControll("Seed Transformation", ValueDisplayType.None)]
     public Transformation seedTransformation = Transformation.Nan;
 
     public RobotConrigurationRoot root;
 
-    private bool _importMap = false;
-    private bool _startImport = false;
 
     private bool useBlend;
     private Vector3 blendPosition;
@@ -41,7 +37,6 @@ public class LocalizationComponent : RobotDevice
     public override void Initialize()
     {
         base.Initialize();
-        importMap = () => { _importMap = true; };
 
         root = GetComponentInParent<RobotConrigurationRoot>();
 
@@ -94,25 +89,7 @@ public class LocalizationComponent : RobotDevice
             }
         }
 
-        // Map import begin
-        if (_importMap)
-        {
-            _importMap = false;
-            if (ownership == Ownership.Remote)
-            {
-                AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(StartImport), true)));
-            }
-            else
-            {
-                _startImport = true;
-            }
-        }
-
-        if (_startImport)
-        {
-            _startImport = false;
-            ImportMap(FindAnyObjectByType<EnvironmentMap>());
-        }
+       
         // Map import done
 
         if (!seedTransformation.IsNan())
@@ -143,10 +120,7 @@ public class LocalizationComponent : RobotDevice
 
     }
 
-    public void ImportMap(EnvironmentMap map)
-    {
-        localizationDriver.ImportCurrentMap(map);
-    }
+  
 
     public void StartMapping(EnvironmentMap map)
     {
@@ -171,7 +145,6 @@ public class LocalizationComponent : RobotDevice
 
 public interface ILocalizationDriver : IDriver
 {
-    public void ImportCurrentMap(EnvironmentMap map);
 
     public void StartMapping(EnvironmentMap map);
 

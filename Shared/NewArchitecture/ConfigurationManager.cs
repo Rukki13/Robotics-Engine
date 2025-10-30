@@ -96,7 +96,12 @@ public class ConfigurationManager : MonoBehaviour {
             }
 
             DateTime lastWrite = File.GetLastWriteTime(Application.dataPath + "/testConfig.json");
-            if (lastWrite > lastLoad) {
+
+            bool import = lastWrite > lastLoad;
+
+            import |= EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>().Where(val => val.ownership == Ownership.Local).Count() == 0;
+
+            if (import) {
                 Debug.Log("Load Configuration");
                 deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(File.ReadAllText(Application.dataPath + "/testConfig.json"));
                 var roots = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>();

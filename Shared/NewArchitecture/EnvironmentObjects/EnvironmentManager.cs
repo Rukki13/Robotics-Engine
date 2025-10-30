@@ -138,6 +138,11 @@ public class EnvironmentManager : MonoBehaviour
         if (activeEnvironmentInfo.owner == OwnerShipManager.OwnershipId)
         {
             activeEnvironment = RobotEnvironment.Load(activeEnvironmentInfo);
+            if (activeEnvironment.GetComponentInChildren<EnvironmentMap>() == null) {
+                EnvironmentObject defaultMap = activeEnvironment.CreateEnvironmentObject(typeof(EnvironmentMap), "DefaultMap", activeEnvironment, Vector3.zero, Quaternion.identity, null);
+                defaultMap.GetComponent<RobotTransform>().parent = activeEnvironment.robotTransform;
+                defaultMap.transform.parent = activeEnvironment.robotTransform.transform;
+            }
         }
         else
         {
@@ -149,6 +154,7 @@ public class EnvironmentManager : MonoBehaviour
             });
             var commit = RobotEnvironment.EnvironmentCommit.Deserialize(serializedClone);
             activeEnvironment = LoadClone(commit);
+            
             if (Cluster.main.node.state != ClusterNode.NodeState.Guest)
             {
                 RobotEnvironment.ClearSource(activeEnvironmentInfo);

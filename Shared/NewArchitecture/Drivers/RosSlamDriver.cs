@@ -223,8 +223,5 @@ public class RosSlamDriver : Driver, ILocalizationDriver
 
     }
 
-    void ILocalizationDriver.ImportCurrentMap(EnvironmentMap map)
-    {
-        throw new NotImplementedException();
-    }
+ 
 }

@@ -320,8 +320,4 @@ public class HecktorSlamDriver : Driver, ILocalizationDriver {
 
     }
 
-    void ILocalizationDriver.ImportCurrentMap(EnvironmentMap map)
-    {
-        throw new NotImplementedException();
-    }
 }
