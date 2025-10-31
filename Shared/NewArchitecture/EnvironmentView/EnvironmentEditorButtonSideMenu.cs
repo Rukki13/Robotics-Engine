@@ -70,6 +70,9 @@ public class EnvironmentEditorButtonSideMenu : MonoBehaviour
         {
             return;
         }
+        if (target.GetType() == typeof(EnvironmentMap)) {
+            return;
+        }
         PopupManager.main.GetDefaultPopup().Show("Delete " + target.GetType() + " " + target.name, "Do you want to permanetly delete " + target.GetType() + " " + target.name + "?", new List<DefaultPopup.PopupOption> {
                 new DefaultPopup.PopupOption("Cancel",
                 delegate () {

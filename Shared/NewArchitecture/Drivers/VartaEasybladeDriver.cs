@@ -268,12 +268,18 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
             }
 
             realCapacity = canBus.ReadSdo(nodeId, RemainingCapacity);
-
-            if(realCapacity <= truPhysicsZero) {
-                shutdown = true;
+            if (realCapacity <= truPhysicsZero) {
+                if (!shutdownStopwatch.IsRunning) {
+                    shutdownStopwatch.Restart();
+                }
             }
+            bool isCharging = statusRegister.charger.HasFlag(VartaStatusRegister.ChargerRegister.supply_conditions_ready);
+            if (isCharging) {
+                shutdownStopwatch.Stop();
+            }
+           
 
-            if (shutdown) {
+            if (shutdownStopwatch.ElapsedMilliseconds > 5 * 60 * 1000) {
                 canBus.WriteSdo(nodeId, setDeepSleeDevice, DeepSleepDeviceCommand.Shutdown);
             }
             operationState = OperationState.Ready;
@@ -283,6 +289,8 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
         }
     }
 
+    System.Diagnostics.Stopwatch shutdownStopwatch = new System.Diagnostics.Stopwatch();
+    
    
 
 #endif
