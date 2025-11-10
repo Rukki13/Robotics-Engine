@@ -66,7 +66,7 @@ public class ClusterNode : MonoBehaviour
         {
             //Debug.Log("GetNodes Start");
             bool success = false;
-            yield return AgvClient.main.GetClusterNodes(delegate (DiscoveredNodeInfo middleman, List<DiscoveredNodeInfo> discoveredNodeInfos)
+            yield return Cluster.main.GetClusterNodes(delegate (DiscoveredNodeInfo middleman, List<DiscoveredNodeInfo> discoveredNodeInfos)
             {
                 if (middleman != null && discoveredNodeInfos != null)
                 {
@@ -342,67 +342,90 @@ public class ClusterNode : MonoBehaviour
                     await HandleSessionUpdate(response, request);
                 }
             }
-            
-            if (request.Url.AbsolutePath.StartsWith("/api"))
-            {
-                if (request.HttpMethod == "GET")
-                {
-                    if (request.Url.AbsolutePath == "/api/clone")
-                    {
+
+
+   //            public HttpResponse<List<DiscoveredNodeInfo>> GetClusterNodes()
+   // {
+   //     return new HttpResponse<List<DiscoveredNodeInfo>>() { result = Cluster.main.discoveredNodesList.Prepend(Cluster.main.node.nodeDiscoveryInfo).ToList() };
+   // }
+
+            if (request.Url.AbsolutePath.StartsWith("/api")) {
+                if (request.HttpMethod == "GET") {
+                    if (request.Url.AbsolutePath == "/api/listnodes") {
+
+
+                        properRequest = true;
+                        response.ContentType = "application/json";
+                        response.StatusCode = (int)HttpStatusCode.OK;
+                        string json = "{}";
+                        bool success = false;
+
+                        try {
+                            var result = new HttpResponse<List<DiscoveredNodeInfo>>() { result = Cluster.main.discoveredNodesList.Prepend(Cluster.main.node.nodeDiscoveryInfo).ToList() };
+                            json = JsonUtility.ToJson(result);
+                            success = true;
+                        } catch (Exception e) {
+                            Debug.LogException(e);
+                        }
+
+                        response.ContentType = "application/json";
+
+                        if (success) {
+                            response.StatusCode = (int)HttpStatusCode.OK;
+                        } else {
+                            response.StatusCode = (int)HttpStatusCode.InternalServerError;
+                        }
+                        byte[] buffer = Encoding.UTF8.GetBytes(json);
+                        await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+
+
+
+
+                    } else if (request.Url.AbsolutePath == "/api/getclock") {
+                        properRequest = true;
+                        response.ContentType = "application/json";
+                        response.StatusCode = (int)HttpStatusCode.OK;
+                        byte[] buffer = Encoding.UTF8.GetBytes(DateTime.Now.Ticks.ToString());
+                        await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+                    } else if(request.Url.AbsolutePath == "/api/clone") {
                         properRequest = true;
                         await HandleApiClone(response);
-                    }
-                    else if (request.Url.AbsolutePath == "/api/pull")
-                    {
+                    } else if (request.Url.AbsolutePath == "/api/pull") {
                         properRequest = true;
                         await HandleApiPull(response, request);
-                    }
-                    else if (request.Url.AbsolutePath == "/api/realtime")
-                    {
+                    } else if (request.Url.AbsolutePath == "/api/realtime") {
                         properRequest = true;
                         await HandleApiRealtime(response, request, token);
                     }
                 }
 
-                if (request.HttpMethod == "POST")
-                {
-                    if (request.Url.AbsolutePath == "/api/commit")
-                    {
+                if (request.HttpMethod == "POST") {
+                    if (request.Url.AbsolutePath == "/api/commit") {
                         properRequest = true;
                         await HandleApiCommit(response, request, token);
-                    }
-                    else if (request.Url.AbsolutePath == "/api/cmd")
-                    {
+                    } else if (request.Url.AbsolutePath == "/api/cmd") {
                         properRequest = true;
                         await HandleApiCmd(response, request);
-                    }
-                    else if (request.Url.AbsolutePath == "/api/echo")
-                    {
+                    } else if (request.Url.AbsolutePath == "/api/echo") {
                         properRequest = true;
                         await HandleApiEcho(response, request);
                     }
+
+
                 }
-            }
-            else if (request.Url.AbsolutePath.StartsWith("/file"))
-            {
-                if (request.HttpMethod == "GET")
-                {
-                    if (request.Url.AbsolutePath == "/file/list")
-                    {
+            } else if (request.Url.AbsolutePath.StartsWith("/file")) {
+                if (request.HttpMethod == "GET") {
+                    if (request.Url.AbsolutePath == "/file/list") {
                         properRequest = true;
                         await FileList(response, request);
-                    }
-                    else if (request.Url.AbsolutePath == "/file/load")
-                    {
+                    } else if (request.Url.AbsolutePath == "/file/load") {
                         properRequest = true;
                         await FileLoad(response, request);
                     }
                 }
 
-                if (request.HttpMethod == "POST")
-                {
-                    if (request.Url.AbsolutePath == "/file/save")
-                    {
+                if (request.HttpMethod == "POST") {
+                    if (request.Url.AbsolutePath == "/file/save") {
                         properRequest = true;
                         await FileSave(response, request);
                     }
@@ -614,15 +637,20 @@ public class ClusterNode : MonoBehaviour
         string json = "{}";
         bool success = false;
         bool done = false;
+        try {
 
-        using System.IO.StreamReader reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
-        string requestBody = await reader.ReadToEndAsync();
-        string contentType = request.ContentType ?? "";
+            using System.IO.StreamReader reader = new System.IO.StreamReader(request.InputStream, request.ContentEncoding);
+            string requestBody = await reader.ReadToEndAsync();
+            string contentType = request.ContentType ?? "";
 
-        RealtimeControllManager.main.HandleRealtimeCommand(RealtimeControllCommand.Deserialize(requestBody));
+            RealtimeControllManager.main.HandleRealtimeCommand(RealtimeControllCommand.Deserialize(requestBody));
 
-        response.ContentType = "application/json";
+            response.ContentType = "application/json";
+            success = true;
 
+        }catch(Exception e) {
+            Debug.LogException(e);
+        }
         if (success)
         {
             response.StatusCode = (int)HttpStatusCode.OK;

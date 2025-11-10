@@ -33,10 +33,10 @@ public class RealtimeJogSlider : UICompnentRealtimeControllField<JogControll> {
    public IEnumerator SendCommand() {
        while (negativeButton.buttonPressed || positiveButton.buttonPressed) {
        
-           yield return AgvClient.main.RealtimeCommand(new RealtimeControllCommand<JogControll>(component.id, fielName, new JogControll(negativeButton.buttonPressed ? -1 : 1)));
+           yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<JogControll>(component.id, fielName, new JogControll(negativeButton.buttonPressed ? -1 : 1)));
            yield return new WaitForSeconds(0.1f);
        }
-       yield return AgvClient.main.RealtimeCommand(new RealtimeControllCommand<JogControll>(component.id, fielName, new JogControll(0)));
+       yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<JogControll>(component.id, fielName, new JogControll(0)));
        controllCoroutine = null;
    }
 

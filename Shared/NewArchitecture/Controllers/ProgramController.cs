@@ -167,14 +167,14 @@ public class ProgramController : RobotController, IProgramControll
 
     public void Play()
     {
-        AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(play), true)));
+        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(play), true)));
     }
 
     public void Pause()
     {
         if (ownership == Ownership.Remote)
         {
-            AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(pause), !isPaused)));
+            Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(pause), !isPaused)));
         }
     }
 
@@ -187,7 +187,7 @@ public class ProgramController : RobotController, IProgramControll
     {
         if (ownership == Ownership.Remote)
         {
-            AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<string>(id, nameof(addProgramToQueueByName), programName)));
+            Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<string>(id, nameof(addProgramToQueueByName), programName)));
         }
     }
     List<string> IProgramControll.AvailablePrograms()
@@ -236,7 +236,7 @@ public class ProgramController : RobotController, IProgramControll
         }
         else if (ownership == Ownership.Remote)
         {
-            AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(stop), true)));
+            Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(stop), true)));
         }
 
     }

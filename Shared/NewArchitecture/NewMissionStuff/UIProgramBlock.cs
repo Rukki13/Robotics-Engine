@@ -300,8 +300,12 @@ public class ProgramFunction : ProgramInstruction
         result.componentName = SerializationUtility.ReadProperty<string>("componentName", reader);
         var declaringType = SerializationUtility.FindType(SerializationUtility.ReadProperty<string>("declaringType", reader));
         result.methodName = SerializationUtility.ReadProperty<string>("methodName", reader);
-
-        result.method = declaringType.GetMethod(result.methodName);
+        try {
+            result.method = declaringType.GetMethod(result.methodName);
+        }catch(Exception e) {
+            Debug.LogError("Problem with method " + result.methodName);
+            throw e;
+        }
         result.returnType = result.method.ReturnType;
         SerializationUtility.ReadArray("parameters", reader, () =>
         {

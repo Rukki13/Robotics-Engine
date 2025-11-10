@@ -43,10 +43,10 @@ public class UICartManual : MonoBehaviour
 
     public IEnumerator SendCartCommand() {
         while (trans.translation != Vector3.zero || trans.rotation != Vector3.zero) {
-            yield return AgvClient.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(arm.id, nameof(ArmDevice.tcpVelocity), trans));
+            yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(arm.id, nameof(ArmDevice.tcpVelocity), trans));
             yield return new WaitForSeconds(0.01f);
         }
-        yield return AgvClient.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(arm.id, nameof(ArmDevice.tcpVelocity), new Transformation()));
+        yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(arm.id, nameof(ArmDevice.tcpVelocity), new Transformation()));
     }
 
 }

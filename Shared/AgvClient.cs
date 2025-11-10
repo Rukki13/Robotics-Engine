@@ -121,154 +121,154 @@ public class AgvClient : MonoBehaviour
         }
     }
 
-    public IEnumerator GetClock(Action<bool, long> c)
-    {
-        return GetRequest($"GetClock", c);
-    }
+   // public IEnumerator GetClock(Action<bool, long> c)
+   // {
+   //     return GetRequest($"GetClock", c);
+   // }
 
     public IEnumerator RealtimeCommand(RealtimeControllCommand cmd)
     {
         yield return PostRequest($"RealtimeCommand", cmd.Serialize());
     }
-    public IEnumerator GetClusterNodes(Action<DiscoveredNodeInfo, List<DiscoveredNodeInfo>> callback)
-    {
-        yield return GetRequest<List<DiscoveredNodeInfo>>($"GetClusterNodes", delegate (bool success, List<DiscoveredNodeInfo> nodes)
-        {
-            if (success)
-            {
-                var middleman = nodes[0];
-                middleman.ip = new Uri(serverUrl).Host.ToString();
-                callback(middleman, nodes.Skip(1).ToList());
-            }
-            else
-            {
-                callback(null, null);
-            }
-        });
-    }
+   //public IEnumerator GetClusterNodes(Action<DiscoveredNodeInfo, List<DiscoveredNodeInfo>> callback)
+   //{
+   //    yield return GetRequest<List<DiscoveredNodeInfo>>($"GetClusterNodes", delegate (bool success, List<DiscoveredNodeInfo> nodes)
+   //    {
+   //        if (success)
+   //        {
+   //            var middleman = nodes[0];
+   //            middleman.ip = new Uri(serverUrl).Host.ToString();
+   //            callback(middleman, nodes.Skip(1).ToList());
+   //        }
+   //        else
+   //        {
+   //            callback(null, null);
+   //        }
+   //    });
+   //}
 
 
-    public HttpResponse<List<DiscoveredNodeInfo>> GetClusterNodes()
-    {
-        return new HttpResponse<List<DiscoveredNodeInfo>>() { result = Cluster.main.discoveredNodesList };
-    }
-    public IEnumerator GetConfiguration(Action<bool, SerializedTransform> callback)
-    {
-        yield return GetRequest<string>($"GetConfiguration", delegate (bool success, string response)
-        {
-            callback(success, ConfigurationUtillity.DeserializeConfiguration(response));
-        });
-    }
-    public IEnumerator CheckPassword(string password, Action<bool, bool> callback)
-    {
-        yield return GetRequest($"CheckPassword?password={HttpUtility.UrlEncode(password)}", callback);
-    }
-
-    public IEnumerator GetBackupsList(Action<bool, List<string>> c)
-    {
-        yield return GetRequest($"GetBackupsList", c);
-    }
-
-    public IEnumerator CreateBackup(string backupname, Action<bool, bool> c)
-    {
-        yield return GetRequest($"CreateBackup?backupname={backupname}", c);
-    }
-    public IEnumerator RestoreBackup(string backupname, Action<bool, bool> c)
-    {
-        yield return GetRequest($"RestoreBackup?backupname={backupname}", c);
-    }
-
-
-    public static IEnumerator GetEnvironment(Action<bool, SerializedTransform> callback)
-    {
-
-
-        yield return main.GetRequest<string>($"GetEnvironment", delegate (bool success, string response)
-        {
-            SerializedTransform result = null;
-            try
-            {
-                result = ConfigurationUtillity.DeserializeConfiguration(response);
-            }
-            catch (Exception e)
-            {
-                UnityEngine.Debug.LogException(e);
-                success = false;
-            }
-            callback(success, result);
-        });
-    }
-    public static IEnumerator GetRealtimeInfo(Action<bool, SerializedTransform> callback)
-    {
-        yield return main.GetRequest<string>($"GetRealtimeInfo", delegate (bool success, string response)
-        {
-            SerializedTransform result = null;
-            try
-            {
-                result = ConfigurationUtillity.DeserializeConfiguration(response);
-            }
-            catch (Exception e)
-            {
-                UnityEngine.Debug.LogException(e);
-                success = false;
-            }
-            callback(success, result);
-        });
-    }
-
-    public static IEnumerator GetEnvironmentChanges(long lastStateTime, Action<bool, EnvironmentChanges> callback)
-    {
-        yield return main.GetRequest<string>($"GetEnvironmentChanges?lastStateTime=" + lastStateTime, delegate (bool success, string response)
-        {
-            EnvironmentChanges result = null;
-            try
-            {
-                result = EnvironmentChanges.Deserialize(response);
-            }
-            catch (Exception e)
-            {
-                UnityEngine.Debug.LogException(e);
-                success = false;
-            }
-            callback(success, result);
-        });
-    }
-
-
-    public class EnvironmentObjectCreateRequest
-    {
-        public string name;
-        public string typeName;
-        public string parentId;
-        public Vector3 position;
-        public Quaternion rotation;
-        public EnvironmentObjectCreateRequest() { }
-        public EnvironmentObjectCreateRequest(string name, Type type, EnvironmentObject parent, Vector3 position, Quaternion rotation)
-        {
-            this.name = name;
-            this.typeName = type.FullName;
-            this.parentId = parent.id;
-            this.position = position;
-            this.rotation = rotation;
-        }
-    }
-    public static IEnumerator CreateEnvironmentObject(string name, Type type, EnvironmentObject parent, Vector3 position, Quaternion rotation, Action<bool, EnvironmentObject> callback)
-    {
-        var createRequest = new AgvClient.EnvironmentObjectCreateRequest(name, type, parent, position, rotation);
-        yield return main.GetRequest($"CreateEnvironmentObject?parameters=" + HttpUtility.UrlEncode(JsonUtility.ToJson(createRequest)), delegate (bool success, string response)
-        {
-            EnvironmentObject result = null;
-            try
-            {
-                result = (EnvironmentObject)ConfigurationUtillity.DeserializeConfiguration(response).Instantiate(parent.transform).GetComponent(type);
-            }
-            catch (Exception e)
-            {
-                Debug.LogException(e);
-                success = false;
-            }
-            callback?.Invoke(success, result);
-        });
-    }
+    //public HttpResponse<List<DiscoveredNodeInfo>> GetClusterNodes()
+    //{
+    //    return new HttpResponse<List<DiscoveredNodeInfo>>() { result = Cluster.main.discoveredNodesList };
+    //}
+    //public IEnumerator GetConfiguration(Action<bool, SerializedTransform> callback)
+    //{
+    //    yield return GetRequest<string>($"GetConfiguration", delegate (bool success, string response)
+    //    {
+    //        callback(success, ConfigurationUtillity.DeserializeConfiguration(response));
+    //    });
+    //}
+    //public IEnumerator CheckPassword(string password, Action<bool, bool> callback)
+    //{
+    //    yield return GetRequest($"CheckPassword?password={HttpUtility.UrlEncode(password)}", callback);
+    //}
+    //
+    //public IEnumerator GetBackupsList(Action<bool, List<string>> c)
+    //{
+    //    yield return GetRequest($"GetBackupsList", c);
+    //}
+    //
+    //public IEnumerator CreateBackup(string backupname, Action<bool, bool> c)
+    //{
+    //    yield return GetRequest($"CreateBackup?backupname={backupname}", c);
+    //}
+    //public IEnumerator RestoreBackup(string backupname, Action<bool, bool> c)
+    //{
+    //    yield return GetRequest($"RestoreBackup?backupname={backupname}", c);
+    //}
+    //
+    //
+    //public static IEnumerator GetEnvironment(Action<bool, SerializedTransform> callback)
+    //{
+    //
+    //
+    //    yield return main.GetRequest<string>($"GetEnvironment", delegate (bool success, string response)
+    //    {
+    //        SerializedTransform result = null;
+    //        try
+    //        {
+    //            result = ConfigurationUtillity.DeserializeConfiguration(response);
+    //        }
+    //        catch (Exception e)
+    //        {
+    //            UnityEngine.Debug.LogException(e);
+    //            success = false;
+    //        }
+    //        callback(success, result);
+    //    });
+    //}
+    //public static IEnumerator GetRealtimeInfo(Action<bool, SerializedTransform> callback)
+    //{
+    //    yield return main.GetRequest<string>($"GetRealtimeInfo", delegate (bool success, string response)
+    //    {
+    //        SerializedTransform result = null;
+    //        try
+    //        {
+    //            result = ConfigurationUtillity.DeserializeConfiguration(response);
+    //        }
+    //        catch (Exception e)
+    //        {
+    //            UnityEngine.Debug.LogException(e);
+    //            success = false;
+    //        }
+    //        callback(success, result);
+    //    });
+    //}
+    //
+    //public static IEnumerator GetEnvironmentChanges(long lastStateTime, Action<bool, EnvironmentChanges> callback)
+    //{
+    //    yield return main.GetRequest<string>($"GetEnvironmentChanges?lastStateTime=" + lastStateTime, delegate (bool success, string response)
+    //    {
+    //        EnvironmentChanges result = null;
+    //        try
+    //        {
+    //            result = EnvironmentChanges.Deserialize(response);
+    //        }
+    //        catch (Exception e)
+    //        {
+    //            UnityEngine.Debug.LogException(e);
+    //            success = false;
+    //        }
+    //        callback(success, result);
+    //    });
+    //}
+    //
+    //
+    //public class EnvironmentObjectCreateRequest
+    //{
+    //    public string name;
+    //    public string typeName;
+    //    public string parentId;
+    //    public Vector3 position;
+    //    public Quaternion rotation;
+    //    public EnvironmentObjectCreateRequest() { }
+    //    public EnvironmentObjectCreateRequest(string name, Type type, EnvironmentObject parent, Vector3 position, Quaternion rotation)
+    //    {
+    //        this.name = name;
+    //        this.typeName = type.FullName;
+    //        this.parentId = parent.id;
+    //        this.position = position;
+    //        this.rotation = rotation;
+    //    }
+    //}
+    //public static IEnumerator CreateEnvironmentObject(string name, Type type, EnvironmentObject parent, Vector3 position, Quaternion rotation, Action<bool, EnvironmentObject> callback)
+    //{
+    //    var createRequest = new AgvClient.EnvironmentObjectCreateRequest(name, type, parent, position, rotation);
+    //    yield return main.GetRequest($"CreateEnvironmentObject?parameters=" + HttpUtility.UrlEncode(JsonUtility.ToJson(createRequest)), delegate (bool success, string response)
+    //    {
+    //        EnvironmentObject result = null;
+    //        try
+    //        {
+    //            result = (EnvironmentObject)ConfigurationUtillity.DeserializeConfiguration(response).Instantiate(parent.transform).GetComponent(type);
+    //        }
+    //        catch (Exception e)
+    //        {
+    //            Debug.LogException(e);
+    //            success = false;
+    //        }
+    //        callback?.Invoke(success, result);
+    //    });
+    //}
 
 }

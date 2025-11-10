@@ -214,9 +214,17 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
                     
                     canBus.WriteSdo(nodeId, codeNumber, CodeNumber.EnableWritePermissionShutdownTimer);
                     canBus.WriteSdo(nodeId, shutdownTimer, (uint)TimeSpan.FromDays(31).TotalSeconds);
+                    //canBus.WriteSdo(nodeId, shutdownTimer, (uint)120);
                     canBus.WriteSdo(nodeId, codeNumber, CodeNumber.SaveParameterPermanent);
                     Debug.Log("Varta Config shutdownTimer: " + canBus.ReadSdo(nodeId, shutdownTimer));
-                
+
+
+                    
+                    //canBus.WriteSdo(nodeId, codeNumber, CodeNumber.EnableWritePermissionShutdownTimer);
+                    //canBus.WriteSdo(nodeId, shutdownCurrent, -2147483648);
+                    //canBus.WriteSdo(nodeId, codeNumber, CodeNumber.SaveParameterPermanent);
+                    //Debug.Log("Varta Config shutdownCurrent: " + canBus.ReadSdo(nodeId, shutdownCurrent));
+
                     canBus.WriteSdo(nodeId, codeNumber, CodeNumber.EnableWritePermissionShutdownTimer);
                     canBus.WriteSdo(nodeId, BatteryChargeMaxCurrent, configChargeMaxCurrent);
                     canBus.WriteSdo(nodeId, codeNumber, CodeNumber.SaveParameterPermanent);
@@ -277,9 +285,9 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
             if (isCharging) {
                 shutdownStopwatch.Stop();
             }
-           
 
-            if (shutdownStopwatch.ElapsedMilliseconds > 5 * 60 * 1000) {
+            shutdown |= shutdownStopwatch.ElapsedMilliseconds > 5 * 60 * 1000;
+            if (shutdown) {
                 canBus.WriteSdo(nodeId, setDeepSleeDevice, DeepSleepDeviceCommand.Shutdown);
             }
             operationState = OperationState.Ready;

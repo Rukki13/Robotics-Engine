@@ -28,11 +28,16 @@ public class TimeSync : MonoBehaviour
     public long minPingTime = long.MaxValue;
 
     IEnumerator SyncClock() {
+        while (EnvironmentManager.main == null || EnvironmentManager.main.activeEnvironment == null) {
+            yield return new WaitForSecondsRealtime(0.1f);
+        }
         while (true) {
             yield return new WaitForSeconds(0.1f);
+
             long startSendTime = DateTime.Now.Ticks;
-            yield return AgvClient.main.GetClock(delegate (bool success, long remoteTicks) {
+            yield return Cluster.main.GetClock(new EnvironmentInfo(EnvironmentManager.main.activeEnvironment), delegate (bool success, string remoteTicksString) {
                 if (success) {
+                    long remoteTicks = long.Parse(remoteTicksString);
                     long pingTime = (DateTime.Now.Ticks - startSendTime);
                     currentPing = (float)TimeSpan.FromTicks(pingTime).TotalSeconds;
                     if (pingTime < minPingTime) {

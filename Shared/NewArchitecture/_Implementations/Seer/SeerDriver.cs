@@ -70,7 +70,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             _exportPositions = false;
             if (ownership == Ownership.Remote)
             {
-                AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(StartExportPositions), true)));
+                Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(StartExportPositions), true)));
             }
             else
             {
@@ -87,7 +87,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
         if (_importMap) {
             _importMap = false;
             if (ownership == Ownership.Remote) {
-                AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(StartImport), true)));
+                Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(StartImport), true)));
             } else {
                 _startImport = true;
             }

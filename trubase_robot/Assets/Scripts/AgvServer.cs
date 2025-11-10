@@ -54,10 +54,10 @@ public class AgvServer : MonoBehaviour
         lock (playerLoopRequests) { playerLoopRequests.Add(action); }
     }
 
-    public HttpResponse<long> GetClock()
-    {
-        return new HttpResponse<long>() { result = DateTime.Now.Ticks };
-    }
+   // public HttpResponse<long> GetClock()
+   // {
+   //     return new HttpResponse<long>() { result = DateTime.Now.Ticks };
+   // }
 
     public HttpResponse<bool> RealtimeCommand(string postdata)
     {

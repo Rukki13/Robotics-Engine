@@ -89,7 +89,7 @@ public class ArmJointDevice : RobotDevice {
                 Debug.Log("asdf");
             }
         }
-        AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<float>(id, nameof(ArmJointDevice.angle), targetAngle)));
+        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<float>(id, nameof(ArmJointDevice.angle), targetAngle)));
 
     }
 }

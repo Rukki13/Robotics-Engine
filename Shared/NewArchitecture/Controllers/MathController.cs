@@ -19,4 +19,16 @@ public class MathController : RobotController
         return (Transformation)(a.worldToLocalMatrix * (Matrix4x4)b);
 
     }
+    [ExportFunction("LocalTransformation")]
+    public Transformation LocalTransformation(RobotTransform trans) {
+        return new Transformation(trans.localPosition, trans.localRotation.eulerAngles);
+
+    }
+    
+
+    [ExportFunction("RelativeAngle")]
+    public float RelativeAngle(Transformation a, Transformation b) {
+        return Quaternion.Angle(Quaternion.Euler(a.rotation), Quaternion.Euler(b.rotation));
+
+    }
 }

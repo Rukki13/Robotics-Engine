@@ -1,9 +1,10 @@
+using Newtonsoft.Json;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Web;
-using Newtonsoft.Json;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -41,9 +42,34 @@ public class Cluster : MonoBehaviour
 
     public string sessionId = string.Empty;
 
+    private string serverUrl;
+#if UNITY_WEBGL
+    [DllImport("__Internal")]
+    private static extern string GetURLFromPage();
+#endif
     public IEnumerator Initialize()
     {
         _main = this;
+
+
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
+
+        if (File.Exists(Application.dataPath + "/ip.txt")) {
+            serverUrl = $"http://{File.ReadAllText(Application.dataPath + "/ip.txt")}:9421";
+        } else {
+            File.WriteAllText(Application.dataPath + "/ip.txt", "0.0.0.0");
+        }
+
+#else
+#if UNITY_WEBGL 
+        var url = new Uri(GetURLFromPage());
+        serverUrl = url.GetLeftPart(UriPartial.Authority);
+        Debug.Log(serverUrl);
+
+        WebGLInput.captureAllKeyboardInput = true;
+#endif
+#endif
+
         yield return node.Initialize();
 
 
@@ -82,6 +108,8 @@ public class Cluster : MonoBehaviour
         }
     }
 
+   
+
     public static void OnNodesDiscovered(DiscoveredNodeInfo discoveredMiddleman, List<DiscoveredNodeInfo> discoveredNodeInfos)
     {
         middleman = discoveredMiddleman;
@@ -90,7 +118,26 @@ public class Cluster : MonoBehaviour
             OnNodeDiscovered(discoveredNodeInfos[i]);
         }
     }
+    public IEnumerator GetClusterNodes(Action<DiscoveredNodeInfo, List<DiscoveredNodeInfo>> callback) {
+        yield return GetRequest<HttpResponse<List<DiscoveredNodeInfo>>>(new DiscoveredNodeInfo(System.Net.IPAddress.Parse(new Uri(serverUrl).Host), new DiscoveryMessage(null, null)), new("api/listnodes"), delegate (bool success, HttpResponse<List<DiscoveredNodeInfo>> response) {
+            if (success) {
+                var nodes = response.result;
+                var middleman = nodes[0];
+                middleman.ip = new Uri(serverUrl).Host.ToString();
+                callback(middleman, nodes.Skip(1).ToList());
+            } else {
+                callback(null, null);
+            }
+        });
+    }
 
+    public IEnumerator RealtimeCommand(RealtimeControllCommand cmd) {
+        yield return PostRequest(middleman, new($"api/cmd"), cmd.Serialize(), delegate(bool success) {
+            if (!success) {
+                Debug.LogError("RealtimeCommand " + cmd.fieldName + " failed");
+            }
+        });
+    }
     public IEnumerator Commit(EnvironmentInfo environmentInfo, RobotEnvironment.EnvironmentCommit commit, bool retry, Action<RobotEnvironment.EnvironmentCommit, bool> commitCallback)
     {
 
@@ -183,6 +230,15 @@ public class Cluster : MonoBehaviour
         }
 
         return requestNode;
+    }
+    public IEnumerator GetClock(EnvironmentInfo environmentInfo, Action<bool, string> clockCallback) {
+        DiscoveredNodeInfo requestNode = GetRequestNode(environmentInfo);
+
+        if (requestNode != null) {
+            yield return GetRequest(requestNode, new("api/getclock"), clockCallback);
+        } else {
+            Debug.LogError($"Pull failed: Could not find owner node of environment {JsonUtility.ToJson(environmentInfo, true)}");
+        }
     }
 
     public IEnumerator Pull(EnvironmentInfo environmentInfo, long lastCommitState, Action<bool, string> pullCallback)

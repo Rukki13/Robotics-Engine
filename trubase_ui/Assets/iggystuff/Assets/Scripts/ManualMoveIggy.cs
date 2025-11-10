@@ -79,10 +79,10 @@ public class ManualMoveIggy : MonoBehaviour
     public IEnumerator SendRunnerCommand() {
         while (runnerJoystick.input != Vector2.zero) {
 
-            yield return AgvClient.main.RealtimeCommand(new RealtimeControllCommand<Vector2>(diffController.id, nameof(DifferentialDriveControler.manualMove), new Vector2(runnerJoystick.input.y, runnerJoystick.input.x)));
+            yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Vector2>(diffController.id, nameof(DifferentialDriveControler.manualMove), new Vector2(runnerJoystick.input.y, runnerJoystick.input.x)));
             yield return new WaitForSeconds(0.1f);
         }
-        yield return AgvClient.main.RealtimeCommand(new RealtimeControllCommand<Vector2>(diffController.id, nameof(DifferentialDriveControler.manualMove), Vector2.zero));
+        yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Vector2>(diffController.id, nameof(DifferentialDriveControler.manualMove), Vector2.zero));
     }
 
 
@@ -99,14 +99,14 @@ public class ManualMoveIggy : MonoBehaviour
                 }
             }
             if (asdf) {
-                yield return AgvClient.main.RealtimeCommand(new RealtimeControllCommand<JointAngles>(arm.id, nameof(ArmDevice.jointVelocities), jointAngles));
+                yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<JointAngles>(arm.id, nameof(ArmDevice.jointVelocities), jointAngles));
 
             } else {
                 break;
             }
             yield return new WaitForSeconds(0.01f);
         }
-        yield return AgvClient.main.RealtimeCommand(new RealtimeControllCommand<JointAngles>(arm.id, nameof(ArmDevice.jointVelocities), new JointAngles()));
+        yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<JointAngles>(arm.id, nameof(ArmDevice.jointVelocities), new JointAngles()));
     }
 
 }

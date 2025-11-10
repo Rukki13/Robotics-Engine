@@ -34,7 +34,7 @@ namespace URModule
 
         public void StartClient()
         {
-            //OpenConnection();
+            OpenConnection();
         }
 
         public void StopClient()
@@ -49,7 +49,6 @@ namespace URModule
 
             lock (dashboardLock)
             {
-                OpenConnection();
 
                 while (!done && connectionCancel != null && !connectionCancel.IsCancellationRequested)
                 {

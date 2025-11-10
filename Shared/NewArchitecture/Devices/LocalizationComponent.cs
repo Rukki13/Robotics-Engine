@@ -138,7 +138,7 @@ public class LocalizationComponent : RobotDevice
     public void OnTransformHandleChange(RobotTransformHandle handle)
     {
 
-        AgvClient.main.StartCoroutine(AgvClient.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(id, nameof(seedTransformation), new Transformation(handle.transformHandleModel.transform.position, handle.transformHandleModel.transform.rotation.eulerAngles))));
+        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(id, nameof(seedTransformation), new Transformation(handle.transformHandleModel.transform.position, handle.transformHandleModel.transform.rotation.eulerAngles))));
     }
 
 }

@@ -151,6 +151,7 @@ namespace URModule
 
         public void Stop()
         {
+
             StopURProgram();
             StopUr();
             stopped = true;
@@ -1524,8 +1525,12 @@ namespace URModule
             }
         }
 
+
+        public bool isConnected = false;
         private Task MakeConnection()
         {
+            isConnected = false;
+
             //if (connectionCancel != null)
             //{
             //    StopConnecting();
@@ -1576,6 +1581,8 @@ namespace URModule
                 {
                     connection = newConnection;
                     Debug.Log($"UR Control ({ip}): Connected to {urScriptEndpoint}");
+
+                    isConnected = true;
                 }
             }, token);
 
