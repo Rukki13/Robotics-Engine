@@ -291,7 +291,7 @@ public class HecktorSlamDriver : Driver, ILocalizationDriver {
             }
             //fakinfack = hectorSlam.MapRep;
             //fackenGridtest = hectorSlam.MapRep.Maps[0];
-            currPos = hectorSlam.MatchPose;
+            currPos = new System.Numerics.Vector3(0, 0, 0);// new System.Numerics.Vector3(hectorSlam.MatchPose.X - debugSIze * 0.05f * 0.5f, 0, hectorSlam.MatchPose.Y - debugSIze * 0.05f * 0.5f);
             hectorSlam.Dispose();
             PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
 
