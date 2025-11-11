@@ -28,10 +28,10 @@ public class AppStartup : MonoBehaviour
 
 
 #if UI
-        yield return AgvClient.main.Initialize();
+        //yield return AgvClient.main.Initialize();
 #endif
 #if ROBOT
-        yield return AgvServer.main.Initialize();
+       // yield return AgvServer.main.Initialize();
 
         yield return FileManager.main.Initialize();
 
