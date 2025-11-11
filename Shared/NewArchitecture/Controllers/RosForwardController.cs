@@ -1,7 +1,6 @@
-using RosSharp.RosBridgeClient;
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using RosSharp.RosBridgeClient;
 using UnityEngine;
 
 public class RosForwardController : RobotController
@@ -12,7 +11,8 @@ public class RosForwardController : RobotController
     public string topicName = "robot_pose";
     [Configurable]
     public RosComType rosComType;
-    public enum RosComType {
+    public enum RosComType
+    {
         Subscribe,
         Publish,
     }
@@ -23,34 +23,42 @@ public class RosForwardController : RobotController
     public string variableName;
     [Configurable]
     public string messageTypeName;
-  
 
 
-    public override void Initialize() {
+
+    public override void Initialize()
+    {
         base.Initialize();
 #if ROBOT
 
-        try {
+        try
+        {
 
             field = VarInfo.Create(targetObject.GetType(), variableName);
 
             messageType = typeof(Message).Assembly.GetType(messageTypeName);
 
-            if (rosComType == RosComType.Subscribe) {
+            if (rosComType == RosComType.Subscribe)
+            {
 
                 Action<RosSharp.RosBridgeClient.Message> callback = OnReceive;
                 var methodInfo = typeof(RosDevice).GetMethod(nameof(RosDevice.Subscribe)).MakeGenericMethod(new System.Type[] { messageType });
 
-                methodInfo.Invoke(rosDevice, new object[] { topicName, callback });
-            } 
+                //methodInfo.Invoke(rosDevice, new object[] { topicName, callback });
+                methodInfo.Invoke(rosDevice, new object[] { topicName, callback,
+                    TimeSpan.Zero, 1, int.MaxValue, SubscriberCompression.Cbor, false });
+            }
 
-            if (rosComType == RosComType.Publish) {
+            if (rosComType == RosComType.Publish)
+            {
                 var methodInfo = typeof(RosDevice).GetMethod(nameof(RosDevice.GetPublisher));
                 methodInfo = methodInfo.MakeGenericMethod(new System.Type[] { messageType });
-                publisher =(TruPublisher)methodInfo.Invoke(rosDevice, new object[] { topicName });
+                publisher = (TruPublisher)methodInfo.Invoke(rosDevice, new object[] { topicName });
 
             }
-        } catch (System.Exception ex) {
+        }
+        catch (System.Exception ex)
+        {
             Debug.LogException(ex);
         }
 #endif
@@ -72,25 +80,30 @@ public class RosForwardController : RobotController
         { typeof(RosSharp.RosBridgeClient.MessageTypes.Std.Float64), (RosSharp.RosBridgeClient.Message msg) => { return ((RosSharp.RosBridgeClient.MessageTypes.Std.Float64)msg).data; } },
     };
 
-    protected override void Update() {
-        if (publisher != null) {
+    protected override void Update()
+    {
+        if (publisher != null)
+        {
             publisher._Publish(OnPublish());
         }
-}
+    }
 
 
-    void OnReceive(RosSharp.RosBridgeClient.Message msg) {
+    void OnReceive(RosSharp.RosBridgeClient.Message msg)
+    {
         object value = convFromMsg[messageType].Invoke(msg);
         field.SetValue(targetObject, value);
     }
 
-    RosSharp.RosBridgeClient.Message OnPublish() {
-        object value =  field.GetValue(targetObject);
+    RosSharp.RosBridgeClient.Message OnPublish()
+    {
+        object value = field.GetValue(targetObject);
         return (RosSharp.RosBridgeClient.Message)convToMsg[messageType].Invoke(value);
     }
 #endif
 
-    protected override void OnDestroy() {
+    protected override void OnDestroy()
+    {
         base.OnDestroy();
     }
 
