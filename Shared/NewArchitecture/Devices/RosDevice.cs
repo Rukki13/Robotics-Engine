@@ -4,11 +4,13 @@ using System.Threading;
 using RosSharp.RosBridgeClient;
 using RosSharp.RosBridgeClient.Actionlib;
 using RosSharp.RosBridgeClient.Protocols;
+
 #if ROBOT
 using RosSharp.RosBridgeClient.MessageTypes.Action;
 using RosSharp.RosBridgeClient.MessageTypes.TruTestInterfaces;
 #endif
-public class RosDevice : RobotDevice { 
+public class RosDevice : RobotDevice
+{
     // TODO:
     //
     //
@@ -25,16 +27,16 @@ public class RosDevice : RobotDevice {
 
     [Configurable]
     public RosVersion selectedRosVersion = RosVersion.ROS2;
-    
+
     [Configurable]
     public int SecondsTimeout = 10;
-    
+
     [Configurable]
     public RosSocket.SerializerEnum Serializer;
-    
+
     [Configurable]
     public Protocol protocol;
-    
+
     [Configurable]
     public string RosBridgeServerUrl = "ws://localhost:9090";
 
@@ -45,18 +47,23 @@ public class RosDevice : RobotDevice {
     public override void Initialize()
     {
         base.Initialize();
-        if (ownership == Ownership.Local) {
+        if (ownership == Ownership.Local)
+        {
             operationState = OperationState.Initializing;
 
             _connector = new(RosBridgeServerUrl, TimeSpan.FromSeconds(SecondsTimeout), Serializer, protocol, selectedRosVersion);
 
-            while (_connector.ConnectionState == TruRosConnector.ConnState.Connecting) {
+            while (_connector.ConnectionState == TruRosConnector.ConnState.Connecting)
+            {
                 Thread.Sleep(25);
             }
 
-            if (_connector.ConnectionState == TruRosConnector.ConnState.Failed) {
+            if (_connector.ConnectionState == TruRosConnector.ConnState.Failed)
+            {
                 operationState = OperationState.Fault;
-            } else {
+            }
+            else
+            {
                 operationState = OperationState.Ready;
             }
         }
@@ -65,7 +72,7 @@ public class RosDevice : RobotDevice {
     protected override void Update()
     {
         base.Update();
-        
+
 
         // Device update code
     }
@@ -80,8 +87,32 @@ public class RosDevice : RobotDevice {
     {
         new TruSubscriber<T>(_connector, topic, callback);
     }
-    public void Subscribe<T>(string topic, System.Action<RosSharp.RosBridgeClient.Message> callback) where T : RosSharp.RosBridgeClient.Message {
-        new TruSubscriber<T>(_connector, topic, delegate(T msg) { callback.Invoke(msg); });
+
+    public void Subscribe<T>(string topic, System.Action<RosSharp.RosBridgeClient.Message> callback) where T : RosSharp.RosBridgeClient.Message
+    {
+        new TruSubscriber<T>(_connector, topic, delegate (T msg) { callback.Invoke(msg); });
+    }
+
+    public void Subscribe<T>(string topic, System.Action<T> callback,
+        TimeSpan timeStep,
+        int queueLength,
+        int fragtmentSize,
+        SubscriberCompression compression,
+        bool ensureThreadSafety
+        ) where T : RosSharp.RosBridgeClient.Message
+    {
+        new TruSubscriber<T>(_connector, topic, callback, timeStep, queueLength, fragtmentSize, compression, ensureThreadSafety);
+    }
+
+    public void Subscribe<T>(string topic, System.Action<RosSharp.RosBridgeClient.Message> callback,
+        TimeSpan timeStep,
+        int queueLength,
+        int fragtmentSize,
+        SubscriberCompression compression,
+        bool ensureThreadSafety
+        ) where T : RosSharp.RosBridgeClient.Message
+    {
+        new TruSubscriber<T>(_connector, topic, delegate (T msg) { callback.Invoke(msg); }, timeStep, queueLength, fragtmentSize, compression, ensureThreadSafety);
     }
 
     /// <summary>
@@ -97,14 +128,16 @@ public class RosDevice : RobotDevice {
     }
 
 
-    public void CallService<T,R>(string serviceName, T message, Action<R> response) where T : RosSharp.RosBridgeClient.Message where R : RosSharp.RosBridgeClient.Message {
+    public void CallService<T, R>(string serviceName, T message, Action<R> response) where T : RosSharp.RosBridgeClient.Message where R : RosSharp.RosBridgeClient.Message
+    {
 
 #if ROBOT
-        _connector.RosSocket.CallService<T,R>(serviceName,
-            (r) => {
+        _connector.RosSocket.CallService<T, R>(serviceName,
+            (r) =>
+            {
                 response.Invoke(r);
 
-            },message
+            }, message
         );
 #else
 #endif
