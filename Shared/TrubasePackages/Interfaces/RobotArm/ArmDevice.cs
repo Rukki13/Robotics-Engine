@@ -249,7 +249,7 @@ public class ArmDevice : RobotDevice
     }
 
     [ExportFunction("Joint Move")]
-    public void JointMove([ExportParameter("Speed", detail = true, flow = LayoutElement.Flow.Break, defaultValue = 1)] float speed,
+    public void JointMove([ExportParameter("Speed", detail = true, flow = LayoutElement.Flow.Break, defaultValue = 0.1f)] float speed,
         [ExportParameter("Blend", detail = true, flow = LayoutElement.Flow.Break)] float blend,
         [ExportParameter("Joints", flow = LayoutElement.Flow.Break, realtimeParameterName = nameof(jointAngles), detail = true)] JointAngles jointAngles)
     {

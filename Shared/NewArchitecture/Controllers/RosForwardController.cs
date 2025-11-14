@@ -98,7 +98,13 @@ public class RosForwardController : RobotController
     RosSharp.RosBridgeClient.Message OnPublish()
     {
         object value = field.GetValue(targetObject);
-        return (RosSharp.RosBridgeClient.Message)convToMsg[messageType].Invoke(value);
+        try {
+            return (RosSharp.RosBridgeClient.Message)convToMsg[messageType].Invoke(value);
+
+        } catch {
+            return (RosSharp.RosBridgeClient.Message)value;
+
+        }
     }
 #endif
 
