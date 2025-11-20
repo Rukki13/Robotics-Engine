@@ -2768,6 +2768,92 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 102124252}
   m_Mesh: {fileID: 1764816784}
+--- !u!1 &105558151
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 105558152}
+  - component: {fileID: 105558155}
+  - component: {fileID: 105558154}
+  m_Layer: 0
+  m_Name: MightyZap
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &105558152
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 105558151}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1174072088}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &105558154
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 105558151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4abc25b0f4347ec4a9b3c2f049197d13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MightyZap
+  id: LinearActuatorDevice76198db4-fb58-469f-9d3a-bf9450cd7e7b
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 0}
+  serialPort: COM3
+  deviceId: 1
+--- !u!114 &105558155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 105558151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotTransform
+  id: RobotTransform9438e4f6-894a-4b18-9057-17babd8362f3
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!1 &111413645
 GameObject:
   m_ObjectHideFlags: 0
@@ -2941,13 +3027,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 577075318}
-  t2: {fileID: 247869709}
-  t3: {fileID: 713849200}
-  d12: 7.199
-  d23: 5.717989
-  d31: 5.951
-  color: {r: 0, g: 0, b: 0, a: 1}
 --- !u!114 &113902471
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2960,13 +3039,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 1883681190}
-  t2: {fileID: 1545120566}
-  t3: {fileID: 966065086}
-  d12: 4.655403
-  d23: 4.0575447
-  d31: 4.309398
-  color: {r: 0, g: 0.19270587, b: 1, a: 1}
 --- !u!114 &113902472
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2979,13 +3051,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 188020583}
-  t2: {fileID: 1357873315}
-  t3: {fileID: 1355632184}
-  d12: 4.672963
-  d23: 4.088201
-  d31: 4.3491397
-  color: {r: 0.18841648, g: 1, b: 0, a: 1}
 --- !u!114 &113902473
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2998,22 +3063,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 577075318}
-  ti2: {fileID: 247869709}
-  ti3: {fileID: 713849200}
-  r1: 4.042
-  r2: 3.264
-  r3: 5.252
-  rp1: 4.072
-  rp2: 3.294
-  rp3: 5.282
-  r_p: 0.03
-  result1: {x: 3.9975238, y: -0.38199395, z: -0.6745876}
-  result2: {x: 3.9975238, y: 0.38199395, z: -0.6745876}
-  success: 1
-  t1: {fileID: 1355632184}
-  t2: {fileID: 1226114340}
-  color: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &113902474
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3026,22 +3075,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 577075318}
-  ti2: {fileID: 247869709}
-  ti3: {fileID: 713849200}
-  r1: 6.729
-  r2: 3.014
-  r3: 2.943
-  rp1: 6.7590003
-  rp2: 3.044
-  rp3: 2.973
-  r_p: 0.03
-  result1: {x: 6.1288896, y: -0.453904, z: 2.81332}
-  result2: {x: 6.1288896, y: 0.453904, z: 2.81332}
-  success: 1
-  t1: {fileID: 1357873315}
-  t2: {fileID: 356714003}
-  color: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &113902475
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3054,22 +3087,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 577075318}
-  ti2: {fileID: 247869709}
-  ti3: {fileID: 713849200}
-  r1: 3.208
-  r2: 6.4
-  r3: 2.915
-  rp1: 3.238
-  rp2: 6.4300003
-  rp3: 2.945
-  r_p: 0.03
-  result1: {x: 1.4561286, y: -0.47002295, z: 2.8536663}
-  result2: {x: 1.4561286, y: 0.47002295, z: 2.8536663}
-  success: 1
-  t1: {fileID: 188020583}
-  t2: {fileID: 825408386}
-  color: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &114964953
 GameObject:
   m_ObjectHideFlags: 0
@@ -7879,19 +7896,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a6f13a88b2b70f947b5d4d192c585fb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: TestRosLargeMsg
-  id: TestRosLargeMsg056718a0-ad73-488d-a0c7-a7a42cf04c8f
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  errors: []
-  driver: {fileID: 0}
 --- !u!114 &251096349
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7919,7 +7923,7 @@ MonoBehaviour:
   rosDevice: {fileID: 251096343}
   topicName: /front_scan/filtered
   rosComType: 1
-  targetObject: {fileID: 251096348}
+  targetObject: {fileID: 0}
   variableName: laserScan
   messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Sensor.LaserScan
 --- !u!1 &252790771
@@ -18592,13 +18596,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 304597480}
-  t2: {fileID: 1513493897}
-  t3: {fileID: 1806909604}
-  d12: 2.8270001
-  d23: 5.648999
-  d31: 8.347001
-  color: {r: 1, g: 0.46135113, b: 0, a: 1}
 --- !u!114 &565129671
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18611,13 +18608,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 372949634}
-  t2: {fileID: 2418439}
-  t3: {fileID: 469411954}
-  d12: 7.176
-  d23: 5.4199944
-  d31: 6.3300004
-  color: {r: 0, g: 0, b: 0, a: 1}
 --- !u!114 &565129672
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18630,13 +18620,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 1609432245}
-  t2: {fileID: 1940483032}
-  t3: {fileID: 40797538}
-  d12: 0
-  d23: 0
-  d31: 0
-  color: {r: 0, g: 0.19270587, b: 1, a: 1}
 --- !u!114 &565129673
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18649,13 +18632,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 484527423}
-  t2: {fileID: 1576858211}
-  t3: {fileID: 187206136}
-  d12: 5.6122947
-  d23: 4.628373
-  d31: 6.140914
-  color: {r: 0.18841648, g: 1, b: 0, a: 1}
 --- !u!114 &565129674
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18668,22 +18644,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 372949634}
-  ti2: {fileID: 2418439}
-  ti3: {fileID: 469411954}
-  r1: 3.335
-  r2: 7.412
-  r3: 4.002
-  rp1: 3.365
-  rp2: 7.4420004
-  rp3: 4.032
-  r_p: 0.03
-  result1: {x: 0.51803464, y: -0.16913684, z: 3.320581}
-  result2: {x: 0.51803464, y: 0.16913684, z: 3.320581}
-  success: 1
-  t1: {fileID: 187206136}
-  t2: {fileID: 870824848}
-  color: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &565129675
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18696,22 +18656,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 372949634}
-  ti2: {fileID: 2418439}
-  ti3: {fileID: 469411954}
-  r1: 2.626
-  r2: 4.741
-  r3: 5.756
-  rp1: 2.656
-  rp2: 4.7710004
-  rp3: 5.7860003
-  r_p: 0.03
-  result1: {x: 2.493511, y: -0.3036425, z: -0.8628672}
-  result2: {x: 2.493511, y: 0.3036425, z: -0.8628672}
-  success: 1
-  t1: {fileID: 1576858211}
-  t2: {fileID: 990956667}
-  color: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &565129676
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18724,22 +18668,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 372949634}
-  ti2: {fileID: 2418439}
-  ti3: {fileID: 469411954}
-  r1: 7.239
-  r2: 2.998
-  r3: 2.888
-  rp1: 7.269
-  rp2: 3.0279999
-  rp3: 2.918
-  r_p: 0.03
-  result1: {x: 6.630752, y: -0.5974084, z: 2.9179773}
-  result2: {x: 6.630752, y: 0.5974084, z: 2.9179773}
-  success: 1
-  t1: {fileID: 484527423}
-  t2: {fileID: 1397297554}
-  color: {r: 1, g: 1, b: 1, a: 1}
 --- !u!43 &566584171
 Mesh:
   m_ObjectHideFlags: 0
@@ -22024,13 +21952,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 550533357}
-  t2: {fileID: 308506859}
-  t3: {fileID: 907458213}
-  d12: 7.2610545
-  d23: 6.6553774
-  d31: 1.6595325
-  color: {r: 0.18841648, g: 1, b: 0, a: 1}
 --- !u!114 &665350933
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22043,22 +21964,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 210977293}
-  ti2: {fileID: 1433656365}
-  ti3: {fileID: 175577877}
-  r1: 10.495
-  r2: 4.97
-  r3: 8.602
-  rp1: 10.525
-  rp2: 5
-  rp3: 8.632
-  r_p: 0.03
-  result1: {x: 9.291694, y: -0.70287025, z: 4.893467}
-  result2: {x: 9.291694, y: 0.70287025, z: 4.893467}
-  success: 1
-  t1: {fileID: 308506859}
-  t2: {fileID: 1551589508}
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &665350934
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22071,22 +21976,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 210977293}
-  ti2: {fileID: 1433656365}
-  ti3: {fileID: 175577877}
-  r1: 8.453
-  r2: 10.278
-  r3: 8.367
-  rp1: 8.483
-  rp2: 10.308
-  rp3: 8.396999
-  r_p: 0.03
-  result1: {x: 3.3121529, y: -0.39684606, z: 7.7995796}
-  result2: {x: 3.3121529, y: 0.39684606, z: 7.7995796}
-  success: 1
-  t1: {fileID: 907458213}
-  t2: {fileID: 1076769174}
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &665350935
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22099,22 +21988,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 210977293}
-  ti2: {fileID: 1433656365}
-  ti3: {fileID: 175577877}
-  r1: 10.08
-  r2: 11.377
-  r3: 7.096
-  rp1: 10.11
-  rp2: 11.407
-  rp3: 7.1260004
-  r_p: 0.03
-  result1: {x: 3.630182, y: -0.37716743, z: 9.428235}
-  result2: {x: 3.630182, y: 0.37716743, z: 9.428235}
-  success: 1
-  t1: {fileID: 550533357}
-  t2: {fileID: 594571676}
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!4 &665350936
 Transform:
   m_ObjectHideFlags: 0
@@ -22142,13 +22015,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 561892083}
-  t2: {fileID: 431306578}
-  t3: {fileID: 177536714}
-  d12: 7.923254
-  d23: 6.5334177
-  d31: 2.2883248
-  color: {r: 0, g: 0.19270587, b: 1, a: 1}
 --- !u!1 &667937767
 GameObject:
   m_ObjectHideFlags: 0
@@ -36338,6 +36204,7 @@ Transform:
   - {fileID: 998542628}
   - {fileID: 1832347579}
   - {fileID: 1629156195}
+  - {fileID: 1174072088}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1021468376
@@ -41627,6 +41494,224 @@ Transform:
   - {fileID: 40797538}
   m_Father: {fileID: 66667316}
   m_LocalEulerAnglesHint: {x: 0, y: -105.274, z: 0}
+--- !u!1 &1174072087
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1174072088}
+  - component: {fileID: 1174072094}
+  - component: {fileID: 1174072093}
+  - component: {fileID: 1174072092}
+  - component: {fileID: 1174072091}
+  - component: {fileID: 1174072090}
+  - component: {fileID: 1174072089}
+  m_Layer: 0
+  m_Name: MightyZapTest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1174072088
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174072087}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 105558152}
+  m_Father: {fileID: 1021369435}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1174072089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174072087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c670888471b04a2449ae7ce700b7c240, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: ProgramController
+  id: ProgramController9dd11f66-b736-4773-aecf-3da869fc6a97
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  queue: []
+  availablePrograms: []
+  activeProgramName: 
+  isPlaying: 0
+  isPaused: 0
+  programStatus: 
+  onlyStep: 0
+  doStep: 0
+--- !u!114 &1174072090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174072087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 853032e4f52338c4c93ccab735c60d01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LogicController
+  id: LogicController9f4a0cb4-5c8d-42ff-a1ba-d83cac661a03
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+--- !u!114 &1174072091
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174072087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b669d890630d20489c000ea1ddd0880, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotConrigurationRoot
+  id: RobotConrigurationRoot53f47a46-1479-4cea-93be-c08284e68554
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 1000
+  isDirty: 0
+  errors: []
+--- !u!114 &1174072092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174072087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b971978750c62340ae871e35cfd16a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotModel
+  id: RobotModel498c7d35-fc6f-4b05-ae21-a51ff230290a
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  mesh: {fileID: 0}
+  selectable: 0
+  componentPointer: {fileID: 0}
+  onSelectEvent:
+    listeners: []
+  onDeSlectEvent:
+    listeners: []
+--- !u!114 &1174072093
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174072087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31e895fced3be9b43993d20d25a06ca6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotTransformHandle
+  id: RobotTransformHandle1b749e16-5381-4c21-90b7-5f9ae556ca92
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  transfromSpace: 0
+  relativeSpaceReference: {fileID: 0}
+  translationConstraints:
+    x: 1
+    y: 1
+    z: 1
+  rotationConstraints:
+    x: 1
+    y: 1
+    z: 1
+  delayed: 0
+  ghost: 0
+  floored: 0
+  constantSize: 0
+  size: 1
+  transformHandleModel: {fileID: 0}
+  active: 0
+  onChangeEvent:
+    listeners: []
+--- !u!114 &1174072094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174072087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotTransform
+  id: RobotTransform0c10db1f-12bc-47e4-90b7-2b3815891077
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!1 &1174840534
 GameObject:
   m_ObjectHideFlags: 0
@@ -65930,7 +66015,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2decf9d5207cc9642a961d0af10b470d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  configuration: {fileID: 772728087}
+  configuration: {fileID: 1174072088}
   instanceV2: {fileID: 0}
   useEditorInstance: 0
 --- !u!1 &1899014028
