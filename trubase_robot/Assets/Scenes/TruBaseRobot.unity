@@ -6260,6 +6260,120 @@ MonoBehaviour:
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
   localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!1 &195409281
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 195409282}
+  - component: {fileID: 195409285}
+  - component: {fileID: 195409284}
+  - component: {fileID: 195409283}
+  m_Layer: 0
+  m_Name: ' /scan_best_effort_volatile '
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &195409282
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 195409281}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 0, y: 0.118, z: -0.34}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1273395227}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &195409283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 195409281}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotTransform
+  id: RobotTransform9c4c9ff1-ebsd3e-4ea8-b98b-10f804a40ae4
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!114 &195409284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 195409281}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 415d7ea100527a84297dd5f65809b321, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RosLidarDriver
+  id: RosLidarDriver14a9f46z55-24ca-406a-b07e-34b56de8e8de
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  lidarDevice: {fileID: 195409285}
+  rosDevice: {fileID: 433340090}
+  topicName: ' /scan_best_effort_volatile'
+--- !u!114 &195409285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 195409281}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 160a0d6eb5285a44f86e310c990d8506, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LidarBack
+  id: LidarBack
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 195409284}
+  _worldPoints: []
+  _localPoints: []
 --- !u!1 &196916287
 GameObject:
   m_ObjectHideFlags: 0
@@ -7729,6 +7843,7 @@ GameObject:
   - component: {fileID: 251096344}
   - component: {fileID: 251096349}
   - component: {fileID: 251096348}
+  - component: {fileID: 251096350}
   m_Layer: 0
   m_Name: Ros
   m_TagString: Untagged
@@ -7765,7 +7880,7 @@ MonoBehaviour:
   SecondsTimeout: 1
   Serializer: 0
   protocol: 0
-  RosBridgeServerUrl: ws://192.168.0.106:9090
+  RosBridgeServerUrl: ws://192.168.12.40:10001
 --- !u!114 &251096344
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7796,6 +7911,7 @@ MonoBehaviour:
   targetObject: {fileID: 78226000}
   variableName: actualRPM
   messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Std.Float64
+  publishFrequency: 0
 --- !u!114 &251096345
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7826,6 +7942,7 @@ MonoBehaviour:
   targetObject: {fileID: 1331078872}
   variableName: actualRPM
   messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Std.Float64
+  publishFrequency: 0
 --- !u!114 &251096346
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7917,11 +8034,43 @@ MonoBehaviour:
   isDirty: 0
   errors: []
   rosDevice: {fileID: 251096343}
-  topicName: /front_scan/filtered
+  topicName: /front_scan/filteredX
   rosComType: 1
   targetObject: {fileID: 251096348}
   variableName: laserScan
   messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Sensor.LaserScan
+  publishFrequency: 0
+--- !u!114 &251096350
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 251096342}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 997eeb33753b0124d8cce68fc8413782, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RosForwardController
+  id: RosForwardController2334c94b-b88d-4d10-a24d-32c2a5a5980e
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  rosDevice: {fileID: 251096343}
+  topicName: /back_scan/filteredX
+  rosComType: 1
+  targetObject: {fileID: 251096348}
+  variableName: laserScan
+  messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Sensor.LaserScan
+  publishFrequency: 0
 --- !u!1 &252790771
 GameObject:
   m_ObjectHideFlags: 0
@@ -16165,6 +16314,95 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 432948409}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &433340088
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 433340089}
+  - component: {fileID: 433340091}
+  - component: {fileID: 433340090}
+  m_Layer: 0
+  m_Name: Ros
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &433340089
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 433340088}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1273395227}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &433340090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 433340088}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89b7c3c7f808fdc4eba5bb05ac7bfdad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RosDevice
+  id: RosDevice83a067d0-5f96-49d6-a6ba-76b66b33f522
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -100
+  isDirty: 0
+  errors: []
+  driver: {fileID: 0}
+  selectedRosVersion: 1
+  SecondsTimeout: 1
+  Serializer: 0
+  protocol: 0
+  RosBridgeServerUrl: ws://192.168.12.40:10001
+--- !u!114 &433340091
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 433340088}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Ros
+  id: RobotTransform5bf09439-bd21-4837-abb9-04994f53841f
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!1 &433730811
 GameObject:
   m_ObjectHideFlags: 0
@@ -19470,7 +19708,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0.118, z: 0.34}
-  localRotation: {x: -0, y: -0, z: -0, w: 1}
+  localRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
 --- !u!4 &582362540
 Transform:
   m_ObjectHideFlags: 0
@@ -19479,13 +19717,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 582362536}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0.118, z: 0.34}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 940716401}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!1 &583062369
 GameObject:
   m_ObjectHideFlags: 0
@@ -20053,6 +20291,120 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1961200031}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &595467318
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 595467319}
+  - component: {fileID: 595467322}
+  - component: {fileID: 595467321}
+  - component: {fileID: 595467320}
+  m_Layer: 0
+  m_Name: /scan_reliable_volatile
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &595467319
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 595467318}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 0, y: 0.118, z: -0.34}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1273395227}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &595467320
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 595467318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotTransform
+  id: RobotTransform9e80716c-dfe139-4994-adaf-0739b9187b70
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!114 &595467321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 595467318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 415d7ea100527a84297dd5f65809b321, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RosLidarDriver
+  id: RosLidarDriver14a9f455-24ca-85406a-b07e-34b56de8e8de
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  lidarDevice: {fileID: 595467322}
+  rosDevice: {fileID: 433340090}
+  topicName: /scan_reliable_volatile
+--- !u!114 &595467322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 595467318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 160a0d6eb5285a44f86e310c990d8506, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LidarBack
+  id: LidarBack
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 595467321}
+  _worldPoints: []
+  _localPoints: []
 --- !u!1 &598591415
 GameObject:
   m_ObjectHideFlags: 0
@@ -27587,6 +27939,7 @@ MonoBehaviour:
   targetObject: {fileID: 501521911}
   variableName: actualRPM
   messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Std.Float64
+  publishFrequency: 0
 --- !u!114 &802417632
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27617,6 +27970,7 @@ MonoBehaviour:
   targetObject: {fileID: 390411860}
   variableName: actualRPM
   messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Std.Float64
+  publishFrequency: 0
 --- !u!114 &802417633
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30053,6 +30407,120 @@ MonoBehaviour:
   debugBreak: 0
   localPosition: {x: 0, y: 0.1260004, z: 0.008000003}
   localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!1 &859597747
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 859597748}
+  - component: {fileID: 859597751}
+  - component: {fileID: 859597750}
+  - component: {fileID: 859597749}
+  m_Layer: 0
+  m_Name: /scan_best_effort_transient_local
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &859597748
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 859597747}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 0, y: 0.118, z: -0.34}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1273395227}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &859597749
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 859597747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotTransform
+  id: RobotTransformae249b1e-5s3a5-4302-b8d2-dfd2c7afef1a
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!114 &859597750
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 859597747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 415d7ea100527a84297dd5f65809b321, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RosLidarDriver
+  id: RosLidarDriver14a9f455-24cfha-406a-b07e-34b56de8e8de
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  lidarDevice: {fileID: 859597751}
+  rosDevice: {fileID: 433340090}
+  topicName: /scan_best_effort_transient_local
+--- !u!114 &859597751
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 859597747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 160a0d6eb5285a44f86e310c990d8506, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LidarBack
+  id: LidarBack
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 859597750}
+  _worldPoints: []
+  _localPoints: []
 --- !u!1 &859655860
 GameObject:
   m_ObjectHideFlags: 0
@@ -33667,7 +34135,7 @@ GameObject:
   - component: {fileID: 940716393}
   - component: {fileID: 940716402}
   m_Layer: 0
-  m_Name: TestRunnerRealRos (1)
+  m_Name: TestRunnerRealRosBinPicking
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33903,7 +34371,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _robotTransform: {fileID: 0}
   _operationState: 0
-  name: RosRUnner
+  name: TestRunnerRealRosBinPicking
   id: RobotTransform7da82065-14a5-4177-b8e8-47554c739f3b
   ownerId: 
   _ownership: 0
@@ -33914,7 +34382,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
-  localRotation: {x: 0, y: 0, z: 0, w: 1}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!4 &940716401
 Transform:
   m_ObjectHideFlags: 0
@@ -36326,6 +36794,7 @@ Transform:
   - {fileID: 8395349912604612690}
   - {fileID: 7971672455730248749}
   - {fileID: 7308306758576907354}
+  - {fileID: 1273395227}
   - {fileID: 772728087}
   - {fileID: 940716401}
   - {fileID: 919305182}
@@ -43193,6 +43662,232 @@ MonoBehaviour:
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
   localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!1 &1273395226
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1273395227}
+  - component: {fileID: 1273395234}
+  - component: {fileID: 1273395233}
+  - component: {fileID: 1273395232}
+  - component: {fileID: 1273395231}
+  - component: {fileID: 1273395230}
+  - component: {fileID: 1273395229}
+  m_Layer: 0
+  m_Name: TestRunnerRealRos_TestLidar
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1273395227
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1273395226}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1841942944}
+  - {fileID: 1617972815}
+  - {fileID: 859597748}
+  - {fileID: 195409282}
+  - {fileID: 1980721017}
+  - {fileID: 595467319}
+  - {fileID: 433340089}
+  m_Father: {fileID: 1021369435}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1273395229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1273395226}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c670888471b04a2449ae7ce700b7c240, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: ProgramController
+  id: ProgramControllerd8419bec-c200-41eb-b3ff-0368ee572754
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  queue: []
+  availablePrograms: []
+  activeProgramName: 
+  isPlaying: 0
+  isPaused: 0
+  programStatus: 
+  onlyStep: 0
+  doStep: 0
+--- !u!114 &1273395230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1273395226}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b971978750c62340ae871e35cfd16a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: 
+  id: RobotModel59452c26-f429-4373-8d16-c535566a6b94
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  mesh: {fileID: 4300000, guid: 8af14a4ae650e9b4bb9a4b113530af7c, type: 2}
+  selectable: 0
+  componentPointer: {fileID: 0}
+  onSelectEvent:
+    listeners: []
+  onDeSlectEvent:
+    listeners: []
+--- !u!114 &1273395231
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1273395226}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 853032e4f52338c4c93ccab735c60d01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Logic
+  id: Logic
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+--- !u!114 &1273395232
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1273395226}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b669d890630d20489c000ea1ddd0880, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: 
+  id: RobotConrigurationRootecb4cc76-0765-4cd8-bcda-6dabc1b68b3f
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 0
+  configurable: 0
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+--- !u!114 &1273395233
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1273395226}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31e895fced3be9b43993d20d25a06ca6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: 
+  id: RobotTransformHandle19d8b86b-5bd9-4b1c-9b78-9e036efc8139
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  transfromSpace: 0
+  relativeSpaceReference: {fileID: 0}
+  translationConstraints:
+    x: 1
+    y: 1
+    z: 0
+  rotationConstraints:
+    x: 0
+    y: 0
+    z: 1
+  delayed: 1
+  ghost: 1
+  floored: 1
+  constantSize: 0
+  size: 1
+  transformHandleModel: {fileID: 0}
+  active: 0
+  onChangeEvent:
+    listeners:
+    - target: {fileID: 0}
+      methodName: OnTransformHandleChange
+--- !u!114 &1273395234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1273395226}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RosRUnner
+  id: RobotTransform7da82065-14a5-4177-b8e8-47554c739f3b
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!1 &1274529827
 GameObject:
   m_ObjectHideFlags: 0
@@ -45088,7 +45783,7 @@ MonoBehaviour:
   initializationOrder: 0
   isDirty: 0
   errors: []
-  lidarDevice: {fileID: 299855173}
+  lidarDevice: {fileID: 1316480126}
   rosDevice: {fileID: 251096343}
   topicName: /back_scan/filtered
 --- !u!114 &1316480128
@@ -45453,7 +46148,7 @@ MonoBehaviour:
   initializationOrder: 0
   isDirty: 0
   errors: []
-  _urIp: 192.168.12.120
+  _urIp: 192.168.12.246
   arm: {fileID: 1320262076}
   asdf: 0
   asdfasdfasdf: []
@@ -45514,7 +46209,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0.67, z: 0.19}
-  localRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  localRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
 --- !u!1 &1323754964
 GameObject:
   m_ObjectHideFlags: 0
@@ -52080,7 +52775,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
-  localRotation: {x: 0, y: 0, z: 0, w: 1}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!1 &1512142147
 GameObject:
   m_ObjectHideFlags: 0
@@ -53332,6 +54027,7 @@ MonoBehaviour:
   targetObject: {fileID: 1087919826}
   variableName: actualRPM
   messageTypeName: 
+  publishFrequency: 0
 --- !u!114 &1551474049
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -53362,6 +54058,7 @@ MonoBehaviour:
   targetObject: {fileID: 2113418763}
   variableName: actualRPM
   messageTypeName: 
+  publishFrequency: 0
 --- !u!114 &1551474050
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -55610,6 +56307,120 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1331078874}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1617972814
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1617972815}
+  - component: {fileID: 1617972818}
+  - component: {fileID: 1617972817}
+  - component: {fileID: 1617972816}
+  m_Layer: 0
+  m_Name: LidarBack
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1617972815
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1617972814}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 0, y: 0.118, z: -0.34}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1273395227}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1617972816
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1617972814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 415d7ea100527a84297dd5f65809b321, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RosLidarDriver
+  id: RosLidarDriver14a9f455-24ca-406a-b07e-34b56de8e8de
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  lidarDevice: {fileID: 1617972817}
+  rosDevice: {fileID: 433340090}
+  topicName: /back_scan/filtered
+--- !u!114 &1617972817
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1617972814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 160a0d6eb5285a44f86e310c990d8506, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LidarBack
+  id: LidarBack
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1617972816}
+  _worldPoints: []
+  _localPoints: []
+--- !u!114 &1617972818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1617972814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LidarBack
+  id: RobotTransformae8d5f86-085a-489c-bef7-d462494e48ae
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0.118, z: -0.34}
+  localRotation: {x: -0, y: 1, z: -0, w: 0}
 --- !u!1 &1621613055
 GameObject:
   m_ObjectHideFlags: 0
@@ -56542,6 +57353,7 @@ MonoBehaviour:
   targetObject: {fileID: 546691551}
   variableName: actualRPM
   messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Std.Float64
+  publishFrequency: 0
 --- !u!114 &1648379843
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56572,6 +57384,7 @@ MonoBehaviour:
   targetObject: {fileID: 915783681}
   variableName: actualRPM
   messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Std.Float64
+  publishFrequency: 0
 --- !u!114 &1648379844
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -60081,7 +60894,7 @@ MonoBehaviour:
   initializationOrder: 0
   isDirty: 0
   errors: []
-  lidarDevice: {fileID: 582362537}
+  lidarDevice: {fileID: 1745985846}
   rosDevice: {fileID: 1551474047}
   topicName: /back_scan/filtered
 --- !u!114 &1745985848
@@ -60109,7 +60922,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0.118, z: -0.34}
-  localRotation: {x: -0, y: 1, z: -0, w: 0}
+  localRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
 --- !u!4 &1745985849
 Transform:
   m_ObjectHideFlags: 0
@@ -60118,13 +60931,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1745985845}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0.118, z: -0.34}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 940716401}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1 &1747025943
 GameObject:
   m_ObjectHideFlags: 0
@@ -61273,6 +62086,7 @@ MonoBehaviour:
   targetObject: {fileID: 8351678667680894185}
   variableName: actualRPM
   messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Std.Float64
+  publishFrequency: 0
 --- !u!114 &1766813749
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -61303,6 +62117,7 @@ MonoBehaviour:
   targetObject: {fileID: 5238060117024590590}
   variableName: actualRPM
   messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Std.Float64
+  publishFrequency: 0
 --- !u!1 &1767279296
 GameObject:
   m_ObjectHideFlags: 0
@@ -64145,6 +64960,120 @@ Material:
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
+--- !u!1 &1841942943
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1841942944}
+  - component: {fileID: 1841942947}
+  - component: {fileID: 1841942946}
+  - component: {fileID: 1841942945}
+  m_Layer: 0
+  m_Name: LidarFront
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1841942944
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1841942943}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.118, z: 0.34}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1273395227}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1841942945
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1841942943}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 415d7ea100527a84297dd5f65809b321, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RosLidarDriver
+  id: RosLidarDriverd7305055-58c7-40d2-bac1-eb0cdd179499
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  lidarDevice: {fileID: 1841942946}
+  rosDevice: {fileID: 433340090}
+  topicName: /front_scan/filtered
+--- !u!114 &1841942946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1841942943}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 160a0d6eb5285a44f86e310c990d8506, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LidarFront
+  id: LidarFront
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1841942945}
+  _worldPoints: []
+  _localPoints: []
+--- !u!114 &1841942947
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1841942943}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LidarFront
+  id: RobotTransform43a77429-7e16-4c15-89ca-8f9648b73df3
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0.118, z: 0.34}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!1 &1851989672
 GameObject:
   m_ObjectHideFlags: 0
@@ -65930,7 +66859,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2decf9d5207cc9642a961d0af10b470d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  configuration: {fileID: 772728087}
+  configuration: {fileID: 940716401}
   instanceV2: {fileID: 0}
   useEditorInstance: 0
 --- !u!1 &1899014028
@@ -69125,6 +70054,120 @@ Transform:
   m_Children: []
   m_Father: {fileID: 664141779}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: -2.655}
+--- !u!1 &1980721016
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1980721017}
+  - component: {fileID: 1980721020}
+  - component: {fileID: 1980721019}
+  - component: {fileID: 1980721018}
+  m_Layer: 0
+  m_Name: /scan_reliable_transient_local
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1980721017
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1980721016}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 0, y: 0.118, z: -0.34}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1273395227}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1980721018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1980721016}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotTransform
+  id: RobotTransform0afg3ed98b-6d01-4e7c-a643-e25ceb9d94cc
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!114 &1980721019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1980721016}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 415d7ea100527a84297dd5f65809b321, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RosLidarDriver
+  id: RosLidarDriver14a9f45565-24ca-406a-b07e-34b56de8e8de
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  lidarDevice: {fileID: 1980721020}
+  rosDevice: {fileID: 433340090}
+  topicName: /scan_reliable_transient_local
+--- !u!114 &1980721020
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1980721016}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 160a0d6eb5285a44f86e310c990d8506, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LidarBack
+  id: LidarBack
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1980721019}
+  _worldPoints: []
+  _localPoints: []
 --- !u!1 &1990752920
 GameObject:
   m_ObjectHideFlags: 0
@@ -86827,9 +87870,9 @@ MonoBehaviour:
   initializationOrder: 0
   isDirty: 0
   errors: []
-  lidarDevice: {fileID: 567224427314226497}
+  lidarDevice: {fileID: 4130550652741779460}
   rosDevice: {fileID: 1766813744}
-  topicName: /back_scan/filtered
+  topicName: /dummy
 --- !u!1 &4166327192625132525
 GameObject:
   m_ObjectHideFlags: 0
@@ -99105,7 +100148,7 @@ MonoBehaviour:
   errors: []
   lidarDevice: {fileID: 567224427314226497}
   rosDevice: {fileID: 1766813744}
-  topicName: /front_scan/filtered
+  topicName: /front_scan
 --- !u!4 &8604125720248300874
 Transform:
   m_ObjectHideFlags: 0

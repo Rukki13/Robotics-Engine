@@ -126,13 +126,13 @@ public class HecktorSlamDriver : Driver, ILocalizationDriver {
                         var maptransform = robotTransform.FindComponentInParents<EnvironmentMap>().robotTransform;
 
 
-                        var localLinVel = Quaternion.Inverse(maptransform.rotation) * odometry.robotTransform.forward * odometry.velocity.linear;
+                        var localLinVel = Quaternion.Inverse(maptransform.rotation) * odometry.robotTransform.forward * odometry.actualLinearVelocity.x;
                         
                         float deltaTime = Mathf.Min(0.1f, odoSW.ElapsedMilliseconds / 1000.0f);
                         var nextPosit = currPos;
                         nextPosit.X += deltaTime * localLinVel.x;
                         nextPosit.Y += deltaTime * localLinVel.z;
-                        nextPosit.Z += deltaTime * odometry.velocity.angluar;
+                        nextPosit.Z += deltaTime * odometry.actualAngularVelocity;
                         if (!float.IsNaN(nextPosit.X) && !float.IsNaN(nextPosit.Y) && !float.IsNaN(nextPosit.Z)) {
                             currPos = nextPosit;
                         }
@@ -239,13 +239,13 @@ public class HecktorSlamDriver : Driver, ILocalizationDriver {
                     var maptransform = robotTransform.FindComponentInParents<EnvironmentMap>().robotTransform;
 
 
-                    var localLinVel = Quaternion.Inverse(maptransform.rotation) * odometry.robotTransform.forward * odometry.velocity.linear;
+                    var localLinVel = Quaternion.Inverse(maptransform.rotation) * odometry.robotTransform.forward * odometry.actualLinearVelocity.x;
 
                     float deltaTime = Mathf.Min(0.1f, odoSW.ElapsedMilliseconds / 1000.0f);
                     var nextPosit = lastPose;
                     nextPosit.X += deltaTime * localLinVel.x;
                     nextPosit.Y += deltaTime * localLinVel.z;
-                    nextPosit.Z += deltaTime * odometry.velocity.angluar;
+                    nextPosit.Z += deltaTime * odometry.actualAngularVelocity;
                     if (!float.IsNaN(nextPosit.X) && !float.IsNaN(nextPosit.Y) && !float.IsNaN(nextPosit.Z)) {
                         lastPose = nextPosit;
                     }

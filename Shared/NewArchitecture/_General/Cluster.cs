@@ -55,7 +55,7 @@ public class Cluster : MonoBehaviour
 #if UNITY_EDITOR || UNITY_STANDALONE_WIN
 
         if (File.Exists(Application.dataPath + "/ip.txt")) {
-            serverUrl = $"http://{File.ReadAllText(Application.dataPath + "/ip.txt")}:9421";
+            serverUrl = $"http://{File.ReadAllText(Application.dataPath + "/ip.txt")}";
         } else {
             File.WriteAllText(Application.dataPath + "/ip.txt", "0.0.0.0");
         }

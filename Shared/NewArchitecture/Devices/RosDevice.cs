@@ -67,6 +67,7 @@ public class RosDevice : RobotDevice
                 operationState = OperationState.Ready;
             }
         }
+
     }
 
     protected override void Update()

@@ -19,6 +19,7 @@ public class DifferentialDriveControler : DriveController {
     public Vector2 manualMove;
 
     public Velocity2D velocity { get { return _velocity; } set {
+            _velocity = value;
             LinAngToVelocities(value.linear, value.angluar, out float velRight, out float velLeft);
 
 
@@ -47,9 +48,15 @@ public class DifferentialDriveControler : DriveController {
     }
 
     System.Diagnostics.Stopwatch manualMoveStopwatch = new System.Diagnostics.Stopwatch();
+
+    
     public void Update() {
-        
-        if(!float.IsNaN(manualMove.x) && !float.IsNaN(manualMove.y)) {
+
+        VelocitiesTOLinAng(rightWheel.actualVelocity, leftWheel.actualVelocity, out float actualLinear, out float actualAngular);
+        actualLinearVelocity = new Vector2(actualLinear, 0);
+        actualAngularVelocity = actualAngular;
+
+        if (!float.IsNaN(manualMove.x) && !float.IsNaN(manualMove.y)) {
 
 
             DateTime currentTime = DateTime.Now;
@@ -61,7 +68,7 @@ public class DifferentialDriveControler : DriveController {
 
             if (currentVelocity == 0 || Mathf.Sign(currentVelocity) == Mathf.Sign(targetVelocity)) {
                 if (Mathf.Abs(currentVelocity) < Mathf.Abs(targetVelocity)) {
-                    targetVelocity = currentVelocity + Mathf.Min(Mathf.Abs(targetVelocity) - Mathf.Abs(currentVelocity), (deltaTime * 0.2f)) * Mathf.Sign(targetVelocity);
+                    targetVelocity = currentVelocity + Mathf.Min(Mathf.Abs(targetVelocity) - Mathf.Abs(currentVelocity), (deltaTime * 0.3f)) * Mathf.Sign(targetVelocity);
                 }
             } else {
                 targetVelocity = 0;
@@ -91,8 +98,7 @@ public class DifferentialDriveControler : DriveController {
         leftWheel.motor.SetAcceleration(leftWheel.VelocityToRpm(acceleration));
         rightWheel.motor.SetAcceleration(rightWheel.VelocityToRpm(acceleration));
 
-        VelocitiesTOLinAng(rightWheel.actualVelocity, leftWheel.actualVelocity, out float actualLinear, out float actualAngular);
-        _velocity = new Velocity2D(actualLinear, actualAngular);
+        
     }
 
 

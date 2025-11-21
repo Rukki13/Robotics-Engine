@@ -24,8 +24,9 @@ public class RosForwardController : RobotController
     [Configurable]
     public string messageTypeName;
 
-
-
+    [Configurable]
+    public int publishFrequency;
+    public System.Diagnostics.Stopwatch publishStopwatch;
     public override void Initialize()
     {
         base.Initialize();
@@ -54,6 +55,8 @@ public class RosForwardController : RobotController
                 var methodInfo = typeof(RosDevice).GetMethod(nameof(RosDevice.GetPublisher));
                 methodInfo = methodInfo.MakeGenericMethod(new System.Type[] { messageType });
                 publisher = (TruPublisher)methodInfo.Invoke(rosDevice, new object[] { topicName });
+                publishStopwatch = new System.Diagnostics.Stopwatch();
+                publishStopwatch.Start();
 
             }
         }
@@ -80,10 +83,13 @@ public class RosForwardController : RobotController
         { typeof(RosSharp.RosBridgeClient.MessageTypes.Std.Float64), (RosSharp.RosBridgeClient.Message msg) => { return ((RosSharp.RosBridgeClient.MessageTypes.Std.Float64)msg).data; } },
     };
 
+
+
     protected override void Update()
     {
-        if (publisher != null)
+        if (publisher != null && publishStopwatch.ElapsedMilliseconds >= publishFrequency)
         {
+            publishStopwatch.Restart();
             publisher._Publish(OnPublish());
         }
     }
@@ -97,6 +103,8 @@ public class RosForwardController : RobotController
 
     RosSharp.RosBridgeClient.Message OnPublish()
     {
+        Debug.Log("Publish " + topicName);
+
         object value = field.GetValue(targetObject);
         try {
             return (RosSharp.RosBridgeClient.Message)convToMsg[messageType].Invoke(value);
