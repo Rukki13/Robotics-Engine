@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -33,6 +34,8 @@ namespace SeerApi
 
         private readonly object _sendReceiveLock = new object();
         private bool _sending = false;
+
+        public static int msgIntervalLimit = 33;
 
         internal SeerAgvConnection(IPAddress agvIp)
         {
@@ -70,7 +73,7 @@ namespace SeerApi
         {
             return SendTcpApiMessage(msgType, api, string.Empty, token);
         }
-        public static int msgIntervalLimit = 33;
+
         internal Task<TcpApiMessage?> SendTcpApiMessage(ushort msgType, ApiType api, string data, CancellationToken token)
         {
             return Task.Run(() =>
@@ -82,8 +85,8 @@ namespace SeerApi
                     ApiType.Navigation => _navigationSocket,
                     ApiType.Config => _configSocket,
                     ApiType.Other => _otherSocket,
-                    _ => throw new Exception($"SEER  Unknown API type: {api}"),
-                } ?? throw new Exception($"SEER  {api}-API socket not connected");
+                    _ => throw new Exception($"Unknown API type: {api}"),
+                } ?? throw new Exception($"{api}-API socket not connected");
 
                 TcpApiMessage msg = new TcpApiMessage
                 {
@@ -101,7 +104,7 @@ namespace SeerApi
                 {
                     if (_sending)
                     {
-                        UnityEngine.Debug.LogWarning($"SEER  Attempted message frequency too high. Messages are only sent once per 100ms." +
+                        UnityEngine.Debug.LogWarning($"Attempted message frequency too high. Messages are only sent once per 100ms." +
                             $" Trying to send them faster could slow down your application.");
                     }
 
@@ -155,21 +158,19 @@ namespace SeerApi
                             }
                             else
                             {
-                                UnityEngine.Debug.LogError($"SEER  AGV closed socket after we sent 0x{msgType:X4}{(data != null ? $" -- {data}" : "")} to {api}-API socket");
-                                return null;
+                                throw new SeerAgvApi.SeerException($"AGV closed socket after we sent 0x{msgType:X4}{(data != null ? $" -- {data}" : "")} to {api}-API socket");
                             }
                         }
                         catch (SocketException sockEx)
                         {
                             if (sockEx.SocketErrorCode == SocketError.TimedOut)
                             {
-                                UnityEngine.Debug.LogError($"SEER  Connection timed out while sending 0x{msgType:X4}{(data != null ? $" -- {data}" : "")} to {api}-API socket. Trying to reestablish connection.");
+                                UnityEngine.Debug.LogError($"Seer connection timeout.");
                                 ConnectApiSocket(api);
                             }
                             else
                             {
-                                UnityEngine.Debug.LogError($"SEER  Socket error while sending 0x{msgType:X4}{(data != null ? $" -- {data}" : "")} to {api}-API socket");
-                                return null;
+                                throw new SeerAgvApi.SeerException($"Socket error while sending 0x{msgType:X4}{(data != null ? $" -- {data}" : "")} to {api}-API socket");
                             }
                         }
                         finally
@@ -223,7 +224,7 @@ namespace SeerApi
             };
 
             socket.Connect(endPoint);
-            UnityEngine.Debug.Log($"SEER  Connected to: {endPoint}");
+            UnityEngine.Debug.Log($"Connected to: {endPoint}");
         }
 
         private void DisconnectSocket(ref Socket? socket)
@@ -234,7 +235,7 @@ namespace SeerApi
                 try { socket.Shutdown(SocketShutdown.Both); } catch { }
                 try { socket.Close(); } catch { }
                 socket = null;
-                UnityEngine.Debug.Log($"SEER  Closed socket to {oldEp}");
+                UnityEngine.Debug.Log($"Closed socket to {oldEp}");
             }
         }
 

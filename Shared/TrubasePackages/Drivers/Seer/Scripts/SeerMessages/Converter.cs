@@ -17,6 +17,7 @@ namespace SeerApi.SeerMessages
                 //TypeEnumConverter.Singleton,
                 SourceConverter.Singleton,
                 MethodConverter.Singleton,
+                OperationConverter.Singleton,
                 new IsoDateTimeConverter { DateTimeStyles = DateTimeStyles.AssumeUniversal }
             },
         };
