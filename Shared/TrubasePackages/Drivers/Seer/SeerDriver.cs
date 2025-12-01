@@ -84,16 +84,21 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             ExportPathsAndPositions();
         }
         // Map import begin
-        if (_importMap) {
+        if (_importMap)
+        {
             _importMap = false;
-            if (ownership == Ownership.Remote) {
+            if (ownership == Ownership.Remote)
+            {
                 Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(StartImport), true)));
-            } else {
+            }
+            else
+            {
                 _startImport = true;
             }
         }
 
-        if (_startImport) {
+        if (_startImport)
+        {
             _startImport = false;
             ImportMap(FindAnyObjectByType<EnvironmentMap>());
         }
@@ -111,11 +116,6 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
 #if !MAP_TESTING
             _api.Connect();
             AgvInformation info = _api.GetAgvInformation();
-            if (!CheckApiResponse(info, "GetAgvInformation"))
-            {
-                Debug.LogError($"Could not get SEER Information.");
-                return;
-            }
             importExportId = $"SEER {info.VehicleId}{info.Id}{info.Model}";
 #else
             importExportIdString = "SEER AMB-0107107644SOF-300EU";
@@ -323,11 +323,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             }
         }
 
-        ApiResponse resp = _api.UploadMapToAgv(JsonConvert.SerializeObject(mapJo), true);
-        if (!CheckApiResponse(resp, "UploadMapToAgv"))
-        {
-            return;
-        }
+        _api.UploadMapToAgv(JsonConvert.SerializeObject(mapJo), true);
     }
 
     private void ImportMap(EnvironmentMap map, long recordingStart = 0)
@@ -336,7 +332,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
 
 #if !MAP_TESTING
         AgvInformation seerInfo = _api.GetAgvInformation();
-        SeerMap seeerMap = _api.GetMap(seerInfo.CurrentMap);
+        SeerMap seerMap = _api.GetMap(seerInfo.CurrentMap);
 #else
         string loadedJson = File.ReadAllText(@"D:\Stuff\Seer\maps\downloadedSeerMap.json");
         SeerMap seeerMap = api.DeserializeMap(loadedJson);
@@ -344,13 +340,13 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
 
         PlayerLoopActionManager.main.AddPlayerLoopAction(delegate ()
         {
-            Vector2 min = new Vector2(Mathf.FloorToInt((float)seeerMap.Header.MinPos.X / 0.05f), Mathf.FloorToInt((float)seeerMap.Header.MinPos.Y / 0.05f)) * 0.05f;
-            Vector2 max = new Vector2(Mathf.CeilToInt((float)seeerMap.Header.MaxPos.X / 0.05f), Mathf.CeilToInt((float)seeerMap.Header.MaxPos.Y / 0.05f)) * 0.05f;
+            Vector2 min = new Vector2(Mathf.FloorToInt((float)seerMap.Header.MinPos.X / 0.05f), Mathf.FloorToInt((float)seerMap.Header.MinPos.Y / 0.05f)) * 0.05f;
+            Vector2 max = new Vector2(Mathf.CeilToInt((float)seerMap.Header.MaxPos.X / 0.05f), Mathf.CeilToInt((float)seerMap.Header.MaxPos.Y / 0.05f)) * 0.05f;
             Vector2 size = max - min;
             Vector2Int bitmapSize = Vector2Int.RoundToInt(size / 0.05f);
             Texture2D tex = new Texture2D(bitmapSize.x, bitmapSize.y);
             tex.SetPixels(Enumerable.Repeat(new Color(0.7f, 0.7f, 0.7f, 1), bitmapSize.x * bitmapSize.y).ToArray());
-            Vector2Int[] mapPoints = seeerMap.NormalPosList.Select(val => new Vector2((float)val.X, (float)val.Y) - min).Select(val => Vector2Int.RoundToInt(val / 0.05f)).ToArray();
+            Vector2Int[] mapPoints = seerMap.NormalPosList.Select(val => new Vector2((float)val.X, (float)val.Y) - min).Select(val => Vector2Int.RoundToInt(val / 0.05f)).ToArray();
             for (int i = 0; i < mapPoints.Length; i++)
             {
                 Vector2Int mapPoint = mapPoints[i];
@@ -363,7 +359,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             }
             else
             {
-                map.lastRecordingTime = seeerMap.CreateOn.DateTime.Ticks;
+                map.lastRecordingTime = seerMap.CreateOn.DateTime.Ticks;
             }
 
             map.size = new Vector2((float)tex.width * 0.05f, (float)tex.height * 0.05f);
@@ -392,7 +388,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             }
 
             Dictionary<string, EnvironmentImportedPosition> importedPoints = new();
-            foreach (AdvancedPoint point in seeerMap.AdvancedPointList)
+            foreach (AdvancedPoint point in seerMap.AdvancedPointList)
             {
                 Quaternion rot;
                 // point.IgnoreDir defaults to false
@@ -431,7 +427,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
                 importedPoints.Add(point.InstanceName, eip);
             }
 
-            foreach (AdvancedCurve curve in seeerMap.AdvancedCurveList)
+            foreach (AdvancedCurve curve in seerMap.AdvancedCurveList)
             {
                 if (curve.StartPos != null && curve.EndPos != null)
                 {
@@ -480,8 +476,57 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
 
     // from NavigationController.cs
     [ExportFunction("MoveTo")]
-    public void MoveTo([ExportParameter("Target Position")] EnvironmentPosition environmentPosition,
-        [ExportParameter("Check Existence", ExportParameter.DisplayType.Default)] bool checkExistence /*, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true)] float timeout*/)
+    public void MoveTo([ExportParameter("Target Position")] EnvironmentPosition environmentPosition)
+    {
+        string remoteName = GetRemoteName(environmentPosition, true);
+        RobotLocation location = _api.GetAgvLocation();
+        SeerNavigation(new(location.CurrentStation, remoteName));
+    }
+
+    [ExportFunction("Load")]
+    public void Load([ExportParameter("Load Position")] EnvironmentPosition environmentPosition,
+        [ExportParameter("Initial Fork Height", ExportParameter.DisplayType.Default)] float startHeight,
+        [ExportParameter("Final Fork Height", ExportParameter.DisplayType.Default)] float liftHeight,
+        [ExportParameter("Recognition File", ExportParameter.DisplayType.Default)] string recFile)
+    {
+        string remoteName = GetRemoteName(environmentPosition, true);
+        RobotLocation location = _api.GetAgvLocation();
+
+        PathNavigationParameters parameters = new()
+        {
+            SourceId = location.CurrentStation,
+            Id = remoteName,
+            Operation = Operation.ForkLoad,
+            StartHeight = startHeight,
+            EndHeight = liftHeight,
+            Recognize = true,
+            Recfile = recFile
+        };
+
+        SeerNavigation(parameters);
+    }
+
+    [ExportFunction("Unload")]
+    public void Unload([ExportParameter("Unload Position")] EnvironmentPosition environmentPosition,
+        [ExportParameter("Initial Fork Height", ExportParameter.DisplayType.Default)] float startHeight,
+        [ExportParameter("Final Fork Height", ExportParameter.DisplayType.Default)] float liftHeight)
+    {
+        string remoteName = GetRemoteName(environmentPosition, true);
+        RobotLocation location = _api.GetAgvLocation();
+
+        PathNavigationParameters parameters = new()
+        {
+            SourceId = location.CurrentStation,
+            Id = remoteName,
+            Operation = Operation.ForkUnload,
+            StartHeight = startHeight,
+            EndHeight = liftHeight
+        };
+
+        SeerNavigation(parameters);
+    }
+
+    private string GetRemoteName(EnvironmentPosition environmentPosition, bool checkExistence)
     {
         string remoteName;
         if (environmentPosition is EnvironmentImportedPosition eip && eip.importSource == importExportId)
@@ -500,35 +545,21 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
         if (checkExistence)
         {
             AgvInformation information = _api.GetAgvInformation();
-            if (!CheckApiResponse(information, "GetAgvInformation"))
-            {
-                return;
-            }
-
             SeerMap map = _api.GetMap(information.CurrentMap);
-            if (!CheckApiResponse(map, "GetMap"))
-            {
-                return;
-            }
 
-            if (map.AdvancedPointList.Select(val => val.InstanceName).Contains(remoteName))
+            if (!map.AdvancedPointList.Select(val => val.InstanceName).Contains(remoteName))
             {
                 throw new Exception($"Position {environmentPosition.name} not known to Seer.");
             }
         }
 
-        RobotLocation location = _api.GetAgvLocation();
-        if (!CheckApiResponse(location, "GetAgvLocation"))
-        {
-            return;
-        }
+        return remoteName;
+    }
 
+    private void SeerNavigation(PathNavigationParameters parameters)
+    {
         Debug.Log($"SEER: Starting navigation");
-        ApiResponse resp = _api.PathNavigation(new(location.CurrentStation, environmentPosition.name));
-        if (!CheckApiResponse(resp, "PathNavigation"))
-        {
-            return;
-        }
+        ApiResponse resp = _api.PathNavigation(parameters);
 
         // Wait for movement to end
         RobotNavigationStatus navigationStatus = null;
@@ -538,10 +569,6 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
         {
             Thread.Sleep(100);
             navigationStatus = _api.GetRobotNavigationStatus();
-            if (!CheckApiResponse(navigationStatus, "GetRobotNavigationStatus"))
-            {
-                break;
-            }
 
             Debug.Log($"SEER: navigationStatus.TaskStatus: {navigationStatus}");
 
@@ -571,13 +598,13 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
         switch (navigationStatus.TaskStatus)
         {
             case NavigationTaskStatus.Completed:
-                Debug.Log($"Move to position {environmentPosition.name} finished");
+                Debug.Log($"Seer: Move to position {parameters.Id} finished");
                 break;
             case NavigationTaskStatus.Failed:
-                Debug.Log($"Move to position {environmentPosition.name} failed");
+                Debug.Log($"Seer: Move to position {parameters.Id} failed");
                 break;
             case NavigationTaskStatus.Canceled:
-                Debug.Log($"Move to position {environmentPosition.name} cancelled");
+                Debug.Log($"Seer: Move to position {parameters.Id} cancelled");
                 break;
         }
     }
@@ -597,10 +624,6 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
     private JObject GetMapJobject()
     {
         AgvInformation information = _api.GetAgvInformation();
-        if (!CheckApiResponse(information, "GetAgvInformation"))
-        {
-            return null;
-        }
 
         string mapJson = _api.GetMapJson(information.CurrentMap);
         if (string.IsNullOrEmpty(mapJson))
@@ -773,26 +796,18 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
     }
 
     /// <summary>
-    /// Units are m and rad.
+    /// Go to an arbitrary position on the map by creating a temporary point on the Seer map. The point is deleted after the
+    /// movement is finished. Units are m and rad.
     /// </summary>
     /// <param name="x"></param>
     /// <param name="y"></param>
     /// <param name="angle"></param>
-    /// <exception cref="Exception"></exception>
+    /// <exception cref="SeerException"></exception>
     [ExportFunction("GotoXY")]
     public void GotoXy(float x, float y, float angle)
     {
         RobotLocation location = _api.GetAgvLocation();
-        if (!CheckApiResponse(location, "GetAgvLocation"))
-        {
-            return;
-        }
-
         AgvInformation information = _api.GetAgvInformation();
-        if (!CheckApiResponse(information, "GetAgvInformation"))
-        {
-            return;
-        }
 
         string mapJson = _api.GetMapJson(information.CurrentMap);
         if (string.IsNullOrEmpty(mapJson))
@@ -844,19 +859,11 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             AddPointToMapJobject(mapJo, tempPoint);
             AddCurveToMapJobject(mapJo, tempCurve);
 
-            ApiResponse resp = _api.UploadMapToAgv(JsonConvert.SerializeObject(mapJo), true);
-            if (!CheckApiResponse(resp, "UploadMapToAgv"))
-            {
-                return;
-            }
+            _api.UploadMapToAgv(JsonConvert.SerializeObject(mapJo), true);
 
             // Start navigation and movement to temp point
             Debug.Log($"SEER: Starting navigation");
-            resp = _api.PathNavigation(new(location.CurrentStation, tempPoint.InstanceName));
-            if (!CheckApiResponse(resp, "PathNavigation"))
-            {
-                return;
-            }
+            _api.PathNavigation(new(location.CurrentStation, tempPoint.InstanceName));
 
             // Wait for movement to end
             RobotNavigationStatus navigationStatus = null;
@@ -866,10 +873,6 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             {
                 Thread.Sleep(100);
                 navigationStatus = _api.GetRobotNavigationStatus();
-                if (!CheckApiResponse(navigationStatus, "GetRobotNavigationStatus"))
-                {
-                    break;
-                }
 
                 Debug.Log($"SEER: navigationStatus.TaskStatus: {navigationStatus}");
 
@@ -898,11 +901,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             Thread.Sleep(250);
 
             // Upload original map
-            resp = _api.UploadMapToAgv(mapJson, true);
-            if (!CheckApiResponse(resp, "UploadMapToAgv"))
-            {
-                return;
-            }
+            _api.UploadMapToAgv(mapJson, true);
 
             switch (navigationStatus.TaskStatus)
             {
@@ -919,19 +918,6 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
         }
     }
 
-    private bool CheckApiResponse(ApiResponse resp, string callerName)
-    {
-        if (resp.RetCode != 0)
-        {
-            Debug.LogError($"Seer API problem. {callerName} returned the error:" +
-                $" {resp.RetCode}/{resp.ErrMsg}");
-            return false;
-        }
-        else
-        {
-            return true;
-        }
-    }
 #endif
 
 }

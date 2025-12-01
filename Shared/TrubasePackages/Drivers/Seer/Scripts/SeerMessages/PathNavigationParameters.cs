@@ -134,8 +134,24 @@ namespace SeerApi
 
             [JsonProperty("skill_name", NullValueHandling = NullValueHandling.Ignore)]
             public string? SkillName { get; set; }
+
+            [JsonProperty("operation", NullValueHandling = NullValueHandling.Ignore)]
+            public Operation? Operation { get; set; }
+
+            [JsonProperty("start_height", NullValueHandling = NullValueHandling.Ignore)]
+            public double? StartHeight { get; set; }
+
+            [JsonProperty("end_height", NullValueHandling = NullValueHandling.Ignore)]
+            public double? EndHeight { get; set; }
+
+            [JsonProperty("recognize", NullValueHandling = NullValueHandling.Ignore)]
+            public bool? Recognize { get; set; }
+
+            [JsonProperty("recfile", NullValueHandling = NullValueHandling.Ignore)]
+            public string? Recfile { get; set; }
         }
 
+        public enum Operation { ForkForward, ForkHeight, ForkLoad, ForkUnload, Wait };
         public enum Method { Backward, AsDefinedInPath, Forward };
         public enum RotDir : long { Clockwise = -1, NearestDirection = 0, Counterclockwise = 1 };
 
@@ -180,6 +196,57 @@ namespace SeerApi
             }
 
             public static readonly MethodConverter Singleton = new MethodConverter();
+        }
+
+        internal class OperationConverter : JsonConverter
+        {
+            public override bool CanConvert(Type t) => t == typeof(Operation) || t == typeof(Operation?);
+
+            public override object? ReadJson(JsonReader reader, Type t, object? existingValue, JsonSerializer serializer)
+            {
+                if (reader.TokenType == JsonToken.Null) return null;
+                var value = serializer.Deserialize<string>(reader);
+                return value switch
+                {
+                    "ForkForward" => Operation.ForkForward,
+                    "ForkHeight" => Operation.ForkHeight,
+                    "ForkLoad" => Operation.ForkLoad,
+                    "ForkUnload" => Operation.ForkUnload,
+                    "Wait" => (object)Operation.Wait,
+                    _ => throw new Exception("Cannot unmarshal type Operation"),
+                };
+            }
+
+            public override void WriteJson(JsonWriter writer, object? untypedValue, JsonSerializer serializer)
+            {
+                if (untypedValue == null)
+                {
+                    serializer.Serialize(writer, null);
+                    return;
+                }
+                var value = (Operation)untypedValue;
+                switch (value)
+                {
+                    case Operation.ForkForward:
+                        serializer.Serialize(writer, "ForkForward");
+                        return;
+                    case Operation.ForkHeight:
+                        serializer.Serialize(writer, "ForkHeight");
+                        return;
+                    case Operation.ForkLoad:
+                        serializer.Serialize(writer, "ForkLoad");
+                        return;
+                    case Operation.ForkUnload:
+                        serializer.Serialize(writer, "ForkUnload");
+                        return;
+                    case Operation.Wait:
+                        serializer.Serialize(writer, "Wait");
+                        return;
+                }
+                throw new Exception("Cannot marshal type Operation");
+            }
+
+            public static readonly OperationConverter Singleton = new OperationConverter();
         }
     }
 }
