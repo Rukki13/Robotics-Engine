@@ -2342,6 +2342,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1301049999}
+  - {fileID: 2057968216}
   m_Father: {fileID: 1992678695}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &79490156
@@ -2401,6 +2402,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 300302623}
+  - {fileID: 372152752}
   m_Father: {fileID: 1320262075}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &80421032
@@ -2429,6 +2431,94 @@ MonoBehaviour:
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
   localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!1 &89719550
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 89719553}
+  - component: {fileID: 89719552}
+  - component: {fileID: 89719551}
+  m_Layer: 0
+  m_Name: MotorRight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &89719551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 89719550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796d8b7d4f171f14bae32be2aca0ccb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MotorDevice
+  id: MotorDevice
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1490132034}
+  gearRatio: 0.09090909
+  targetRPM: 0
+  accellerationRPMS: 0
+--- !u!114 &89719552
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 89719550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MotorRight
+  id: RobotTransform1be0d563-bb8d-4501-a128-e0416fb9a03c
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0.25, y: 0, z: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!4 &89719553
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 89719550}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.25, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1982599196}
+  m_Father: {fileID: 1549159990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &92246314
 GameObject:
   m_ObjectHideFlags: 0
@@ -2537,6 +2627,102 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1881746247}
   m_LocalEulerAnglesHint: {x: 0, y: 92.615, z: 0}
+--- !u!1 &94920244
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 94920245}
+  - component: {fileID: 94920247}
+  - component: {fileID: 94920246}
+  m_Layer: 0
+  m_Name: DifferentialDrive
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &94920245
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 94920244}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1549159990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &94920246
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 94920244}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e57ce88b7e0d3dc4895b4aba1fff606c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: DifferentialDrive
+  id: DifferentialDrive
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  targetLinearVelocity: {x: 0, y: 0}
+  targetAngularVelocity: 0
+  actualLinearVelocity: {x: 0, y: 0}
+  actualAngularVelocity: 0
+  leftWheel: {fileID: 1436352820}
+  rightWheel: {fileID: 1982599194}
+  manualMove: {x: 0, y: 0}
+  _velocity:
+    linear: 0
+    angluar: 0
+  acceleration: 1
+  maxLinearVelocity: 2
+  wheelDistance: 0
+--- !u!114 &94920247
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 94920244}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: DifferentialDrive
+  id: RobotTransform13e71be1-7893-4633-85a3-36fc0db77cdb
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!1 &98245587
 GameObject:
   m_ObjectHideFlags: 0
@@ -2768,6 +2954,216 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 102124252}
   m_Mesh: {fileID: 1764816784}
+--- !u!1 &105558151
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 105558152}
+  - component: {fileID: 105558155}
+  - component: {fileID: 105558154}
+  m_Layer: 0
+  m_Name: MightyZap
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &105558152
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 105558151}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1174072088}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &105558154
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 105558151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4abc25b0f4347ec4a9b3c2f049197d13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MightyZap
+  id: LinearActuatorDevice76198db4-fb58-469f-9d3a-bf9450cd7e7b
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 0}
+  serialPort: COM4
+  deviceId: 1
+--- !u!114 &105558155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 105558151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotTransform
+  id: RobotTransform9438e4f6-894a-4b18-9057-17babd8362f3
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!1 &108966177
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 108966178}
+  - component: {fileID: 108966181}
+  - component: {fileID: 108966180}
+  - component: {fileID: 108966179}
+  m_Layer: 0
+  m_Name: SafetyField
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &108966178
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 108966177}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1549159990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &108966179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 108966177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 553b5c7f35565f74993e13bcaf7cb94c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: SafetyFieldIODriver
+  id: SafetyFieldIODriverb8c5fd0c-727f-41f1-bcce-1502b41c671a
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  enablePin:
+    ioDevice: {fileID: 1490132035}
+    index: 0
+    invert: 1
+  triggeredPin:
+    ioDevice: {fileID: 1490132035}
+    index: 0
+    invert: 0
+--- !u!114 &108966180
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 108966177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d8a506077851114481f59a1e6262836, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: SafetyField
+  id: SafetyFieldDevicea7256e7c-577d-421e-acea-fd908a86ea5e
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 108966179}
+  bounds:
+    min: {x: -0.4, y: 0.11, z: -0.5}
+    max: {x: 0.4, y: 0.12, z: 0.5}
+  active: 0
+  triggered: 0
+  meshFilter: {fileID: 0}
+  meshRenderer: {fileID: 0}
+--- !u!114 &108966181
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 108966177}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: SafetyField
+  id: RobotTransform5faacf72-142a-473c-a0f0-79c8742bd7e7
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!1 &111413645
 GameObject:
   m_ObjectHideFlags: 0
@@ -2941,13 +3337,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 577075318}
-  t2: {fileID: 247869709}
-  t3: {fileID: 713849200}
-  d12: 7.199
-  d23: 5.717989
-  d31: 5.951
-  color: {r: 0, g: 0, b: 0, a: 1}
+  t1: {fileID: 0}
+  t2: {fileID: 0}
+  t3: {fileID: 0}
+  d12: 0
+  d23: 0
+  d31: 0
+  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &113902471
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2960,13 +3356,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 1883681190}
-  t2: {fileID: 1545120566}
-  t3: {fileID: 966065086}
-  d12: 4.655403
-  d23: 4.0575447
-  d31: 4.309398
-  color: {r: 0, g: 0.19270587, b: 1, a: 1}
+  t1: {fileID: 0}
+  t2: {fileID: 0}
+  t3: {fileID: 0}
+  d12: 0
+  d23: 0
+  d31: 0
+  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &113902472
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2979,13 +3375,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 188020583}
-  t2: {fileID: 1357873315}
-  t3: {fileID: 1355632184}
-  d12: 4.672963
-  d23: 4.088201
-  d31: 4.3491397
-  color: {r: 0.18841648, g: 1, b: 0, a: 1}
+  t1: {fileID: 0}
+  t2: {fileID: 0}
+  t3: {fileID: 0}
+  d12: 0
+  d23: 0
+  d31: 0
+  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &113902473
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2998,22 +3394,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 577075318}
-  ti2: {fileID: 247869709}
-  ti3: {fileID: 713849200}
-  r1: 4.042
-  r2: 3.264
-  r3: 5.252
-  rp1: 4.072
-  rp2: 3.294
-  rp3: 5.282
+  ti1: {fileID: 0}
+  ti2: {fileID: 0}
+  ti3: {fileID: 0}
+  r1: 0
+  r2: 0
+  r3: 0
+  rp1: 0
+  rp2: 0
+  rp3: 0
   r_p: 0.03
-  result1: {x: 3.9975238, y: -0.38199395, z: -0.6745876}
-  result2: {x: 3.9975238, y: 0.38199395, z: -0.6745876}
-  success: 1
-  t1: {fileID: 1355632184}
-  t2: {fileID: 1226114340}
-  color: {r: 1, g: 1, b: 1, a: 1}
+  result1: {x: 0, y: 0, z: 0}
+  result2: {x: 0, y: 0, z: 0}
+  success: 0
+  t1: {fileID: 0}
+  t2: {fileID: 0}
+  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &113902474
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3026,22 +3422,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 577075318}
-  ti2: {fileID: 247869709}
-  ti3: {fileID: 713849200}
-  r1: 6.729
-  r2: 3.014
-  r3: 2.943
-  rp1: 6.7590003
-  rp2: 3.044
-  rp3: 2.973
+  ti1: {fileID: 0}
+  ti2: {fileID: 0}
+  ti3: {fileID: 0}
+  r1: 0
+  r2: 0
+  r3: 0
+  rp1: 0
+  rp2: 0
+  rp3: 0
   r_p: 0.03
-  result1: {x: 6.1288896, y: -0.453904, z: 2.81332}
-  result2: {x: 6.1288896, y: 0.453904, z: 2.81332}
-  success: 1
-  t1: {fileID: 1357873315}
-  t2: {fileID: 356714003}
-  color: {r: 1, g: 1, b: 1, a: 1}
+  result1: {x: 0, y: 0, z: 0}
+  result2: {x: 0, y: 0, z: 0}
+  success: 0
+  t1: {fileID: 0}
+  t2: {fileID: 0}
+  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &113902475
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3054,22 +3450,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 577075318}
-  ti2: {fileID: 247869709}
-  ti3: {fileID: 713849200}
-  r1: 3.208
-  r2: 6.4
-  r3: 2.915
-  rp1: 3.238
-  rp2: 6.4300003
-  rp3: 2.945
+  ti1: {fileID: 0}
+  ti2: {fileID: 0}
+  ti3: {fileID: 0}
+  r1: 0
+  r2: 0
+  r3: 0
+  rp1: 0
+  rp2: 0
+  rp3: 0
   r_p: 0.03
-  result1: {x: 1.4561286, y: -0.47002295, z: 2.8536663}
-  result2: {x: 1.4561286, y: 0.47002295, z: 2.8536663}
-  success: 1
-  t1: {fileID: 188020583}
-  t2: {fileID: 825408386}
-  color: {r: 1, g: 1, b: 1, a: 1}
+  result1: {x: 0, y: 0, z: 0}
+  result2: {x: 0, y: 0, z: 0}
+  success: 0
+  t1: {fileID: 0}
+  t2: {fileID: 0}
+  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!1 &114964953
 GameObject:
   m_ObjectHideFlags: 0
@@ -4868,6 +5264,97 @@ MonoBehaviour:
   debugBreak: 0
   localPosition: {x: 0, y: 0.23700008, z: 0}
   localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!1 &161851692
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 161851693}
+  - component: {fileID: 161851695}
+  - component: {fileID: 161851694}
+  m_Layer: 0
+  m_Name: Bounds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &161851693
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161851692}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1228958784}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &161851694
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161851692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Bounds
+  id: RobotTransform254b7efe-bb39-41e3-b022-22d1576e61e2
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!114 &161851695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161851692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 691b5c10587d5e2409ba6cee6d216461, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Bounds
+  id: RobotBoundsControllerf8a35124-5036-4e0a-bd54-13724d5b8329
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  bounds:
+    min: {x: -0.3, y: 0, z: -0.4}
+    max: {x: 0.3, y: 1, z: 0.4}
+  selfBounds:
+    min: {x: -0.3, y: 0, z: -0.4}
+    max: {x: 0.3, y: 1, z: 0.4}
+  meshFilter: {fileID: 0}
+  meshRenderer: {fileID: 0}
 --- !u!1 &165157651
 GameObject:
   m_ObjectHideFlags: 0
@@ -4992,6 +5479,105 @@ MonoBehaviour:
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
   localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!1 &165701100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 165701103}
+  - component: {fileID: 165701102}
+  - component: {fileID: 165701101}
+  m_Layer: 0
+  m_Name: CanMaster
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &165701101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 165701100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68e47a6e3b6d23048a5737185d7afa1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: 
+  id: CanMasterDevicea1fc6904-f732-4c5d-ba42-5a821adf5940
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1037364013}
+  baudrate: 0
+  isSyncProducer: 1
+  syncCycleTime: 0.01
+  DEBUG_RecordMessages: 0
+  DEBUG_RecordedMessages: []
+  DEBUG_orderBy: 0
+  DEBUG_Filter:
+    id_: 0
+    id: 0
+    index_: 0
+    index: 0
+    subindex_: 0
+    subindex: 0
+    service_: 0
+    service: 0
+--- !u!114 &165701102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 165701100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: CanMaster
+  id: RobotTransform05478557-de56-4556-a575-b19b0078633e
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!4 &165701103
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 165701100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1228958784}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &166911427
 GameObject:
   m_ObjectHideFlags: 0
@@ -7999,7 +8585,7 @@ MonoBehaviour:
   _robotTransform: {fileID: 0}
   _operationState: 0
   name: TestRosLargeMsg
-  id: TestRosLargeMsg056718a0-ad73-488d-a0c7-a7a42cf04c8f
+  id: TestRosLargeMsg538acbff-3cd4-4f3a-b086-d2d55ad8c3a0
   ownerId: 
   _ownership: 0
   lastChange: 0
@@ -8036,7 +8622,7 @@ MonoBehaviour:
   rosDevice: {fileID: 251096343}
   topicName: /front_scan/filteredX
   rosComType: 1
-  targetObject: {fileID: 251096348}
+  targetObject: {fileID: 0}
   variableName: laserScan
   messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Sensor.LaserScan
   publishFrequency: 0
@@ -9901,7 +10487,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
-  localRotation: {x: 0, y: 0, z: 0, w: 1}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!4 &283305319
 Transform:
   m_ObjectHideFlags: 0
@@ -10810,7 +11396,7 @@ MonoBehaviour:
   errors: []
   driver: {fileID: 0}
   topicName: /camera/depth/color/points
-  ros: {fileID: 1344102559}
+  ros: {fileID: 0}
   DEBUG_Draw: 0
   _worldPoints: []
   _localPoints: []
@@ -13289,6 +13875,92 @@ MonoBehaviour:
   debugBreak: 0
   localPosition: {x: 0, y: 0.15200019, z: 0.0059999824}
   localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!1 &372152751
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 372152752}
+  - component: {fileID: 372152754}
+  - component: {fileID: 372152753}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &372152752
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 372152751}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 80421031}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &372152753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 372152751}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4abc25b0f4347ec4a9b3c2f049197d13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LinearActuatorDevice
+  id: LinearActuatorDeviced235206a-91b0-4faf-8b19-03f84f41db20
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 0}
+  serialPort: COM4
+  deviceId: 1
+--- !u!114 &372152754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 372152751}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotTransform
+  id: RobotTransform4c6261cc-919e-43a4-8a30-a8c5dec31da9
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!1 &372155669
 GameObject:
   m_ObjectHideFlags: 0
@@ -18230,6 +18902,137 @@ Transform:
   m_Children: []
   m_Father: {fileID: 250204884}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &525210974
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 525210975}
+  - component: {fileID: 525210978}
+  - component: {fileID: 525210977}
+  - component: {fileID: 525210976}
+  m_Layer: 0
+  m_Name: Localization
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &525210975
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525210974}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1549159990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &525210976
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525210974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abfd7e36a98d27d46bf64b30dd3dd4f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RosSlamDriver
+  id: RosSlamDriver91b1bad3-8bb8-44fc-b782-717289c9b8e8
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  ros: {fileID: 882276713}
+  localizationComponent: {fileID: 525210977}
+  odometry: {fileID: 0}
+  debugMap: {fileID: 0}
+  debugSIze: 4096
+  delta: 0
+  MinDistanceDiffForMapUpdate: 0.3
+  MinAngleDiffForMapUpdate: 20
+  scanPeriod: 30
+  debugmap: {fileID: 0}
+--- !u!114 &525210977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525210974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06264ad6f850d42419885833cc47fba2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Localization
+  id: Localization
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 525210976}
+  position: {x: 0, y: 0, z: 0}
+  rotation: {x: 0, y: 0, z: 0, w: 0}
+  savedPosition:
+    translation: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+  enableMapping: 0
+  seedTransformation:
+    translation: {x: NaN, y: NaN, z: NaN}
+    rotation: {x: NaN, y: NaN, z: NaN}
+  root: {fileID: 0}
+  DEBUG_StartMapping: 0
+  DEBUG_StopMapping: 0
+--- !u!114 &525210978
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525210974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Localization
+  id: RobotTransform4ba02eb9-2779-4294-b156-60188c25b226
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!114 &527170851
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18830,13 +19633,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 304597480}
-  t2: {fileID: 1513493897}
-  t3: {fileID: 1806909604}
-  d12: 2.8270001
-  d23: 5.648999
-  d31: 8.347001
-  color: {r: 1, g: 0.46135113, b: 0, a: 1}
+  t1: {fileID: 0}
+  t2: {fileID: 0}
+  t3: {fileID: 0}
+  d12: 0
+  d23: 0
+  d31: 0
+  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &565129671
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18849,13 +19652,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 372949634}
-  t2: {fileID: 2418439}
-  t3: {fileID: 469411954}
-  d12: 7.176
-  d23: 5.4199944
-  d31: 6.3300004
-  color: {r: 0, g: 0, b: 0, a: 1}
+  t1: {fileID: 0}
+  t2: {fileID: 0}
+  t3: {fileID: 0}
+  d12: 0
+  d23: 0
+  d31: 0
+  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &565129672
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18868,13 +19671,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 1609432245}
-  t2: {fileID: 1940483032}
-  t3: {fileID: 40797538}
+  t1: {fileID: 0}
+  t2: {fileID: 0}
+  t3: {fileID: 0}
   d12: 0
   d23: 0
   d31: 0
-  color: {r: 0, g: 0.19270587, b: 1, a: 1}
+  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &565129673
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18887,13 +19690,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 484527423}
-  t2: {fileID: 1576858211}
-  t3: {fileID: 187206136}
-  d12: 5.6122947
-  d23: 4.628373
-  d31: 6.140914
-  color: {r: 0.18841648, g: 1, b: 0, a: 1}
+  t1: {fileID: 0}
+  t2: {fileID: 0}
+  t3: {fileID: 0}
+  d12: 0
+  d23: 0
+  d31: 0
+  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &565129674
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18906,22 +19709,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 372949634}
-  ti2: {fileID: 2418439}
-  ti3: {fileID: 469411954}
-  r1: 3.335
-  r2: 7.412
-  r3: 4.002
-  rp1: 3.365
-  rp2: 7.4420004
-  rp3: 4.032
+  ti1: {fileID: 0}
+  ti2: {fileID: 0}
+  ti3: {fileID: 0}
+  r1: 0
+  r2: 0
+  r3: 0
+  rp1: 0
+  rp2: 0
+  rp3: 0
   r_p: 0.03
-  result1: {x: 0.51803464, y: -0.16913684, z: 3.320581}
-  result2: {x: 0.51803464, y: 0.16913684, z: 3.320581}
-  success: 1
-  t1: {fileID: 187206136}
-  t2: {fileID: 870824848}
-  color: {r: 1, g: 1, b: 1, a: 1}
+  result1: {x: 0, y: 0, z: 0}
+  result2: {x: 0, y: 0, z: 0}
+  success: 0
+  t1: {fileID: 0}
+  t2: {fileID: 0}
+  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &565129675
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18934,22 +19737,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 372949634}
-  ti2: {fileID: 2418439}
-  ti3: {fileID: 469411954}
-  r1: 2.626
-  r2: 4.741
-  r3: 5.756
-  rp1: 2.656
-  rp2: 4.7710004
-  rp3: 5.7860003
+  ti1: {fileID: 0}
+  ti2: {fileID: 0}
+  ti3: {fileID: 0}
+  r1: 0
+  r2: 0
+  r3: 0
+  rp1: 0
+  rp2: 0
+  rp3: 0
   r_p: 0.03
-  result1: {x: 2.493511, y: -0.3036425, z: -0.8628672}
-  result2: {x: 2.493511, y: 0.3036425, z: -0.8628672}
-  success: 1
-  t1: {fileID: 1576858211}
-  t2: {fileID: 990956667}
-  color: {r: 1, g: 1, b: 1, a: 1}
+  result1: {x: 0, y: 0, z: 0}
+  result2: {x: 0, y: 0, z: 0}
+  success: 0
+  t1: {fileID: 0}
+  t2: {fileID: 0}
+  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &565129676
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18962,22 +19765,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 372949634}
-  ti2: {fileID: 2418439}
-  ti3: {fileID: 469411954}
-  r1: 7.239
-  r2: 2.998
-  r3: 2.888
-  rp1: 7.269
-  rp2: 3.0279999
-  rp3: 2.918
+  ti1: {fileID: 0}
+  ti2: {fileID: 0}
+  ti3: {fileID: 0}
+  r1: 0
+  r2: 0
+  r3: 0
+  rp1: 0
+  rp2: 0
+  rp3: 0
   r_p: 0.03
-  result1: {x: 6.630752, y: -0.5974084, z: 2.9179773}
-  result2: {x: 6.630752, y: 0.5974084, z: 2.9179773}
-  success: 1
-  t1: {fileID: 484527423}
-  t2: {fileID: 1397297554}
-  color: {r: 1, g: 1, b: 1, a: 1}
+  result1: {x: 0, y: 0, z: 0}
+  result2: {x: 0, y: 0, z: 0}
+  success: 0
+  t1: {fileID: 0}
+  t2: {fileID: 0}
+  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!43 &566584171
 Mesh:
   m_ObjectHideFlags: 0
@@ -20018,6 +20821,130 @@ MonoBehaviour:
   debugBreak: 0
   localPosition: {x: 0, y: 0.23700008, z: 0}
   localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!1 &590388922
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 590388923}
+  - component: {fileID: 590388926}
+  - component: {fileID: 590388925}
+  - component: {fileID: 590388924}
+  m_Layer: 0
+  m_Name: SafetyField
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &590388923
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590388922}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1228958784}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &590388924
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590388922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 553b5c7f35565f74993e13bcaf7cb94c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: SafetyFieldIODriver
+  id: SafetyFieldIODriverb8c5fd0c-727f-41f1-bcce-1502b41c671a
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  enablePin:
+    ioDevice: {fileID: 703943022}
+    index: 0
+    invert: 1
+  triggeredPin:
+    ioDevice: {fileID: 703943022}
+    index: 0
+    invert: 0
+--- !u!114 &590388925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590388922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d8a506077851114481f59a1e6262836, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: SafetyField
+  id: SafetyFieldDevicea7256e7c-577d-421e-acea-fd908a86ea5e
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 590388924}
+  bounds:
+    min: {x: -0.4, y: 0.11, z: -0.5}
+    max: {x: 0.4, y: 0.12, z: 0.5}
+  active: 0
+  triggered: 0
+  meshFilter: {fileID: 0}
+  meshRenderer: {fileID: 0}
+--- !u!114 &590388926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590388922}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: SafetyField
+  id: RobotTransform5faacf72-142a-473c-a0f0-79c8742bd7e7
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!43 &593543858
 Mesh:
   m_ObjectHideFlags: 0
@@ -20595,6 +21522,227 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   col: {r: 1, g: 1, b: 1, a: 1}
   submeshColors: []
+--- !u!1 &607529799
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 607529800}
+  - component: {fileID: 607529806}
+  - component: {fileID: 607529805}
+  - component: {fileID: 607529804}
+  - component: {fileID: 607529803}
+  - component: {fileID: 607529802}
+  - component: {fileID: 607529801}
+  m_Layer: 0
+  m_Name: TestDelta
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &607529800
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 607529799}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1634748728}
+  - {fileID: 1045984635}
+  m_Father: {fileID: 1021369435}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &607529801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 607529799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c670888471b04a2449ae7ce700b7c240, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: ProgramController
+  id: ProgramControllerd8419bec-c200-41eb-b3ff-0368ee572754
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  queue: []
+  availablePrograms: []
+  activeProgramName: 
+  isPlaying: 0
+  isPaused: 0
+  programStatus: 
+  onlyStep: 0
+  doStep: 0
+--- !u!114 &607529802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 607529799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b971978750c62340ae871e35cfd16a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: 
+  id: RobotModel59452c26-f429-4373-8d16-c535566a6b94
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  mesh: {fileID: 4300000, guid: 8af14a4ae650e9b4bb9a4b113530af7c, type: 2}
+  selectable: 0
+  componentPointer: {fileID: 0}
+  onSelectEvent:
+    listeners: []
+  onDeSlectEvent:
+    listeners: []
+--- !u!114 &607529803
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 607529799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 853032e4f52338c4c93ccab735c60d01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Logic
+  id: Logic
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+--- !u!114 &607529804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 607529799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b669d890630d20489c000ea1ddd0880, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: 
+  id: RobotConrigurationRootecb4cc76-0765-4cd8-bcda-6dabc1b68b3f
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 0
+  configurable: 0
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+--- !u!114 &607529805
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 607529799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31e895fced3be9b43993d20d25a06ca6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: 
+  id: RobotTransformHandle19d8b86b-5bd9-4b1c-9b78-9e036efc8139
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  transfromSpace: 0
+  relativeSpaceReference: {fileID: 0}
+  translationConstraints:
+    x: 1
+    y: 1
+    z: 0
+  rotationConstraints:
+    x: 0
+    y: 0
+    z: 1
+  delayed: 1
+  ghost: 1
+  floored: 1
+  constantSize: 0
+  size: 1
+  transformHandleModel: {fileID: 0}
+  active: 0
+  onChangeEvent:
+    listeners:
+    - target: {fileID: 0}
+      methodName: OnTransformHandleChange
+--- !u!114 &607529806
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 607529799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: TestDelta
+  id: RobotTransform7da82065-14a5-4177-b8e8-47554c739f3b
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!1 &610292515
 GameObject:
   m_ObjectHideFlags: 0
@@ -21617,7 +22765,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _robotTransform: {fileID: 0}
-  _operationState: 0
+  _operationState: 2
   name: 
   id: CanMasterDevicea1fc6904-f732-4c5d-ba42-5a821adf5940
   ownerId: 
@@ -22376,13 +23524,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 550533357}
-  t2: {fileID: 308506859}
-  t3: {fileID: 907458213}
-  d12: 7.2610545
-  d23: 6.6553774
-  d31: 1.6595325
-  color: {r: 0.18841648, g: 1, b: 0, a: 1}
+  t1: {fileID: 0}
+  t2: {fileID: 0}
+  t3: {fileID: 0}
+  d12: 0
+  d23: 0
+  d31: 0
+  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &665350933
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22395,21 +23543,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 210977293}
-  ti2: {fileID: 1433656365}
-  ti3: {fileID: 175577877}
-  r1: 10.495
-  r2: 4.97
-  r3: 8.602
-  rp1: 10.525
-  rp2: 5
-  rp3: 8.632
+  ti1: {fileID: 0}
+  ti2: {fileID: 0}
+  ti3: {fileID: 0}
+  r1: 0
+  r2: 0
+  r3: 0
+  rp1: 0
+  rp2: 0
+  rp3: 0
   r_p: 0.03
-  result1: {x: 9.291694, y: -0.70287025, z: 4.893467}
-  result2: {x: 9.291694, y: 0.70287025, z: 4.893467}
-  success: 1
-  t1: {fileID: 308506859}
-  t2: {fileID: 1551589508}
+  result1: {x: 0, y: 0, z: 0}
+  result2: {x: 0, y: 0, z: 0}
+  success: 0
+  t1: {fileID: 0}
+  t2: {fileID: 0}
   color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &665350934
 MonoBehaviour:
@@ -22423,21 +23571,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 210977293}
-  ti2: {fileID: 1433656365}
-  ti3: {fileID: 175577877}
-  r1: 8.453
-  r2: 10.278
-  r3: 8.367
-  rp1: 8.483
-  rp2: 10.308
-  rp3: 8.396999
+  ti1: {fileID: 0}
+  ti2: {fileID: 0}
+  ti3: {fileID: 0}
+  r1: 0
+  r2: 0
+  r3: 0
+  rp1: 0
+  rp2: 0
+  rp3: 0
   r_p: 0.03
-  result1: {x: 3.3121529, y: -0.39684606, z: 7.7995796}
-  result2: {x: 3.3121529, y: 0.39684606, z: 7.7995796}
-  success: 1
-  t1: {fileID: 907458213}
-  t2: {fileID: 1076769174}
+  result1: {x: 0, y: 0, z: 0}
+  result2: {x: 0, y: 0, z: 0}
+  success: 0
+  t1: {fileID: 0}
+  t2: {fileID: 0}
   color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &665350935
 MonoBehaviour:
@@ -22451,21 +23599,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 210977293}
-  ti2: {fileID: 1433656365}
-  ti3: {fileID: 175577877}
-  r1: 10.08
-  r2: 11.377
-  r3: 7.096
-  rp1: 10.11
-  rp2: 11.407
-  rp3: 7.1260004
+  ti1: {fileID: 0}
+  ti2: {fileID: 0}
+  ti3: {fileID: 0}
+  r1: 0
+  r2: 0
+  r3: 0
+  rp1: 0
+  rp2: 0
+  rp3: 0
   r_p: 0.03
-  result1: {x: 3.630182, y: -0.37716743, z: 9.428235}
-  result2: {x: 3.630182, y: 0.37716743, z: 9.428235}
-  success: 1
-  t1: {fileID: 550533357}
-  t2: {fileID: 594571676}
+  result1: {x: 0, y: 0, z: 0}
+  result2: {x: 0, y: 0, z: 0}
+  success: 0
+  t1: {fileID: 0}
+  t2: {fileID: 0}
   color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!4 &665350936
 Transform:
@@ -22494,13 +23642,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 561892083}
-  t2: {fileID: 431306578}
-  t3: {fileID: 177536714}
-  d12: 7.923254
-  d23: 6.5334177
-  d31: 2.2883248
-  color: {r: 0, g: 0.19270587, b: 1, a: 1}
+  t1: {fileID: 0}
+  t2: {fileID: 0}
+  t3: {fileID: 0}
+  d12: 0
+  d23: 0
+  d31: 0
+  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!1 &667937767
 GameObject:
   m_ObjectHideFlags: 0
@@ -23489,6 +24637,133 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1479058349}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &703943021
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 703943025}
+  - component: {fileID: 703943024}
+  - component: {fileID: 703943023}
+  - component: {fileID: 703943022}
+  m_Layer: 0
+  m_Name: MiControllRight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &703943022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 703943021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e5b90e267e014245b4b2ac7d5e750f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: IODevice
+  id: IODevicef353541a-2709-4012-b97c-32a257e473d6
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 703943023}
+  inputOffset: 0
+  dIn: 0000000000000000
+  outputOffset: 0
+  dOut: 00000000
+--- !u!114 &703943023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 703943021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86674a34b56ba3b479c20a82086c5b0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MiControllRight
+  id: MiControllDriveraf9ab039-ac9b-4992-b386-65638a723c51
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  inputs: 00000000000000000000000000000000
+  outputs: 0000000000000000
+  targetRpm: 0
+  targetAccelleration: 1312
+  currentAccelleration: 0
+  actualVelR: 0
+  canBus: {fileID: 165701101}
+  nodeId: 32
+  status: 0
+  error: 0
+  txPdo1:
+    VEL_ActualVel: 0
+  rxPdo1:
+    VEL_DesiredValue: 0
+--- !u!114 &703943024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 703943021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MiControllRight
+  id: RobotTransforma7fca6ee-c7c0-440d-b294-ec4807ed6979
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!4 &703943025
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 703943021}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1228958784}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &709827559
 GameObject:
@@ -24631,6 +25906,94 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 737266402}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &737668357
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 737668360}
+  - component: {fileID: 737668359}
+  - component: {fileID: 737668358}
+  m_Layer: 0
+  m_Name: MotorLeft
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &737668358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737668357}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796d8b7d4f171f14bae32be2aca0ccb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MotorLeft
+  id: MotorLeft
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 741205173}
+  gearRatio: -0.09090909
+  targetRPM: 0
+  accellerationRPMS: 0
+--- !u!114 &737668359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737668357}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MotorLeft
+  id: RobotTransformf5a44d91-24c7-42e5-9625-4b4850440814
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: -0.25, y: 0, z: 0}
+  localRotation: {x: -0, y: 1, z: -0, w: 0}
+--- !u!4 &737668360
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 737668357}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: -0.25, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1436352822}
+  m_Father: {fileID: 1549159990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &739616388
 GameObject:
   m_ObjectHideFlags: 0
@@ -24739,6 +26102,133 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 739616388}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &741205172
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 741205176}
+  - component: {fileID: 741205175}
+  - component: {fileID: 741205173}
+  - component: {fileID: 741205174}
+  m_Layer: 0
+  m_Name: MiControllLeft
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &741205173
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 741205172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86674a34b56ba3b479c20a82086c5b0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MiControllLeft
+  id: MiControllDriver9200d676-f116-4477-9c8d-0e31b86f6bb2
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  inputs: 00000000000000000000000000000000
+  outputs: 0000000000000000
+  targetRpm: 0
+  targetAccelleration: 1312
+  currentAccelleration: 0
+  actualVelR: 0
+  canBus: {fileID: 1318217958}
+  nodeId: 48
+  status: 0
+  error: 0
+  txPdo1:
+    VEL_ActualVel: 0
+  rxPdo1:
+    VEL_DesiredValue: 0
+--- !u!114 &741205174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 741205172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e5b90e267e014245b4b2ac7d5e750f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: IODevice
+  id: IODevice0d26410f-2a8d-497f-8872-1ba03613d330
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 741205173}
+  inputOffset: 0
+  dIn: 0000000000000000
+  outputOffset: 0
+  dOut: 00000000
+--- !u!114 &741205175
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 741205172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MiControllLeft
+  id: RobotTransformfa58a327-7b6e-483f-9096-73a5d75ccc00
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!4 &741205176
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 741205172}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1549159990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &743220907
 GameObject:
   m_ObjectHideFlags: 0
@@ -27136,6 +28626,94 @@ MonoBehaviour:
   debugBreak: 0
   localPosition: {x: -0.11700003, y: 0, z: 0}
   localRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
+--- !u!1 &787025501
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 787025504}
+  - component: {fileID: 787025503}
+  - component: {fileID: 787025502}
+  m_Layer: 0
+  m_Name: MotorLeft
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &787025502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 787025501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796d8b7d4f171f14bae32be2aca0ccb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MotorLeft
+  id: MotorLeft
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1497502153}
+  gearRatio: -0.09090909
+  targetRPM: 0
+  accellerationRPMS: 0
+--- !u!114 &787025503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 787025501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MotorLeft
+  id: RobotTransformf5a44d91-24c7-42e5-9625-4b4850440814
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: -0.25, y: 0, z: 0}
+  localRotation: {x: -0, y: 1, z: -0, w: 0}
+--- !u!4 &787025504
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 787025501}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: -0.25, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 979628362}
+  m_Father: {fileID: 1228958784}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &787826417
 GameObject:
   m_ObjectHideFlags: 0
@@ -29073,7 +30651,7 @@ MonoBehaviour:
   isDirty: 0
   errors: []
   driver: {fileID: 0}
-  ros: {fileID: 1073586505}
+  ros: {fileID: 0}
 --- !u!114 &824755282
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -30068,6 +31646,92 @@ Transform:
   - {fileID: 1486408226}
   m_Father: {fileID: 2005701388}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &837428603
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 837428604}
+  - component: {fileID: 837428606}
+  - component: {fileID: 837428605}
+  m_Layer: 0
+  m_Name: Gripper
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &837428604
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 837428603}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1102219094}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &837428605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 837428603}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4abc25b0f4347ec4a9b3c2f049197d13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MightyZap
+  id: LinearActuatorDevice76198db4-fb58-469f-9d3a-bf9450cd7e7b
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 0}
+  serialPort: COM4
+  deviceId: 1
+--- !u!114 &837428606
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 837428603}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotTransform
+  id: RobotTransform120a8a13-2095-4c36-be15-3e0373ad67a3
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!43 &837592089
 Mesh:
   m_ObjectHideFlags: 0
@@ -30750,6 +32414,130 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 861292413}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: EmergerncyStop
+  id: RobotTransform8847afd3-dd46-4b7c-a238-8a3ee0f471ca
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!1 &862081446
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 862081447}
+  - component: {fileID: 862081450}
+  - component: {fileID: 862081449}
+  - component: {fileID: 862081448}
+  m_Layer: 0
+  m_Name: EmergencyStop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &862081447
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 862081446}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1212436953}
+  m_Father: {fileID: 1228958784}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &862081448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 862081446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37ff1d56dec032a41953144a91a28cfd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: IOEmergencyStopDriver
+  id: IOEmergencyStopDriverb1733391-b149-4a33-8d4b-199bf2fe2d87
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  emergencyStopDevice: {fileID: 862081449}
+  emergencyActive:
+    ioDevice: {fileID: 703943022}
+    index: 6
+    invert: 1
+  emergencyStopButton:
+    ioDevice: {fileID: 703943022}
+    index: 3
+    invert: 1
+--- !u!114 &862081449
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 862081446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1215b836a9edf9a4b8b74145301a37e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: EmergencyStop
+  id: EmergencyStopDevice9bdbda98-1f69-462d-96f6-3c4c30dcb22c
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 862081448}
+  emergencyActive: 0
+  emergencyButtonPressed: 0
+  needsReset: 0
+  resetLights:
+  - {fileID: 1212436955}
+--- !u!114 &862081450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 862081446}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
@@ -32233,6 +34021,159 @@ Transform:
   m_Children: []
   m_Father: {fileID: 283305319}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &882276709
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 882276710}
+  - component: {fileID: 882276714}
+  - component: {fileID: 882276713}
+  - component: {fileID: 882276712}
+  - component: {fileID: 882276711}
+  m_Layer: 0
+  m_Name: Ros
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &882276710
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 882276709}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1549159990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &882276711
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 882276709}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 997eeb33753b0124d8cce68fc8413782, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RosForwardController
+  id: RosForwardController9ce326f5-d75c-4b4e-a906-235da6db2dfb
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  rosDevice: {fileID: 882276713}
+  topicName: left_rpm
+  rosComType: 1
+  targetObject: {fileID: 737668358}
+  variableName: actualRPM
+  messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Std.Float64
+  publishFrequency: 0
+--- !u!114 &882276712
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 882276709}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 997eeb33753b0124d8cce68fc8413782, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RosForwardController
+  id: RosForwardController5df1ebbe-819a-4e36-ab6a-d75eb54a02e1
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  rosDevice: {fileID: 882276713}
+  topicName: right_rpm
+  rosComType: 1
+  targetObject: {fileID: 89719551}
+  variableName: actualRPM
+  messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Std.Float64
+  publishFrequency: 0
+--- !u!114 &882276713
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 882276709}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89b7c3c7f808fdc4eba5bb05ac7bfdad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RosDevice
+  id: RosDevice83a067d0-5f96-49d6-a6ba-76b66b33f522
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -100
+  isDirty: 0
+  errors: []
+  driver: {fileID: 0}
+  selectedRosVersion: 1
+  SecondsTimeout: 1
+  Serializer: 0
+  protocol: 0
+  RosBridgeServerUrl: ws://192.168.12.40:10001
+--- !u!114 &882276714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 882276709}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Ros
+  id: RobotTransform5bf09439-bd21-4837-abb9-04994f53841f
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!114 &886724884
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -33418,7 +35359,6 @@ Transform:
   - {fileID: 1648379841}
   - {fileID: 1992678695}
   - {fileID: 824755280}
-  - {fileID: 1073586504}
   - {fileID: 796835064}
   - {fileID: 1450132499}
   m_Father: {fileID: 1021369435}
@@ -33810,7 +35750,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0.118, z: 0.34}
-  localRotation: {x: -0, y: -0, z: -0, w: 1}
+  localRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
 --- !u!4 &937428873
 Transform:
   m_ObjectHideFlags: 0
@@ -33819,13 +35759,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 937428869}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0.118, z: 0.34}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 283305319}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!43 &937488824
 Mesh:
   m_ObjectHideFlags: 0
@@ -34414,7 +36354,6 @@ Transform:
   - {fileID: 1551474051}
   - {fileID: 1320262075}
   - {fileID: 1503029714}
-  - {fileID: 1344102558}
   m_Father: {fileID: 1021369435}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &940716402
@@ -35713,6 +37652,182 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 968046337}
   m_Mesh: {fileID: 509313571}
+--- !u!1 &979628359
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 979628362}
+  - component: {fileID: 979628361}
+  - component: {fileID: 979628360}
+  m_Layer: 0
+  m_Name: WheelLeft
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &979628360
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 979628359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbd2627406b4d21459d9798c36a9d012, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: WheelLeft
+  id: WheelLeft
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  raduis: 0.08
+  motor: {fileID: 787025502}
+--- !u!114 &979628361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 979628359}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: WheelLeft
+  id: RobotTransform5286dd39-18e1-4575-871a-c69185581a2a
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0.08200001, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!4 &979628362
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 979628359}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.08200001, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 787025504}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &982915643
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 982915644}
+  - component: {fileID: 982915646}
+  - component: {fileID: 982915645}
+  m_Layer: 0
+  m_Name: Bounds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &982915644
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982915643}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1549159990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &982915645
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982915643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Bounds
+  id: RobotTransform254b7efe-bb39-41e3-b022-22d1576e61e2
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!114 &982915646
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982915643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 691b5c10587d5e2409ba6cee6d216461, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Bounds
+  id: RobotBoundsControllerf8a35124-5036-4e0a-bd54-13724d5b8329
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  bounds:
+    min: {x: -0.3, y: 0, z: -0.4}
+    max: {x: 0.3, y: 1, z: 0.4}
+  selfBounds:
+    min: {x: -0.3, y: 0, z: -0.4}
+    max: {x: 0.3, y: 1, z: 0.4}
+  meshFilter: {fileID: 0}
+  meshRenderer: {fileID: 0}
 --- !u!1 &985683483
 GameObject:
   m_ObjectHideFlags: 0
@@ -36628,6 +38743,94 @@ Transform:
   - {fileID: 1072230853}
   m_Father: {fileID: 1881746247}
   m_LocalEulerAnglesHint: {x: 0, y: 273.651, z: 0}
+--- !u!1 &1016719755
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1016719758}
+  - component: {fileID: 1016719757}
+  - component: {fileID: 1016719756}
+  m_Layer: 0
+  m_Name: TruIO
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1016719756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1016719755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32d5d937cf90ce24bba0e2b50f3879f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: TruIO
+  id: TruIODriverf3d42c0f-5146-464b-902d-58d7c5372201
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  ip: 192.168.12.240
+  port: 5901
+  inputs: 
+  outputs: 
+  _baudRate: 250
+--- !u!114 &1016719757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1016719755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: TruIO
+  id: RobotTransformff948ee4-0a43-4a09-ac1b-e64aa794f65f
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!4 &1016719758
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1016719755}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1549159990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1019844945
 GameObject:
   m_ObjectHideFlags: 0
@@ -36787,6 +38990,8 @@ Transform:
   - {fileID: 8395349912149916984}
   - {fileID: 1440089376}
   - {fileID: 1878794639}
+  - {fileID: 607529800}
+  - {fileID: 1228958784}
   - {fileID: 432342708}
   - {fileID: 8395349911313907869}
   - {fileID: 8395349913141095625}
@@ -36799,6 +39004,7 @@ Transform:
   - {fileID: 940716401}
   - {fileID: 919305182}
   - {fileID: 283305319}
+  - {fileID: 1549159990}
   - {fileID: 1782963040}
   - {fileID: 1660079804}
   - {fileID: 1146998772}
@@ -36807,6 +39013,7 @@ Transform:
   - {fileID: 998542628}
   - {fileID: 1832347579}
   - {fileID: 1629156195}
+  - {fileID: 1174072088}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1021468376
@@ -37452,6 +39659,94 @@ MonoBehaviour:
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
   localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!1 &1037364012
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1037364015}
+  - component: {fileID: 1037364014}
+  - component: {fileID: 1037364013}
+  m_Layer: 0
+  m_Name: TruIO
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1037364013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1037364012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32d5d937cf90ce24bba0e2b50f3879f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: TruIO
+  id: TruIODriverf3d42c0f-5146-464b-902d-58d7c5372201
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  ip: 192.168.12.240
+  port: 5901
+  inputs: 
+  outputs: 
+  _baudRate: 250
+--- !u!114 &1037364014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1037364012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: TruIO
+  id: RobotTransformff948ee4-0a43-4a09-ac1b-e64aa794f65f
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!4 &1037364015
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1037364012}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1228958784}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1037737595
 GameObject:
   m_ObjectHideFlags: 0
@@ -37672,6 +39967,92 @@ Transform:
   m_Children: []
   m_Father: {fileID: 940716401}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1045984634
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1045984635}
+  - component: {fileID: 1045984637}
+  - component: {fileID: 1045984636}
+  m_Layer: 0
+  m_Name: Delta
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1045984635
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1045984634}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 607529800}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1045984636
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1045984634}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5390ee8c528b9545b24219fbf04159f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: DeltaCharger
+  id: DeltaCharger12e28ef5-489e-4152-b2c0-7559b55deac8
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  temp: 0
+  nodeID: 100
+  canBus: {fileID: 1634748729}
+--- !u!114 &1045984637
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1045984634}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotTransform
+  id: RobotTransform79caf392-a6f6-4c66-9839-2f11b1660364
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!1 &1049298424
 GameObject:
   m_ObjectHideFlags: 0
@@ -38311,95 +40692,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1072447791}
   m_Mesh: {fileID: 4300000, guid: 2c765392860077841a3efa25619ecdfa, type: 2}
---- !u!1 &1073586503
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1073586504}
-  - component: {fileID: 1073586506}
-  - component: {fileID: 1073586505}
-  m_Layer: 0
-  m_Name: Ros
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1073586504
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1073586503}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 919305182}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1073586505
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1073586503}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 89b7c3c7f808fdc4eba5bb05ac7bfdad, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: RosDevice
-  id: RosDevice83a067d0-5f96-49d6-a6ba-76b66b33f522
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: -100
-  isDirty: 0
-  errors: []
-  driver: {fileID: 0}
-  selectedRosVersion: 1
-  SecondsTimeout: 1
-  Serializer: 0
-  protocol: 0
-  RosBridgeServerUrl: ws://192.168.12.40:10001
---- !u!114 &1073586506
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1073586503}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: Ros
-  id: RobotTransform5bf09439-bd21-4837-abb9-04994f53841f
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: -1000
-  isDirty: 0
-  debugBreak: 0
-  localPosition: {x: 0, y: 0, z: 0}
-  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!1 &1076769170
 GameObject:
   m_ObjectHideFlags: 0
@@ -39454,7 +41746,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 837428604}
   m_Father: {fileID: 1155331393}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1102219095
@@ -41228,7 +43521,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0.67, z: 0.19}
-  localRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  localRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
 --- !u!1 &1155510828
 GameObject:
   m_ObjectHideFlags: 0
@@ -42096,6 +44389,224 @@ Transform:
   - {fileID: 40797538}
   m_Father: {fileID: 66667316}
   m_LocalEulerAnglesHint: {x: 0, y: -105.274, z: 0}
+--- !u!1 &1174072087
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1174072088}
+  - component: {fileID: 1174072094}
+  - component: {fileID: 1174072093}
+  - component: {fileID: 1174072092}
+  - component: {fileID: 1174072091}
+  - component: {fileID: 1174072090}
+  - component: {fileID: 1174072089}
+  m_Layer: 0
+  m_Name: MightyZapTest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1174072088
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174072087}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 105558152}
+  m_Father: {fileID: 1021369435}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1174072089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174072087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c670888471b04a2449ae7ce700b7c240, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: ProgramController
+  id: ProgramController9dd11f66-b736-4773-aecf-3da869fc6a97
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  queue: []
+  availablePrograms: []
+  activeProgramName: 
+  isPlaying: 0
+  isPaused: 0
+  programStatus: 
+  onlyStep: 0
+  doStep: 0
+--- !u!114 &1174072090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174072087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 853032e4f52338c4c93ccab735c60d01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LogicController
+  id: LogicController9f4a0cb4-5c8d-42ff-a1ba-d83cac661a03
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+--- !u!114 &1174072091
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174072087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b669d890630d20489c000ea1ddd0880, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotConrigurationRoot
+  id: RobotConrigurationRoot53f47a46-1479-4cea-93be-c08284e68554
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 1000
+  isDirty: 0
+  errors: []
+--- !u!114 &1174072092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174072087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b971978750c62340ae871e35cfd16a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotModel
+  id: RobotModel498c7d35-fc6f-4b05-ae21-a51ff230290a
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  mesh: {fileID: 0}
+  selectable: 0
+  componentPointer: {fileID: 0}
+  onSelectEvent:
+    listeners: []
+  onDeSlectEvent:
+    listeners: []
+--- !u!114 &1174072093
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174072087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31e895fced3be9b43993d20d25a06ca6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotTransformHandle
+  id: RobotTransformHandle1b749e16-5381-4c21-90b7-5f9ae556ca92
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  transfromSpace: 0
+  relativeSpaceReference: {fileID: 0}
+  translationConstraints:
+    x: 1
+    y: 1
+    z: 1
+  rotationConstraints:
+    x: 1
+    y: 1
+    z: 1
+  delayed: 0
+  ghost: 0
+  floored: 0
+  constantSize: 0
+  size: 1
+  transformHandleModel: {fileID: 0}
+  active: 0
+  onChangeEvent:
+    listeners: []
+--- !u!114 &1174072094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1174072087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotTransform
+  id: RobotTransform0c10db1f-12bc-47e4-90b7-2b3815891077
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!1 &1174840534
 GameObject:
   m_ObjectHideFlags: 0
@@ -42221,6 +44732,125 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1174840534}
   m_Mesh: {fileID: 937488824}
+--- !u!1 &1175604901
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1175604902}
+  - component: {fileID: 1175604905}
+  - component: {fileID: 1175604904}
+  - component: {fileID: 1175604903}
+  m_Layer: 0
+  m_Name: ResetButtonLight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1175604902
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1175604901}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1385766056}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1175604903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1175604901}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 868278bf681389c428368c04e86a1941, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: IOLightDriver
+  id: IOLightDriver4c92739b-877d-465a-83c1-545a52e0fe07
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  pins:
+  - ioDevice: {fileID: 741205174}
+    index: 1
+    invert: 0
+--- !u!114 &1175604904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1175604901}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 299f133aac6d8664da9ad5fc3c3ce2f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: ResetButtonLight
+  id: LightDevicee1ef8f10-b3a4-41b7-ba0c-d347d3024492
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1175604903}
+  layers: []
+  address: 0
+  offset: 0
+  count: 1
+  lights:
+  - {r: 0, g: 0, b: 0, a: 0}
+--- !u!114 &1175604905
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1175604901}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: ResetButtonLight
+  id: RobotTransform2a683bc0-ef7d-41f1-b7c9-fa95cddcbad5
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!1 &1180695354
 GameObject:
   m_ObjectHideFlags: 0
@@ -42590,6 +45220,309 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   col: {r: 1, g: 1, b: 1, a: 1}
   submeshColors: []
+--- !u!1 &1200359137
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1200359140}
+  - component: {fileID: 1200359139}
+  - component: {fileID: 1200359138}
+  m_Layer: 0
+  m_Name: DifferentialDrive
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1200359138
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1200359137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e57ce88b7e0d3dc4895b4aba1fff606c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: DifferentialDrive
+  id: DifferentialDrive1be1-7893-4633-85a3-36fc0db77cdb
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  targetLinearVelocity: {x: 0, y: 0}
+  targetAngularVelocity: 0
+  actualLinearVelocity: {x: 0, y: 0}
+  actualAngularVelocity: 0
+  leftWheel: {fileID: 979628360}
+  rightWheel: {fileID: 1868836973}
+  manualMove: {x: 0, y: 0}
+  _velocity:
+    linear: 0
+    angluar: 0
+  acceleration: 1
+  maxLinearVelocity: 2
+  wheelDistance: 0
+--- !u!114 &1200359139
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1200359137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: DifferentialDrive
+  id: RobotTransform13e71be1-7893-4633-85a3-36fc0db77cdb
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!4 &1200359140
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1200359137}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1228958784}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1208398488
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1208398491}
+  - component: {fileID: 1208398490}
+  - component: {fileID: 1208398489}
+  m_Layer: 0
+  m_Name: MotorRight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1208398489
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1208398488}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 796d8b7d4f171f14bae32be2aca0ccb3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MotorDevice
+  id: MotorDevice
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 703943023}
+  gearRatio: 0.09090909
+  targetRPM: 0
+  accellerationRPMS: 0
+--- !u!114 &1208398490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1208398488}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MotorRight
+  id: RobotTransform1be0d563-bb8d-4501-a128-e0416fb9a03c
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0.25, y: 0, z: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!4 &1208398491
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1208398488}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.25, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1868836975}
+  m_Father: {fileID: 1228958784}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1212436952
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1212436953}
+  - component: {fileID: 1212436956}
+  - component: {fileID: 1212436955}
+  - component: {fileID: 1212436954}
+  m_Layer: 0
+  m_Name: ResetButtonLight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1212436953
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1212436952}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 862081447}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1212436954
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1212436952}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 868278bf681389c428368c04e86a1941, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: IOLightDriver
+  id: IOLightDriver4c92739b-877d-465a-83c1-545a52e0fe07
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  pins:
+  - ioDevice: {fileID: 1497502152}
+    index: 1
+    invert: 0
+--- !u!114 &1212436955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1212436952}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 299f133aac6d8664da9ad5fc3c3ce2f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: ResetButtonLight
+  id: LightDevicee1ef8f10-b3a4-41b7-ba0c-d347d3024492
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1212436954}
+  layers: []
+  address: 0
+  offset: 0
+  count: 1
+  lights:
+  - {r: 0, g: 0, b: 0, a: 0}
+--- !u!114 &1212436956
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1212436952}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: ResetButtonLight
+  id: RobotTransform2a683bc0-ef7d-41f1-b7c9-fa95cddcbad5
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!114 &1214666416
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -42748,6 +45681,277 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   col: {r: 1, g: 1, b: 1, a: 1}
   submeshColors: []
+--- !u!1 &1228958783
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1228958784}
+  - component: {fileID: 1228958791}
+  - component: {fileID: 1228958790}
+  - component: {fileID: 1228958789}
+  - component: {fileID: 1228958788}
+  - component: {fileID: 1228958787}
+  - component: {fileID: 1228958786}
+  - component: {fileID: 1228958785}
+  m_Layer: 0
+  m_Name: TestRunnerRealSlam (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1228958784
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1228958783}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1837651055}
+  - {fileID: 1251272922}
+  - {fileID: 1876481444}
+  - {fileID: 161851693}
+  - {fileID: 703943025}
+  - {fileID: 1208398491}
+  - {fileID: 787025504}
+  - {fileID: 1200359140}
+  - {fileID: 1497502155}
+  - {fileID: 1037364015}
+  - {fileID: 1274801332}
+  - {fileID: 165701103}
+  - {fileID: 1781890867}
+  - {fileID: 590388923}
+  - {fileID: 862081447}
+  m_Father: {fileID: 1021369435}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1228958785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1228958783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a34772cb9d5e4342bd7836d7dd4856e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: AMR
+  id: AMR
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  battery: {fileID: 0}
+  lidars:
+  - {fileID: 0}
+  - {fileID: 0}
+  drive: {fileID: 1200359138}
+  footprint: {fileID: 0}
+  speed: 0
+  localization: {fileID: 0}
+  asdfasdf:
+    ioDevice: {fileID: 0}
+    index: 69
+    invert: 0
+--- !u!114 &1228958786
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1228958783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c670888471b04a2449ae7ce700b7c240, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: ProgramController
+  id: ProgramControllerd8419bec-c200-41eb-b3ff-0368ee572754
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  queue: []
+  availablePrograms: []
+  activeProgramName: 
+  isPlaying: 0
+  isPaused: 0
+  programStatus: 
+  onlyStep: 0
+  doStep: 0
+--- !u!114 &1228958787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1228958783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b971978750c62340ae871e35cfd16a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: 
+  id: RobotModel59452c26-f429-4373-8d16-c535566a6b94
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  mesh: {fileID: 4300000, guid: 8af14a4ae650e9b4bb9a4b113530af7c, type: 2}
+  selectable: 0
+  componentPointer: {fileID: 0}
+  onSelectEvent:
+    listeners: []
+  onDeSlectEvent:
+    listeners: []
+--- !u!114 &1228958788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1228958783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 853032e4f52338c4c93ccab735c60d01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Logic
+  id: Logic
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+--- !u!114 &1228958789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1228958783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b669d890630d20489c000ea1ddd0880, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: 
+  id: RobotConrigurationRootecb4cc76-0765-4cd8-bcda-6dabc1b68b3f
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 0
+  configurable: 0
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+--- !u!114 &1228958790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1228958783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31e895fced3be9b43993d20d25a06ca6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: 
+  id: RobotTransformHandle19d8b86b-5bd9-4b1c-9b78-9e036efc8139
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  transfromSpace: 0
+  relativeSpaceReference: {fileID: 0}
+  translationConstraints:
+    x: 1
+    y: 1
+    z: 0
+  rotationConstraints:
+    x: 0
+    y: 0
+    z: 1
+  delayed: 1
+  ghost: 1
+  floored: 1
+  constantSize: 0
+  size: 1
+  transformHandleModel: {fileID: 0}
+  active: 0
+  onChangeEvent:
+    listeners:
+    - target: {fileID: 1274801334}
+      methodName: OnTransformHandleChange
+--- !u!114 &1228958791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1228958783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Iggy
+  id: RobotTransform7da82065-14a5-4177-b8e8-47554c739f3b
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!1 &1232781561
 GameObject:
   m_ObjectHideFlags: 0
@@ -43320,6 +46524,133 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1243062914}
   m_Mesh: {fileID: 770524717}
+--- !u!1 &1251272918
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1251272922}
+  - component: {fileID: 1251272921}
+  - component: {fileID: 1251272919}
+  - component: {fileID: 1251272920}
+  m_Layer: 0
+  m_Name: LidarBack
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1251272919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1251272918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 160a0d6eb5285a44f86e310c990d8506, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LidarBack
+  id: LidarBack
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1251272920}
+  _worldPoints: []
+  _localPoints: []
+--- !u!114 &1251272920
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1251272918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13bbcc3a1988c6845bb44005fce1c7ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: SickCola2Driver
+  id: SickCola2Driverebb4e6c4-4c3b-4200-94cd-b17241f585de
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  lidarDevice: {fileID: 1251272919}
+  ScannerIp: 192.168.12.12
+  LocalIp: 
+  TcpPort: 2122
+  UdpPort: 5001
+  Timeout: 30
+  angleClamp: {x: -0.5, y: 3.4}
+  currentScan:
+    Seq: 0
+    ScanNr: 0
+    StartAngleDeg: 0
+    AngleStepDeg: 0
+    DistanceMm: 
+    Rssi: 
+    Status: 
+  debugDraw: 0
+--- !u!114 &1251272921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1251272918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LidarBack
+  id: RobotTransformae8d5f86-085a-489c-bef7-d462494e48ae
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0.118, z: -0.34}
+  localRotation: {x: -0, y: 1, z: -0, w: 0}
+--- !u!4 &1251272922
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1251272918}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 0, y: 0.118, z: -0.34}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1228958784}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1259248669
 GameObject:
   m_ObjectHideFlags: 0
@@ -44011,6 +47342,265 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1274529827}
   m_Mesh: {fileID: 1122256105}
+--- !u!1 &1274801331
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1274801332}
+  - component: {fileID: 1274801335}
+  - component: {fileID: 1274801334}
+  - component: {fileID: 1274801333}
+  m_Layer: 0
+  m_Name: Localization
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1274801332
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1274801331}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1228958784}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1274801333
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1274801331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ffd0cbe1992aca408c3bbce478c4986, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: HecktorSlamDriver
+  id: HecktorSlamDriver07a0bf96-4306-4015-971d-3bc4a35413f8
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  lidarComponents:
+  - {fileID: 132328126}
+  - {fileID: 400089364}
+  localizationComponent: {fileID: 1274801334}
+  odometry: {fileID: 1200359138}
+  debugMap: {fileID: 0}
+  debugSIze: 400
+  delta: 0
+  bitmapSize: {x: 0, y: 0}
+  MinDistanceDiffForMapUpdate: 0.3
+  MinAngleDiffForMapUpdate: 20
+  scanPeriod: 30
+--- !u!114 &1274801334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1274801331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06264ad6f850d42419885833cc47fba2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Localization
+  id: Localization
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1274801333}
+  position: {x: 0, y: 0, z: 0}
+  rotation: {x: 0, y: 0, z: 0, w: 0}
+  savedPosition:
+    translation: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+  enableMapping: 0
+  seedTransformation:
+    translation: {x: NaN, y: NaN, z: NaN}
+    rotation: {x: NaN, y: NaN, z: NaN}
+  root: {fileID: 0}
+  DEBUG_StartMapping: 0
+  DEBUG_StopMapping: 0
+--- !u!114 &1274801335
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1274801331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Localization
+  id: RobotTransform4ba02eb9-2779-4294-b156-60188c25b226
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!1 &1274879458
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1274879459}
+  - component: {fileID: 1274879462}
+  - component: {fileID: 1274879461}
+  - component: {fileID: 1274879460}
+  m_Layer: 0
+  m_Name: Battery
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1274879459
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1274879458}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1549159990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1274879460
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1274879458}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7bdfbc3eba49ab54398dc0ebdce1ff38, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: 
+  id: VartaEasybladeDriver1c982866-6d4a-47e7-b1d3-f9d209f9b445
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  battery: {fileID: 1274879461}
+  nodeId: 1
+  canBus: {fileID: 1318217958}
+  statusRegister:
+    info: 0
+    warning: 0
+    error: 0
+    charger: 0
+  shutdown: 0
+  setConfigurationValues: 0
+  truPhysicsZero: 20
+  DEBUGSetShutdownTimer: 0
+  DEBUGTestShutdownTimerasdf: -1
+  realCapacity: 0
+--- !u!114 &1274879461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1274879458}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6581c692f4a014642a23762ae998b0e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Battery
+  id: BatteryDeviceaf8f5336-04bc-46ed-afdb-c01f30490e13
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1274879460}
+  batteryCharge:
+    percentage: 0
+    charging: 0
+--- !u!114 &1274879462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1274879458}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Battery
+  id: RobotTransform5e2ea0f7-8634-4a0d-a59d-e2298eaf6d62
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!1 &1283457817
 GameObject:
   m_ObjectHideFlags: 0
@@ -45599,7 +49189,7 @@ MonoBehaviour:
   errors: []
   driver: {fileID: 0}
   topicName: /camera/depth/color/points
-  ros: {fileID: 1073586505}
+  ros: {fileID: 0}
   DEBUG_Draw: 0
   _worldPoints: []
   _localPoints: []
@@ -45914,6 +49504,105 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1440089376}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1318217957
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1318217960}
+  - component: {fileID: 1318217959}
+  - component: {fileID: 1318217958}
+  m_Layer: 0
+  m_Name: CanMaster
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1318217958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1318217957}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68e47a6e3b6d23048a5737185d7afa1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 2
+  name: 
+  id: CanMasterDevicea1fc6904-f732-4c5d-ba42-5a821adf5940
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1016719756}
+  baudrate: 0
+  isSyncProducer: 1
+  syncCycleTime: 0.01
+  DEBUG_RecordMessages: 0
+  DEBUG_RecordedMessages: []
+  DEBUG_orderBy: 0
+  DEBUG_Filter:
+    id_: 0
+    id: 0
+    index_: 0
+    index: 0
+    subindex_: 0
+    subindex: 0
+    service_: 0
+    service: 0
+--- !u!114 &1318217959
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1318217957}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: CanMaster
+  id: RobotTransform05478557-de56-4556-a575-b19b0078633e
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!4 &1318217960
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1318217957}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1549159990}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1318378871
 GameObject:
@@ -46851,95 +50540,6 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0.15200019, z: 0.0059999824}
-  localRotation: {x: -0, y: -0, z: -0, w: 1}
---- !u!1 &1344102557
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1344102558}
-  - component: {fileID: 1344102560}
-  - component: {fileID: 1344102559}
-  m_Layer: 0
-  m_Name: Ros
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1344102558
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1344102557}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 940716401}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1344102559
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1344102557}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 89b7c3c7f808fdc4eba5bb05ac7bfdad, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: RosDevice
-  id: RosDevice83a067d0-5f96-49d6-a6ba-76b66b33f522
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: -100
-  isDirty: 0
-  errors: []
-  driver: {fileID: 0}
-  selectedRosVersion: 1
-  SecondsTimeout: 1
-  Serializer: 0
-  protocol: 0
-  RosBridgeServerUrl: ws://192.168.12.40:10001
---- !u!114 &1344102560
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1344102557}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: Ros
-  id: RobotTransform5bf09439-bd21-4837-abb9-04994f53841f
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: -1000
-  isDirty: 0
-  debugBreak: 0
-  localPosition: {x: 0, y: 0, z: 0}
   localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!1 &1347582742
 GameObject:
@@ -48369,6 +51969,130 @@ MonoBehaviour:
   debugBreak: 0
   localPosition: {x: -0.11700003, y: 0, z: 0}
   localRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
+--- !u!1 &1385766055
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1385766056}
+  - component: {fileID: 1385766059}
+  - component: {fileID: 1385766058}
+  - component: {fileID: 1385766057}
+  m_Layer: 0
+  m_Name: EmergencyStop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1385766056
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1385766055}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1175604902}
+  m_Father: {fileID: 1549159990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1385766057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1385766055}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37ff1d56dec032a41953144a91a28cfd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: IOEmergencyStopDriver
+  id: IOEmergencyStopDriverb1733391-b149-4a33-8d4b-199bf2fe2d87
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  emergencyStopDevice: {fileID: 1385766058}
+  emergencyActive:
+    ioDevice: {fileID: 1490132035}
+    index: 6
+    invert: 1
+  emergencyStopButton:
+    ioDevice: {fileID: 1490132035}
+    index: 3
+    invert: 1
+--- !u!114 &1385766058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1385766055}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1215b836a9edf9a4b8b74145301a37e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: EmergencyStop
+  id: EmergencyStopDevice9bdbda98-1f69-462d-96f6-3c4c30dcb22c
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1385766057}
+  emergencyActive: 0
+  emergencyButtonPressed: 0
+  needsReset: 0
+  resetLights:
+  - {fileID: 1175604904}
+--- !u!114 &1385766059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1385766055}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: EmergerncyStop
+  id: RobotTransform8847afd3-dd46-4b7c-a238-8a3ee0f471ca
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!114 &1389905446
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -48453,7 +52177,7 @@ MonoBehaviour:
   initializationOrder: 0
   isDirty: 0
   errors: []
-  lidarDevice: {fileID: 937428870}
+  lidarDevice: {fileID: 1393249607}
   rosDevice: {fileID: 802417630}
   topicName: /back_scan/filtered
 --- !u!114 &1393249609
@@ -48481,7 +52205,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0.118, z: -0.34}
-  localRotation: {x: -0, y: 1, z: -0, w: 0}
+  localRotation: {x: 0, y: 0.7071068, z: -0, w: -0.7071068}
 --- !u!4 &1393249610
 Transform:
   m_ObjectHideFlags: 0
@@ -48490,13 +52214,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1393249606}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: -0, w: -0.7071068}
   m_LocalPosition: {x: 0, y: 0.118, z: -0.34}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 283305319}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 270, z: 0}
 --- !u!1 &1397297553
 GameObject:
   m_ObjectHideFlags: 0
@@ -49933,6 +53657,91 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1961200031}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1436352819
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1436352822}
+  - component: {fileID: 1436352821}
+  - component: {fileID: 1436352820}
+  m_Layer: 0
+  m_Name: WheelLeft
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1436352820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1436352819}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbd2627406b4d21459d9798c36a9d012, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: WheelLeft
+  id: WheelLeft
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  raduis: 0.08
+  motor: {fileID: 737668358}
+--- !u!114 &1436352821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1436352819}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: WheelLeft
+  id: RobotTransform5286dd39-18e1-4575-871a-c69185581a2a
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0.08200001, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!4 &1436352822
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1436352819}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.08200001, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 737668360}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1438658261
 GameObject:
   m_ObjectHideFlags: 0
@@ -50944,6 +54753,120 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1440089376}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1453048095
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1453048099}
+  - component: {fileID: 1453048098}
+  - component: {fileID: 1453048096}
+  - component: {fileID: 1453048097}
+  m_Layer: 0
+  m_Name: LidarFront
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1453048096
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1453048095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 160a0d6eb5285a44f86e310c990d8506, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LidarFront
+  id: LidarFront
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1453048097}
+  _worldPoints: []
+  _localPoints: []
+--- !u!114 &1453048097
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1453048095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 415d7ea100527a84297dd5f65809b321, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RosLidarDriver
+  id: RosLidarDriverd7305055-58c7-40d2-bac1-eb0cdd179499
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  lidarDevice: {fileID: 1453048096}
+  rosDevice: {fileID: 882276713}
+  topicName: /front_scan/filtered
+--- !u!114 &1453048098
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1453048095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LidarFront
+  id: RobotTransform43a77429-7e16-4c15-89ca-8f9648b73df3
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0.118, z: 0.34}
+  localRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+--- !u!4 &1453048099
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1453048095}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 0.118, z: 0.34}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1549159990}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!1 &1454525934
 GameObject:
   m_ObjectHideFlags: 0
@@ -52436,6 +56359,133 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1489328382}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1490132033
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1490132037}
+  - component: {fileID: 1490132036}
+  - component: {fileID: 1490132034}
+  - component: {fileID: 1490132035}
+  m_Layer: 0
+  m_Name: MiControllRight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1490132034
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1490132033}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86674a34b56ba3b479c20a82086c5b0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MiControllRight
+  id: MiControllDriveraf9ab039-ac9b-4992-b386-65638a723c51
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  inputs: 00000000000000000000000000000000
+  outputs: 0000000000000000
+  targetRpm: 0
+  targetAccelleration: 1312
+  currentAccelleration: 0
+  actualVelR: 0
+  canBus: {fileID: 1318217958}
+  nodeId: 32
+  status: 0
+  error: 0
+  txPdo1:
+    VEL_ActualVel: 0
+  rxPdo1:
+    VEL_DesiredValue: 0
+--- !u!114 &1490132035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1490132033}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e5b90e267e014245b4b2ac7d5e750f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: IODevice
+  id: IODevicef353541a-2709-4012-b97c-32a257e473d6
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1490132034}
+  inputOffset: 0
+  dIn: 0000000000000000
+  outputOffset: 0
+  dOut: 00000000
+--- !u!114 &1490132036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1490132033}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MiControllRight
+  id: RobotTransforma7fca6ee-c7c0-440d-b294-ec4807ed6979
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!4 &1490132037
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1490132033}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1549159990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1492144302
 GameObject:
   m_ObjectHideFlags: 0
@@ -52691,6 +56741,133 @@ MonoBehaviour:
   staticObstacles: []
   maxObstacleDistance: 3
   obstacleRadius: 0.1
+--- !u!1 &1497502151
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1497502155}
+  - component: {fileID: 1497502154}
+  - component: {fileID: 1497502153}
+  - component: {fileID: 1497502152}
+  m_Layer: 0
+  m_Name: MiControllLeft
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1497502152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1497502151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e5b90e267e014245b4b2ac7d5e750f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: IODevice
+  id: IODevice0d26410f-2a8d-497f-8872-1ba03613d330
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1497502153}
+  inputOffset: 0
+  dIn: 0000000000000000
+  outputOffset: 0
+  dOut: 00000000
+--- !u!114 &1497502153
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1497502151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86674a34b56ba3b479c20a82086c5b0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MiControllLeft
+  id: MiControllDriver9200d676-f116-4477-9c8d-0e31b86f6bb2
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  inputs: 00000000000000000000000000000000
+  outputs: 0000000000000000
+  targetRpm: 0
+  targetAccelleration: 1312
+  currentAccelleration: 0
+  actualVelR: 0
+  canBus: {fileID: 165701101}
+  nodeId: 48
+  status: 0
+  error: 0
+  txPdo1:
+    VEL_ActualVel: 0
+  rxPdo1:
+    VEL_DesiredValue: 0
+--- !u!114 &1497502154
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1497502151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MiControllLeft
+  id: RobotTransformfa58a327-7b6e-483f-9096-73a5d75ccc00
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!4 &1497502155
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1497502151}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1228958784}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1503029713
 GameObject:
   m_ObjectHideFlags: 0
@@ -52749,7 +56926,7 @@ MonoBehaviour:
   isDirty: 0
   errors: []
   driver: {fileID: 0}
-  ros: {fileID: 1344102559}
+  ros: {fileID: 0}
 --- !u!114 &1503029716
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -53947,6 +58124,278 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1961200031}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1549159989
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1549159990}
+  - component: {fileID: 1549159997}
+  - component: {fileID: 1549159996}
+  - component: {fileID: 1549159995}
+  - component: {fileID: 1549159994}
+  - component: {fileID: 1549159993}
+  - component: {fileID: 1549159992}
+  - component: {fileID: 1549159991}
+  m_Layer: 0
+  m_Name: FUCKUR
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1549159990
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1549159989}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1453048099}
+  - {fileID: 1798488535}
+  - {fileID: 2106112676}
+  - {fileID: 982915644}
+  - {fileID: 1490132037}
+  - {fileID: 89719553}
+  - {fileID: 737668360}
+  - {fileID: 94920245}
+  - {fileID: 741205176}
+  - {fileID: 1016719758}
+  - {fileID: 525210975}
+  - {fileID: 1318217960}
+  - {fileID: 1274879459}
+  - {fileID: 108966178}
+  - {fileID: 1385766056}
+  - {fileID: 882276710}
+  m_Father: {fileID: 1021369435}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1549159991
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1549159989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a34772cb9d5e4342bd7836d7dd4856e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: AMR
+  id: AMR
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  battery: {fileID: 0}
+  lidars:
+  - {fileID: 0}
+  - {fileID: 0}
+  drive: {fileID: 94920246}
+  footprint: {fileID: 0}
+  speed: 0
+  localization: {fileID: 0}
+  asdfasdf:
+    ioDevice: {fileID: 0}
+    index: 69
+    invert: 0
+--- !u!114 &1549159992
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1549159989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c670888471b04a2449ae7ce700b7c240, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: ProgramController
+  id: ProgramControllerd8419bec-c200-41eb-b3ff-0368ee572754
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  queue: []
+  availablePrograms: []
+  activeProgramName: 
+  isPlaying: 0
+  isPaused: 0
+  programStatus: 
+  onlyStep: 0
+  doStep: 0
+--- !u!114 &1549159993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1549159989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b971978750c62340ae871e35cfd16a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: 
+  id: RobotModel59452c26-f429-4373-8d16-c535566a6b94
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  mesh: {fileID: 4300000, guid: 8af14a4ae650e9b4bb9a4b113530af7c, type: 2}
+  selectable: 0
+  componentPointer: {fileID: 0}
+  onSelectEvent:
+    listeners: []
+  onDeSlectEvent:
+    listeners: []
+--- !u!114 &1549159994
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1549159989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 853032e4f52338c4c93ccab735c60d01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Logic
+  id: Logic
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+--- !u!114 &1549159995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1549159989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b669d890630d20489c000ea1ddd0880, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: 
+  id: RobotConrigurationRootecb4cc76-0765-4cd8-bcda-6dabc1b68b3f
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 0
+  configurable: 0
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+--- !u!114 &1549159996
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1549159989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31e895fced3be9b43993d20d25a06ca6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: 
+  id: RobotTransformHandle19d8b86b-5bd9-4b1c-9b78-9e036efc8139
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  transfromSpace: 0
+  relativeSpaceReference: {fileID: 0}
+  translationConstraints:
+    x: 1
+    y: 1
+    z: 0
+  rotationConstraints:
+    x: 0
+    y: 0
+    z: 1
+  delayed: 1
+  ghost: 1
+  floored: 1
+  constantSize: 0
+  size: 1
+  transformHandleModel: {fileID: 0}
+  active: 0
+  onChangeEvent:
+    listeners:
+    - target: {fileID: 525210977}
+      methodName: OnTransformHandleChange
+--- !u!114 &1549159997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1549159989}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RosRUnner
+  id: RobotTransform7da82065-14a5-4177-b8e8-47554c739f3b
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!1 &1551474046
 GameObject:
   m_ObjectHideFlags: 0
@@ -55508,7 +59957,7 @@ GameObject:
   - component: {fileID: 1586837159}
   - component: {fileID: 1586837158}
   - component: {fileID: 1586837156}
-  - component: {fileID: 1586837157}
+  - component: {fileID: 1586837160}
   m_Layer: 0
   m_Name: Localization
   m_TagString: Untagged
@@ -55540,7 +59989,7 @@ MonoBehaviour:
   initializationOrder: 0
   isDirty: 0
   errors: []
-  driver: {fileID: 1586837157}
+  driver: {fileID: 1586837160}
   position: {x: 0, y: 0, z: 0}
   rotation: {x: 0, y: 0, z: 0, w: 0}
   savedPosition:
@@ -55553,40 +60002,6 @@ MonoBehaviour:
   root: {fileID: 0}
   DEBUG_StartMapping: 0
   DEBUG_StopMapping: 0
---- !u!114 &1586837157
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1586837155}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: abfd7e36a98d27d46bf64b30dd3dd4f4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: RosSlamDriver
-  id: RosSlamDriver91b1bad3-8bb8-44fc-b782-717289c9b8e8
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  errors: []
-  ros: {fileID: 1551474047}
-  localizationComponent: {fileID: 1586837156}
-  odometry: {fileID: 0}
-  debugMap: {fileID: 0}
-  debugSIze: 4096
-  delta: 0
-  MinDistanceDiffForMapUpdate: 0.3
-  MinAngleDiffForMapUpdate: 20
-  scanPeriod: 30
-  debugmap: {fileID: 0}
 --- !u!114 &1586837158
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -55628,6 +60043,42 @@ Transform:
   m_Children: []
   m_Father: {fileID: 940716401}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1586837160
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1586837155}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ffd0cbe1992aca408c3bbce478c4986, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: HecktorSlamDriver
+  id: HecktorSlamDriver07a0bf96-4306-4015-971d-3bc4a35413f8
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  lidarComponents:
+  - {fileID: 1599124874340243785}
+  - {fileID: 2935429871336766476}
+  localizationComponent: {fileID: 1586837156}
+  odometry: {fileID: 4122303849793767664}
+  debugMap: {fileID: 0}
+  debugSIze: 400
+  delta: 0
+  bitmapSize: {x: 0, y: 0}
+  MinDistanceDiffForMapUpdate: 0.3
+  MinAngleDiffForMapUpdate: 20
+  scanPeriod: 30
 --- !u!43 &1588112107
 Mesh:
   m_ObjectHideFlags: 0
@@ -56890,6 +61341,135 @@ Transform:
   m_Children: []
   m_Father: {fileID: 734364053}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1634748727
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1634748728}
+  - component: {fileID: 1634748730}
+  - component: {fileID: 1634748729}
+  - component: {fileID: 1634748731}
+  m_Layer: 0
+  m_Name: CanMaster
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1634748728
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1634748727}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 607529800}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1634748729
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1634748727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68e47a6e3b6d23048a5737185d7afa1c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: 
+  id: CanMasterDevicea1fc6904-f732-4c5d-ba42-5a821adf5940
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1634748731}
+  baudrate: 0
+  isSyncProducer: 1
+  syncCycleTime: 0.01
+  DEBUG_RecordMessages: 0
+  DEBUG_RecordedMessages: []
+  DEBUG_orderBy: 0
+  DEBUG_Filter:
+    id_: 0
+    id: 0
+    index_: 0
+    index: 0
+    subindex_: 0
+    subindex: 0
+    service_: 0
+    service: 0
+--- !u!114 &1634748730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1634748727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: CanMaster
+  id: RobotTransform05478557-de56-4556-a575-b19b0078633e
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!114 &1634748731
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1634748727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32d5d937cf90ce24bba0e2b50f3879f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: TruIODriver
+  id: TruIODriverb20c3aaa-ced1-46f5-82ee-e2b710ff521b
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  ip: 192.168.12.240
+  port: 5901
+  inputs: 
+  outputs: 
+  _baudRate: 0
 --- !u!1 &1638971389
 GameObject:
   m_ObjectHideFlags: 0
@@ -62793,6 +67373,132 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1775942345}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1781890866
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1781890867}
+  - component: {fileID: 1781890871}
+  - component: {fileID: 1781890870}
+  - component: {fileID: 1781890868}
+  m_Layer: 0
+  m_Name: Battery
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1781890867
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1781890866}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1228958784}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1781890868
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1781890866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7bdfbc3eba49ab54398dc0ebdce1ff38, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: 
+  id: VartaEasybladeDriver1c982866-6d4a-47e7-b1d3-f9d209f9b445
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  battery: {fileID: 1781890870}
+  nodeId: 1
+  canBus: {fileID: 165701101}
+  statusRegister:
+    info: 0
+    warning: 0
+    error: 0
+    charger: 0
+  shutdown: 0
+  setConfigurationValues: 0
+  truPhysicsZero: 20
+  DEBUGSetShutdownTimer: 0
+  DEBUGTestShutdownTimerasdf: -1
+  realCapacity: 0
+--- !u!114 &1781890870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1781890866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6581c692f4a014642a23762ae998b0e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Battery
+  id: BatteryDeviceaf8f5336-04bc-46ed-afdb-c01f30490e13
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1781890868}
+  batteryCharge:
+    percentage: 0
+    charging: 0
+--- !u!114 &1781890871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1781890866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Battery
+  id: RobotTransform5e2ea0f7-8634-4a0d-a59d-e2298eaf6d62
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!1 &1782963032
 GameObject:
   m_ObjectHideFlags: 0
@@ -64029,6 +68735,120 @@ MonoBehaviour:
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
   localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!1 &1798488531
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1798488535}
+  - component: {fileID: 1798488534}
+  - component: {fileID: 1798488532}
+  - component: {fileID: 1798488533}
+  m_Layer: 0
+  m_Name: LidarBack
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1798488532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1798488531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 160a0d6eb5285a44f86e310c990d8506, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LidarBack
+  id: LidarBack
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1798488533}
+  _worldPoints: []
+  _localPoints: []
+--- !u!114 &1798488533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1798488531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 415d7ea100527a84297dd5f65809b321, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RosLidarDriver
+  id: RosLidarDriver14a9f455-24ca-406a-b07e-34b56de8e8de
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  lidarDevice: {fileID: 1798488532}
+  rosDevice: {fileID: 882276713}
+  topicName: /back_scan/filtered
+--- !u!114 &1798488534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1798488531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LidarBack
+  id: RobotTransformae8d5f86-085a-489c-bef7-d462494e48ae
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0.118, z: -0.34}
+  localRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+--- !u!4 &1798488535
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1798488531}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 0.118, z: -0.34}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1549159990}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1 &1806909603
 GameObject:
   m_ObjectHideFlags: 0
@@ -64960,6 +69780,133 @@ Material:
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
+--- !u!1 &1837651051
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1837651055}
+  - component: {fileID: 1837651054}
+  - component: {fileID: 1837651052}
+  - component: {fileID: 1837651053}
+  m_Layer: 0
+  m_Name: LidarFront
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1837651052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1837651051}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 160a0d6eb5285a44f86e310c990d8506, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LidarFront
+  id: LidarFront
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 1837651053}
+  _worldPoints: []
+  _localPoints: []
+--- !u!114 &1837651053
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1837651051}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13bbcc3a1988c6845bb44005fce1c7ca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: SickCola2Driver
+  id: SickCola2Driver0d18fc5f-6b13-47ba-9a2e-a2b69eeee317
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  lidarDevice: {fileID: 1837651052}
+  ScannerIp: 192.168.12.11
+  LocalIp: 
+  TcpPort: 2122
+  UdpPort: 5000
+  Timeout: 30
+  angleClamp: {x: -0.5, y: 3.4}
+  currentScan:
+    Seq: 0
+    ScanNr: 0
+    StartAngleDeg: 0
+    AngleStepDeg: 0
+    DistanceMm: 
+    Rssi: 
+    Status: 
+  debugDraw: 0
+--- !u!114 &1837651054
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1837651051}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: LidarFront
+  id: RobotTransform43a77429-7e16-4c15-89ca-8f9648b73df3
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0.118, z: 0.34}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!4 &1837651055
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1837651051}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.118, z: 0.34}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1228958784}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1841942943
 GameObject:
   m_ObjectHideFlags: 0
@@ -65485,6 +70432,206 @@ Mesh:
     offset: 0
     size: 0
     path: 
+--- !u!1 &1868836972
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1868836975}
+  - component: {fileID: 1868836974}
+  - component: {fileID: 1868836973}
+  m_Layer: 0
+  m_Name: WheelRight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1868836973
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1868836972}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbd2627406b4d21459d9798c36a9d012, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: wheelRight
+  id: wheelRight
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  raduis: 0.08
+  motor: {fileID: 1208398489}
+--- !u!114 &1868836974
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1868836972}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: WheelRight
+  id: RobotTransforme2f1e817-47d6-48ce-9b1b-f78dc7252e10
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0.08200001, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!4 &1868836975
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1868836972}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.08200001, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1208398491}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1876481443
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1876481444}
+  - component: {fileID: 1876481446}
+  - component: {fileID: 1876481445}
+  m_Layer: 0
+  m_Name: Navigation
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1876481444
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1876481443}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1228958784}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1876481445
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1876481443}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Navigation
+  id: RobotTransform6b95151f-2043-429d-b885-7aa5db343055
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!114 &1876481446
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1876481443}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b52494734c1d7d46b441068821a0f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Navigation
+  id: NavigationControllere9018505-762e-4abe-9e94-aa6d1a34a953
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  amr: {fileID: 1228958785}
+  bounds: {fileID: 161851695}
+  build: 0
+  lidarDevices:
+  - {fileID: 1837651052}
+  - {fileID: 1251272919}
+  pathPoints: []
+  dockedMarker: {fileID: 0}
+  mask:
+    min: {x: 0, y: 0, z: 0}
+    max: {x: 0, y: 0, z: 0}
+  minMask:
+    min: {x: 0, y: 0, z: 0}
+    max: {x: 0, y: 0, z: 0}
+  activeMap: {fileID: 0}
+  navigationMapAgentRadius: 0.1
+  agentSettings_RemoveAsap:
+    maxVelocity: 1.5
+    velocityMultiplyer: 1
+    linearAcceleration: 1
+    decelleraton: 0.3
+  pathSubdivisionLength: 0.5
+  pathSmoothingItterations: 10
+  pathEdgeCompensation: 0.15
+  pathMaxEdgeCompensation: 0.25
+  navMeshSettings:
+    borderStepCount: 3
+    borderStepSize: 0.5
+    borderStepCost: 0.4
+  staticObstacles: []
+  maxObstacleDistance: 3
+  obstacleRadius: 0.1
 --- !u!43 &1877472934
 Mesh:
   m_ObjectHideFlags: 0
@@ -66859,7 +72006,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2decf9d5207cc9642a961d0af10b470d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  configuration: {fileID: 940716401}
+  configuration: {fileID: 1549159990}
   instanceV2: {fileID: 0}
   useEditorInstance: 0
 --- !u!1 &1899014028
@@ -70168,6 +75315,91 @@ MonoBehaviour:
   driver: {fileID: 1980721019}
   _worldPoints: []
   _localPoints: []
+--- !u!1 &1982599193
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1982599196}
+  - component: {fileID: 1982599195}
+  - component: {fileID: 1982599194}
+  m_Layer: 0
+  m_Name: WheelRight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1982599194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1982599193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbd2627406b4d21459d9798c36a9d012, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: wheelRight
+  id: wheelRight
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  raduis: 0.08
+  motor: {fileID: 89719551}
+--- !u!114 &1982599195
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1982599193}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: WheelRight
+  id: RobotTransforme2f1e817-47d6-48ce-9b1b-f78dc7252e10
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0.08200001, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!4 &1982599196
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1982599193}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.08200001, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 89719553}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1990752920
 GameObject:
   m_ObjectHideFlags: 0
@@ -72394,6 +77626,92 @@ MonoBehaviour:
   debugBreak: 0
   localPosition: {x: 0, y: 0.14500025, z: -0.0059999824}
   localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!1 &2057968215
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2057968216}
+  - component: {fileID: 2057968218}
+  - component: {fileID: 2057968217}
+  m_Layer: 0
+  m_Name: Gripper
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2057968216
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2057968215}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 79490155}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2057968217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2057968215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4abc25b0f4347ec4a9b3c2f049197d13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: MightyZap
+  id: LinearActuatorDevice76198db4-fb58-469f-9d3a-bf9450cd7e7b
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  driver: {fileID: 0}
+  serialPort: COM4
+  deviceId: 1
+--- !u!114 &2057968218
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2057968215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: RobotTransform
+  id: RobotTransform120a8a13-2095-4c36-be15-3e0373ad67a3
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!1 &2073975242
 GameObject:
   m_ObjectHideFlags: 0
@@ -74121,6 +79439,121 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1878794639}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2106112675
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2106112676}
+  - component: {fileID: 2106112678}
+  - component: {fileID: 2106112677}
+  m_Layer: 0
+  m_Name: Navigation
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2106112676
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106112675}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1549159990}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2106112677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106112675}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 676d8a86097f1c748b49aedbce22815f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Navigation
+  id: RobotTransform6b95151f-2043-429d-b885-7aa5db343055
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: -1000
+  isDirty: 0
+  debugBreak: 0
+  localPosition: {x: 0, y: 0, z: 0}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!114 &2106112678
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106112675}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b52494734c1d7d46b441068821a0f60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: Navigation
+  id: NavigationControllere9018505-762e-4abe-9e94-aa6d1a34a953
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  errors: []
+  amr: {fileID: 0}
+  bounds: {fileID: 982915646}
+  build: 0
+  lidarDevices:
+  - {fileID: 1453048096}
+  - {fileID: 1798488532}
+  pathPoints: []
+  dockedMarker: {fileID: 0}
+  mask:
+    min: {x: 0, y: 0, z: 0}
+    max: {x: 0, y: 0, z: 0}
+  minMask:
+    min: {x: 0, y: 0, z: 0}
+    max: {x: 0, y: 0, z: 0}
+  activeMap: {fileID: 0}
+  navigationMapAgentRadius: 0.1
+  agentSettings_RemoveAsap:
+    maxVelocity: 1.5
+    velocityMultiplyer: 1
+    linearAcceleration: 1
+    decelleraton: 0.3
+  pathSubdivisionLength: 0.5
+  pathSmoothingItterations: 10
+  pathEdgeCompensation: 0.15
+  pathMaxEdgeCompensation: 0.25
+  navMeshSettings:
+    borderStepCount: 3
+    borderStepSize: 0.5
+    borderStepCost: 0.4
+  staticObstacles: []
+  maxObstacleDistance: 3
+  obstacleRadius: 0.1
 --- !u!1 &2113418762
 GameObject:
   m_ObjectHideFlags: 0

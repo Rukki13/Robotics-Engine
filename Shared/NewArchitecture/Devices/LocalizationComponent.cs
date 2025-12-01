@@ -50,9 +50,10 @@ public class LocalizationComponent : RobotDevice
             Debug.LogError("No Localization Driver :(");
             return;
         }
+        operationState = OperationState.Ready;
+
         localizationDriver.SetSeedPosition(savedPosition);
 
-        operationState = OperationState.Ready;
     }
 
     protected override void Update()

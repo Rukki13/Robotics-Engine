@@ -77,7 +77,7 @@ public class RosSlamDriver : Driver, ILocalizationDriver
         seedPublish.Publish(new RosSharp.RosBridgeClient.MessageTypes.Geometry.Pose2D(
                 pos.ToRos().x,
                 pos.ToRos().y,
-                -local.rotation.eulerAngles.y * Mathf.Deg2Rad));
+                -local.rotation.eulerAngles.y * Mathf.Deg2Rad + 90));
 #endif
     }
     void OnPose(RosSharp.RosBridgeClient.MessageTypes.Geometry.Pose2D pose) {
@@ -89,7 +89,7 @@ public class RosSlamDriver : Driver, ILocalizationDriver
         //localizationComponent.root.robotTransform.localPosition = localizationComponent.position;
         //localizationComponent.root.robotTransform.localRotation = localizationComponent.rotation;
         var point = new RosSharp.RosBridgeClient.MessageTypes.Geometry.Point((float)pose.x, (float)pose.y,0).ToUnity();
-        var rot = Quaternion.Euler(0, -(float)pose.theta * Mathf.Rad2Deg, 0);
+        var rot = Quaternion.Euler(0, -(float)pose.theta * Mathf.Rad2Deg + 90, 0);
         localizationComponent.position = point;
         localizationComponent.rotation = rot;
         localizationComponent.root.robotTransform.localPosition = localizationComponent.position;
@@ -119,8 +119,8 @@ public class RosSlamDriver : Driver, ILocalizationDriver
                 new RosSharp.RosBridgeClient.MessageTypes.Nav.MapMetaData(
                     new RosSharp.RosBridgeClient.MessageTypes.BuiltinInterfaces.Time(),
                     0.05f, (uint)pmap.mapTexture.width, (uint)pmap.mapTexture.height,
-                new RosSharp.RosBridgeClient.MessageTypes.Geometry.Pose(pmap.mapOrigin.AsVector3().ToRos(), new RosSharp.RosBridgeClient.MessageTypes.Geometry.Quaternion(0,0,0,1))),
-                pmap.mapTexture.GetPixels().Select(val => (sbyte)(val.r > 0 ? 1 : -1)).ToArray())), delegate (RosSharp.RosBridgeClient.MessageTypes.Std.Bool success) {
+                new RosSharp.RosBridgeClient.MessageTypes.Geometry.Pose((-pmap.mapOrigin).AsVector3().ToRos(), new RosSharp.RosBridgeClient.MessageTypes.Geometry.Quaternion(0,0,0,1))),
+                pmap.mapTexture.GetPixels().Select(val => (sbyte)(val.r > 0 ? 0 : 100)).ToArray())), delegate (RosSharp.RosBridgeClient.MessageTypes.Std.Bool success) {
                     Debug.Log("Map save  " + success.data);
                 });
         }
@@ -177,7 +177,7 @@ public class RosSlamDriver : Driver, ILocalizationDriver
         ros.CallService<RosSharp.RosBridgeClient.MessageTypes.RunnerRosMessages.SwitchMode, RosSharp.RosBridgeClient.MessageTypes.Std.Bool>
             ("/switch_mode", new RosSharp.RosBridgeClient.MessageTypes.RunnerRosMessages.SwitchMode(RosSharp.RosBridgeClient.MessageTypes.RunnerRosMessages.SwitchMode.MAPPING, "trulab/floor_0"), 
             delegate(RosSharp.RosBridgeClient.MessageTypes.Std.Bool success) {
-
+                Debug.Log("ROS switch mode " + success.data);
             });
 
 

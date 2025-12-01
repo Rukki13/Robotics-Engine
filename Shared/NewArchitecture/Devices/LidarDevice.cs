@@ -9,6 +9,7 @@ public class LidarDevice : RobotDevice {
 
     [Realtime(Realtime.RealtimeLevel.Timed, 0.1f)]
     public List<Vector2> _worldPoints = new List<Vector2>();
+
     public List<Vector2> _localPoints = new List<Vector2>();
     //public List<Vector2> worldPoints { get { return _worldPoints.ToList(); } }
     //public List<Vector2> localPoints { get { return _localPoints.ToList(); } }

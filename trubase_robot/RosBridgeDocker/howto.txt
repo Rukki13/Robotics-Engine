@@ -1,1 +1,4 @@
+copy additional or custom ROS2 packages into ros2_ws\src
+
+docker build -t ros2bridge .
 docker run --rm -p 9090:9090 --name ros2_bridge ros2bridge

@@ -880,7 +880,7 @@ public class NavigationController : RobotController
         public float velocityMultiplyer = 1;
 
         [Range(0.001f, 4)]
-        public float linearAcceleration = 1f;
+        public float linearAcceleration = 0.3f;
 
         [Range(0.001f, 1)]
         public float decelleraton = 0.3f;

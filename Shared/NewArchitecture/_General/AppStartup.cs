@@ -15,7 +15,7 @@ public class AppStartup : MonoBehaviour
 
 
     IEnumerator Initialize() {
-
+        Application.targetFrameRate = 100;
         //Debug.Log("PlayerSettings.gcIncremental" + PlayerSettings.gcIncremental);
         //PlayerSettings.gcIncremental = true;
 #if ROBOT
