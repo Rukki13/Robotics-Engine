@@ -519,6 +519,18 @@ public class Cluster : MonoBehaviour
         }
     }
 
+    public IEnumerator DeleteFile(string path, Action<bool, string> callback)
+    {
+        if (node.state == ClusterNode.NodeState.Guest)
+        {
+            yield return GetRequest(middleman, new("file/load", ("path", path)), callback);
+        }
+        else
+        {
+            callback.Invoke(true, FileManager.main.DeleteFile(path).ToString());
+        }
+    }
+
 
 
 

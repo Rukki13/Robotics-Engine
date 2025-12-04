@@ -422,6 +422,11 @@ public class ClusterNode : MonoBehaviour
                         properRequest = true;
                         await FileLoad(response, request);
                     }
+                    else if(request.Url.AbsolutePath == "/file/delete")
+                    {
+                        properRequest = true;
+                        await FileDelete(response, request);
+                    }
                 }
 
                 if (request.HttpMethod == "POST") {
@@ -849,6 +854,33 @@ public class ClusterNode : MonoBehaviour
         }
 
         response.ContentType = "application/json";
+        if (success)
+        {
+            response.StatusCode = (int)HttpStatusCode.OK;
+        }
+        else
+        {
+            response.StatusCode = (int)HttpStatusCode.InternalServerError;
+        }
+        response.Close();
+    }
+
+     private static async Task FileDelete(HttpListenerResponse response, HttpListenerRequest request)
+    {
+        bool success = false;
+        string json = "{}";
+
+        try
+        {
+            FileManager.main.DeleteFile(request.QueryString["path"]);
+            success = true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogException(e);
+        }
+        response.ContentType = "application/json";
+
         if (success)
         {
             response.StatusCode = (int)HttpStatusCode.OK;

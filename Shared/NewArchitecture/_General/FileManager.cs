@@ -116,6 +116,18 @@ public class FileManager : MonoBehaviour
             watchers[i].changes = true;
         }
     }
+    public bool DeleteFile(string path)
+    {
+        if (File.Exists(AbsolutePath(path)))
+        {
+            File.Delete(AbsolutePath(path));
+            return true;
+        }
+        else
+        {
+            return false;
+        } 
+    }
 
     List<FolderWatch> watchers = new List<FolderWatch>();
     public FolderWatch AddWatch(string path)
