@@ -27,6 +27,9 @@ public class RosForwardController : RobotController
     [Configurable]
     public int publishFrequency;
     public System.Diagnostics.Stopwatch publishStopwatch;
+
+    [Configurable]
+    public SubscriberCompression subscriberCompression = SubscriberCompression.Cbor;
     public override void Initialize()
     {
         base.Initialize();
@@ -41,13 +44,16 @@ public class RosForwardController : RobotController
 
             if (rosComType == RosComType.Subscribe)
             {
-
+                Debug.Log("Subscribe " + topicName);
                 Action<RosSharp.RosBridgeClient.Message> callback = OnReceive;
-                var methodInfo = typeof(RosDevice).GetMethod(nameof(RosDevice.Subscribe)).MakeGenericMethod(new System.Type[] { messageType });
+                var type = new System.Type[] { messageType };
+                var methodInfo = typeof(RosDevice).GetMethod(nameof(RosDevice.SubscribeTopic)).MakeGenericMethod(type);
 
                 //methodInfo.Invoke(rosDevice, new object[] { topicName, callback });
                 methodInfo.Invoke(rosDevice, new object[] { topicName, callback,
-                    TimeSpan.Zero, 1, int.MaxValue, SubscriberCompression.Cbor, false });
+                    TimeSpan.Zero, 1, int.MaxValue, subscriberCompression, false });
+                Debug.Log("Subscribe2 " + topicName);
+
             }
 
             if (rosComType == RosComType.Publish)
@@ -97,7 +103,13 @@ public class RosForwardController : RobotController
 
     void OnReceive(RosSharp.RosBridgeClient.Message msg)
     {
+        Debug.Log("Receive " + topicName);
         object value = convFromMsg[messageType].Invoke(msg);
+        if (value.GetType() == typeof(double)) {
+            value = (float)(double)value;
+
+        }
+
         field.SetValue(targetObject, value);
     }
 

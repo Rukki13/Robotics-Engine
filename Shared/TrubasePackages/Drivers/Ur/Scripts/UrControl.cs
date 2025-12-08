@@ -41,7 +41,7 @@ namespace URModule
         private readonly int urScriptPort = 30001;
         private Socket connection = null;
 
-        public readonly double tcpVelocityLimit = 0.2;
+        public readonly double tcpVelocityLimit = 1;
         public readonly double zeroThreshold = 0.01;
         private readonly TimeSpan zeroWait = TimeSpan.FromMilliseconds(10);
 

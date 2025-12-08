@@ -129,7 +129,7 @@ public class LogicController : RobotController
             case ComparisonType.NotEqual:
                 return first != other;
             case ComparisonType.Bigger:
-                return (double)first > (double)other;
+                return System.Convert.ToDouble(first) > System.Convert.ToDouble(other);
             case ComparisonType.Smaller:
                 return (double)first < (double)other;
             case ComparisonType.BiggerEqual:

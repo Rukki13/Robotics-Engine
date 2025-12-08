@@ -120,7 +120,7 @@ public class RosSlamDriver : Driver, ILocalizationDriver
                     new RosSharp.RosBridgeClient.MessageTypes.BuiltinInterfaces.Time(),
                     0.05f, (uint)pmap.mapTexture.width, (uint)pmap.mapTexture.height,
                 new RosSharp.RosBridgeClient.MessageTypes.Geometry.Pose((-pmap.mapOrigin).AsVector3().ToRos(), new RosSharp.RosBridgeClient.MessageTypes.Geometry.Quaternion(0,0,0,1))),
-                pmap.mapTexture.GetPixels().Select(val => (sbyte)(val.r > 0 ? 0 : 100)).ToArray())), delegate (RosSharp.RosBridgeClient.MessageTypes.Std.Bool success) {
+                pmap.mapTexture.GetPixels().Select(val => (sbyte)((val.r > 0.25f && val.r < 0.75f) ? -1 : (val.r > 0 ? 0 : 100))).ToArray())), delegate (RosSharp.RosBridgeClient.MessageTypes.Std.Bool success) {
                     Debug.Log("Map save  " + success.data);
                 });
         }
@@ -194,7 +194,7 @@ public class RosSlamDriver : Driver, ILocalizationDriver
         
         
                 var tex = new Texture2D((int)mapros.info.width, (int)mapros.info.height);
-                tex.SetPixels(mapros.data.Select(val => val > 0 ? Color.black : Color.white).ToArray());
+                tex.SetPixels(mapros.data.Select(val => val > 0 ? Color.black : (val < 0 ? Color.gray : Color.white)).ToArray());
                 tex.Apply();
         
                 map.size = new Vector2((float)tex.width * 0.05f, (float)tex.height * 0.05f);

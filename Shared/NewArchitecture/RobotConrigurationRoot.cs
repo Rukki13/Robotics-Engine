@@ -9,9 +9,13 @@ public class RobotConrigurationRoot : RobotBehaviour
     Dictionary<string, RobotObject> referenceLookup;
 
 
+    [Realtime(Realtime.RealtimeLevel.Always)]
+    [RealtimeControll("Speed", ValueDisplayType.Slider)]
+    public float speedMultiplier { get { return _speedMultiplier; } set { _speedMultiplier = Mathf.Clamp(value, 0.01f, 1); } }
 
-
-
+    [SerializeField]
+    [Persistent]
+    private float _speedMultiplier = 1;
 
     public RobotConrigurationRoot()
     {
@@ -19,6 +23,9 @@ public class RobotConrigurationRoot : RobotBehaviour
     }
     public override void Initialize()
     {
+        if(speedMultiplier == 0) {
+            speedMultiplier = 1;
+        }
         base.Initialize();
         if (ownership != Ownership.Local)
         {

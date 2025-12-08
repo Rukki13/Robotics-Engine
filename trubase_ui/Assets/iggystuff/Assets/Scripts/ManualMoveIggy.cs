@@ -12,7 +12,7 @@ public class ManualMoveIggy : MonoBehaviour
     public UICartManual cartRight;
     public UICartManual cartLeft;
 
-    DifferentialDriveControler diffController;
+    public DifferentialDriveControler diffController;
     ArmDevice rightArm;
     ArmDevice leftArm;
     // Start is called before the first frame update
@@ -30,6 +30,14 @@ public class ManualMoveIggy : MonoBehaviour
             diffController = FindObjectOfType<DifferentialDriveControler>();
             return;
         }
+        
+        if (runnerJoystick.input != Vector2.zero) {
+            if(runnerCoroutine == null) {
+                runnerCoroutine = StartCoroutine(SendRunnerCommand());
+            }
+        } else {
+            runnerCoroutine = null;
+        }
         if (rightArm == null) {
             rightArm = FindObjectsOfType<ArmDevice>().FirstOrDefault(val => val.name.ToLower().Contains("right"));
             return;
@@ -38,14 +46,6 @@ public class ManualMoveIggy : MonoBehaviour
             leftArm = FindObjectsOfType<ArmDevice>().FirstOrDefault(val => val.name.ToLower().Contains("left"));
             return;
         }
-        if (runnerJoystick.input != Vector2.zero) {
-            if(runnerCoroutine == null) {
-                runnerCoroutine = StartCoroutine(SendRunnerCommand());
-            }
-        } else {
-            runnerCoroutine = null;
-        }
-
         bool asdf = false;
         for (int i = 0; i < 6; i++) {
             if (jointSlidersRight[i].Value != 0) {

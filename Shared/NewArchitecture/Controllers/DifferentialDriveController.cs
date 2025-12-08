@@ -58,7 +58,7 @@ public class DifferentialDriveControler : DriveController {
 
         if (!float.IsNaN(manualMove.x) && !float.IsNaN(manualMove.y)) {
 
-
+            manualMove *= robotTransform.FindComponentInParents<RobotConrigurationRoot>().speedMultiplier;
             DateTime currentTime = DateTime.Now;
 
             float deltaTime = Mathf.Min((float)(currentTime - lastMaualMoveTime).TotalSeconds, 0.1f);

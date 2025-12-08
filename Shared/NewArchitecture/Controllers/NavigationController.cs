@@ -39,6 +39,7 @@ public class NavigationController : RobotController
     [Persistent]
     public EnvironmentMarker dockedMarker;
 
+   
 
     public RobotBounds mask;
     [Configurable]
@@ -73,7 +74,7 @@ public class NavigationController : RobotController
     public override void Initialize() {
         base.Initialize();
 #if ROBOT
-
+        
         if (ownership == Ownership.Local) {
             CheckForChanges();
         }
@@ -113,8 +114,10 @@ public class NavigationController : RobotController
     // Update is called once per frame
     void Update()
     {
-#if ROBOT
 
+
+#if ROBOT
+        agentSettings_RemoveAsap.velocityMultiplyer= robotTransform.FindComponentInParents<RobotConrigurationRoot>().speedMultiplier;
         if (build) {
             build = false;
             GenerateNavigationMap();
@@ -131,9 +134,6 @@ public class NavigationController : RobotController
         if (previewMesh != null) {
             Graphics.DrawMesh(previewMesh, Matrix4x4.Translate(new Vector3(0,0.01f,0)), EnvironmentPrefabs.main.pointsMaterial, 0);
         }
-
-
-
     }
 
 
@@ -153,6 +153,7 @@ public class NavigationController : RobotController
         previewMesh.SetIndices(Enumerable.Range(0, previewMesh.vertexCount).ToArray(), MeshTopology.Lines, 0);
     }
 
+    
 
 
     [ExportFunction("MoveTo")]
