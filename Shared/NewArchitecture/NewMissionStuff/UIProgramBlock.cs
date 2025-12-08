@@ -303,7 +303,7 @@ public class ProgramFunction : ProgramInstruction
         try {
             result.method = declaringType.GetMethod(result.methodName);
         }catch(Exception e) {
-            Debug.LogError("Problem with method " + result.methodName);
+            Debug.LogError("Problem with method " + result.methodName + " of " + declaringType.Name);
             throw e;
         }
         result.returnType = result.method.ReturnType;

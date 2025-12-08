@@ -106,6 +106,9 @@ public abstract class RobotBehaviour : RobotObject
 {
     [Realtime(Realtime.RealtimeLevel.Always)]
     public List<string> errors = new List<string>();
+    private RobotConrigurationRoot _conrigurationRoot;
+    public RobotConrigurationRoot conrigurationRoot { get { return _conrigurationRoot; } }
+
     protected override void OnDestroy()
     {
         base.OnDestroy();
@@ -118,6 +121,9 @@ public abstract class RobotBehaviour : RobotObject
         _robotTransform = GetComponent<RobotTransform>();
         _robotTransform._AddRobotComponent(this);
         RealtimeControllManager.main?.AddRealtimeInfo(this);
+        _conrigurationRoot = robotTransform.FindComponentInParents<RobotConrigurationRoot>();
+
+
     }
 
     public virtual void StopExecution()

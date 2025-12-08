@@ -105,7 +105,7 @@ public class RosDevice : RobotDevice
         new TruSubscriber<T>(_connector, topic, callback, timeStep, queueLength, fragtmentSize, compression, ensureThreadSafety);
     }
 
-    public void Subscribe<T>(string topic, System.Action<RosSharp.RosBridgeClient.Message> callback,
+    public void SubscribeTopic<T>(string topic, System.Action<RosSharp.RosBridgeClient.Message> callback,
         TimeSpan timeStep,
         int queueLength,
         int fragtmentSize,

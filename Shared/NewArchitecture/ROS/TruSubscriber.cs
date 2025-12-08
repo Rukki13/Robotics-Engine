@@ -90,6 +90,7 @@ public class TruSubscriber<T> where T : Message
         catch (Exception ex)
         {
             Debug.LogError($"Error in subscription callback for topic {topic}: {ex}");
+            Debug.LogException(ex);
         }
     }
 }

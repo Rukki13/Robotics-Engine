@@ -3,6 +3,7 @@ using UnityEditor;
 #endif
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class UIJoystick : MonoBehaviour, IDragHandler, IPointerDownHandler, IPointerUpHandler
 {
@@ -17,7 +18,7 @@ public class UIJoystick : MonoBehaviour, IDragHandler, IPointerDownHandler, IPoi
     Vector2 smoothInput = Vector2.zero;
     Vector2 inputVelocity = Vector2.zero;
 
-
+    public Slider multiplierSlider;
     public Vector2 Direction => input;
 
     void Start()
@@ -42,6 +43,10 @@ public class UIJoystick : MonoBehaviour, IDragHandler, IPointerDownHandler, IPoi
         RectTransformUtility.ScreenPointToLocalPointInRectangle(background, eventData.position, eventData.pressEventCamera, out pos);
         pos = Vector2.ClampMagnitude(pos, handleRange);
         input = pos / handleRange;
+        if (multiplierSlider != null) { 
+            input *= multiplierSlider.value;
+        }
+
     }
 
     public void OnPointerUp(PointerEventData eventData)

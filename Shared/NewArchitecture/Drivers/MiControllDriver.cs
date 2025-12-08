@@ -50,7 +50,7 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
     public int actualVelR;
 
     
-    private bool StupidFuckingIggyFix = true;
+    private bool StupidFuckingIggyFix = false;
 
 
 #if ROBOT

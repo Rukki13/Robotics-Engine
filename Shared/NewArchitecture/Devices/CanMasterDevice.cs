@@ -39,6 +39,9 @@ public class CanMasterDevice : RobotDevice
 
     Thread syncThread;
 
+
+    public int debugMinWait = int.MaxValue;
+    public int debugMaxWait;
     public override void Initialize() {
         base.Initialize();
         operationState = OperationState.Initializing;
@@ -58,7 +61,12 @@ public class CanMasterDevice : RobotDevice
             try {
                 //Debug.Log("sync");
                 canDriver.Send(CanMessage.SYNC);
+                if (debugMaxWait > 0) {
+                    debugMinWait = Math.Min(debugMinWait, (int)sw.ElapsedMilliseconds);
+                }
+                debugMaxWait = Math.Max(debugMaxWait, (int)sw.ElapsedMilliseconds);
                 sw.Restart();
+                
                 lock (syncActions) {
                     for (int i = 0; i < syncActions.Count; i++) {
                         var syncAction = syncActions.ElementAt(i);

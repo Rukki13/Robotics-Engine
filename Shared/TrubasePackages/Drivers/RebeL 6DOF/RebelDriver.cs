@@ -27,7 +27,7 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
     {
         if (ownership == Ownership.Local)
         {
-
+            cri.velocityScale = Mathf.RoundToInt(Mathf.Clamp(conrigurationRoot.speedMultiplier * 100,1,100));
 
             if (setMotionMode)
             {
@@ -170,22 +170,34 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
 
     public void MoveJoints(float[] angles, float angularVelocity, float angularAcceleration)
     {
+        //angularVelocity *= conrigurationRoot.speedMultiplier;
+        //angularAcceleration *= conrigurationRoot.speedMultiplier;
         cri.MoveJointBlocking(angles.Select(val => -val).ToArray(), new float[3], false, angularVelocity * 100);
     }
     public void MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocits, float accelerationLinear, float accelerationAngular)
     {
+        //linearVelocity *= conrigurationRoot.speedMultiplier;
+        //angularVelocits *= conrigurationRoot.speedMultiplier;
+        //accelerationLinear *= conrigurationRoot.speedMultiplier;
+        //accelerationAngular *= conrigurationRoot.speedMultiplier;
+
         cri.MoveCartesianBlocking(new float[] { position.x, position.y, position.z, rotation.x, rotation.y, rotation.z }, new float[3], false, false, linearVelocity);
     }
 
 
     void IArmDriver.JogJoints(float[] angularVelocities, float angularAcceleration)
     {
+        //angularVelocities = angularVelocities.Select(val => val * conrigurationRoot.speedMultiplier).ToArray();
         cri.jogMode = MotionMode.Joint;
         cri.jogValues = angularVelocities.Select(val => -val).ToArray();
     }
 
     void IArmDriver.JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular)
     {
+       // linearVelocity *= conrigurationRoot.speedMultiplier;
+       // angularVelocity *= conrigurationRoot.speedMultiplier;
+       // accelerationLinear *= conrigurationRoot.speedMultiplier;
+       // accelerationAngular *= conrigurationRoot.speedMultiplier;
         Debug.Log("JogCartTcpasdf" + angularVelocity);
         cri.jogMode = MotionMode.CartTool;
         cri.jogValues = new float[] { linearVelocity.x * 1000, linearVelocity.z * 1000, linearVelocity.y * 1000, angularVelocity.y, angularVelocity.z, angularVelocity.x };
@@ -193,6 +205,8 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
 
     void IArmDriver.JogJointsTarget(float[] targetAngles, float angularVelocity, float angularAcceleration)
     {
+        //angularVelocity *= conrigurationRoot.speedMultiplier;
+        //angularAcceleration *= conrigurationRoot.speedMultiplier;
         cri.jogMode = MotionMode.Joint;
         Debug.Log("targetAngles " + string.Join(",", targetAngles));
         cri.jogValues = targetAngles.Select((val, index) => (-val - cri.status.posJointCurrent[index])).ToArray();
@@ -200,6 +214,10 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
 
     void IArmDriver.JogCartesianTarget(Vector3 targetPosition, Vector3 targetRotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
     {
+        //linearVelocity *= conrigurationRoot.speedMultiplier;
+        //angularVelocity *= conrigurationRoot.speedMultiplier;
+        //accelerationLinear *= conrigurationRoot.speedMultiplier;
+        //accelerationAngular *= conrigurationRoot.speedMultiplier;
         var currentTransformation = cri.status.posCartRobot;
         Vector3 linearVel = targetPosition - new Vector3(currentTransformation[0], currentTransformation[1], currentTransformation[2]) / 1000;
         //jogangularVelocity = (Quaternion.Inverse(Quaternion.Euler(iKSolver.rot)) * Quaternion.Euler(targetRotation)).eulerAngles;
@@ -218,11 +236,17 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
 
     void IArmDriver.MoveJoints(float[] angles, float angularVelocity, float angularAcceleration)
     {
+        //angularVelocity *= conrigurationRoot.speedMultiplier;
+        //angularAcceleration *= conrigurationRoot.speedMultiplier;
         cri.MoveJointBlocking(angles.Select(val => -val).ToArray(), new float[3], false, angularVelocity * 100);
     }
 
     void IArmDriver.MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
     {
+        //linearVelocity *= conrigurationRoot.speedMultiplier;
+        //angularVelocity *= conrigurationRoot.speedMultiplier;
+        //accelerationLinear *= conrigurationRoot.speedMultiplier;
+        //accelerationAngular *= conrigurationRoot.speedMultiplier;
         cri.MoveCartesianBlocking(new float[] { position.x, position.y, position.z, rotation.x, rotation.y, rotation.z }, new float[3], false, false, linearVelocity);
     }
 
@@ -294,6 +318,10 @@ namespace CRI
         string ip;
 
         public bool doreset;
+        private int _velocityScale = -1;
+        public int velocityScale = 100;
+
+
         public void Connect(string ipAddress, int port = 3920, int aliveInterval = 20)
         {
             ip = ipAddress;
@@ -379,10 +407,16 @@ namespace CRI
 
                     while (_running && _client.Connected) {
                         SendJogMessage();
+                        velocityScale = Mathf.Clamp(velocityScale, 1, 100);
+                        if (_velocityScale != velocityScale) {
+                            _velocityScale = velocityScale;
+                            SendCommand("Override " + velocityScale);
+                        }
                         Thread.Sleep(_aliveIntervalMs);
                         sw.Start();
                         maxTime = Math.Max(maxTime, sw.ElapsedMilliseconds);
                         sw.Restart();
+                       
 
                     }
                     Debug.Log("Rebel " + ip + " disconnected. " + _running +  " " + _client.Connected);

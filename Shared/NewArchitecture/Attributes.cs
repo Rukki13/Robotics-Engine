@@ -46,7 +46,7 @@ public class Configurable : Attribute
 
 
 
-[AttributeUsage(AttributeTargets.Class)]
+[AttributeUsage(AttributeTargets.Class, Inherited = false)]
 public class EnvironmentObjectCreateMenuAttr : Attribute
 {
     public int order;
