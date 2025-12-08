@@ -523,7 +523,7 @@ public class Cluster : MonoBehaviour
     {
         if (node.state == ClusterNode.NodeState.Guest)
         {
-            yield return GetRequest(middleman, new("file/load", ("path", path)), callback);
+            yield return GetRequest<string>(middleman, new("file/delete", ("path", path)), callback);
         }
         else
         {
