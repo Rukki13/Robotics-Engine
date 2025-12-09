@@ -182,14 +182,14 @@ public class FileExplorer : MonoBehaviour
         }
     }
 
-
+    string AssemblePath() {
+        return Path.Combine(currentPath, fileNameInput.text + "." + fileTypeDropdown.options[fileTypeDropdown.value].text).Replace('\\', '/');
+    }
     public void OnClickOk() {
         StartCoroutine(_OnClickOk());
     }
 
-    string AssemblePath() {
-        return Path.Combine(currentPath, fileNameInput.text + "." + fileTypeDropdown.options[fileTypeDropdown.value].text).Replace('\\', '/');
-    }
+  
 
     public IEnumerator _OnClickOk() {
         spinner.Show();
@@ -235,6 +235,57 @@ public class FileExplorer : MonoBehaviour
             Close();
         }
         spinner.Hide();
+    }
+
+
+    public void OnClickDelete() {
+        StartCoroutine(_OnClickDelete());
+    }
+
+
+
+    public IEnumerator _OnClickDelete() {
+        string deletePath = AssemblePath();
+        if (Path.HasExtension(deletePath)) {
+
+
+            bool done = false;
+            bool confirm = false;
+
+            PopupManager.main.GetDefaultPopup().Show("Delete " + Path.GetFileName(deletePath), "Do you want to permanetly delete " + deletePath + "?", new List<DefaultPopup.PopupOption> {
+                new DefaultPopup.PopupOption("Cancel",
+                delegate () {
+                    done = true;
+                    return true;
+                }, OptionPopupType.Cancel),
+                new DefaultPopup.PopupOption("Ok",
+                delegate () {
+                   done = true;
+                    confirm = true;
+                    return true;
+
+                },  OptionPopupType.Accept)
+            });
+
+
+
+            while (!done) {
+                yield return null;
+            }
+            if (confirm) {
+                spinner.Show();
+                yield return Cluster.main.DeleteFile(deletePath, delegate (bool success, string deltename) {
+                    if (success) {
+
+                    }
+                });
+                spinner.Hide();
+
+                yield return _ShowDirectory(currentPath);
+
+            }
+        }
+
     }
 
     public void Close() {

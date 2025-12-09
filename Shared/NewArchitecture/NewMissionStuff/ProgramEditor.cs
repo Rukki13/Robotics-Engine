@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -97,7 +98,10 @@ public class ProgramEditor : MonoBehaviour
     }
 
     private void Awake()
-    { }
+    { 
+        
+    
+    }
 
 
     void Update()
@@ -290,7 +294,42 @@ public class ProgramEditor : MonoBehaviour
             }
 
         }
+
+
+        if (Input.GetKeyDown(KeyCode.LeftControl)) {
+            OnClickPlay();
+        }
+
+
+        if (Input.GetKeyUp(KeyCode.LeftControl)) {
+            ((IProgramControll) connectedRobot).Stop();
+        }
+
+
+        if(safePlayButton != null) {
+            if (!safeplayActive) {
+                if (Input.GetMouseButtonDown(0)) {
+                    var p = new PointerEventData(EventSystem.current);
+                    p.position = Input.mousePosition;
+                    List<RaycastResult> results = new List<RaycastResult>();
+                    EventSystem.current.RaycastAll(p, results);
+                    if (results.Count(val => val.gameObject == safePlayButton.gameObject) > 0) {
+                        safeplayActive = true;
+                        OnClickPlay();
+                    }
+                }
+            }
+        }
+
+        if (safeplayActive) {
+            if (Input.GetMouseButtonUp(0)) {
+                safeplayActive = false;
+                ((IProgramControll) connectedRobot).Stop();
+            }
+        }
     }
+    public bool safeplayActive;
+    public Button safePlayButton;
 
     public void LoadConfiguration(RobotConrigurationRoot configuration)
     {
@@ -431,9 +470,29 @@ public class ProgramEditor : MonoBehaviour
 
     public void OnClickPlay()
     {
-        connectedRobot.AddProgramToQueueByName(programName.text);
-        connectedRobot.Play();
+        StopCoroutine(nameof(PlayCurrentProgram));
+        StartCoroutine(PlayCurrentProgram());
+
+        //connectedRobot.AddProgramToQueueByName(programName.text);
+        //connectedRobot.Play();
     }
+
+
+
+    IEnumerator PlayCurrentProgram() {
+        RobotProgram program = new RobotProgram() { subPrograms = new List<RobotSubProgram>() { programContainer.GetComponentInChildren<UIRobotSubProgram>().Pack() }, localVariables = localVariableDefinitions.Pack() };
+        program.name = programName.text;
+       
+        yield return Cluster.main.SaveFile("Programs/temp.tpp", program.Serialize(), delegate (bool success)
+        {
+            if (success) {
+                connectedRobot.AddProgramToQueueByName("temp");
+                connectedRobot.Play();
+            }
+        });
+    }
+    
+
 
     public void OnClickPause()
     {

@@ -25,7 +25,9 @@ public class ProgramControlUI : MonoBehaviour
         
         UpdateUI(controller.availablePrograms, new string[] { controller.activeProgramName }.Concat(controller.queue).ToList());
 
-
+        if (Input.GetKey(KeyCode.Space)) {
+            Stop();
+        }
     }
 
 

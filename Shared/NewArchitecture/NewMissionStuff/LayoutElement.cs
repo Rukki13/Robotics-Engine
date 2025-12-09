@@ -168,6 +168,9 @@ public class LayoutElement : MonoBehaviour {
 
         for (int i = 0; i < layoutChildren.Count; i++) {
             LayoutElement child = layoutChildren[i];
+            if (!child.gameObject.activeSelf) {
+                continue;
+            }
             if (child.flow == Flow.Break && currentRow.elements.Count > 0) {
                 currentRow = new LayoutRow();
                 layoutRows.Add(currentRow);

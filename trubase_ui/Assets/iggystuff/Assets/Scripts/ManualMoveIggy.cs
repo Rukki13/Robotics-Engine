@@ -33,7 +33,7 @@ public class ManualMoveIggy : MonoBehaviour
         
         if (runnerJoystick.input != Vector2.zero) {
             if(runnerCoroutine == null) {
-                runnerCoroutine = StartCoroutine(SendRunnerCommand());
+                runnerCoroutine = StartCoroutine(SendRunnerCommand(runnerJoystick.input));
             }
         } else {
             runnerCoroutine = null;
@@ -73,13 +73,40 @@ public class ManualMoveIggy : MonoBehaviour
         } else {
             leftJOintJog = null;
         }
+
+
+        Vector2 keyMove = Vector2.zero; 
+        if (Input.GetKey(KeyCode.W)) {
+            keyMove.x = 1;
+        }
+        if (Input.GetKey(KeyCode.A)) {
+            keyMove.y = -1;
+        }
+        if (Input.GetKey(KeyCode.S)) {
+            keyMove.x = -1;
+        }
+        if (Input.GetKey(KeyCode.D)) {
+            keyMove.y = 1;
+        }
+
+        if (keyMove != Vector2.zero) {
+            if (runnerCoroutine == null) {
+                runnerCoroutine = StartCoroutine(SendRunnerCommand(keyMove));
+            }
+        } else {
+            runnerCoroutine = null;
+        }
+
+
+      
+
     }
 
 
-    public IEnumerator SendRunnerCommand() {
-        while (runnerJoystick.input != Vector2.zero) {
+    public IEnumerator SendRunnerCommand(Vector2 input) {
+        while (input != Vector2.zero) {
 
-            yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Vector2>(diffController.id, nameof(DifferentialDriveControler.manualMove), new Vector2(runnerJoystick.input.y, runnerJoystick.input.x)));
+            yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Vector2>(diffController.id, nameof(DifferentialDriveControler.manualMove), new Vector2(input.y, input.x)));
             yield return new WaitForSeconds(0.1f);
         }
         yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Vector2>(diffController.id, nameof(DifferentialDriveControler.manualMove), Vector2.zero));
