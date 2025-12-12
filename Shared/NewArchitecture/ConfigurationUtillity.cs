@@ -817,11 +817,22 @@ public static class ConfigurationUtillity {
 
 
     public static void InitializeComponents(Transform root) {
-        var components = root.GetComponentsInChildren<RobotObject>();
-        components = components.OrderBy(val => val.initializationOrder).ToArray();// .OrderBy(val => val.GetType().GetMethod(nameof(RobotComponent.Initialize)).GetCustomAttribute<InitializationOrder>()?.order).ToArray();
+        var objects = root.GetComponentsInChildren<RobotObject>();
+        objects = objects.OrderBy(val => val.initializationOrder).ToArray();// .OrderBy(val => val.GetType().GetMethod(nameof(RobotComponent.Initialize)).GetCustomAttribute<InitializationOrder>()?.order).ToArray();
+        var components = objects.Select(val => (val as RobotBehaviour)).Where(val => val != null).ToArray();
+
         for (int i = 0; i < components.Length; i++) {
             try {
                 var currentComponent = components[i];
+                currentComponent._robotTransform = currentComponent.GetComponent<RobotTransform>();
+                currentComponent._robotTransform._AddRobotComponent(currentComponent);
+            } catch (Exception e) {
+                Debug.LogException(e);
+            }
+        }
+        for (int i = 0; i < objects.Length; i++) {
+            try {
+                var currentComponent = objects[i];
                 currentComponent.Initialize();
             } catch (Exception e) {
                 Debug.LogException(e);

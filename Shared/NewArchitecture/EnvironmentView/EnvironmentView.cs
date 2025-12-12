@@ -32,6 +32,7 @@ public class EnvironmentView : MonoBehaviour
     public List<CustomRobotEditor> editors = new List<CustomRobotEditor>();
 
     public RobotBehaviour selectedComponent;
+    public RobotTransform selectedRobotTransform;
 
     Vector3 touchStart;
 
@@ -453,9 +454,16 @@ public class EnvironmentView : MonoBehaviour
             {
                 OnDeselectComponent(selectedComponent);
                 selectedComponent = newSelection;
+                selectedRobotTransform = newSelection?.robotTransform;
                 OnSelectComponent();
             }
         }
+    }
+
+    public void Select(RobotTransform newSelection) {
+        selectedRobotTransform = newSelection;
+        Select(newSelection._components.FirstOrDefault());
+        
     }
 
     public void OnSelectComponent()

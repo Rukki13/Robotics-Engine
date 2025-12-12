@@ -13,7 +13,10 @@ public class UIInputObject : UIInput {
 
     public override void Initialize(Type type, IUIFieldLabel label) {
         base.Initialize(type, label);
-
+        if (typeof(RobotObject).IsAssignableFrom(type)) {
+            Debug.Log("TODO Object reference field");
+            return;
+        }
         var fieldInfos = type.GetFields(BindingFlags.Public | BindingFlags.Instance);
 
         for (int i = 0; i < fieldInfos.Length; i++) {
@@ -38,7 +41,9 @@ public class UIInputObject : UIInput {
         throw new InvalidOperationException();
     }
     public override void SetValue(object value) {
-        throw new InvalidOperationException();
+        for (int i = 0; i < fields.Count; i++) {
+            fields[i].ReadValueFromSource(value);
+        }
     }
 
 

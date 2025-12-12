@@ -2,9 +2,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data.Common;
+using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class UIProgramSetVariable : UIProgramBlock {
 
@@ -53,8 +55,21 @@ public class UIProgramSetVariable : UIProgramBlock {
             value.SetType(typeof(object));
 
         }
-       
+        bool executing = false;
+        for (int i = 0; i < ProgramEditor.main.connectedRobot.callStacks.Count; i++) {
+            if (ProgramEditor.main.connectedRobot.callStacks[i].guids.LastOrDefault() == guid) {
+                executing = true;
+                break;
+            }
+        }
+
+        if (executing) {
+            GetComponent<Image>().color = Color.yellow;
+        } else {
+            GetComponent<Image>().color = Color.white;
+        }
     }
+
 
     public void Initialize() {
 

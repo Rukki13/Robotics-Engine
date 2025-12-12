@@ -59,7 +59,7 @@ public class CanMasterDevice : RobotDevice
         System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
         while (true) {
             try {
-                //Debug.Log("sync");
+                Debug.Log("Can sync");
                 canDriver.Send(CanMessage.SYNC);
                 if (debugMaxWait > 0) {
                     debugMinWait = Math.Min(debugMinWait, (int)sw.ElapsedMilliseconds);
@@ -72,10 +72,11 @@ public class CanMasterDevice : RobotDevice
                         var syncAction = syncActions.ElementAt(i);
                         var bytes = Conversion.GetBytes(syncAction.Key);
                         var msg = new CanMessage(bytes[0], bytes[1], 0, CanMessage.Serivce.PDO, syncAction.Value.GetData());
+                        Debug.Log("Can Send " + syncAction.Key);
                         canDriver.Send(msg);
                     }
                 }
-                Thread.Sleep((int)(syncCycleTime * 1000 - sw.ElapsedMilliseconds));
+                Thread.Sleep((int)Mathf.Max(0,syncCycleTime * 1000 - sw.ElapsedMilliseconds));
             } catch (Exception e) {
                 Debug.LogException(e);
             }
@@ -359,6 +360,13 @@ public interface IPDOMapping {
 
 public interface IRxPDOMapping {
 
+    public enum SendType {
+        EverySync,
+        Every2ndSync,
+        Every4thSync,
+        OnChange,
+    }
+    public SendType sendType {  get; set; }
     public byte[]  GetData();
 }
 

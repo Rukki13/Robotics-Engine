@@ -561,6 +561,7 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
     public class RXPDO1 : IRxPDOMapping {
 
         public int VEL_DesiredValue;
+        public IRxPDOMapping.SendType sendType { get; set; }
 
         public byte[] GetData() {
             return Conversion.GetBytes(VEL_DesiredValue);

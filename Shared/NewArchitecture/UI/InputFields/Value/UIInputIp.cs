@@ -21,5 +21,13 @@ public class UIInputIp : UIValueInput {
         throw new System.NotImplementedException();
     }
 
-   
+    public override void SetInteractible(bool interactible) {
+        base.SetInteractible(interactible);
+        byte0.interactable = interactible;
+        byte1.interactable = interactible;
+        byte2.interactable = interactible;
+        byte3.interactable = interactible;
+    }
+
+
 }

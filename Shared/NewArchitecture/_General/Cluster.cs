@@ -70,7 +70,7 @@ public class Cluster : MonoBehaviour
         WebGLInput.captureAllKeyboardInput = true;
 #endif
 #endif
-
+        Debug.Log("ServerUrl is " +  serverUrl);
         yield return node.Initialize();
 
 

@@ -34,13 +34,14 @@ public class DisplayAs : Attribute
 public class Configurable : Attribute
 {
     public PermissionLevel permissionLevel;
+    public int order = 0;
     public enum PermissionLevel
     {
         Developer,
         Admin,
         User,
     }
-    public Configurable() { this.permissionLevel = PermissionLevel.Developer; }
+    public Configurable() { this.permissionLevel = PermissionLevel.Admin; }
     public Configurable(PermissionLevel permissionLevel) { this.permissionLevel = permissionLevel; }
 }
 

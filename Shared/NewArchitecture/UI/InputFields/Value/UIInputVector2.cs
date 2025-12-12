@@ -26,4 +26,9 @@ public class UIInputVector2 : UIValueInput {
         xInput.SetValue(val.x);
         yInput.SetValue(val.y);
     }
+    public override void SetInteractible(bool interactible) {
+        base.SetInteractible(interactible);
+        xInput.SetInteractible(interactible);
+        yInput.SetInteractible(interactible);
+    }
 }

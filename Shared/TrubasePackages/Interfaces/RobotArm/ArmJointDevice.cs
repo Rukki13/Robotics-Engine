@@ -3,11 +3,11 @@ using System.Linq;
 using UnityEngine;
 
 public class ArmJointDevice : RobotDevice {
-    [Configurable(Configurable.PermissionLevel.Developer)]
+    [Configurable(Configurable.PermissionLevel.Admin)]
     public Vector3 axis;
-    [Configurable(Configurable.PermissionLevel.Developer)]
+    [Configurable(Configurable.PermissionLevel.Admin)]
     public float minAngle;
-    [Configurable(Configurable.PermissionLevel.Developer)]
+    [Configurable(Configurable.PermissionLevel.Admin)]
     public float maxAngle;
 
     [RealtimeControll("Angle", ValueDisplayType.None, delayCutoff = 0.3f)]

@@ -43,4 +43,9 @@ public class UIInputEnum : UIValueInput {
     public override void SetValue(object value) {
         dropdown.value = enumValues.IndexOf(value);
     }
+
+    public override void SetInteractible(bool interactible) {
+        base.SetInteractible(interactible);
+        dropdown.interactable = interactible;
+    }
 }

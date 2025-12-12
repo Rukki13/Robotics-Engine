@@ -13,6 +13,8 @@ public interface IUIFieldLabel {
     public void ApplyValueToTarget(object target);
 
     public void ReadValueFromSource(object source);
+
+    public void OnChange();
 }
 
 public class UIInputs : MonoBehaviour
@@ -34,9 +36,9 @@ public class UIInputs : MonoBehaviour
     [SerializeField]
     private UIInputObject objectField;
     [SerializeField]
-    private UIInputArray listField;
+    private UIInputArray arrayField;
     [SerializeField]
-    private UIInputList arrayField;
+    private UIInputList listField;
     [SerializeField]
     private UIInputComponentReference componentReferenceField;
 

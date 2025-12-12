@@ -19,19 +19,12 @@ public class MiRDriver : Driver, ILocalizationDriver, IBatteryDriver {
 
     [Configurable]
     public string apiKey = "RGlzdHJpYnV0b3I6NjJmMmYwZjFlZmYxMGQzMTUyYzk1ZjZmMDU5NjU3NmU0ODJiYjhlNDQ4MDY0MzNmNGNmOTI5NzkyODM0YjAxNA==";
-    [SerializeField]
     public int MIRStateId { get; private set; } = -1;
-    [SerializeField]
     public string MIRstatus { get; private set; } = "";
-    [SerializeField]
     public string MIRmapID { get; private set; } = "";
-    [SerializeField]
     public string url { get; private set; } = "";
-    [SerializeField]
     public float linearVelocity { get; private set; } = 0;
-    [SerializeField]
     public float angularVelocity { get; private set; } = 0;
-    [SerializeField]
     public float battery_percentage { get; private set; } = 0;
     [SerializeField]
     public string mission_text /*{ get; private set; } = ""*/;
@@ -39,12 +32,9 @@ public class MiRDriver : Driver, ILocalizationDriver, IBatteryDriver {
     [SerializeField]
     public int currentMissionQueueID /*{ get; private set; }*/ = 0;
 
-    [SerializeField]
     public string currentOrder { get; private set; } = "";
 
-    [SerializeField]
     public string MiRName { get; private set; } = "";
-    [SerializeField]
     public string robotName { get; private set; } = "";
 
     public int lastMissionQueueID { get; private set; } = -1;

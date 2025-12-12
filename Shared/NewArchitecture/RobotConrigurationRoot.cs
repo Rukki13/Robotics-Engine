@@ -7,11 +7,32 @@ using UnityEngine;
 public class RobotConrigurationRoot : RobotBehaviour
 {
     Dictionary<string, RobotObject> referenceLookup;
-
+    [Realtime(Realtime.RealtimeLevel.Always)]
+    public List<RobotError> errors = new List<RobotError>();
+    [RealtimeControll("ClearErrors", ValueDisplayType.Default)]
+    public bool clearErrors {
+        set {
+            if (value) {
+                var _erros = errors.ToArray();
+                for (int i = 0; i < _erros.Length; i++) {
+                    _erros[i].Clear();
+                }
+            }
+        }
+    }
+    [RealtimeControll("ClearErrorById", ValueDisplayType.Default)]
+    public string clearErrorById {
+        set {
+            var _error = errors.FirstOrDefault(val => val.id == value);
+            _error?.Clear();
+        }
+    }
 
     [Realtime(Realtime.RealtimeLevel.Always)]
     [RealtimeControll("Speed", ValueDisplayType.Slider)]
     public float speedMultiplier { get { return _speedMultiplier; } set { _speedMultiplier = Mathf.Clamp(value, 0.01f, 1); } }
+
+
 
     [SerializeField]
     [Persistent]

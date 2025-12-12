@@ -11,6 +11,7 @@ public class SafetyFieldDevice : RobotDevice
 
     [Realtime(Realtime.RealtimeLevel.Always)]
     [RealtimeControll("Enabled", ValueDisplayType.Slider, delayCutoff = 0.3f)]
+    [Persistent]
     public bool active;
 
 

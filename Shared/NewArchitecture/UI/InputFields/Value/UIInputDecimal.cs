@@ -6,6 +6,19 @@ using UnityEngine;
 public class UIInputDecimal : UIValueInput {
     public TMPro.TMP_InputField textField;
     string lastValidInput = "0";
+
+    public bool selectedDebug;
+    public bool selectedDebug2;
+
+    private void Update() {
+        selectedDebug = textField.isFocused;
+        
+    }
+
+    private void Awake() {
+        textField.onSelect.AddListener(delegate (string a) { selectedDebug2 = true; });
+        textField.onDeselect.AddListener(delegate (string a) { selectedDebug2 = false; });
+    }
     public override Type[] GetSupportedTypes() {
         return new Type[] { typeof(float), typeof(double) };
     }
@@ -44,7 +57,14 @@ public class UIInputDecimal : UIValueInput {
     }
     public override void SetValue(object value) {
         lastValidInput = value.ToString();
-        textField.text = lastValidInput;
+        if (!textField.isFocused) {
+            textField.text = lastValidInput;
+        }
 
+    }
+
+    public override void SetInteractible(bool interactible) {
+        base.SetInteractible(interactible);
+        textField.interactable = interactible;
     }
 }

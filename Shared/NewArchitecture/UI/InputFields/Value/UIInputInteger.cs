@@ -46,6 +46,13 @@ public class UIInputInteger : UIValueInput {
     }
     public override void SetValue(object value) {
         lastValidInput = value.ToString();
-        textField.text = lastValidInput;
+        if (!textField.isFocused) {
+
+            textField.text = lastValidInput;
+        }
+    }
+    public override void SetInteractible(bool interactible) {
+        base.SetInteractible(interactible);
+        textField.interactable = interactible;
     }
 }

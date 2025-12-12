@@ -35,7 +35,7 @@ public abstract class RobotObject : MonoBehaviour
     private Ownership _ownership;
     public Ownership ownership { get { _ownership = OwnerShipManager.GetOwnership(this); return _ownership == Ownership.Undefined ? throw new Exception("Ownership not defined!") : _ownership; } }
 
-    [Configurable]
+    [Configurable(permissionLevel = Configurable.PermissionLevel.Developer)]
     public long lastChange;
     public bool controllable = true;  // Related to ProgramEditor
     public bool configurable = true;
@@ -102,10 +102,44 @@ public abstract class RobotObject : MonoBehaviour
     { }
 }
 
+
+[Serializable]
+public class RobotError {
+    public string id;
+    public RobotBehaviour behaviour;
+    public string message;
+    public string details;
+
+    public bool cleared { get { return _cleared; } }
+    Action onClear;
+    public RobotError() {
+
+    }
+    public RobotError(RobotBehaviour behaviour, Exception e, Action onClear = null) : this(behaviour, e.Message, e.StackTrace, onClear) {
+    }
+    public RobotError(RobotBehaviour behaviour, string message, string details, Action onClear = null) {
+        id = Guid.NewGuid().ToString();
+        this.behaviour = behaviour;
+        this.message = message;
+        this.details = details;
+        this.onClear = onClear;
+        behaviour.conrigurationRoot.errors.Add(this);
+    }
+    bool _cleared;
+    public void Clear() {
+        if (!_cleared) {
+            _cleared = true;
+            behaviour.conrigurationRoot.errors.Remove(this);
+            onClear?.Invoke();
+        }
+    }
+}
 public abstract class RobotBehaviour : RobotObject
 {
-    [Realtime(Realtime.RealtimeLevel.Always)]
-    public List<string> errors = new List<string>();
+   
+
+
+
     private RobotConrigurationRoot _conrigurationRoot;
     public RobotConrigurationRoot conrigurationRoot { get { return _conrigurationRoot; } }
 
@@ -118,10 +152,10 @@ public abstract class RobotBehaviour : RobotObject
     public override void Initialize()
     {
         base.Initialize();
-        _robotTransform = GetComponent<RobotTransform>();
-        _robotTransform._AddRobotComponent(this);
+        
         RealtimeControllManager.main?.AddRealtimeInfo(this);
-        _conrigurationRoot = robotTransform.FindComponentInParents<RobotConrigurationRoot>();
+        
+        _conrigurationRoot =  robotTransform.FindComponentInParents<RobotConrigurationRoot>();
 
 
     }

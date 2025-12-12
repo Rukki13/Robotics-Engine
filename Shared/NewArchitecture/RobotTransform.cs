@@ -30,6 +30,8 @@ public class RobotTransform : RobotObject
     public Matrix4x4 worldToLocalMatrix { get { GetGlobalTransformation(out var pos, out var rot); return localToWorldMatrix.inverse; } }
     public Matrix4x4 localToWorldMatrix { get { GetGlobalTransformation(out var pos, out var rot); return Matrix4x4.TRS(pos, rot, Vector3.one); } }
 
+    public List<RobotTransform> children { get { return _children.ToList(); } }
+    public List<RobotBehaviour> components { get { return _components.ToList(); } }
 
     internal List<RobotTransform> _children = new List<RobotTransform>();
     internal List<RobotBehaviour> _components = new List<RobotBehaviour>();
@@ -156,7 +158,7 @@ public class RobotTransform : RobotObject
     }
     internal void _AddChild(RobotTransform child) {
         lock (childdrenLock) {
-            if (!_children.Contains(this)) {
+            if (!_children.Contains(child)) {
                 _children.Add(child);
             }
         }

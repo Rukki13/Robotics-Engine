@@ -29,4 +29,11 @@ public class UIInputVector3 : UIValueInput {
         yInput.SetValue(val.y);
         zInput.SetValue(val.z);
     }
+
+    public override void SetInteractible(bool interactible) {
+        base.SetInteractible(interactible);
+        xInput.SetInteractible(interactible);
+        yInput.SetInteractible(interactible);
+        zInput.SetInteractible(interactible);
+    }
 }

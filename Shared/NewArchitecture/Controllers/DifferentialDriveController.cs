@@ -55,46 +55,46 @@ public class DifferentialDriveControler : DriveController {
         VelocitiesTOLinAng(rightWheel.actualVelocity, leftWheel.actualVelocity, out float actualLinear, out float actualAngular);
         actualLinearVelocity = new Vector2(actualLinear, 0);
         actualAngularVelocity = actualAngular;
+        if (ownership == Ownership.Local) {
+            if (!float.IsNaN(manualMove.x) && !float.IsNaN(manualMove.y)) {
 
-        if (!float.IsNaN(manualMove.x) && !float.IsNaN(manualMove.y)) {
+                manualMove *= robotTransform.FindComponentInParents<RobotConrigurationRoot>().speedMultiplier;
+                DateTime currentTime = DateTime.Now;
 
-            manualMove *= robotTransform.FindComponentInParents<RobotConrigurationRoot>().speedMultiplier;
-            DateTime currentTime = DateTime.Now;
+                float deltaTime = Mathf.Min((float)(currentTime - lastMaualMoveTime).TotalSeconds, 0.1f);
+                lastMaualMoveTime = currentTime;
+                float currentVelocity = velocity.linear;
+                float targetVelocity = manualMove.x;
 
-            float deltaTime = Mathf.Min((float)(currentTime - lastMaualMoveTime).TotalSeconds, 0.1f);
-            lastMaualMoveTime = currentTime;
-            float currentVelocity = velocity.linear;
-            float targetVelocity = manualMove.x;
-
-            if (currentVelocity == 0 || Mathf.Sign(currentVelocity) == Mathf.Sign(targetVelocity)) {
-                if (Mathf.Abs(currentVelocity) < Mathf.Abs(targetVelocity)) {
-                    targetVelocity = currentVelocity + Mathf.Min(Mathf.Abs(targetVelocity) - Mathf.Abs(currentVelocity), (deltaTime * 0.3f)) * Mathf.Sign(targetVelocity);
+                if (currentVelocity == 0 || Mathf.Sign(currentVelocity) == Mathf.Sign(targetVelocity)) {
+                    if (Mathf.Abs(currentVelocity) < Mathf.Abs(targetVelocity)) {
+                        targetVelocity = currentVelocity + Mathf.Min(Mathf.Abs(targetVelocity) - Mathf.Abs(currentVelocity), (deltaTime * 0.3f)) * Mathf.Sign(targetVelocity);
+                    }
+                } else {
+                    targetVelocity = 0;
                 }
-            } else {
-                targetVelocity = 0;
+
+
+
+
+
+
+
+                velocity = new Velocity2D(targetVelocity, manualMove.y);
+
+                manualMove = new Vector2(float.NaN, float.NaN);
+                manualMoveStopwatch.Restart();
             }
 
+            if (manualMoveStopwatch.IsRunning) {
+                if (manualMoveStopwatch.ElapsedMilliseconds > 300) {
 
+                    velocity = new Velocity2D(0, 0);
 
-
-
-
-
-            velocity = new Velocity2D(targetVelocity, manualMove.y);
-
-            manualMove = new Vector2(float.NaN, float.NaN);
-            manualMoveStopwatch.Restart();
-        }
-       
-        if (manualMoveStopwatch.IsRunning) {
-            if(manualMoveStopwatch.ElapsedMilliseconds > 300) {
-                
-                velocity = new Velocity2D(0,0);
-       
-                manualMoveStopwatch.Stop();
+                    manualMoveStopwatch.Stop();
+                }
             }
         }
-
         leftWheel.motor.SetAcceleration(leftWheel.VelocityToRpm(acceleration));
         rightWheel.motor.SetAcceleration(rightWheel.VelocityToRpm(acceleration));
 

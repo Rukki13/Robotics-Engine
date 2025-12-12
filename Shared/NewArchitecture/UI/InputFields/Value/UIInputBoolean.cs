@@ -17,6 +17,11 @@ public class UIInputBoolean : UIValueInput {
         return toggle.isOn;
     }
     public override void SetValue(object value) {
-        toggle.isOn = (bool)value;
+        toggle.SetIsOnWithoutNotify((bool)value);
+    }
+
+    public override void SetInteractible(bool interactible) {
+        base.SetInteractible(interactible);
+        toggle.interactable = interactible;
     }
 }

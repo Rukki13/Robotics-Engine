@@ -17,6 +17,8 @@ public class UIProgramBlock : MonoBehaviour
 
     }
 
+    public string guid;
+
     public string componentName;
     public string methodName;
     public MethodInfo method;
@@ -31,8 +33,28 @@ public class UIProgramBlock : MonoBehaviour
     public RectTransform functionsHolder;
     public RectTransform deltailHolder;
 
+    
+    private void Update() {
+        bool executing = false;
+        if (!string.IsNullOrEmpty(guid)) {
+            for (int i = 0; i < ProgramEditor.main.connectedRobot.callStacks.Count; i++) {
+                if (ProgramEditor.main.connectedRobot.callStacks[i].guids.LastOrDefault() == guid) {
+                    executing = true;
+                    break;
+                }
+            }
+
+            if (executing) {
+                GetComponent<Image>().color = Color.yellow;
+            } else {
+                GetComponent<Image>().color = Color.white;
+            }
+        }
+    }
+
     public virtual void Initialize(string componentId, MethodInfo method)
     {
+        guid = Guid.NewGuid().ToString();
         this.componentName = componentId;
         this.method = method;
         methodName = method.Name;
@@ -113,11 +135,12 @@ public class UIProgramBlock : MonoBehaviour
     public virtual object Pack()
     {
         var result = new ProgramFunction();
+        result.guid = guid;
         result.name = title.text;
         result.componentName = componentName;
         result.methodName = methodName;
         result.method = method;
-
+        result.guid = guid;
         for (int i = 0; i < uiParameters.Count; i++)
         {
             result.parameters.Add(uiParameters[i].Pack());
@@ -128,7 +151,7 @@ public class UIProgramBlock : MonoBehaviour
 
     public virtual void Unpack(ProgramFunction programFunction)
     {
-
+        guid = programFunction.guid;
         title.text = programFunction.name;
         methodName = programFunction.methodName;
         returnType = programFunction.returnType;
@@ -297,6 +320,11 @@ public class ProgramFunction : ProgramInstruction
         reader.Read();
 
         result.name = SerializationUtility.ReadProperty<string>("name", reader);
+        if (SerializationUtility.TryReadReadPropertyName("guid", reader)) {
+            result.guid = SerializationUtility.ReadProperty<string>("guid", reader);
+        } else {
+            result.guid = Guid.NewGuid().ToString();
+        }
         result.componentName = SerializationUtility.ReadProperty<string>("componentName", reader);
         var declaringType = SerializationUtility.FindType(SerializationUtility.ReadProperty<string>("declaringType", reader));
         result.methodName = SerializationUtility.ReadProperty<string>("methodName", reader);
@@ -322,6 +350,8 @@ public class ProgramFunction : ProgramInstruction
         writer.WriteStartObject();
         writer.WritePropertyName("name");
         writer.WriteValue(name);
+        writer.WritePropertyName("guid");
+        writer.WriteValue(guid);
         writer.WritePropertyName("componentName");
         writer.WriteValue(componentName);
         writer.WritePropertyName("declaringType");

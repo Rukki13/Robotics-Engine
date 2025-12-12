@@ -111,7 +111,7 @@ public class ArmDevice : RobotDevice
     public float[] jogTargetJoints;
     public Transformation targetTransformation;
 
-    [Configurable(permissionLevel = Configurable.PermissionLevel.Developer)]
+    [Configurable(permissionLevel = Configurable.PermissionLevel.Admin)]
     public List<ArmJointDevice> joints;
 
     [Realtime(Realtime.RealtimeLevel.Always)]

@@ -24,6 +24,7 @@ public class UIInputComponentReference : UIInput {
             var action = new UnityEvent();
             action.AddListener(delegate () {
                 SetValue(option);
+                OnChange();
             });
             contextMenu.options.Add(new ContextMenuData() { text = option.name, action = action });
         }

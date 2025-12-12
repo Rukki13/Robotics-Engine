@@ -22,6 +22,7 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
     [Configurable]
     public int startupDelay;
 
+    RobotError error;
     // Update is called once per frame
     protected override void Update()
     {
@@ -92,9 +93,19 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
 
 
                 if (!string.IsNullOrWhiteSpace(cri.status.combinedError) && cri.status.combinedError.ToLower() != "noerror") {
-                    errors = new List<string>() { cri.status.combinedError };
+                    if (error.cleared) {
+                        error = null;
+                        new Thread(cri.Reset).Start();
+                    }
+                    if (error == null) {
+                        error = new RobotError(this, cri.status.combinedError, "");
+                    }
+                    error.message = cri.status.combinedError;
                 } else {
-                    errors = null;
+                   if(error != null) {
+                        error.Clear();
+                        error = null;
+                    }
                 }
             }
 

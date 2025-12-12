@@ -14,6 +14,12 @@ public class UIInputString : UIValueInput
         return textField.text;
     }
     public override void SetValue(object value) {
-        textField.text = (string)value;
+        if (!textField.isFocused) {
+            textField.text = (string)value;
+        }
+    }
+    public override void SetInteractible(bool interactible) {
+        base.SetInteractible(interactible);
+        textField.interactable = interactible;
     }
 }

@@ -22,6 +22,10 @@ public abstract class UIInput : MonoBehaviour
 
     public abstract object GetValue();
     public abstract void SetValue(object value);
+    public virtual void SetInteractible(bool interactible) {
+
+    }
+
     public virtual void ApplyValueTo(VarInfo varInfo, object target)
     {
         varInfo.SetValue(target, GetValue());
@@ -29,6 +33,11 @@ public abstract class UIInput : MonoBehaviour
     public virtual void ReadValueFrom(VarInfo varInfo, object source)
     {
         SetValue(varInfo.GetValue(source));
+    }
+
+
+    public void OnChange() {
+        label.OnChange();
     }
 }
 
@@ -116,10 +125,19 @@ public class VarPropertyInfo : VarInfo
     }
     public override object GetValue(object obj)
     {
-        return propertyInfo.GetValue(obj);
+        if (propertyInfo.CanRead) {
+            return propertyInfo.GetValue(obj);
+        } else {
+            if (propertyInfo.PropertyType.IsClass) {
+                return null;
+            }
+            return Activator.CreateInstance(propertyInfo.PropertyType);
+        }
     }
     public override void SetValue(object obj, object value)
     {
-        propertyInfo.SetValue(obj, value);
+        if (propertyInfo.CanWrite) {
+            propertyInfo.SetValue(obj, value);
+        } 
     }
 }
