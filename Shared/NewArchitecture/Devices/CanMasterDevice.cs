@@ -59,7 +59,7 @@ public class CanMasterDevice : RobotDevice
         System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
         while (true) {
             try {
-                Debug.Log("Can sync");
+               // Debug.Log("Can sync");
                 canDriver.Send(CanMessage.SYNC);
                 if (debugMaxWait > 0) {
                     debugMinWait = Math.Min(debugMinWait, (int)sw.ElapsedMilliseconds);
@@ -72,7 +72,7 @@ public class CanMasterDevice : RobotDevice
                         var syncAction = syncActions.ElementAt(i);
                         var bytes = Conversion.GetBytes(syncAction.Key);
                         var msg = new CanMessage(bytes[0], bytes[1], 0, CanMessage.Serivce.PDO, syncAction.Value.GetData());
-                        Debug.Log("Can Send " + syncAction.Key);
+                        //Debug.Log("Can Send " + syncAction.Key);
                         canDriver.Send(msg);
                     }
                 }

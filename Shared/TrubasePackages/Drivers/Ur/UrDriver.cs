@@ -15,6 +15,11 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
     [Configurable]
     public ArmDevice arm;
 
+    [Realtime(Realtime.RealtimeLevel.Always)]
+    [RealtimeControll("FreeDrive", ValueDisplayType.Slider)]
+    public bool freeDrive;
+    bool _freeDrive;
+
     string[] IArmDriver.programNames => _ur.URPrograms.ToArray();
 
     bool[] IDIODriver.inputs => inputs;
@@ -49,7 +54,6 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
     protected override void Update()
     {
 
-      
 
         base.Update();
         if (ownership == Ownership.Local)
@@ -80,6 +84,16 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
                 var unityRot = Quaternion.Euler(rotUnity.eulerAngles);
                 //new Quaternion(-rot.y, -rot.z, rot.x, rot.w);
                 var urRot = QuaternionToURRotation(new Quaternion(unityRot.z, -unityRot.x, -unityRot.y, unityRot.w));
+
+                if (_freeDrive != freeDrive) {
+                    if (freeDrive) {
+                        _ur.StartFreedrive();
+                    } else {
+                        _ur.StopFreedrive();
+                    }
+                    _freeDrive = freeDrive;
+                
+                }
 
                 //int[][] indices = new int[][] {
                 //    new int[]{0,1,2},
@@ -124,7 +138,7 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
                 //        z++;
                 //    }
                 //}
-            asdf = _ur.RuntimeState;
+                asdf = _ur.RuntimeState;
             }
 
         }

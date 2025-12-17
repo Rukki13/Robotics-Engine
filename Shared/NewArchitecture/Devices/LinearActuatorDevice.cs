@@ -7,7 +7,13 @@ public class LinearActuatorDevice : RobotDevice
 {
     [Configurable] public string serialPort;
     [Configurable] public int deviceId;
+    [Configurable] public string pythonPath = "py";
     private MightyZAPClient _mighty;
+    [Configurable]
+    public float openPos = 90;
+    [Configurable]
+    public float closedPos = 40;
+
 
     public override void Initialize()
     {
@@ -15,29 +21,26 @@ public class LinearActuatorDevice : RobotDevice
 
         if (ownership == Ownership.Local)
         {
-            _mighty = new MightyZAPClient("py", serialPort, deviceId);
+            _mighty = new MightyZAPClient(pythonPath, serialPort, deviceId);
         }
     }
 
     protected override void Update()
     {
         base.Update();
-
-
-        // Device update code
     }
 
 
     [ExportFunction("Open")]
     public void Open()
     {
-        _mighty.Open().Wait();
+        _mighty.Goto(openPos, 100).Wait();
     }
 
 
     [ExportFunction("Close")]
     public void Close()
     {
-        _mighty.Close().Wait();
+        _mighty.Goto(closedPos, 100).Wait();
     }
 }
