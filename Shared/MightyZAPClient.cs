@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -31,28 +32,54 @@ public class MightyZAPClient
    
     public Task Open()
     {
-        return Goto(90f, 100f);
+        return Goto(90f, 100f, 800);
     }
 
     public Task Close()
     {
-        return Goto(40f, 100f);
+        return Goto(40f, 100f, 800);
     }
 
-    public Task Goto(float goalPercent, float speedPercent)
+    public Task Reset()
     {
-        if (goalPercent < 0 || goalPercent > 100)
+        return Goto(0, 0, 0, true);
+    }
+
+    public Task Goto(float goalPercent, float speedPercent, int current, bool reset = false)
+    {
+        if (!reset)
         {
-            throw new ArgumentException("Goal is a percentage value", "goalPercent");
-        }
-        if (speedPercent < 0 || speedPercent > 100)
-        {
-            throw new ArgumentException("Speed is a percentage value", "speedPercent");
+            if (goalPercent < 0 || goalPercent > 100)
+            {
+                throw new ArgumentException("Goal is a percentage value", "goalPercent");
+            }
+            if (speedPercent < 0 || speedPercent > 100)
+            {
+                throw new ArgumentException("Speed is a percentage value", "speedPercent");
+            }
+            if (current < 0 || current > 1600)
+            {
+                throw new ArgumentException("Current must be between 0mA and 1600mA", "current");
+            }
+
+            if (current > 800)
+            {
+                Debug.LogWarning("Running the motor with more than 800mA can lead to an overload error, and decreases the motor's lifespan.");
+            }
         }
 
         return Task.Run(() =>
         {
-            int goalArg = (int)(goalPercent * 100);
+            int goalArg;
+            if (!reset)
+            {
+                goalArg = (int)(goalPercent * 100);
+            }
+            else
+            {
+                goalArg = -2;
+            }
+
             int speedArg = (int)(speedPercent * 100);
 
             StringBuilder argumentStringSb = new(string.Empty);
@@ -61,7 +88,8 @@ public class MightyZAPClient
             argumentStringSb.Append($"{_serialPort} ");
             argumentStringSb.Append($"{_deviceId} ");
             argumentStringSb.Append($"{goalArg} ");
-            argumentStringSb.Append($"{speedArg}");
+            argumentStringSb.Append($"{speedArg} ");
+            argumentStringSb.Append($"{current}");
 
             System.Diagnostics.ProcessStartInfo startInfo = new()
             {
@@ -104,6 +132,12 @@ public class MightyZAPClient
             {
                 Thread.Sleep(50);
             }
+
+            if (newProcess.ExitCode != 0)
+            {
+                throw new Exception($"MightZAP encountered an error: {newProcess.ExitCode}");
+            }
+
             Debug.Log("Python process has exited.");
             Thread.Sleep(100);
         });
