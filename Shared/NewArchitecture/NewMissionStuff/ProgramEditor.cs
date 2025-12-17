@@ -296,14 +296,14 @@ public class ProgramEditor : MonoBehaviour
         }
 
 
-        if (Input.GetKeyDown(KeyCode.LeftControl)) {
-            OnClickPlay();
-        }
-
-
-        if (Input.GetKeyUp(KeyCode.LeftControl)) {
-            ((IProgramControll) connectedRobot).Stop();
-        }
+        //if (Input.GetKeyDown(KeyCode.LeftControl)) {
+        //    OnClickPlay();
+        //}
+        //
+        //
+        //if (Input.GetKeyUp(KeyCode.LeftControl)) {
+        //    ((IProgramControll) connectedRobot).Stop();
+        //}
 
 
         if(safePlayButton != null) {

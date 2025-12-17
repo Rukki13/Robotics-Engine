@@ -34,13 +34,13 @@ public class LinearActuatorDevice : RobotDevice
     [ExportFunction("Open")]
     public void Open()
     {
-        _mighty.Goto(openPos, 100).Wait();
+        _mighty.Goto(openPos, 100, 800).Wait();
     }
 
 
     [ExportFunction("Close")]
     public void Close()
     {
-        _mighty.Goto(closedPos, 100).Wait();
+        _mighty.Goto(closedPos, 100,800).Wait();
     }
 }
