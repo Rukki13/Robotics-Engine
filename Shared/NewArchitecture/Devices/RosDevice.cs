@@ -77,7 +77,9 @@ public class RosDevice : RobotDevice
 
         // Device update code
     }
-
+    private void OnApplicationQuit() {
+        _connector?.RosSocket?.Close();
+    }
     /// <summary>
     /// Look in the namespace RosSharp.RosBridgeClient.MessageTypes for available message types.
     /// </summary>

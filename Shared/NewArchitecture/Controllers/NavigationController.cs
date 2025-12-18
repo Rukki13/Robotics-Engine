@@ -37,6 +37,7 @@ public class NavigationController : RobotController
     public List<Vector2> pathPoints = new List<Vector2>();
 
     [Persistent]
+    [Realtime(Realtime.RealtimeLevel.Always)]
     public EnvironmentMarker dockedMarker;
 
    
@@ -157,7 +158,7 @@ public class NavigationController : RobotController
 
 
     [ExportFunction("MoveTo")]
-    public void MoveTo([ExportParameter("Target Position")] EnvironmentPosition environmentPosition, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true)]float timeout) {
+    public void MoveTo([ExportParameter("Target Position")] EnvironmentPosition environmentPosition, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true, defaultValue = 1000.0f)]float timeout) {
 
         MoveToCustom(new Transformation(environmentPosition.robotTransform.position, environmentPosition.robotTransform.rotation.eulerAngles), timeout);
     }
@@ -170,16 +171,25 @@ public class NavigationController : RobotController
     }
 
     [ExportFunction("DockTo")]
-    public void DockTo([ExportParameter("Target Marker")] EnvironmentMarker marker, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true)] float timeout) {
+    public void DockTo([ExportParameter("Target Marker")] EnvironmentMarker marker, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true, defaultValue = 1000.0f)] float timeout) {
 #if ROBOT
         DockMarker(marker);
 #endif
     }
 
-    [ExportFunction("DockTo")]
+    [ExportFunction("Undock")]
     public void Undock() {
 #if ROBOT
-        
+        if(dockedMarker != null) {
+
+            float undockDist = (dockedMarker.targetPosition.robotTransform.localPosition - dockedMarker.entryPosition.robotTransform.localPosition).magnitude;
+            if (dockedMarker.targetPosition.robotTransform.localRotation.eulerAngles.y > 90) {
+                MoveRelative(-undockDist);
+            } else {
+                MoveRelative(undockDist);
+            }
+            dockedMarker = null;
+        }
 #endif
     }
 
@@ -529,6 +539,7 @@ public class NavigationController : RobotController
 
     public void DockMarker(EnvironmentMarker marker) {
 
+        Undock();
 
         string markerName = "";
 

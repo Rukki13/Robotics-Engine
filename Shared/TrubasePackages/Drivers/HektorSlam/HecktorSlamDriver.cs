@@ -91,9 +91,7 @@ public class HecktorSlamDriver : Driver, ILocalizationDriver {
 
             ScanMatcher scanMatcher = new ScanMatcher(1);
             var map = robotTransform.FindComponentInParents<EnvironmentMap>();
-
             PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
-
                 fackenGridtest = new OccGridMap(0.05f, new System.Drawing.Point(map.mapTexture.width, map.mapTexture.height), new System.Numerics.Vector2());
                 fackenGridtest.Reset();
                 fackenGridtest.SetBitmapData(map.mapTexture.GetPixels32().Select(val => val.r).ToArray());

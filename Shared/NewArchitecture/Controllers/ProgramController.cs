@@ -515,6 +515,7 @@ public abstract class ProgramInstruction
                             break;
                         }
                     }
+                    Debug.LogException(exception);
 
                     if (foundTryCatch) {
                         throw exception;

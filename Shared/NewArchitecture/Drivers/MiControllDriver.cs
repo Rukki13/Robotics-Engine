@@ -4,6 +4,10 @@ using System.Threading;
 using UnityEngine;
 
 public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
+    [Configurable]
+    public bool useTxPdo = true;
+    [Configurable]
+    public bool useRxPdo = true;
 
     public List<IODevice> ios { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
 
@@ -49,8 +53,11 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
 
     public int actualVelR;
 
-    
-    private bool StupidFuckingIggyFix = false;
+    [Configurable]
+    public CanMasterDevice canBus;
+    [Configurable]
+    public ushort nodeId;
+
 
 
 #if ROBOT
@@ -77,10 +84,10 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
                         UpdateStatus();
 
 
-                        if (StupidFuckingIggyFix) {
-                            SetTargetRpmAsync((int)targetRpm);
-
-                        }
+                        //if (!useRxPdo) {
+                        //    SetTargetRpmAsync((int)targetRpm);
+                        //
+                        //}
                         //if (targetAccelleration != currentAccelleration) {
                         //    SetAcceleration(targetAccelleration, 1000);
                         //    currentAccelleration = targetAccelleration;
@@ -96,23 +103,23 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
                             error = DeviceError.None;
                         }
 
-                        if (StupidFuckingIggyFix) {
-
-                            if (velRequest == null) {
-                                swR.Restart();
-                                velRequest = GetCurrentVelocity();
-                            } else if (velRequest.done) {
-                                if (velRequest.response != null) {
-                                    try {
-                                        //Debug.Log("readvel R took " + swR.ElapsedMilliseconds);
-                                        actualVelR = velRequest.responseData;
-                                    } catch (Exception e) {
-                                        Debug.LogException(e);
-                                    }
-                                }
-                                velRequest = null;
-                            }
-                        }
+                        //if (!useRxPdo) {
+                        //
+                        //    if (velRequest == null) {
+                        //        swR.Restart();
+                        //        velRequest = GetCurrentVelocity();
+                        //    } else if (velRequest.done) {
+                        //        if (velRequest.response != null) {
+                        //            try {
+                        //                //Debug.Log("readvel R took " + swR.ElapsedMilliseconds);
+                        //                actualVelR = velRequest.responseData;
+                        //            } catch (Exception e) {
+                        //                Debug.LogException(e);
+                        //            }
+                        //        }
+                        //        velRequest = null;
+                        //    }
+                        //}
 
                         if(iocounter % 10 == 0) {
                             inputs = BytesToBoolArray(ReadInPins());
@@ -198,9 +205,12 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
 
             }
         }
-        canBus.RegisterPdoMapping((byte)nodeId, 0, txPdo1);
-
-        canBus.AddSyncAction((byte)nodeId, 0, rxPdo1);
+        if (useTxPdo) {
+            canBus.RegisterPdoMapping((byte)nodeId, 0, txPdo1);
+        }
+        if (useRxPdo) {
+            canBus.AddSyncAction((byte)nodeId, 0, rxPdo1);
+        }
 
         //canBus.WriteSdo(nodeId, TxPDO1.count, (byte)0);//Disable mapping
         //canBus.WriteSdo(nodeId, TxPDO1[0], VEL_ActualVel.pdoReadAddress);
@@ -246,10 +256,7 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
         }
     }
 
-    [Configurable]
-    public CanMasterDevice canBus;
-    [Configurable]
-    public ushort nodeId;
+  
 
     public Status status;
     public DeviceError error;
