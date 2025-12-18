@@ -109,21 +109,23 @@ public class MarkerDetection : MonoBehaviour
             if (marker.testDetection) {
 
                 
-               //for (int j = 0; j < debugPoints.Count - 1; j++) {
-               //    Debug.DrawLine(debugPoints[j].AsVector3(), debugPoints[j + 1].AsVector3(), Color.cyan);
-               //}
-               //for (int j = 0; j < marker.points.Count; j++) {
-               //    NavigationDebug.DrawCircle(initialTransformTest.localToWorldMatrix.MultiplyPoint( marker.points[j].AsVector3()).AsVector2(), marker.subpointsRadius / 2, Color.blue);
-               //}
+               for (int j = 0; j < debugPoints.Count - 1; j++) {
+                   Debug.DrawLine(debugPoints[j].AsVector3(), debugPoints[j + 1].AsVector3(), Color.cyan);
+               }
+               for (int j = 0; j < marker.points.Count; j++) {
+                   NavigationDebug.DrawCircle(initialTransformTest.localToWorldMatrix.MultiplyPoint( marker.points[j].AsVector3()).AsVector2(), marker.subpointsRadius / 2, Color.blue);
+               }
                 testFoundMarker = DetectMarker(marker.name, debugPoints, initialTransformTest.localToWorldMatrix, out var resultTranform);
-                
-                 var pos = resultTranform.GetPosition();
-                //NavigationDebug.DrawCircle(pos.AsVector2(), marker.subpointsRadius / 2, Color.green);
-                //
-                //
-                //for (int j = 0; j < marker.points.Count; j++) {
-                //    NavigationDebug.DrawCircle(resultTranform.MultiplyPoint( marker.points[j].AsVector3()).AsVector2(), marker.subpointsRadius / 2, Color.blue);
-                //}
+                if (testFoundMarker) {
+                    var pos = resultTranform.GetPosition();
+                    NavigationDebug.DrawCircle(pos.AsVector2(), marker.subpointsRadius / 2, Color.green);
+
+
+                    for (int j = 0; j < marker.points.Count; j++) {
+                        NavigationDebug.DrawCircle(resultTranform.MultiplyPoint(marker.points[j].AsVector3()).AsVector2(), marker.subpointsRadius / 2, Color.green);
+                    }
+                }
+               
             }
         }
 

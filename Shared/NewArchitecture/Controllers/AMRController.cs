@@ -26,35 +26,30 @@ public class AMRController : RobotController
     public DriveController drive;
     [Configurable]
     public RobotBoundsController footprint;
-    [ExportVariable("Speed", read = true, write = false, order = 10)]
-    public float speed;
     [Configurable]
     public LocalizationComponent localization;
-    [Configurable]
-    public InputPinAddress asdfasdf;
-
-
-    [ExportFunction("MoveTo", order = 100)]
-    public void MoveTo([ExportParameter("Position")] EnvironmentPosition position,
-        [ExportParameter("Custom Position")] AMRPosition customPosition, 
-        [ExportParameter("Define Custom Position", detail = true)] bool defineCustom) {
-    }
-    
-    [ExportFunction("MoveTo2", order = 100)]
-    public void MoveTo2([ExportParameter("Position")] EnvironmentPosition position) {
-    }
    
-    [ExportFunction("SetSeedPosition", order = 90)]
-    public void SetSeedPosition([ExportParameter("Position")]AMRPosition position) {
 
-    }
-    [ExportFunction("SetMaxSpeed", order = 90)]
-    [RobotTooltip("Max Speed", "Set the max speed of the AMR")]
-    public void SetMaxSpeed([ExportParameter("Speed")] float speed) {
-    }
-    [ExportFunction("SetSpeedMultiplier", order = 90)]
+
+    
+    [ExportFunction("Charging", order = 1)]
     [RobotTooltip("Speed Multiplier", "Set the max speed of the AMR")]
-    public void SetSpeedMultiplier([ExportParameter("Multiplier", ExportParameter.DisplayType.Range)] float multiplier) {
+    public void Charging(EnvironmentChargingStation chargingStation, [ExportParameter("Stop Charging at Battery Percentage", ExportParameter.DisplayType.Range, defaultValue = 80.0f)]float min, [ExportParameter("timeout", defaultValue = 1000.0f)]float timeout) {
+
+        while (!battery.batteryCharge.charging) {
+            robotTransform.FindComponentInChildren<NavigationController>().DockTo(chargingStation.marker, timeout);
+            Thread.Sleep(10000);
+
+            while (battery.batteryCharge.charging) {
+                Thread.Sleep(1);
+
+                if(battery.batteryCharge.percentage >= min) {
+                    return;
+                }
+            }
+        }
+        
+
 
     }
 

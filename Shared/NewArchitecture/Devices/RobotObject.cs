@@ -123,13 +123,13 @@ public class RobotError {
         this.message = message;
         this.details = details;
         this.onClear = onClear;
-        behaviour.conrigurationRoot.errors.Add(this);
+        behaviour.configurationRoot.errors.Add(this);
     }
     bool _cleared;
     public void Clear() {
         if (!_cleared) {
             _cleared = true;
-            behaviour.conrigurationRoot.errors.Remove(this);
+            behaviour.configurationRoot.errors.Remove(this);
             onClear?.Invoke();
         }
     }
@@ -141,7 +141,7 @@ public abstract class RobotBehaviour : RobotObject
 
 
     private RobotConrigurationRoot _conrigurationRoot;
-    public RobotConrigurationRoot conrigurationRoot { get { return _conrigurationRoot; } }
+    public RobotConrigurationRoot configurationRoot { get { return _conrigurationRoot; } }
 
     protected override void OnDestroy()
     {
