@@ -10,8 +10,8 @@ public class MobilleStationHookDevice : HookDevice {
 
 
 
-    NavigationController navigation;
-
+    NavigationDevice navigation;
+    
     public override void Initialize() {
         base.Initialize();
         operationState = OperationState.Ready;
@@ -38,7 +38,7 @@ public class MobilleStationHookDevice : HookDevice {
 
 
         if (navigation == null) {
-            navigation = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform.FindComponentInChildren<NavigationController>();
+            navigation = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform.FindComponentInChildren<NavigationDevice>();
 
         }
         if (extended) {
@@ -85,7 +85,7 @@ public class MobilleStationHookDevice : HookDevice {
 
     [ExportFunction("Dock MobileStation")]
     public void DockMobileStation(EnvironmentMobileStation mobileStation) {
-       var navigation = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform.FindComponentInChildren<NavigationController>();
+       var navigation = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform.FindComponentInChildren<NavigationDevice>();
         navigation.DockTo(mobileStation.marker, 10);
         navigation.ClearDockedMarker();
         SetExtended(true);
@@ -111,7 +111,7 @@ public class MobilleStationHookDevice : HookDevice {
             dockedMobileStation = null;
 
             SetExtended(false);
-            var navigation = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform.FindComponentInChildren<NavigationController>();
+            var navigation = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform.FindComponentInChildren<NavigationDevice>();
             navigation.mask = new RobotBounds();
             navigation.MoveRelative(undockDist);
 
@@ -120,7 +120,7 @@ public class MobilleStationHookDevice : HookDevice {
     [ExportFunction("Park MobileStation")]
     public void ParkMobileStation(EnvironmentPosition targetPosition) {
         if (dockedMobileStation != null) {
-            var navigation = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform.FindComponentInChildren<NavigationController>();
+            var navigation = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform.FindComponentInChildren<NavigationDevice>();
             float undockDist = dockedMobileStation.marker.entryPosition.robotTransform.localPosition.z - dockedMobileStation.marker.targetPosition.robotTransform.localPosition.z;
             navigation.MoveToCustom(new Transformation(targetPosition.robotTransform.position + targetPosition.robotTransform.rotation * (dockedMobileStation.marker.entryPosition.robotTransform.localPosition - dockedMobileStation.marker.targetPosition.robotTransform.localPosition), targetPosition.robotTransform.rotation.eulerAngles), 10);
             navigation.MoveRelative(-undockDist);

@@ -37,7 +37,7 @@ public class AMRController : RobotController
     public void Charging(EnvironmentChargingStation chargingStation, [ExportParameter("Stop Charging at Battery Percentage", ExportParameter.DisplayType.Range, defaultValue = 80.0f)]float min, [ExportParameter("timeout", defaultValue = 1000.0f)]float timeout) {
 
         while (!battery.batteryCharge.charging) {
-            robotTransform.FindComponentInChildren<NavigationController>().DockTo(chargingStation.marker, timeout);
+            robotTransform.FindComponentInChildren<NavigationDevice>().DockTo(chargingStation.marker, timeout);
             Thread.Sleep(10000);
 
             while (battery.batteryCharge.charging) {

@@ -1,50 +1,25 @@
-﻿using System;
-using System.Collections;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Profiling;
 
+public class NavigationDriverNavmesh : Driver, INavigationDriver {
 
-
-public  class GlobalPlanner {
-
-}
-
-
-public class LocalPlanner {
-
-}
-
-public class NavigationController : RobotController
-{
     [Configurable]
-    public AMRController amr;
+    public NavigationDevice navigationDevice;
+
 
     public GlobalPlanner globalPlanner;
-    [Configurable]
-    public RobotBoundsController bounds;
+   
 
     public bool build;
 
-    [Configurable]
-    public List<LidarDevice> lidarDevices = new List<LidarDevice>();
+    
 
-    [Realtime(Realtime.RealtimeLevel.Always)]
-    public List<Vector2> pathPoints = new List<Vector2>();
 
-    [Persistent]
-    [Realtime(Realtime.RealtimeLevel.Always)]
-    public EnvironmentMarker dockedMarker;
-
-   
-
-    public RobotBounds mask;
-    [Configurable]
-    public RobotBounds minMask;
 
     protected override void OnEnable() {
         base.OnEnable();
@@ -66,7 +41,7 @@ public class NavigationController : RobotController
         }
         try {
             obstacleTrackingThread?.Abort();
-        }catch(Exception e) {
+        } catch (Exception e) {
             Debug.LogException(e);
         }
 #endif
@@ -75,7 +50,7 @@ public class NavigationController : RobotController
     public override void Initialize() {
         base.Initialize();
 #if ROBOT
-        
+
         if (ownership == Ownership.Local) {
             CheckForChanges();
         }
@@ -95,11 +70,11 @@ public class NavigationController : RobotController
         var foundMap = robotTransform.FindComponentInParents<EnvironmentMap>();
 #if ROBOT
 
-        if (activeMap != foundMap || (foundMap != null && lastAppliedMapChange != activeMap.lastChange) || navigationMapAgentRadius != bounds.bounds.width * 0.5f) {
+        if (activeMap != foundMap || (foundMap != null && lastAppliedMapChange != activeMap.lastChange) || navigationMapAgentRadius != navigationDevice.bounds.bounds.width * 0.5f) {
             Debug.Log("MapChanges");
             activeMap = foundMap;
             lastAppliedMapChange = activeMap.lastChange;
-            navigationMapAgentRadius = bounds.bounds.width * 0.5f;
+            navigationMapAgentRadius = navigationDevice.bounds.bounds.width * 0.5f;
             var handle = PlayerLoopActionManager.main.AddPlayerLoopAction(GenerateNavigationMap);
             handle.WaitOne(10_000);
         }
@@ -107,100 +82,42 @@ public class NavigationController : RobotController
 
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
+    void Start() {
         debugColors = new int[1000].Select(val => UnityEngine.Random.ColorHSV(0, 1)).ToArray();
     }
     Color[] debugColors;
     // Update is called once per frame
-    void Update()
-    {
+  
 
 
-#if ROBOT
-        agentSettings_RemoveAsap.velocityMultiplyer= robotTransform.FindComponentInParents<RobotConrigurationRoot>().speedMultiplier;
-        if (build) {
-            build = false;
-            GenerateNavigationMap();
-        }
-        
-        for (int i = 0;  i < pathPoints.Count -1; i++) {
-            Debug.DrawLine(pathPoints[i].AsVector3(), pathPoints[i+1].AsVector3());
-        }
 
-        
-        // ObstacleTracking();
-#endif
-
-        if (previewMesh != null) {
-            Graphics.DrawMesh(previewMesh, Matrix4x4.Translate(new Vector3(0,0.01f,0)), EnvironmentPrefabs.main.pointsMaterial, 0);
-        }
-    }
-
-
-   
-
-    Mesh previewMesh;
-
-    public override void OnReltimeUpdate() {
-        base.OnReltimeUpdate();
-        if (previewMesh == null) {
-            previewMesh = new Mesh();
-
-        }
-        previewMesh.Clear();
-        float y = transform.position.y;
-        previewMesh.vertices = pathPoints.Select(val => val.AsVector3()).ToArray();
-        previewMesh.SetIndices(Enumerable.Range(0, previewMesh.vertexCount).ToArray(), MeshTopology.Lines, 0);
-    }
-
-    
-
-
-    [ExportFunction("MoveTo")]
-    public void MoveTo([ExportParameter("Target Position")] EnvironmentPosition environmentPosition, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true, defaultValue = 1000.0f)]float timeout) {
-
-        MoveToCustom(new Transformation(environmentPosition.robotTransform.position, environmentPosition.robotTransform.rotation.eulerAngles), timeout);
-    }
-
-
-    [ExportFunction("MoveRelative")]
     public void MoveRelative(float distance) {
         var configRootTransform = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform;
         MoveOnPath(new List<Vector2>() { configRootTransform.position.AsVector2(), (configRootTransform.position + (configRootTransform.rotation * Vector3.forward * distance)).AsVector2() }, distance < 0);
     }
 
-    [ExportFunction("DockTo")]
-    public void DockTo([ExportParameter("Target Marker")] EnvironmentMarker marker, [ExportParameter("timeout", ExportParameter.DisplayType.Default, detail = true, defaultValue = 1000.0f)] float timeout) {
+    public void DockTo(EnvironmentMarker marker, float timeout) {
 #if ROBOT
         DockMarker(marker);
 #endif
     }
 
-    [ExportFunction("Undock")]
     public void Undock() {
 #if ROBOT
-        if(dockedMarker != null) {
+        if (navigationDevice.dockedMarker != null) {
 
-            float undockDist = (dockedMarker.targetPosition.robotTransform.localPosition - dockedMarker.entryPosition.robotTransform.localPosition).magnitude;
-            if (dockedMarker.targetPosition.robotTransform.localRotation.eulerAngles.y > 90) {
+            float undockDist = (navigationDevice.dockedMarker.targetPosition.robotTransform.localPosition - navigationDevice.dockedMarker.entryPosition.robotTransform.localPosition).magnitude;
+            if (navigationDevice.dockedMarker.targetPosition.robotTransform.localRotation.eulerAngles.y > 90) {
                 MoveRelative(-undockDist);
             } else {
                 MoveRelative(undockDist);
             }
-            dockedMarker = null;
+            navigationDevice.dockedMarker = null;
         }
 #endif
     }
 
 
-    [ExportFunction("Clear Docked Marker")]
-    public void ClearDockedMarker() {
-
-#if ROBOT
-        dockedMarker = null;
-#endif
-    }
 
 
     public class GlobalPath {
@@ -224,11 +141,11 @@ public class NavigationController : RobotController
 
             globalPath.navigationPath = new NavigationPath(positions[^1], agentSettings_RemoveAsap, positions, (positions[^1] - positions[^2]).normalized * (backward ? -1 : 1), false); //edgeDistances
             globalPath.navigationPath.backward = backward;
-            pathPoints = globalPath.positions.Select(val => val.AsVector2()).ToList();
+            navigationDevice.pathPoints = globalPath.positions.Select(val => val.AsVector2()).ToList();
 
             LocalPlanning(globalPath);
         } finally {
-            pathPoints.Clear();
+            navigationDevice.pathPoints.Clear();
 
         }
 
@@ -237,10 +154,12 @@ public class NavigationController : RobotController
 
 
 
-    public void MoveToCustom(Transformation transformation, float timeout) {
+    public void MoveTo(Transformation transformation, float timeout) {
 #if ROBOT
         try {
-
+            if (navigationDevice.dockedMarker != null && navigationDevice.dockedMarker.GetType() != typeof(MobileStationMarker)) {
+                Undock();
+            }
             CheckForChanges();
             var configRootTransform = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform;
 
@@ -264,14 +183,14 @@ public class NavigationController : RobotController
                 if (success) {
                     stopwatch.Stop();
                     stopwatch.Reset();
-                    pathPoints = globalPath.positions.Select(val => val.AsVector2()).ToList();
+                    navigationDevice.pathPoints = globalPath.positions.Select(val => val.AsVector2()).ToList();
 
                     if (LocalPlanning(globalPath)) {
                         return;
                     }
 
                 } else {
-                    pathPoints.Clear();
+                    navigationDevice.pathPoints.Clear();
                     if (stopwatch.ElapsedMilliseconds > timeout * 1000) {
                         throw new Exception("Could not find path! " + stopwatch.ElapsedMilliseconds + "ms");
                     }
@@ -281,9 +200,9 @@ public class NavigationController : RobotController
                 }
             }
         } finally {
-            pathPoints.Clear();
+            navigationDevice.pathPoints.Clear();
         }
-       
+
 #endif
     }
 
@@ -293,7 +212,7 @@ public class NavigationController : RobotController
 
 
     bool LocalPlanning(GlobalPath globalPath) {
-            var drive = amr.drive as DifferentialDriveControler;
+        var drive = navigationDevice.amr.drive as DifferentialDriveControler;
         try {
 
             var robotRootTransform = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform;
@@ -309,7 +228,7 @@ public class NavigationController : RobotController
 
                 Vector2 forward = (robotRootTransform.rotation * Vector3.forward).AsVector2();
                 var angle = Vector2.Angle(pathPoint.dir, bSign * forward);
-                Debug.Log(name + " "+  forward + " " + angle);
+                Debug.Log(name + " " + forward + " " + angle);
                 if (angle < 1) {
                     break;
                 }
@@ -322,11 +241,11 @@ public class NavigationController : RobotController
             drive.velocity = new Velocity2D(0, 0);
 
 
-          
-           
-           
-           
-           
+
+
+
+
+
 
 
 
@@ -383,8 +302,8 @@ public class NavigationController : RobotController
                 //Set speed constraint
                 float minSqrDist = float.MaxValue;
                 Vector2 closestLaserPoint = position;
-                for (int i = 0; i < lidarDevices.Count; i++) {
-                    var laserPoints = lidarDevices[i]._worldPoints.ToList();
+                for (int i = 0; i < navigationDevice.lidarDevices.Count; i++) {
+                    var laserPoints = navigationDevice.lidarDevices[i]._worldPoints.ToList();
                     for (int j = 0; j < laserPoints.Count; j++) {
                         float currentSqrDist = (laserPoints[j] - (position + forward * navigationMapAgentRadius)).sqrMagnitude;
                         if (currentSqrDist < minSqrDist) {
@@ -393,7 +312,7 @@ public class NavigationController : RobotController
                         }
                     }
                 }
-               
+
                 float distanceMaxSpeed = Mathf.Max(agentSettings_RemoveAsap.edgeDistanceToMaxSpeed.Evaluate(Mathf.Sqrt(minSqrDist) - navigationMapAgentRadius), 0);
                 //float distanceMaxSpeed = 1.5f;// Mathf.Max(settings.edgeDistanceToMaxSpeed.Evaluate(Mathf.Sqrt(minSqrDist) - state.radius), 0);
 
@@ -461,61 +380,61 @@ public class NavigationController : RobotController
 
         }
 
-  /*
+        /*
 
 
-        var newPos = new Vector2(transform.position.x, transform.position.z);
+              var newPos = new Vector2(transform.position.x, transform.position.z);
 
-        if (AgvInterface.main.differentialDrive.linearCurrent > 0.5f && !state.hasStation && !state.hasTrailer) {
-            //DriveConnection.main.SwitchSafetyFieldSets(1, 1);
-            AgvInterface.main.setSafetyState(SafetyState.Wide);
-        }
-
-
-
+              if (AgvInterface.main.differentialDrive.linearCurrent > 0.5f && !state.hasStation && !state.hasTrailer) {
+                  //DriveConnection.main.SwitchSafetyFieldSets(1, 1);
+                  AgvInterface.main.setSafetyState(SafetyState.Wide);
+              }
 
 
 
 
 
-        if (state.path != null) {
-            if (!state.path.done) {
-                if (state.path.status == NavigationStatus.NoPathFound || pause) {
-                    AgvInterface.main.differentialDrive.SetTargetVelocity(0, 0);
-                    return;
-                }
-                bool disabledSafetyToReachTarget = false;//Disabled since not recommedet in production
-
-                
-#if UNITY_EDITOR
-                if (NavigationDebug.DebugDraw) {
-                    NavigationDebug.DrawLine((state.position + state.forward * state.radius), closestLaserPoint, Color.magenta);
-                }
-#endif
 
 
-                //Path navigation
-                var pathPoint = state.path.GetCurrentPathPoint(new Vector2(transform.position.x, transform.position.z));
+
+              if (state.path != null) {
+                  if (!state.path.done) {
+                      if (state.path.status == NavigationStatus.NoPathFound || pause) {
+                          AgvInterface.main.differentialDrive.SetTargetVelocity(0, 0);
+                          return;
+                      }
+                      bool disabledSafetyToReachTarget = false;//Disabled since not recommedet in production
 
 
-                float bSign = state.path.backward ? -1 : 1;
+      #if UNITY_EDITOR
+                      if (NavigationDebug.DebugDraw) {
+                          NavigationDebug.DrawLine((state.position + state.forward * state.radius), closestLaserPoint, Color.magenta);
+                      }
+      #endif
 
-                //InitialRotation
-                if (!state.path.initialRotation) {
-                    
-                    //Follow Path
-                } else if (!state.path.targetReached) {
 
-                    
-                    //Final Rotation
-                } else if (!state.path.done) {
-                    
-                } else {
-                    disabledSafetyToReachTarget = false;
-                }
-            } 
-        }
-        //*/
+                      //Path navigation
+                      var pathPoint = state.path.GetCurrentPathPoint(new Vector2(transform.position.x, transform.position.z));
+
+
+                      float bSign = state.path.backward ? -1 : 1;
+
+                      //InitialRotation
+                      if (!state.path.initialRotation) {
+
+                          //Follow Path
+                      } else if (!state.path.targetReached) {
+
+
+                          //Final Rotation
+                      } else if (!state.path.done) {
+
+                      } else {
+                          disabledSafetyToReachTarget = false;
+                      }
+                  } 
+              }
+              //*/
 
     }
 
@@ -539,7 +458,7 @@ public class NavigationController : RobotController
 
     public void DockMarker(EnvironmentMarker marker) {
 
-        Undock();
+        //Undock();
 
         string markerName = "";
 
@@ -557,13 +476,13 @@ public class NavigationController : RobotController
             default:
                 throw new Exception("Marker Detection not found!");
         }
-       
 
-        var drive = amr.drive as DifferentialDriveControler;
+
+        var drive = navigationDevice.amr.drive as DifferentialDriveControler;
         var robotRootTransform = robotTransform.FindComponentInParents<RobotConrigurationRoot>().robotTransform;
 
         try {
-            
+
 
             Vector2 stationPosition = marker.robotTransform.position;
             bool frontMarker = Vector3.Dot(marker.robotTransform.forward, marker.targetPosition.robotTransform.forward) < 0;
@@ -572,7 +491,7 @@ public class NavigationController : RobotController
 
 
 
-            MoveToCustom(new Transformation(marker.entryPosition.robotTransform.position, marker.entryPosition.robotTransform.rotation.eulerAngles), 10);
+            MoveTo(new Transformation(marker.entryPosition.robotTransform.position, marker.entryPosition.robotTransform.rotation.eulerAngles), 10);
 
 
 
@@ -586,12 +505,12 @@ public class NavigationController : RobotController
             //Initial detection
 
             TruMarkerTransform resultMarker = null;
-            Matrix4x4 searchPos = Matrix4x4.TRS(marker.robotTransform.position.AsVector2().AsVector3(), Quaternion.Euler(0, marker.robotTransform.rotation.eulerAngles.y,0), Vector3.one);
+            Matrix4x4 searchPos = Matrix4x4.TRS(marker.robotTransform.position.AsVector2().AsVector3(), Quaternion.Euler(0, marker.robotTransform.rotation.eulerAngles.y, 0), Vector3.one);
             int retries = 0;
 
 
             for (int i = 0; i < 30; i++) {
-                if (MarkerDetection.main.DetectMarker(markerName, lidarDevices, searchPos, out var marterTransform)) {
+                if (MarkerDetection.main.DetectMarker(markerName, navigationDevice.lidarDevices, searchPos, out var marterTransform)) {
                     resultMarker = new TruMarkerTransform(marterTransform.GetPosition().AsVector2(), (marterTransform.rotation * Vector3.forward).AsVector2());
 
                     break;
@@ -608,7 +527,7 @@ public class NavigationController : RobotController
             List<TruMarkerTransform> markerBuffer = new List<TruMarkerTransform>();
 
             while (markerBuffer.Count < 10) {
-                if (MarkerDetection.main.DetectMarker(markerName, lidarDevices, searchPos, out var newMarkerTransform)) {
+                if (MarkerDetection.main.DetectMarker(markerName, navigationDevice.lidarDevices, searchPos, out var newMarkerTransform)) {
                     markerBuffer.Add(new TruMarkerTransform(newMarkerTransform.GetPosition().AsVector2(), (newMarkerTransform.rotation * Vector3.forward).AsVector2()));
                 }
                 Thread.Sleep(10);
@@ -626,12 +545,12 @@ public class NavigationController : RobotController
 
 
 
-            MoveToCustom(new Transformation((resultMarker.position + resultMarker.right * marker.entryPosition.robotTransform.localPosition.x +
+            MoveTo(new Transformation((resultMarker.position + resultMarker.right * marker.entryPosition.robotTransform.localPosition.x +
                                                                     resultMarker.forward * marker.entryPosition.robotTransform.localPosition.z).AsVector3(), marker.entryPosition.robotTransform.rotation.eulerAngles), 10);
 
             retries = 0;
             while (markerBuffer.Count < 30) {
-                if (MarkerDetection.main.DetectMarker(markerName, lidarDevices, searchPos, out var newMarkerTransform)) {
+                if (MarkerDetection.main.DetectMarker(markerName, navigationDevice.lidarDevices, searchPos, out var newMarkerTransform)) {
                     markerBuffer.Add(new TruMarkerTransform(newMarkerTransform.GetPosition().AsVector2(), (newMarkerTransform.rotation * Vector3.forward).AsVector2()));
                 }
                 Thread.Sleep(10);
@@ -640,7 +559,7 @@ public class NavigationController : RobotController
 
 
 
-            dockedMarker = marker;
+            navigationDevice.dockedMarker = marker;
 
 
             if (frontMarker) {
@@ -648,7 +567,7 @@ public class NavigationController : RobotController
                 int count = 0;
                 while (true) {
 
-                    if (MarkerDetection.main.DetectMarker(markerName, lidarDevices, searchPos, out var newMarkerTransform)) {
+                    if (MarkerDetection.main.DetectMarker(markerName, navigationDevice.lidarDevices, searchPos, out var newMarkerTransform)) {
                         markerBuffer.Add(new TruMarkerTransform(newMarkerTransform.GetPosition().AsVector2(), (newMarkerTransform.rotation * Vector3.forward).AsVector2()));
                         if (markerBuffer.Count > 50) {
                             markerBuffer.RemoveAt(0);
@@ -712,7 +631,7 @@ public class NavigationController : RobotController
                 int count = 0;
                 while (true) {
 
-                    if (MarkerDetection.main.DetectMarker(markerName, lidarDevices, searchPos, out var newMarkerTransform)) {
+                    if (MarkerDetection.main.DetectMarker(markerName, navigationDevice.lidarDevices, searchPos, out var newMarkerTransform)) {
                         markerBuffer.Add(new TruMarkerTransform(newMarkerTransform.GetPosition().AsVector2(), (newMarkerTransform.rotation * Vector3.forward).AsVector2()));
                         if (markerBuffer.Count > 50) {
                             markerBuffer.RemoveAt(0);
@@ -781,52 +700,52 @@ public class NavigationController : RobotController
                     Thread.Sleep(10);
                 }
 
-               //int count = 0;
-               //while (!stopDocking) {
-               //    var cropedLaserPoints = FollowUnityPath.main.GetLaserData().Where(val => (val - stationPosition).magnitude < 0.5f).ToList();
-               //   
-               //    var foundMarker = newMarkerDetection.DetectMarker(markerName, cropedLaserPoints, searchPos, out var newMarkerTransform); ;// ICPLineRegistration.FindMarker(ICPLineRegistration.lvlMarker, cropedLaserPoints, resultMarker);
-               //    if (foundMarker) {
-               //        markerBuffer.Add(new TruMarkerTransform(newMarkerTransform.GetPosition().AsVector2(), (newMarkerTransform.rotation * Vector3.forward).AsVector2()));
-               //        if (markerBuffer.Count > 50) {
-               //            markerBuffer.RemoveAt(0);
-               //        }
-               //    }
-               //
-               //    resultMarker.forward = new Vector2(markerBuffer.Average(val => val.forward.x), markerBuffer.Average(val => val.forward.y)).normalized;
-               //    resultMarker.position = new Vector2(markerBuffer.Average(val => val.position.x), markerBuffer.Average(val => val.position.y));
-               //
-               //    searchPos = Matrix4x4.TRS(new Vector3(resultMarker.position.x, 0, resultMarker.position.y), Quaternion.Euler(0, -Vector2.SignedAngle(new Vector2(0, 1), resultMarker.forward), 0), Vector3.one);
-               //    Debug.DrawRay(resultMarker.position.AsVector3(), resultMarker.forward.AsVector3(), Color.green); ;
-               //  
-               //
-               //    Vector2 targetPos = resultMarker.position + targetOffset.y * resultMarker.forward + targetOffset.x * resultMarker.right;
-               //    Vector2 robotPos = NavigationAgent.main.state.position;
-               //    Vector2 direction = robotPos - targetPos;
-               //  
-               //
-               //    if (float.IsNaN(linearSpeed) || float.IsNaN(angularSpeed)) {
-               //        NavigationAgent.main.LogEvent("Docking code produced NAN " + linearSpeed + " " + angularSpeed);
-               //        AgvInterface.main.differentialDrive.SetTargetVelocity(0, 0);
-               //
-               //        throw new System.Exception("Docking code produced NAN " + linearSpeed + " " + angularSpeed);
-               //    }
-               //
-               //
-               //
-               //
-               //    AgvInterface.main.differentialDrive.SetTargetVelocity(linearSpeed * Navigation.NavigationAgent.main.settings.velocityMultiplyer, angularSpeed);
-               //
-               //    if (forwardOffset < 0) {
-               //        AgvInterface.main.differentialDrive.SetTargetVelocity(0, 0);
-               //
-               //        break;
-               //    }
-               //
-               //    yield return new WaitForEndOfFrame();
-               //}
-                
-              //  yield return new WaitForEndOfFrame();
+                //int count = 0;
+                //while (!stopDocking) {
+                //    var cropedLaserPoints = FollowUnityPath.main.GetLaserData().Where(val => (val - stationPosition).magnitude < 0.5f).ToList();
+                //   
+                //    var foundMarker = newMarkerDetection.DetectMarker(markerName, cropedLaserPoints, searchPos, out var newMarkerTransform); ;// ICPLineRegistration.FindMarker(ICPLineRegistration.lvlMarker, cropedLaserPoints, resultMarker);
+                //    if (foundMarker) {
+                //        markerBuffer.Add(new TruMarkerTransform(newMarkerTransform.GetPosition().AsVector2(), (newMarkerTransform.rotation * Vector3.forward).AsVector2()));
+                //        if (markerBuffer.Count > 50) {
+                //            markerBuffer.RemoveAt(0);
+                //        }
+                //    }
+                //
+                //    resultMarker.forward = new Vector2(markerBuffer.Average(val => val.forward.x), markerBuffer.Average(val => val.forward.y)).normalized;
+                //    resultMarker.position = new Vector2(markerBuffer.Average(val => val.position.x), markerBuffer.Average(val => val.position.y));
+                //
+                //    searchPos = Matrix4x4.TRS(new Vector3(resultMarker.position.x, 0, resultMarker.position.y), Quaternion.Euler(0, -Vector2.SignedAngle(new Vector2(0, 1), resultMarker.forward), 0), Vector3.one);
+                //    Debug.DrawRay(resultMarker.position.AsVector3(), resultMarker.forward.AsVector3(), Color.green); ;
+                //  
+                //
+                //    Vector2 targetPos = resultMarker.position + targetOffset.y * resultMarker.forward + targetOffset.x * resultMarker.right;
+                //    Vector2 robotPos = NavigationAgent.main.state.position;
+                //    Vector2 direction = robotPos - targetPos;
+                //  
+                //
+                //    if (float.IsNaN(linearSpeed) || float.IsNaN(angularSpeed)) {
+                //        NavigationAgent.main.LogEvent("Docking code produced NAN " + linearSpeed + " " + angularSpeed);
+                //        AgvInterface.main.differentialDrive.SetTargetVelocity(0, 0);
+                //
+                //        throw new System.Exception("Docking code produced NAN " + linearSpeed + " " + angularSpeed);
+                //    }
+                //
+                //
+                //
+                //
+                //    AgvInterface.main.differentialDrive.SetTargetVelocity(linearSpeed * Navigation.NavigationAgent.main.settings.velocityMultiplyer, angularSpeed);
+                //
+                //    if (forwardOffset < 0) {
+                //        AgvInterface.main.differentialDrive.SetTargetVelocity(0, 0);
+                //
+                //        break;
+                //    }
+                //
+                //    yield return new WaitForEndOfFrame();
+                //}
+
+                //  yield return new WaitForEndOfFrame();
             }
         } finally {
             drive.velocity = new Velocity2D(0, 0);
@@ -839,32 +758,25 @@ public class NavigationController : RobotController
 
 
 
-    void LocalPlannerThread() {
-        while (true) {
-            try {
-                
 
 
 
 
 
 
-            } catch(Exception e) {
-                Debug.LogException(e);
-                //drive.velocity = new Velocity2D(0,0);
-            }
-            Thread.Sleep(1);
+
+    void Update() {
+
+
+#if ROBOT
+        agentSettings_RemoveAsap.velocityMultiplyer = robotTransform.FindComponentInParents<RobotConrigurationRoot>().speedMultiplier;
+        if (build) {
+            build = false;
+            GenerateNavigationMap();
         }
-
+        // ObstacleTracking();
+#endif
     }
-
-
-
-
-
-
-
-
 
 
 
@@ -977,7 +889,7 @@ public class NavigationController : RobotController
         }
 
         globalPath = new GlobalPath(corners.Select(val => val.AsVector3()).ToList());
-        globalPath.navigationPath =  new NavigationPath(start.translation.AsVector2(), agentSettings_RemoveAsap, corners, (Quaternion.Euler(target.rotation) * Vector3.forward).AsVector2(), true); //edgeDistances
+        globalPath.navigationPath = new NavigationPath(start.translation.AsVector2(), agentSettings_RemoveAsap, corners, (Quaternion.Euler(target.rotation) * Vector3.forward).AsVector2(), true); //edgeDistances
 
         return true;
     }
@@ -998,7 +910,7 @@ public class NavigationController : RobotController
 
     public void GenerateNavigationMap() {
         NavMesh.RemoveAllNavMeshData();
-        if(activeMap == null) {
+        if (activeMap == null) {
             return;
         }
         try {
@@ -1150,7 +1062,7 @@ public class NavigationController : RobotController
                     UpdateSize(radius);
                 }
             });
-            
+
         }
 
         public void UpdateSize(float radius) {
@@ -1162,15 +1074,15 @@ public class NavigationController : RobotController
         }
 
         public void Destroy() {
-                PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
+            PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
                 if (obstacle != null) {
 
                     obstacle.name = "destroyed";
                     GameObject.Destroy(obstacle.gameObject);
-                        hasObstacle = false;
-                    }
+                    hasObstacle = false;
+                }
 
-                });
+            });
         }
     }
     public bool SamplePosition(Vector2 position) {
@@ -1216,7 +1128,7 @@ public class NavigationController : RobotController
 
 
                 Profiler.BeginSample("Grab Laser Input");
-                var laserPoints = lidarDevices.SelectMany(val => val._worldPoints).Where(val => val != Vector2.zero).ToList();
+                var laserPoints = navigationDevice.lidarDevices.SelectMany(val => val._worldPoints).Where(val => val != Vector2.zero).ToList();
                 //var originalLaserPoints = laserPoints.ToList();
                 float maxObstacleDistanceSqr = maxObstacleDistance * maxObstacleDistance;
                 laserPoints = laserPoints.Where(val => (navigationAgentPos - val).sqrMagnitude < maxObstacleDistanceSqr).ToList();
@@ -1227,11 +1139,11 @@ public class NavigationController : RobotController
                 rot = Quaternion.Inverse(rot);
 
                 var currentMask = new RobotBounds();
-                currentMask.min = Vector3.Min(minMask.min, mask.min);
-                currentMask.max = Vector3.Max(minMask.max, mask.max);
+                currentMask.min = Vector3.Min(navigationDevice.minMask.min, navigationDevice.mask.min);
+                currentMask.max = Vector3.Max(navigationDevice.minMask.max, navigationDevice.mask.max);
 
                 laserPoints = laserPoints.Where(val => !currentMask.Contains2D((rot * (val.AsVector3() - pos)).AsVector2())).ToList();
-                for (int i = 0; i < laserPoints.Count-1; i++) {
+                for (int i = 0; i < laserPoints.Count - 1; i++) {
                     Debug.DrawLine(laserPoints[i].AsVector3(), laserPoints[i + 1].AsVector3(), Color.cyan);
                 }
                 Profiler.EndSample();
@@ -1314,9 +1226,9 @@ public class NavigationController : RobotController
                 }
 
 
-                for (int i = 0; i < lidarDevices.Count; i++) {
-                    ApplyVisibilityMask(lidarDevices[i].robotTransform.position.AsVector2(),
-                    lidarDevices[i]._worldPoints.Where(val => !currentMask.Contains2D((rot * (val.AsVector3() - pos)).AsVector2())).ToList());
+                for (int i = 0; i < navigationDevice.lidarDevices.Count; i++) {
+                    ApplyVisibilityMask(navigationDevice.lidarDevices[i].robotTransform.position.AsVector2(),
+                    navigationDevice.lidarDevices[i]._worldPoints.Where(val => !currentMask.Contains2D((rot * (val.AsVector3() - pos)).AsVector2())).ToList());
                 }
 
 
@@ -1417,7 +1329,7 @@ public class NavigationController : RobotController
 
 
 
-    
+
     [Serializable]
     public class NavigationPath {
 
@@ -1455,7 +1367,7 @@ public class NavigationController : RobotController
         public bool backward;
 
         public NavigationPath() { }
-        
+
         public NavigationPath(Vector2 targetPos, NavigationAgentSettings settings, List<Vector2> positions, Vector2 finalDirection, bool allowReplaning = true) {//, List<float> edgeDistances
             initialRotation = false;
             targetReached = false;
@@ -1668,10 +1580,5 @@ public class NavigationController : RobotController
 
 
 #endif
-
-
-
-
-
 
 }
