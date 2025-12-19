@@ -87,7 +87,7 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
                 stream = client.GetStream();
                 clientConnected = true;
                 operationState = OperationState.Ready;
-                Write("led", Enumerable.Repeat(Color.green, 60).Reverse().Select(val => ((Color32)val)).Select(val => (byte)((val.r & 0b11100000) + ((val.g & 0b11100000) >> 3) + ((val.b & 0b11100000) >> 6))).ToArray());
+                Write("led", Enumerable.Repeat(Color.green, 60).Reverse().Select(val => ((Color32)val)).Select(val => (byte)((val.r & 0b11100000) + ((val.g & 0b11100000) >> 3) + ((val.b & 0b11000000) >> 6))).ToArray());
 
                 while (!token.IsCancellationRequested) {
                     (var method, var payload) = await Read(token);

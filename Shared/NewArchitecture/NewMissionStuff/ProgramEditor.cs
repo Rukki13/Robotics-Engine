@@ -483,10 +483,10 @@ public class ProgramEditor : MonoBehaviour
         RobotProgram program = new RobotProgram() { subPrograms = new List<RobotSubProgram>() { programContainer.GetComponentInChildren<UIRobotSubProgram>().Pack() }, localVariables = localVariableDefinitions.Pack() };
         program.name = programName.text;
        
-        yield return Cluster.main.SaveFile("Programs/temp.tpp", program.Serialize(), delegate (bool success)
+        yield return Cluster.main.SaveFile("Programs/UnsavedProgram.tpp", program.Serialize(), delegate (bool success)
         {
             if (success) {
-                connectedRobot.AddProgramToQueueByName("temp");
+                connectedRobot.AddProgramToQueueByName("UnsavedProgram");
                 connectedRobot.Play();
             }
         });

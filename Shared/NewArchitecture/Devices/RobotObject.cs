@@ -154,7 +154,7 @@ public abstract class RobotBehaviour : RobotObject
         base.Initialize();
         
         RealtimeControllManager.main?.AddRealtimeInfo(this);
-        
+        _robotTransform?._AddRobotComponent(this);
         _conrigurationRoot =  robotTransform.FindComponentInParents<RobotConrigurationRoot>();
 
 

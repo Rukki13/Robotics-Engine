@@ -112,6 +112,7 @@ public class RobotEnvironment : EnvironmentObject
         EnvironmentObject defaultMap = environment.CreateEnvironmentObject(typeof(EnvironmentMap), "DefaultMap", environment, Vector3.zero, Quaternion.identity, null);
         defaultMap.GetComponent<RobotTransform>().parent = robotTransform;
         defaultMap.transform.parent = robotTransform.transform;
+        defaultMap.movableInEnvironment = false;
         return environment;
     }
 

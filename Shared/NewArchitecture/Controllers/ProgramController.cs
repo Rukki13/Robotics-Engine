@@ -434,7 +434,10 @@ public class ProgramController : RobotController, IProgramControll
 
 
     [ExportFunction("TryCatch")]
-    public void TryCatch([ExportParameter("Try")] List<ProgramInstruction> instructions, [ExportParameter("Catch")] List<ProgramInstruction> catchInstructions)
+    public void TryCatch(
+        [ExportParameter("Try", flow = LayoutElement.Flow.Break)] List<ProgramFunction> instructions,
+
+        [ExportParameter("Catch", flow = LayoutElement.Flow.Break)] List<ProgramFunction>  catchInstructions)
     {
         try
         {
