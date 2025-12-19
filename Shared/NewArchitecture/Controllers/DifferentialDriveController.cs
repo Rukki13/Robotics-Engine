@@ -52,10 +52,11 @@ public class DifferentialDriveControler : DriveController {
     
     public void Update() {
 
-        VelocitiesTOLinAng(rightWheel.actualVelocity, leftWheel.actualVelocity, out float actualLinear, out float actualAngular);
-        actualLinearVelocity = new Vector2(actualLinear, 0);
-        actualAngularVelocity = actualAngular;
+        
         if (ownership == Ownership.Local) {
+            VelocitiesTOLinAng(rightWheel.actualVelocity, leftWheel.actualVelocity, out float actualLinear, out float actualAngular);
+            actualLinearVelocity = new Vector2(actualLinear, 0);
+            actualAngularVelocity = actualAngular;
             if (!float.IsNaN(manualMove.x) && !float.IsNaN(manualMove.y)) {
 
                 manualMove *= robotTransform.FindComponentInParents<RobotConrigurationRoot>().speedMultiplier;
