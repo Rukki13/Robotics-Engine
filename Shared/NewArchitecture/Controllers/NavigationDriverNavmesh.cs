@@ -765,8 +765,8 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver {
 
 
 
-    void Update() {
-
+    protected override void Update() {
+        base.Update();
 
 #if ROBOT
         agentSettings_RemoveAsap.velocityMultiplyer = robotTransform.FindComponentInParents<RobotConrigurationRoot>().speedMultiplier;
