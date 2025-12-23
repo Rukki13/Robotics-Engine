@@ -5,8 +5,9 @@ public class SimBatteryDriver : Driver, IBatteryDriver {
     [Configurable]
     public BatteryDevice battery;
     [Configurable]
-    public ushort nodeId;
-
+    public float batteryCharge = 100;
+    [Configurable]
+    public bool charging;
 
     public override void Initialize() {
         base.Initialize();
@@ -14,7 +15,7 @@ public class SimBatteryDriver : Driver, IBatteryDriver {
     }
 
     BatteryChargeInfo IBatteryDriver.GetBatteryChargeInfo() {
-        return new BatteryChargeInfo(100, false);
+        return new BatteryChargeInfo(batteryCharge, charging);
 
     }
 }

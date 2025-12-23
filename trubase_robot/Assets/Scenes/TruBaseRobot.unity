@@ -11493,56 +11493,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b52494734c1d7d46b441068821a0f60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: Navigation
-  id: NavigationControllere9018505-762e-4abe-9e94-aa6d1a34a953
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  _conrigurationRoot: {fileID: 0}
-  amr: {fileID: 0}
-  bounds: {fileID: 1232781564}
-  build: 0
-  lidarDevices:
-  - {fileID: 937428870}
-  - {fileID: 1393249607}
-  pathPoints: []
-  dockedMarker: {fileID: 0}
-  mask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  minMask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  activeMap: {fileID: 0}
-  lastAppliedMapChange: 0
-  navigationMapAgentRadius: 0.1
-  debugColors: []
-  previewMesh: {fileID: 0}
-  agentSettings_RemoveAsap:
-    maxVelocity: 1.5
-    velocityMultiplyer: 1
-    linearAcceleration: 1
-    decelleraton: 0.3
-  pathSubdivisionLength: 0.5
-  pathSmoothingItterations: 10
-  pathEdgeCompensation: 0.15
-  pathMaxEdgeCompensation: 0.25
-  areaMeshes: []
-  navMeshSettings:
-    borderStepCount: 3
-    borderStepSize: 0.5
-    borderStepCost: 0.4
-  staticObstacles: []
-  maxObstacleDistance: 3
-  obstacleRadius: 0.1
-  obstacleRoot: {fileID: 0}
-  stopObstacleTracking: 0
 --- !u!43 &298915847
 Mesh:
   m_ObjectHideFlags: 0
@@ -13193,6 +13143,119 @@ MonoBehaviour:
   debugBreak: 0
   localPosition: {x: -0.13499996, y: 0, z: 0}
   localRotation: {x: -0, y: -0, z: -0, w: 1}
+--- !u!1 &329275713
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 329275714}
+  - component: {fileID: 329275717}
+  - component: {fileID: 329275716}
+  - component: {fileID: 329275715}
+  m_Layer: 0
+  m_Name: Cylinder (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &329275714
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 329275713}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.05547897, y: -0.05547897, z: 0.70492697, w: 0.70492697}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.15999997, y: 0.005, z: 0.16}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 778215737}
+  m_LocalEulerAnglesHint: {x: 9, y: 0, z: 90}
+--- !u!64 &329275715
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 329275713}
+  m_Material: {fileID: 13400000, guid: 5d7c4b91beafd1f45a5f719042c40ffc, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 1
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &329275716
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 329275713}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 10303, guid: 0000000000000000f000000000000000, type: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &329275717
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 329275713}
+  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &343400558
 GameObject:
   m_ObjectHideFlags: 0
@@ -23353,56 +23416,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b52494734c1d7d46b441068821a0f60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: Navigation
-  id: NavigationControllere9018505-762e-4abe-9e94-aa6d1a34a953
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  _conrigurationRoot: {fileID: 0}
-  amr: {fileID: 940716394}
-  bounds: {fileID: 654434253}
-  build: 0
-  lidarDevices:
-  - {fileID: 582362537}
-  - {fileID: 1745985846}
-  pathPoints: []
-  dockedMarker: {fileID: 0}
-  mask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  minMask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  activeMap: {fileID: 0}
-  lastAppliedMapChange: 0
-  navigationMapAgentRadius: 0.1
-  debugColors: []
-  previewMesh: {fileID: 0}
-  agentSettings_RemoveAsap:
-    maxVelocity: 1.5
-    velocityMultiplyer: 1
-    linearAcceleration: 1
-    decelleraton: 0.3
-  pathSubdivisionLength: 0.5
-  pathSmoothingItterations: 10
-  pathEdgeCompensation: 0.15
-  pathMaxEdgeCompensation: 0.25
-  areaMeshes: []
-  navMeshSettings:
-    borderStepCount: 3
-    borderStepSize: 0.5
-    borderStepCost: 0.4
-  staticObstacles: []
-  maxObstacleDistance: 3
-  obstacleRadius: 0.1
-  obstacleRoot: {fileID: 0}
-  stopObstacleTracking: 0
 --- !u!1 &634327383
 GameObject:
   m_ObjectHideFlags: 0
@@ -29187,6 +29200,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 432948410}
+  - {fileID: 329275714}
   m_Father: {fileID: 664141779}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!59 &778215738
@@ -29676,56 +29690,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b52494734c1d7d46b441068821a0f60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: Navigation
-  id: NavigationControllere9018505-762e-4abe-9e94-aa6d1a34a953
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  _conrigurationRoot: {fileID: 0}
-  amr: {fileID: 919305175}
-  bounds: {fileID: 1443043077}
-  build: 0
-  lidarDevices:
-  - {fileID: 796835066}
-  - {fileID: 1450132501}
-  pathPoints: []
-  dockedMarker: {fileID: 0}
-  mask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  minMask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  activeMap: {fileID: 0}
-  lastAppliedMapChange: 0
-  navigationMapAgentRadius: 0.1
-  debugColors: []
-  previewMesh: {fileID: 0}
-  agentSettings_RemoveAsap:
-    maxVelocity: 1.5
-    velocityMultiplyer: 1
-    linearAcceleration: 1
-    decelleraton: 0.3
-  pathSubdivisionLength: 0.5
-  pathSmoothingItterations: 10
-  pathEdgeCompensation: 0.15
-  pathMaxEdgeCompensation: 0.25
-  areaMeshes: []
-  navMeshSettings:
-    borderStepCount: 3
-    borderStepSize: 0.5
-    borderStepCost: 0.4
-  staticObstacles: []
-  maxObstacleDistance: 3
-  obstacleRadius: 0.1
-  obstacleRoot: {fileID: 0}
-  stopObstacleTracking: 0
 --- !u!43 &780607681
 Mesh:
   m_ObjectHideFlags: 0
@@ -30322,56 +30286,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b52494734c1d7d46b441068821a0f60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: Navigation
-  id: NavigationControllere9018505-762e-4abe-9e94-aa6d1a34a953
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  _conrigurationRoot: {fileID: 0}
-  amr: {fileID: 1440089369}
-  bounds: {fileID: 600001699}
-  build: 0
-  lidarDevices:
-  - {fileID: 1180695355}
-  - {fileID: 2013987365}
-  pathPoints: []
-  dockedMarker: {fileID: 0}
-  mask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  minMask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  activeMap: {fileID: 0}
-  lastAppliedMapChange: 0
-  navigationMapAgentRadius: 0.1
-  debugColors: []
-  previewMesh: {fileID: 0}
-  agentSettings_RemoveAsap:
-    maxVelocity: 1.5
-    velocityMultiplyer: 1
-    linearAcceleration: 1
-    decelleraton: 0.3
-  pathSubdivisionLength: 0.5
-  pathSmoothingItterations: 10
-  pathEdgeCompensation: 0.15
-  pathMaxEdgeCompensation: 0.25
-  areaMeshes: []
-  navMeshSettings:
-    borderStepCount: 3
-    borderStepSize: 0.5
-    borderStepCost: 0.4
-  staticObstacles: []
-  maxObstacleDistance: 3
-  obstacleRadius: 0.1
-  obstacleRoot: {fileID: 0}
-  stopObstacleTracking: 0
 --- !u!1 &791129205
 GameObject:
   m_ObjectHideFlags: 0
@@ -40263,6 +40177,119 @@ Transform:
   - {fileID: 1072230853}
   m_Father: {fileID: 1881746247}
   m_LocalEulerAnglesHint: {x: 0, y: 273.651, z: 0}
+--- !u!1 &1013701259
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1013701260}
+  - component: {fileID: 1013701263}
+  - component: {fileID: 1013701262}
+  - component: {fileID: 1013701261}
+  m_Layer: 0
+  m_Name: Cylinder (2)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1013701260
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1013701259}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.05547897, y: -0.05547897, z: 0.70492697, w: 0.70492697}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.15999994, y: 0.005, z: 0.16}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1372555269}
+  m_LocalEulerAnglesHint: {x: 9, y: 0, z: 90}
+--- !u!64 &1013701261
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1013701259}
+  m_Material: {fileID: 13400000, guid: 5d7c4b91beafd1f45a5f719042c40ffc, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 1
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &1013701262
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1013701259}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 10303, guid: 0000000000000000f000000000000000, type: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1013701263
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1013701259}
+  m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &1016719755
 GameObject:
   m_ObjectHideFlags: 0
@@ -54412,6 +54439,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1157768709}
+  - {fileID: 1013701260}
   m_Father: {fileID: 664141779}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
 --- !u!59 &1372555270
@@ -59423,56 +59451,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b52494734c1d7d46b441068821a0f60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: Navigation
-  id: NavigationControllere9018505-762e-4abe-9e94-aa6d1a34a953
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  _conrigurationRoot: {fileID: 0}
-  amr: {fileID: 772728088}
-  bounds: {fileID: 1259248672}
-  build: 0
-  lidarDevices:
-  - {fileID: 299855173}
-  - {fileID: 1316480126}
-  pathPoints: []
-  dockedMarker: {fileID: 0}
-  mask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  minMask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  activeMap: {fileID: 0}
-  lastAppliedMapChange: 0
-  navigationMapAgentRadius: 0.1
-  debugColors: []
-  previewMesh: {fileID: 0}
-  agentSettings_RemoveAsap:
-    maxVelocity: 1.5
-    velocityMultiplyer: 1
-    linearAcceleration: 1
-    decelleraton: 0.3
-  pathSubdivisionLength: 0.5
-  pathSmoothingItterations: 10
-  pathEdgeCompensation: 0.15
-  pathMaxEdgeCompensation: 0.25
-  areaMeshes: []
-  navMeshSettings:
-    borderStepCount: 3
-    borderStepSize: 0.5
-    borderStepCost: 0.4
-  staticObstacles: []
-  maxObstacleDistance: 3
-  obstacleRadius: 0.1
-  obstacleRoot: {fileID: 0}
-  stopObstacleTracking: 0
 --- !u!1 &1497502151
 GameObject:
   m_ObjectHideFlags: 0
@@ -60123,56 +60101,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b52494734c1d7d46b441068821a0f60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: Navigation
-  id: NavigationControllere9018505-762e-4abe-9e94-aa6d1a34a953
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  _conrigurationRoot: {fileID: 0}
-  amr: {fileID: 547040060}
-  bounds: {fileID: 750575516}
-  build: 0
-  lidarDevices:
-  - {fileID: 1779528183}
-  - {fileID: 1549214947}
-  pathPoints: []
-  dockedMarker: {fileID: 0}
-  mask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  minMask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  activeMap: {fileID: 0}
-  lastAppliedMapChange: 0
-  navigationMapAgentRadius: 0.1
-  debugColors: []
-  previewMesh: {fileID: 0}
-  agentSettings_RemoveAsap:
-    maxVelocity: 1.5
-    velocityMultiplyer: 1
-    linearAcceleration: 1
-    decelleraton: 0.3
-  pathSubdivisionLength: 0.5
-  pathSmoothingItterations: 10
-  pathEdgeCompensation: 0.15
-  pathMaxEdgeCompensation: 0.25
-  areaMeshes: []
-  navMeshSettings:
-    borderStepCount: 3
-    borderStepSize: 0.5
-    borderStepCost: 0.4
-  staticObstacles: []
-  maxObstacleDistance: 3
-  obstacleRadius: 0.1
-  obstacleRoot: {fileID: 0}
-  stopObstacleTracking: 0
 --- !u!1 &1525791935
 GameObject:
   m_ObjectHideFlags: 0
@@ -64809,7 +64737,8 @@ MonoBehaviour:
   initializationOrder: 0
   isDirty: 0
   battery: {fileID: 1629588704}
-  nodeId: 0
+  batteryCharge: 100
+  charging: 0
 --- !u!114 &1629588706
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74356,56 +74285,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b52494734c1d7d46b441068821a0f60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: Navigation
-  id: NavigationControllere9018505-762e-4abe-9e94-aa6d1a34a953
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  _conrigurationRoot: {fileID: 0}
-  amr: {fileID: 1228958785}
-  bounds: {fileID: 161851695}
-  build: 0
-  lidarDevices:
-  - {fileID: 1837651052}
-  - {fileID: 1251272919}
-  pathPoints: []
-  dockedMarker: {fileID: 0}
-  mask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  minMask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  activeMap: {fileID: 0}
-  lastAppliedMapChange: 0
-  navigationMapAgentRadius: 0.1
-  debugColors: []
-  previewMesh: {fileID: 0}
-  agentSettings_RemoveAsap:
-    maxVelocity: 1.5
-    velocityMultiplyer: 1
-    linearAcceleration: 1
-    decelleraton: 0.3
-  pathSubdivisionLength: 0.5
-  pathSmoothingItterations: 10
-  pathEdgeCompensation: 0.15
-  pathMaxEdgeCompensation: 0.25
-  areaMeshes: []
-  navMeshSettings:
-    borderStepCount: 3
-    borderStepSize: 0.5
-    borderStepCost: 0.4
-  staticObstacles: []
-  maxObstacleDistance: 3
-  obstacleRadius: 0.1
-  obstacleRoot: {fileID: 0}
-  stopObstacleTracking: 0
 --- !u!43 &1877472934
 Mesh:
   m_ObjectHideFlags: 0
@@ -74861,7 +74740,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1881746247
 Transform:
   m_ObjectHideFlags: 0
@@ -75510,7 +75389,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2decf9d5207cc9642a961d0af10b470d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  configuration: {fileID: 1878794639}
+  configuration: {fileID: 7308306758576907354}
   instanceV2: {fileID: 0}
   useEditorInstance: 0
 --- !u!1 &1899014028
@@ -83469,56 +83348,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b52494734c1d7d46b441068821a0f60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: Navigation
-  id: NavigationControllere9018505-762e-4abe-9e94-aa6d1a34a953
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  _conrigurationRoot: {fileID: 0}
-  amr: {fileID: 0}
-  bounds: {fileID: 982915646}
-  build: 0
-  lidarDevices:
-  - {fileID: 1453048096}
-  - {fileID: 1798488532}
-  pathPoints: []
-  dockedMarker: {fileID: 0}
-  mask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  minMask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  activeMap: {fileID: 0}
-  lastAppliedMapChange: 0
-  navigationMapAgentRadius: 0.1
-  debugColors: []
-  previewMesh: {fileID: 0}
-  agentSettings_RemoveAsap:
-    maxVelocity: 1.5
-    velocityMultiplyer: 1
-    linearAcceleration: 1
-    decelleraton: 0.3
-  pathSubdivisionLength: 0.5
-  pathSmoothingItterations: 10
-  pathEdgeCompensation: 0.15
-  pathMaxEdgeCompensation: 0.25
-  areaMeshes: []
-  navMeshSettings:
-    borderStepCount: 3
-    borderStepSize: 0.5
-    borderStepCost: 0.4
-  staticObstacles: []
-  maxObstacleDistance: 3
-  obstacleRadius: 0.1
-  obstacleRoot: {fileID: 0}
-  stopObstacleTracking: 0
 --- !u!1 &2113418762
 GameObject:
   m_ObjectHideFlags: 0
@@ -89202,7 +89031,7 @@ MonoBehaviour:
   initializationOrder: 0
   isDirty: 0
   useTxPdo: 1
-  useRxPdo: 1
+  useRxPdo: 0
   inputs: 00000000000000000000000000000000
   outputs: 0000000000000000
   targetRpm: 0
@@ -89671,6 +89500,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7462756075330924060}
   - component: {fileID: 8019215096813109862}
+  - component: {fileID: 8019215096813109863}
   - component: {fileID: 6315255525056734912}
   m_Layer: 0
   m_Name: Navigation
@@ -94445,7 +94275,7 @@ MonoBehaviour:
   isDirty: 0
   lidarDevice: {fileID: 4130550652741779460}
   rosDevice: {fileID: 1766813744}
-  topicName: /dummy
+  topicName: /back_scan
 --- !u!1 &4166327192625132525
 GameObject:
   m_ObjectHideFlags: 0
@@ -101061,56 +100891,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b52494734c1d7d46b441068821a0f60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: Navigation
-  id: NavigationControllere9018505-762e-4abe-9e94-aa6d1a34a953
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  _conrigurationRoot: {fileID: 0}
-  amr: {fileID: 9117202495879067784}
-  bounds: {fileID: 7302903054393156138}
-  build: 0
-  lidarDevices:
-  - {fileID: 869876454332841270}
-  - {fileID: 3647892012976281715}
-  pathPoints: []
-  dockedMarker: {fileID: 0}
-  mask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  minMask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  activeMap: {fileID: 0}
-  lastAppliedMapChange: 0
-  navigationMapAgentRadius: 0.1
-  debugColors: []
-  previewMesh: {fileID: 0}
-  agentSettings_RemoveAsap:
-    maxVelocity: 1.5
-    velocityMultiplyer: 1
-    linearAcceleration: 1
-    decelleraton: 0.3
-  pathSubdivisionLength: 0.5
-  pathSmoothingItterations: 10
-  pathEdgeCompensation: 0.15
-  pathMaxEdgeCompensation: 0.25
-  areaMeshes: []
-  navMeshSettings:
-    borderStepCount: 3
-    borderStepSize: 0.5
-    borderStepCost: 0.4
-  staticObstacles: []
-  maxObstacleDistance: 3
-  obstacleRadius: 0.1
-  obstacleRoot: {fileID: 0}
-  stopObstacleTracking: 0
 --- !u!114 &7252370734267333021
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -102629,13 +102409,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 2315493641366041271}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2b52494734c1d7d46b441068821a0f60, type: 3}
+  m_Script: {fileID: 11500000, guid: bdf34219a34f5b84c90d2bffbb1ede03, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   _robotTransform: {fileID: 0}
   _operationState: 0
-  name: Navigation
-  id: NavigationControllere9018505-762e-4abe-9e94-aa6d1a34a953
+  name: NavigationDevice
+  id: NavigationDevicef724fad5-c387-4faa-b1cd-1a39971006c9
   ownerId: 
   _ownership: 0
   lastChange: 0
@@ -102643,36 +102423,56 @@ MonoBehaviour:
   configurable: 1
   initializationOrder: 0
   isDirty: 0
-  _conrigurationRoot: {fileID: 0}
+  driver: {fileID: 8019215096813109863}
   amr: {fileID: 8452003912875778303}
-  bounds: {fileID: 7968095040360233565}
-  build: 0
+  dockedMarker: {fileID: 0}
   lidarDevices:
   - {fileID: 567224427314226497}
   - {fileID: 4130550652741779460}
   pathPoints: []
-  dockedMarker: {fileID: 0}
   mask:
     min: {x: 0, y: 0, z: 0}
     max: {x: 0, y: 0, z: 0}
   minMask:
     min: {x: 0, y: 0, z: 0}
     max: {x: 0, y: 0, z: 0}
+  bounds: {fileID: 7968095040360233565}
+--- !u!114 &8019215096813109863
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2315493641366041271}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: faa0ff1ed51f0714dbe2fdcf22915c4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NavigationDriverNavmesh
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: NavigationDriverNavmesh
+  id: NavigationDriverNavmesh9e7808c6-8a5e-4011-88fc-bcf0ae61819b
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  navigationDevice: {fileID: 8019215096813109862}
+  build: 0
   activeMap: {fileID: 0}
-  lastAppliedMapChange: 0
-  navigationMapAgentRadius: 0.1
-  debugColors: []
-  previewMesh: {fileID: 0}
+  navigationMapAgentRadius: 0
   agentSettings_RemoveAsap:
     maxVelocity: 1.5
     velocityMultiplyer: 1
-    linearAcceleration: 1
+    linearAcceleration: 0.3
     decelleraton: 0.3
   pathSubdivisionLength: 0.5
   pathSmoothingItterations: 10
   pathEdgeCompensation: 0.15
   pathMaxEdgeCompensation: 0.25
-  areaMeshes: []
   navMeshSettings:
     borderStepCount: 3
     borderStepSize: 0.5
@@ -102680,8 +102480,6 @@ MonoBehaviour:
   staticObstacles: []
   maxObstacleDistance: 3
   obstacleRadius: 0.1
-  obstacleRoot: {fileID: 0}
-  stopObstacleTracking: 0
 --- !u!1 &8074780936687776974
 GameObject:
   m_ObjectHideFlags: 0
@@ -102802,7 +102600,7 @@ MonoBehaviour:
   initializationOrder: 0
   isDirty: 0
   useTxPdo: 1
-  useRxPdo: 1
+  useRxPdo: 0
   inputs: 00000000000000000000000000000000
   outputs: 0000000000000000
   targetRpm: 0
@@ -104827,56 +104625,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b52494734c1d7d46b441068821a0f60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: Navigation
-  id: NavigationControllere9018505-762e-4abe-9e94-aa6d1a34a953
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  _conrigurationRoot: {fileID: 0}
-  amr: {fileID: 7252370734267333021}
-  bounds: {fileID: 9185733820318769983}
-  build: 0
-  lidarDevices:
-  - {fileID: 1599124873720921123}
-  - {fileID: 2935429870919080294}
-  pathPoints: []
-  dockedMarker: {fileID: 0}
-  mask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  minMask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  activeMap: {fileID: 0}
-  lastAppliedMapChange: 0
-  navigationMapAgentRadius: 0.1
-  debugColors: []
-  previewMesh: {fileID: 0}
-  agentSettings_RemoveAsap:
-    maxVelocity: 1.5
-    velocityMultiplyer: 1
-    linearAcceleration: 1
-    decelleraton: 0.3
-  pathSubdivisionLength: 0.5
-  pathSmoothingItterations: 10
-  pathEdgeCompensation: 0.15
-  pathMaxEdgeCompensation: 0.25
-  areaMeshes: []
-  navMeshSettings:
-    borderStepCount: 3
-    borderStepSize: 0.5
-    borderStepCost: 0.4
-  staticObstacles: []
-  maxObstacleDistance: 3
-  obstacleRadius: 0.1
-  obstacleRoot: {fileID: 0}
-  stopObstacleTracking: 0
 --- !u!114 &9126524449150565998
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -104889,56 +104637,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b52494734c1d7d46b441068821a0f60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: Navigation
-  id: NavigationControllere9018505-762e-4abe-9e94-aa6d1a34a953
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  _conrigurationRoot: {fileID: 0}
-  amr: {fileID: 7252370735893290231}
-  bounds: {fileID: 9185733819864352341}
-  build: 0
-  lidarDevices:
-  - {fileID: 1599124874340243785}
-  - {fileID: 2935429871336766476}
-  pathPoints: []
-  dockedMarker: {fileID: 0}
-  mask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  minMask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  activeMap: {fileID: 0}
-  lastAppliedMapChange: 0
-  navigationMapAgentRadius: 0.1
-  debugColors: []
-  previewMesh: {fileID: 0}
-  agentSettings_RemoveAsap:
-    maxVelocity: 1.5
-    velocityMultiplyer: 1
-    linearAcceleration: 1
-    decelleraton: 0.3
-  pathSubdivisionLength: 0.5
-  pathSmoothingItterations: 10
-  pathEdgeCompensation: 0.15
-  pathMaxEdgeCompensation: 0.25
-  areaMeshes: []
-  navMeshSettings:
-    borderStepCount: 3
-    borderStepSize: 0.5
-    borderStepCost: 0.4
-  staticObstacles: []
-  maxObstacleDistance: 3
-  obstacleRadius: 0.1
-  obstacleRoot: {fileID: 0}
-  stopObstacleTracking: 0
 --- !u!114 &9126524449687816949
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -104951,56 +104649,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b52494734c1d7d46b441068821a0f60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: Navigation
-  id: NavigationControllere9018505-762e-4abe-9e94-aa6d1a34a953
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  _conrigurationRoot: {fileID: 0}
-  amr: {fileID: 7252370735356553324}
-  bounds: {fileID: 9185733819327099598}
-  build: 0
-  lidarDevices:
-  - {fileID: 1599124874877251026}
-  - {fileID: 2935429871874017431}
-  pathPoints: []
-  dockedMarker: {fileID: 0}
-  mask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  minMask:
-    min: {x: 0, y: 0, z: 0}
-    max: {x: 0, y: 0, z: 0}
-  activeMap: {fileID: 0}
-  lastAppliedMapChange: 0
-  navigationMapAgentRadius: 0.1
-  debugColors: []
-  previewMesh: {fileID: 0}
-  agentSettings_RemoveAsap:
-    maxVelocity: 1.5
-    velocityMultiplyer: 1
-    linearAcceleration: 1
-    decelleraton: 0.3
-  pathSubdivisionLength: 0.5
-  pathSmoothingItterations: 10
-  pathEdgeCompensation: 0.15
-  pathMaxEdgeCompensation: 0.25
-  areaMeshes: []
-  navMeshSettings:
-    borderStepCount: 3
-    borderStepSize: 0.5
-    borderStepCost: 0.4
-  staticObstacles: []
-  maxObstacleDistance: 3
-  obstacleRadius: 0.1
-  obstacleRoot: {fileID: 0}
-  stopObstacleTracking: 0
 --- !u!4 &9182235822958778385
 Transform:
   m_ObjectHideFlags: 0

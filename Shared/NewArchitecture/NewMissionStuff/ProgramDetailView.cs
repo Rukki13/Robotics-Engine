@@ -14,7 +14,10 @@ public class ProgramDetailView : MonoBehaviour
     public void Show(UIProgramBlock block) {
         
         Hide();
-
+        if(currentDetails != null) {
+            Destroy(currentDetails.gameObject);
+        }
+       
         currentBlock = block;
         currentDetails = block.deltailHolder;
         currentDetails.parent = content;
@@ -35,8 +38,12 @@ public class ProgramDetailView : MonoBehaviour
 
         if (currentBlock != null) {
             currentDetails.gameObject.SetActive(false);
+            
+          
+
             currentDetails.parent = currentBlock.transform;
             currentBlock = null;
+            currentDetails = null;
         }
         gameObject.SetActive(false);
 

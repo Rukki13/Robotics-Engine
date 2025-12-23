@@ -902,9 +902,9 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver {
     public NavmeshSettings navMeshSettings;
     [Serializable]
     public class NavmeshSettings {
-        public int borderStepCount;
-        public float borderStepSize;
-        public float borderStepCost;
+        public int borderStepCount = 3;
+        public float borderStepSize = 0.5f;
+        public float borderStepCost = 0.4f;
     }
 
 
