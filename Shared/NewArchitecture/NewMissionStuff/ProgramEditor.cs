@@ -477,20 +477,29 @@ public class ProgramEditor : MonoBehaviour
         //connectedRobot.Play();
     }
 
+    public void OnClickPlayFromHere() {
+        StopCoroutine(nameof(PlayCurrentProgram));
+        StartCoroutine(PlayCurrentProgram(true));
 
+    }
 
-    IEnumerator PlayCurrentProgram() {
+    IEnumerator PlayCurrentProgram(bool playFromSelection = false) {
         RobotProgram program = new RobotProgram() { subPrograms = new List<RobotSubProgram>() { programContainer.GetComponentInChildren<UIRobotSubProgram>().Pack() }, localVariables = localVariableDefinitions.Pack() };
         program.name = programName.text;
-       
+        string playFromGuid = "";
+        if (playFromSelection && selectedBlock != null) {
+            playFromGuid = ">" + selectedBlock.guid;
+        }
         yield return Cluster.main.SaveFile("Programs/UnsavedProgram.tpp", program.Serialize(), delegate (bool success)
         {
             if (success) {
-                connectedRobot.AddProgramToQueueByName("UnsavedProgram");
+                connectedRobot.AddProgramToQueueByName("UnsavedProgram"+ playFromGuid);
                 connectedRobot.Play();
             }
         });
     }
+
+
     
 
 

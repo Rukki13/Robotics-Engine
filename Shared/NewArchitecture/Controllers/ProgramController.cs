@@ -317,10 +317,16 @@ public class ProgramController : RobotController, IProgramControll
     }
 
 
-
+    public  string programFunctionGuid;
     void RunProgram(string programName)
     {
+        if (programName.Contains(">")) {
 
+            programFunctionGuid = programName.Split('>')[1];
+            programName = programName.Split('>')[0];
+        } else {
+            programFunctionGuid = "";
+        }
         RobotProgram loadedProgram = null;
         try
         {
@@ -360,6 +366,7 @@ public class ProgramController : RobotController, IProgramControll
 
             try
             {
+
                 program.ExecuteInstruction();
             }
             catch (Exception e)
@@ -432,6 +439,13 @@ public class ProgramController : RobotController, IProgramControll
         throw new Exception(message);
     }
 
+    [ExportFunction("CallSubProgram")]
+    public void CallSubProgram([ExportParameter("programName")] string programName) {
+        var subProgram = RobotProgram.Deserialize(FileManager.main.LoadFile("Programs/" + programName + ".tpp"));
+        subProgram.ExecuteInstruction();
+    }
+
+
 
     [ExportFunction("TryCatch")]
     public void TryCatch(
@@ -497,7 +511,11 @@ public abstract class ProgramInstruction
                 object returnValue = null;
                 Exception exception = null;
                 try {
+                   
+
                     returnValue = Execute();
+
+
                 } catch (Exception e) {
                     exception = e;
                 }
@@ -506,6 +524,8 @@ public abstract class ProgramInstruction
                 if (exception == null) {
                     return returnValue;
                 } else {
+                    Debug.LogException(exception);
+
                     var callstackList = callStack.ToList();
 
                     bool foundTryCatch = false;
@@ -518,7 +538,6 @@ public abstract class ProgramInstruction
                             break;
                         }
                     }
-                    Debug.LogException(exception);
 
                     if (foundTryCatch) {
                         throw exception;

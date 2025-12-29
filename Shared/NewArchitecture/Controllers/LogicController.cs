@@ -12,21 +12,27 @@ public class LogicController : RobotController
 
     }
 
+    [ExportFunction("Group")]
+    public void Group([ExportParameter("", flow = LayoutElement.Flow.Break)] List<ProgramFunction> groupCommands) {
+        var context = ProgramController.GetContext(Thread.CurrentThread.ManagedThreadId);
+        for (int j = 0; j < groupCommands.Count; j++) {
+            groupCommands[j].ExecuteInstruction();
+        }
+    }
+
     [ExportFunction("If")]
     public void If([ExportParameter("Condition")] bool condition,
         [ExportParameter("Do", flow = LayoutElement.Flow.Break)] List<ProgramFunction> ifCommands,
         [ExportParameter("Else", flow = LayoutElement.Flow.Break)] List<ProgramFunction> elseCommands)
     {
-
-        if (condition)
-        {
+        var context = ProgramController.GetContext(Thread.CurrentThread.ManagedThreadId);
+        if (condition || !string.IsNullOrEmpty(context.programFunctionGuid)) {
             for (int j = 0; j < ifCommands.Count; j++)
             {
                 ifCommands[j].ExecuteInstruction();
             }
         }
-        else
-        {
+        if(!condition || !string.IsNullOrEmpty(context.programFunctionGuid)) {
             for (int j = 0; j < elseCommands.Count; j++)
             {
                 elseCommands[j].ExecuteInstruction();
@@ -37,49 +43,59 @@ public class LogicController : RobotController
     public void Loop([ExportParameter("Count")] int count,
         [ExportParameter("Do")] List<ProgramFunction> loopCommands)
     {
-        for (int i = 0; i < count; i++)
-        {
-            for (int j = 0; j < loopCommands.Count; j++)
-            {
-                loopCommands[j].ExecuteInstruction();
+        var context = ProgramController.GetContext(Thread.CurrentThread.ManagedThreadId);
+        for (int i = 0; i < count; i++) {
+            
+            if (!string.IsNullOrEmpty(context.programFunctionGuid)) {
+                for (int j = 0; j < loopCommands.Count; j++) {
+                    loopCommands[j].ExecuteInstruction();
+                }
+                if (!string.IsNullOrEmpty(context.programFunctionGuid)) {
+                    return;
+                }
+            } else {
+                for (int j = 0; j < loopCommands.Count; j++) {
+                    loopCommands[j].ExecuteInstruction();
+                }
             }
         }
     }
     [ExportFunction("While")]
     public void While([ExportParameter("Condition")] ProgramVariableReference condition, [ExportParameter("Do")] List<ProgramFunction> loopCommands)
     {
+        var context = ProgramController.GetContext(Thread.CurrentThread.ManagedThreadId);
+
         while (true)
         {
-            var conditionValue = condition.GetValue();
-            bool conditionTrue = false;
-            if (conditionValue == null)
-            {
-                conditionTrue = false;
-            }
-            else
-            {
-                if (conditionValue.GetType() == typeof(bool))
-                {
-                    conditionTrue = (bool)conditionValue;
+            if (!string.IsNullOrEmpty(context.programFunctionGuid)) {
+                for (int i = 0; i < loopCommands.Count; i++) {
+                    loopCommands[i].ExecuteInstruction();
                 }
-                else
-                {
-                    try
-                    {
-                        long numberVal = (long)conditionValue;
-                        conditionTrue = numberVal > 0;
+                if (!string.IsNullOrEmpty(context.programFunctionGuid)) {
+                    return;
+                }
+            } else {
+                var conditionValue = condition.GetValue();
+                bool conditionTrue = false;
+                if (conditionValue == null) {
+                    conditionTrue = false;
+                } else {
+                    if (conditionValue.GetType() == typeof(bool)) {
+                        conditionTrue = (bool)conditionValue;
+                    } else {
+                        try {
+                            long numberVal = (long)conditionValue;
+                            conditionTrue = numberVal > 0;
+                        } catch { }
                     }
-                    catch { }
                 }
-            }
 
-            if (!conditionTrue)
-            {
-                break;
-            }
-            for (int i = 0; i < loopCommands.Count; i++)
-            {
-                loopCommands[i].ExecuteInstruction();
+                if (!conditionTrue) {
+                    break;
+                }
+                for (int i = 0; i < loopCommands.Count; i++) {
+                    loopCommands[i].ExecuteInstruction();
+                }
             }
         }
     }

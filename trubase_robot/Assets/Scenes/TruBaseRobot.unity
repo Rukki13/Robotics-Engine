@@ -1273,7 +1273,7 @@ MonoBehaviour:
   currentAccelleration: 0
   actualVelR: 0
   canBus: {fileID: 2102587639}
-  nodeId: 48
+  nodeId: 32
   status: 0
   error: 0
   txPdo1:
@@ -30818,7 +30818,7 @@ MonoBehaviour:
   currentAccelleration: 0
   actualVelR: 0
   canBus: {fileID: 2102587639}
-  nodeId: 32
+  nodeId: 48
   status: 0
   error: 0
   txPdo1:
@@ -74740,7 +74740,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1881746247
 Transform:
   m_ObjectHideFlags: 0
@@ -75389,7 +75389,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2decf9d5207cc9642a961d0af10b470d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  configuration: {fileID: 7308306758576907354}
+  configuration: {fileID: 734364053}
   instanceV2: {fileID: 0}
   useEditorInstance: 0
 --- !u!1 &1899014028
@@ -87312,7 +87312,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0.118, z: 0.34}
-  localRotation: {x: -0, y: -0, z: -0, w: 1}
+  localRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
 --- !u!1 &1160542458361844929
 GameObject:
   m_ObjectHideFlags: 0
@@ -91036,13 +91036,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 141026878790769746}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0.118, z: -0.34}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7308306758576907354}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!114 &2786658160593399473
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -93546,7 +93546,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0.118, z: -0.34}
-  localRotation: {x: -0, y: 1, z: -0, w: 0}
+  localRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
 --- !u!1 &3937983747796123693
 GameObject:
   m_ObjectHideFlags: 0
@@ -94275,7 +94275,7 @@ MonoBehaviour:
   isDirty: 0
   lidarDevice: {fileID: 4130550652741779460}
   rosDevice: {fileID: 1766813744}
-  topicName: /back_scan
+  topicName: /back_scan/filtered
 --- !u!1 &4166327192625132525
 GameObject:
   m_ObjectHideFlags: 0
@@ -101110,10 +101110,10 @@ Transform:
   - {fileID: 7462756075330924060}
   - {fileID: 8547587668686053009}
   - {fileID: 8331981901443353945}
+  - {fileID: 5672789712491555581}
   - {fileID: 6338711073413305462}
   - {fileID: 1190777090699921885}
   - {fileID: 1789013022607804522}
-  - {fileID: 5672789712491555581}
   - {fileID: 3320609377347804244}
   - {fileID: 2721619432483771241}
   - {fileID: 3870772373625827273}
@@ -103577,13 +103577,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 246841348012738607}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0.118, z: 0.34}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7308306758576907354}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!114 &8594456221276466429
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -103609,7 +103609,7 @@ MonoBehaviour:
   isDirty: 0
   lidarDevice: {fileID: 567224427314226497}
   rosDevice: {fileID: 1766813744}
-  topicName: /front_scan
+  topicName: /front_scan/filtered
 --- !u!65 &8632641807769394787
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -104230,7 +104230,7 @@ MonoBehaviour:
   isDirty: 0
   debugBreak: 0
   localPosition: {x: 0, y: 0, z: 0}
-  localRotation: {x: 0, y: 0, z: 0, w: 1}
+  localRotation: {x: -0, y: -0, z: -0, w: 1}
 --- !u!1 &8904271539553201732
 GameObject:
   m_ObjectHideFlags: 0

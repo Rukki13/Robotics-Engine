@@ -24,6 +24,8 @@ public class FileExplorer : MonoBehaviour
     public TMPro.TMP_Text navBar;
     public string currentPath;
     public SpinUI spinner;
+    public TMPro.TMP_InputField searchInputField;
+
     public TMPro.TMP_InputField fileNameInput;
     public TMPro.TMP_Dropdown fileTypeDropdown;
     public Button refreshButton;
@@ -48,6 +50,10 @@ public class FileExplorer : MonoBehaviour
     public string[] DEBUG_Extensions;
     public bool DEBUG_Show;
     public FileExplorerMode DEBUG_mode;
+
+    private void OnEnable() {
+        searchInputField.text = "";
+    }
     private void Update() {
         if (DEBUG_Show) {
             DEBUG_Show = false;
@@ -61,6 +67,15 @@ public class FileExplorer : MonoBehaviour
         }
         if (Input.GetKeyDown(KeyCode.Return)) {
             OnClickOk();
+        }
+        string searchPattern = searchInputField.text.ToLower();
+        FileExplorerFile[] files = container.GetComponentsInChildren<FileExplorerFile>(true);
+        for (int i = 0; i < files.Length; i++) {
+            if (files[i].fileInfo.name.ToLower().Contains(searchPattern) || string.IsNullOrEmpty(searchPattern)) {
+                files[i].gameObject.SetActive(true);
+            } else {
+                files[i].gameObject.SetActive(false);
+            }
         }
     }
 
@@ -87,7 +102,7 @@ public class FileExplorer : MonoBehaviour
 
     Action<bool, string> contentCallback;
 
-    
+  
 
     public void ShowOpen(string title, string directory, string[] extensions, Action<bool, string> contentCallback) {
         this.title.text = title;
@@ -123,6 +138,8 @@ public class FileExplorer : MonoBehaviour
         fileNameInput.Select();
         StartCoroutine(_ShowDirectory(directory));
     }
+
+
 
     public void ShowSave(string title, string directory, string fileName, string[] extensions, string content) {
         pathToContentCallback = null;

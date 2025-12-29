@@ -32,23 +32,36 @@ public class UIProgramBlock : MonoBehaviour
     public RectTransform parameterHolder;
     public RectTransform functionsHolder;
     public RectTransform deltailHolder;
-
+    public bool active = true;
     
     private void Update() {
         bool executing = false;
+        bool currentExecuting = false;
         if (!string.IsNullOrEmpty(guid)) {
             for (int i = 0; i < ProgramEditor.main.connectedRobot.callStacks.Count; i++) {
                 if (ProgramEditor.main.connectedRobot.callStacks[i].guids.LastOrDefault() == guid) {
+                    currentExecuting = true;
+                    break;
+                }
+                if (ProgramEditor.main.connectedRobot.callStacks[i].guids.Contains(guid)){
                     executing = true;
                     break;
                 }
             }
 
-            if (executing) {
+            if (currentExecuting) {
                 GetComponent<Image>().color = Color.yellow;
+            } else if (executing) {
+                GetComponent<Image>().color = new Color(1,1,0.8f,1);
             } else {
                 GetComponent<Image>().color = Color.white;
             }
+        }
+            var currcol = GetComponent<Image>().color;
+        if (active) {
+            GetComponent<Image>().color = new Color(currcol.r, currcol.g, currcol.b, 1);
+        } else {
+            GetComponent<Image>().color = new Color(currcol.r, currcol.g, currcol.b, 0.5f);
         }
     }
 
@@ -96,6 +109,9 @@ public class UIProgramBlock : MonoBehaviour
             uiParameter.Initialize(componentName, parameter);
         }
     }
+    public void ToggleActive() {
+        active = !active;
+    }
     public void ShowDetails()
     {
         ProgramEditor.main.detailView.Show(this);
@@ -141,6 +157,7 @@ public class UIProgramBlock : MonoBehaviour
         result.methodName = methodName;
         result.method = method;
         result.guid = guid;
+        result.active = active;
         for (int i = 0; i < uiParameters.Count; i++)
         {
             result.parameters.Add(uiParameters[i].Pack());
@@ -181,6 +198,7 @@ public class UIProgramBlock : MonoBehaviour
 
         method = programFunction.method;
         componentName = programFunction.componentName;
+        active = programFunction.active;
         var programParameters = programFunction.parameters;
         var parameters = method.GetParameters();
 
@@ -231,7 +249,7 @@ public class ProgramFunction : ProgramInstruction
     public Type returnType;
     public MethodInfo method;
     public RobotBehaviour targetComponent;
-
+    public bool active = true;
     //public IEnumerator Execute() {
     //
     //    //find component
@@ -265,9 +283,18 @@ public class ProgramFunction : ProgramInstruction
     //    yield return returnValueHandle.value;
     //}
 
+    
+
 
     protected override object Execute()
     {
+        if (!active) {
+            if(returnType.IsValueType && returnType != typeof(void)) {
+                return Activator.CreateInstance(returnType);
+            } else {
+                return null;
+            }
+        }
         // PAUSE HERE
         while(context.isPaused)
         {
@@ -305,9 +332,27 @@ public class ProgramFunction : ProgramInstruction
             parameterValues[i] = parameters[i].ExecuteInstruction();
         }
 
-       // Debug.Log($"Executing: {name} ({string.Join(" ", parameterValues)})");
+        // Debug.Log($"Executing: {name} ({string.Join(" ", parameterValues)})");
+
         //Execute
-        return method.Invoke(targetComponent, parameterValues);
+
+        if (!string.IsNullOrEmpty(context.programFunctionGuid)) {
+            if (context.programFunctionGuid == guid) {
+                context.programFunctionGuid = "";
+                return method.Invoke(targetComponent, parameterValues);
+            }else if (parameters.Any(val => val.type == typeof(List<ProgramFunction>))){
+                return method.Invoke(targetComponent, parameterValues);
+            } else {
+                if (returnType.IsValueType && returnType != typeof(void)) {
+                    return Activator.CreateInstance(returnType);
+                } else {
+                    return null;
+                }
+            }
+        } else {
+            return method.Invoke(targetComponent, parameterValues);
+        }
+
     }
 
 
@@ -324,6 +369,11 @@ public class ProgramFunction : ProgramInstruction
             result.guid = SerializationUtility.ReadProperty<string>("guid", reader);
         } else {
             result.guid = Guid.NewGuid().ToString();
+        }
+        if (SerializationUtility.TryReadReadPropertyName("active", reader)) {
+            result.active = SerializationUtility.ReadProperty<bool>("active", reader);
+        } else {
+            result.active = true;
         }
         result.componentName = SerializationUtility.ReadProperty<string>("componentName", reader);
         var declaringType = SerializationUtility.FindType(SerializationUtility.ReadProperty<string>("declaringType", reader));
@@ -352,6 +402,8 @@ public class ProgramFunction : ProgramInstruction
         writer.WriteValue(name);
         writer.WritePropertyName("guid");
         writer.WriteValue(guid);
+        writer.WritePropertyName("active");
+        writer.WriteValue(active);
         writer.WritePropertyName("componentName");
         writer.WriteValue(componentName);
         writer.WritePropertyName("declaringType");

@@ -27,8 +27,10 @@ public class ProgramDetailView : MonoBehaviour
         tooltip.text = block.tooltip;
 
         gameObject.SetActive(true);
+        ProgramEditor.main.selectedBlock = block;
+
     }
-    
+
     public void ChangeTitle(string newtitle) {
         if(currentBlock != null) {
             currentBlock.title.text = newtitle;
@@ -46,7 +48,7 @@ public class ProgramDetailView : MonoBehaviour
             currentDetails = null;
         }
         gameObject.SetActive(false);
-
+        ProgramEditor.main.selectedBlock = null;
         nameInput.text = "";
         tooltip.text = "";
     }
