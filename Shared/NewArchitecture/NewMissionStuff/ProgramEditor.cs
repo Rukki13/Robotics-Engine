@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Newtonsoft.Json;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -500,7 +501,17 @@ public class ProgramEditor : MonoBehaviour
     }
 
 
-    
+    public void Duplicate() {
+        if(selectedBlock != null) {
+
+           var c = selectedBlock.Pack() as ProgramFunction;
+            var copy = ProgramEditor.main.CreateBlock(c.method, selectedBlock.transform.parent);
+            copy.Unpack(c);
+            foreach (var item in copy.GetComponentsInChildren<UIProgramBlock>()) {
+                item.guid = Guid.NewGuid().ToString();
+            }
+        }
+    }
 
 
     public void OnClickPause()
