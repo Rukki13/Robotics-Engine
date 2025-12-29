@@ -130,6 +130,9 @@ public class ProgramController : RobotController, IProgramControll
             return contextLookup[threadId];
         }
     }
+    public static ProgramController GetContext() {
+        return GetContext(Thread.CurrentThread.ManagedThreadId);
+    }
     public static void AddContext(int threadId, ProgramController context)
     {
         lock (contextLock)

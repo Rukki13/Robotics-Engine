@@ -115,7 +115,16 @@ public class LogicController : RobotController
     public void Waitfor([ExportParameter("Seconds")] float seconds)
     {
         Debug.Log("Logic Wait Start");
-        Thread.Sleep(Mathf.RoundToInt(seconds * 1000));
+        System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
+        while(sw.ElapsedMilliseconds < seconds * 1000) {
+            Thread.Sleep(1);
+            if (ProgramController.GetContext().isPaused) {
+                sw.Stop();
+            } else {
+                sw.Start();
+            }
+        }
+
         Debug.Log("Logic Wait End");
     }
 
