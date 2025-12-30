@@ -118,9 +118,7 @@ public class LogicController : RobotController
         System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
         while(sw.ElapsedMilliseconds < seconds * 1000) {
             Thread.Sleep(1);
-            if (ProgramController.GetContext().isPaused) {
-                sw.Stop();
-            } else {
+            if(ProgramController.WaitPause(() => sw.Stop())) {
                 sw.Start();
             }
         }

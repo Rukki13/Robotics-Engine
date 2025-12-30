@@ -90,6 +90,9 @@ public class ProgramEditor : MonoBehaviour
 
     public RobotProgramInfo programInfo;
 
+
+    public Button pauseButton;
+    public Button pausePlayButton;
     void Start()
     {
         if (Application.isPlaying)
@@ -328,6 +331,18 @@ public class ProgramEditor : MonoBehaviour
                 ((IProgramControll) connectedRobot).Stop();
             }
         }
+
+
+        if(connectedRobot != null) {
+
+            if (connectedRobot.isPaused) {
+                pauseButton.gameObject.SetActive(false);
+                pausePlayButton.gameObject.SetActive(true);
+            } else {
+                pauseButton.gameObject.SetActive(true);
+                pausePlayButton.gameObject.SetActive(false);
+            }
+        }
     }
     public bool safeplayActive;
     public Button safePlayButton;
@@ -522,7 +537,8 @@ public class ProgramEditor : MonoBehaviour
 
     public void OnClickStop()
     {
-        // STOP
+        ((IProgramControll)connectedRobot).Stop();
+
     }
 
     public void OnClickNewProgram()

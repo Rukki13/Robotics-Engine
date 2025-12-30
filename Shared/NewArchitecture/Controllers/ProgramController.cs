@@ -133,6 +133,21 @@ public class ProgramController : RobotController, IProgramControll
     public static ProgramController GetContext() {
         return GetContext(Thread.CurrentThread.ManagedThreadId);
     }
+
+    public static bool WaitPause(Action pauseAction = null) {
+        var context = GetContext();
+        bool wasPaused = false;
+        if (context.isPaused) {
+            pauseAction?.Invoke();
+            wasPaused = true;
+        }
+        while (context.isPaused) {
+            Thread.Sleep(1);
+        }
+        return wasPaused;
+    }
+
+
     public static void AddContext(int threadId, ProgramController context)
     {
         lock (contextLock)

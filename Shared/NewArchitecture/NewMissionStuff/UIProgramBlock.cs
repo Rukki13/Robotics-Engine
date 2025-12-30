@@ -296,10 +296,7 @@ public class ProgramFunction : ProgramInstruction
             }
         }
         // PAUSE HERE
-        while(context.isPaused)
-        {
-            Thread.Sleep(20);
-        }
+        ProgramController.WaitPause();
 
         //Find Component
         if (targetComponent == null)

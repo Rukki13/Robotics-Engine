@@ -171,6 +171,8 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver {
 
             System.Diagnostics.Stopwatch stopwatch = new System.Diagnostics.Stopwatch();
             while (true) {
+
+                ProgramController.WaitPause();
                 bool success = false;
                 GlobalPath globalPath = null;
                 var handle = PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
@@ -226,13 +228,16 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver {
 
             while (true) {
 
+                ProgramController.WaitPause(() => drive.velocity = new Velocity2D(0, 0));
+
+
                 Vector2 forward = (robotRootTransform.rotation * Vector3.forward).AsVector2();
                 var angle = Vector2.Angle(pathPoint.dir, bSign * forward);
                 Debug.Log(name + " " + forward + " " + angle);
                 if (angle < 1) {
                     break;
                 }
-
+                
                 var angularVel = Mathf.Clamp(Vector2.SignedAngle(pathPoint.dir, path.backward ? -forward : forward) / 10, -0.5f, 0.5f) * agentSettings_RemoveAsap.velocityMultiplyer;
                 angularVel = Mathf.Clamp(angularVel, -0.5f, 0.5f);
                 drive.velocity = new Velocity2D(0, angularVel);
@@ -254,6 +259,8 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver {
             System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
 
             while (true) {
+                ProgramController.WaitPause(delegate() { sw.Stop(); drive.velocity = new Velocity2D(0, 0); });
+
                 float deltaTime = sw.ElapsedMilliseconds / 1000.0f;
                 sw.Restart();
                 Vector2 position = robotRootTransform.position.AsVector2();
@@ -356,6 +363,7 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver {
 
 
             while (true) {
+                ProgramController.WaitPause(() => drive.velocity = new Velocity2D(0, 0));
 
                 Vector2 forward = (robotRootTransform.rotation * Vector3.forward).AsVector2();
                 var angle = Vector2.Angle(path.targetDirection, forward);
@@ -510,6 +518,8 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver {
 
 
             for (int i = 0; i < 30; i++) {
+                ProgramController.WaitPause(() => drive.velocity = new Velocity2D(0, 0));
+
                 if (MarkerDetection.main.DetectMarker(markerName, navigationDevice.lidarDevices, searchPos, out var marterTransform)) {
                     resultMarker = new TruMarkerTransform(marterTransform.GetPosition().AsVector2(), (marterTransform.rotation * Vector3.forward).AsVector2());
 
@@ -527,6 +537,8 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver {
             List<TruMarkerTransform> markerBuffer = new List<TruMarkerTransform>();
 
             while (markerBuffer.Count < 10) {
+                ProgramController.WaitPause(() => drive.velocity = new Velocity2D(0, 0));
+
                 if (MarkerDetection.main.DetectMarker(markerName, navigationDevice.lidarDevices, searchPos, out var newMarkerTransform)) {
                     markerBuffer.Add(new TruMarkerTransform(newMarkerTransform.GetPosition().AsVector2(), (newMarkerTransform.rotation * Vector3.forward).AsVector2()));
                 }
@@ -550,6 +562,7 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver {
 
             retries = 0;
             while (markerBuffer.Count < 30) {
+                ProgramController.WaitPause(() => drive.velocity = new Velocity2D(0, 0));
                 if (MarkerDetection.main.DetectMarker(markerName, navigationDevice.lidarDevices, searchPos, out var newMarkerTransform)) {
                     markerBuffer.Add(new TruMarkerTransform(newMarkerTransform.GetPosition().AsVector2(), (newMarkerTransform.rotation * Vector3.forward).AsVector2()));
                 }
@@ -566,6 +579,7 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver {
 
                 int count = 0;
                 while (true) {
+                    ProgramController.WaitPause(() => drive.velocity = new Velocity2D(0, 0));
 
                     if (MarkerDetection.main.DetectMarker(markerName, navigationDevice.lidarDevices, searchPos, out var newMarkerTransform)) {
                         markerBuffer.Add(new TruMarkerTransform(newMarkerTransform.GetPosition().AsVector2(), (newMarkerTransform.rotation * Vector3.forward).AsVector2()));
@@ -630,6 +644,7 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver {
 
                 int count = 0;
                 while (true) {
+                    ProgramController.WaitPause(() => drive.velocity = new Velocity2D(0, 0));
 
                     if (MarkerDetection.main.DetectMarker(markerName, navigationDevice.lidarDevices, searchPos, out var newMarkerTransform)) {
                         markerBuffer.Add(new TruMarkerTransform(newMarkerTransform.GetPosition().AsVector2(), (newMarkerTransform.rotation * Vector3.forward).AsVector2()));

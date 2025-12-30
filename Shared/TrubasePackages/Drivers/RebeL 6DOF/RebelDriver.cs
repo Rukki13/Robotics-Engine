@@ -605,7 +605,11 @@ namespace CRI
                 throw new TimeoutException("Program Failed to get Accept");
             }
 
-            while (!_motionFinishedEvent.WaitOne(1000)) { }
+            while (!_motionFinishedEvent.WaitOne(100)) {
+                if(ProgramController.WaitPause(() => PauseProgram())) {
+                    ContinueProgram();
+                }
+            }
 
             if (_motionError)
                 throw new InvalidOperationException("Motion failed: " + _motionErrorMessage);

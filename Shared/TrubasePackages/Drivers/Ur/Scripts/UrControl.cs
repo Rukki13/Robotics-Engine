@@ -629,6 +629,9 @@ namespace URModule
             System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
             while (sw.ElapsedMilliseconds < 100 && RuntimeState != Runtime_State.Playing) {
                 Thread.Sleep(1);
+                if (ProgramController.WaitPause(() => PauseURProgram())) {
+                    throw new Exception("TODO continue movement");
+                }
             }
             while (RuntimeState != Runtime_State.Stopped) {
                 Thread.Sleep(1);
