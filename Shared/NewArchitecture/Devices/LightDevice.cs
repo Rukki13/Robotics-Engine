@@ -14,22 +14,29 @@ public class LightDevice : RobotDevice {
     [Configurable]
     public int count;
     [Configurable]
+    [Realtime(Realtime.RealtimeLevel.Always)]
     public Color[] lights;
 
     object lightLock = new object();
     public override void Initialize() {
         base.Initialize();
         operationState = OperationState.Ready;
-        lights = new Color[count];
     }
     protected override void OnEnable() {
         base.OnEnable();
     }
     protected override void Update() {
         base.Update();
+
+
         if(operationState != OperationState.Ready) { return; }
 
-        lightDriver.UpdateLight(address, offset, count, lights);
+        var mesh = GetComponent<RobotModel>()?.mesh;
+        if (mesh != null) {
+            mesh.colors = mesh.colors.Select(val => lights[0]).ToArray();
+            
+        }
+        lightDriver?.UpdateLight(address, offset, count, lights);
     }
     public void RemoveLayer(LightLayer layer) {
         layers.Remove(layer);

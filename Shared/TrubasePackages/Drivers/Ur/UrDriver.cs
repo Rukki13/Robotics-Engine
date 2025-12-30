@@ -214,13 +214,16 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
 
     void IArmDriver.MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
     {
-
+        linearVelocity *= configurationRoot.speedMultiplier;
+        angularVelocity *= configurationRoot.speedMultiplier;
+        accelerationLinear *= configurationRoot.speedMultiplier;
+        accelerationAngular *= configurationRoot.speedMultiplier;
         //Quaternion rot = URRotationToQuaternion(tcpArray[3], tcpArray[4], tcpArray[5]);
         //Quaternion rotUnity = new Quaternion(rot.x, -rot.y, -rot.z, rot.w);
-       // Quaternion rotUnity = new Quaternion(-rot.y, -rot.z, rot.x, rot.w);
-       //var tcpPos = new Vector3(tcpArray[1], tcpArray[2], -tcpArray[0]);
-       //arm._tcpTransformation = new Transformation(tcpPos, rotUnity.eulerAngles);
-                    //new Vector3(tcpArray[1], tcpArray[2], -tcpArray[0]);
+        // Quaternion rotUnity = new Quaternion(-rot.y, -rot.z, rot.x, rot.w);
+        //var tcpPos = new Vector3(tcpArray[1], tcpArray[2], -tcpArray[0]);
+        //arm._tcpTransformation = new Transformation(tcpPos, rotUnity.eulerAngles);
+        //new Vector3(tcpArray[1], tcpArray[2], -tcpArray[0]);
         var urPos = new Vector3(-position[2], position[0], position[1]);
 
         var unityRot = Quaternion.Euler(rotation);
@@ -238,6 +241,8 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
 
     void IArmDriver.MoveJoints(float[] angles, float angularVelocity, float angularAcceleration)
     {
+        angularVelocity *= configurationRoot.speedMultiplier;
+        angularAcceleration *= configurationRoot.speedMultiplier;
         for (int i = 0; i < angles.Length; i++) {
             angles[i] = angles[i] * Mathf.Deg2Rad;
         }

@@ -203,13 +203,13 @@ public class RobotEnvironment : EnvironmentObject
     }
 
 
-    public EnvironmentObject CreateEnvironmentObject(Type type, string name, EnvironmentObject parent, Vector3 position, Quaternion rotation, Action<EnvironmentCommit, bool> commitCallback)
+    public EnvironmentObject CreateEnvironmentObject(Type type, string name, RobotObject parent, Vector3 localPosition, Quaternion localRotation, Action<EnvironmentCommit, bool> commitCallback)
     {
         EnvironmentObject result = Instantiate(EnvironmentPrefabs.main.GetPrefab(type), parent.transform);
 
-        Vector3 localPosition = parent.transform.InverseTransformPoint(position);
+        //Vector3 localPosition = parent.transform.InverseTransformPoint(position);
         localPosition.y = 0;
-        Quaternion localRotation = Quaternion.Inverse(parent.transform.rotation) * rotation;
+        //Quaternion localRotation = Quaternion.Inverse(parent.transform.rotation) * rotation;
         RobotTransform robotTransform = result.GetComponent<RobotTransform>();
         robotTransform.ownerId = OwnerShipManager.OwnershipId;
         robotTransform.name = name;
@@ -250,6 +250,8 @@ public class RobotEnvironment : EnvironmentObject
         Commit(new EnvironmentCommit(components, new List<string>(), OwnerShipManager.OwnershipId), commitCallback);
         return result;
     }
+
+
 
     public void DeleteEnvironmentObject(EnvironmentObject environmentObject)
     {

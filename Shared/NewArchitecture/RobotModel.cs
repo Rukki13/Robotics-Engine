@@ -49,6 +49,31 @@ public class RobotModel : RobotBehaviour
         meshCollider.sharedMesh = mesh;
     }
 
+    public void SetMesh(Mesh mesh) {
+        this.mesh = mesh;
+        if (mesh != null) {
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+        }
+        
+        MeshFilter meshFilter = GetComponent<MeshFilter>();
+        if (meshFilter == null) {
+            meshFilter = gameObject.AddComponent<MeshFilter>();
+        }
+        meshFilter.mesh = mesh;
+
+        MeshRenderer meshRenderer = GetComponent<MeshRenderer>();
+        if (meshRenderer == null) {
+            meshRenderer = gameObject.AddComponent<MeshRenderer>();
+        }
+
+        MeshCollider meshCollider = GetComponent<MeshCollider>();
+        if (meshCollider == null) {
+            meshCollider = gameObject.AddComponent<MeshCollider>();
+        }
+        meshCollider.sharedMesh = mesh;
+    }
+
     public void OnSelect()
     {
 
