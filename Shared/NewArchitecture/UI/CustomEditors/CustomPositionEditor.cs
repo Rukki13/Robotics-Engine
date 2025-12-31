@@ -63,6 +63,14 @@ public class CustomPositionEditor : CustomRobotEditor<EnvironmentPosition>
         return false;
     }
 
+
+    public void SetToClosestAgv() {
+        var rt = EnvironmentManager.main.activeEnvironment.robotTransform.FindComponentInChildren<RobotConrigurationRoot>().robotTransform;
+        target.position = rt.position.AsVector2();
+        target.rotation = rt.rotation.eulerAngles.y;
+        target.SetDirty();
+    }
+
     // Gets called when the editor shows up
     public override void OnShow()
     {
