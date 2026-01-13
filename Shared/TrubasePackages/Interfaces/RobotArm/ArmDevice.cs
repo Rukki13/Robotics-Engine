@@ -106,7 +106,7 @@ public class ArmDevice : RobotDevice
 
     [Configurable]
     public RobotTransform tcpTransform;
-    
+
 
     public float[] jogTargetJoints;
     public Transformation targetTransformation;
@@ -159,7 +159,8 @@ public class ArmDevice : RobotDevice
         }
 
 
-        if(tcpTransform != null) {
+        if (tcpTransform != null)
+        {
             tcpTransform.localPosition = _tcpTransformation.translation;
             tcpTransform.localRotation = Quaternion.Euler(_tcpTransformation.rotation);
         }
@@ -225,27 +226,42 @@ public class ArmDevice : RobotDevice
     public void MoveCartesian([ExportParameter("Speed")] float speed, [ExportParameter("Blend")] float blend,
         [ExportParameter("Pos", realtimeParameterName = nameof(tcpTransformation), detail = true)] Transformation position)
     {
-        PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
+        Debug.Log("Hello!");
+        PlayerLoopActionManager.main.AddPlayerLoopAction(delegate ()
+        {
             var s = new GameObject();
             s.name = "Debug point ";
             s.transform.parent = transform;
             s.transform.localPosition = position.translation;
             s.transform.localRotation = Quaternion.Euler(position.rotation);
         });
-        if (doOnlyDebugTransform) {
-            PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
+        if (doOnlyDebugTransform)
+        {
+            PlayerLoopActionManager.main.AddPlayerLoopAction(delegate ()
+            {
                 var s = new GameObject();
                 s.name = "Debug point ";
                 s.transform.parent = transform;
                 s.transform.localPosition = position.translation;
                 s.transform.localRotation = Quaternion.Euler(position.rotation);
             });
-        } else {
+        }
+        else
+        {
+            Debug.Log("Hellooo!");
             armDriver.MoveCartesian(position.translation, position.rotation, speed, 0.1f, speed, 0.1f);
         }
-          
+
 
         //
+    }
+
+    [ExportFunction("Banana")]
+    public void Banana([ExportParameter("Speed")] float speed, [ExportParameter("Blend")] float blend,
+        [ExportParameter("Pos", realtimeParameterName = nameof(tcpTransformation), detail = true)] Transformation position)
+    {
+        Debug.Log("Hello!");
+        armDriver.MoveCartesian(position.translation, position.rotation, speed, 0.1f, speed, 0.1f);
     }
 
     [ExportFunction("Joint Move")]

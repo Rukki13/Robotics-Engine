@@ -1,4 +1,3 @@
-using Newtonsoft.Json.Converters;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,8 +5,10 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using UnityEngine;
 
-public interface ICanDriver : IDriver {
-    public enum BaudRate {
+public interface ICanDriver : IDriver
+{
+    public enum BaudRate
+    {
         BAUD_128k = 128,
         BAUD_250k = 250,
         BAUD_500k = 500,
@@ -28,7 +29,7 @@ public class CanMasterDevice : RobotDevice
     public Baudrate baudrate;
 
     private Dictionary<ushort, IPDOMapping> pdoMappings = new Dictionary<ushort, IPDOMapping>();
-   
+
 
     [Configurable]
     public bool isSyncProducer;
@@ -42,33 +43,41 @@ public class CanMasterDevice : RobotDevice
 
     public int debugMinWait = int.MaxValue;
     public int debugMaxWait;
-    public override void Initialize() {
+    public override void Initialize()
+    {
         base.Initialize();
         operationState = OperationState.Initializing;
         canDriver.SetReceiveEvent(ProcessMessage);
-        if (isSyncProducer) {
+        if (isSyncProducer)
+        {
             syncThread = new Thread(SyncThread);
             syncThread.Start();
         }
     }
 
-    void SyncThread() {
+    void SyncThread()
+    {
         Thread.Sleep(1000);
         Debug.Log("Startnodes");
         canDriver.Send(CanMessage.START_NODES_ALL);
         System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
-        while (true) {
-            try {
-               // Debug.Log("Can sync");
+        while (true)
+        {
+            try
+            {
+                // Debug.Log("Can sync");
                 canDriver.Send(CanMessage.SYNC);
-                if (debugMaxWait > 0) {
+                if (debugMaxWait > 0)
+                {
                     debugMinWait = Math.Min(debugMinWait, (int)sw.ElapsedMilliseconds);
                 }
                 debugMaxWait = Math.Max(debugMaxWait, (int)sw.ElapsedMilliseconds);
                 sw.Restart();
-                
-                lock (syncActions) {
-                    for (int i = 0; i < syncActions.Count; i++) {
+
+                lock (syncActions)
+                {
+                    for (int i = 0; i < syncActions.Count; i++)
+                    {
                         var syncAction = syncActions.ElementAt(i);
                         var bytes = Conversion.GetBytes(syncAction.Key);
                         var msg = new CanMessage(bytes[0], bytes[1], 0, CanMessage.Serivce.PDO, syncAction.Value.GetData());
@@ -76,8 +85,10 @@ public class CanMasterDevice : RobotDevice
                         canDriver.Send(msg);
                     }
                 }
-                Thread.Sleep((int)Mathf.Max(0,syncCycleTime * 1000 - sw.ElapsedMilliseconds));
-            } catch (Exception e) {
+                Thread.Sleep((int)Mathf.Max(0, syncCycleTime * 1000 - sw.ElapsedMilliseconds));
+            }
+            catch (Exception e)
+            {
                 Debug.LogException(e);
             }
         }
@@ -85,40 +96,51 @@ public class CanMasterDevice : RobotDevice
 
 
 
-    public void RegisterPdoMapping(byte nodeId, byte index, IPDOMapping mapping) {
+    public void RegisterPdoMapping(byte nodeId, byte index, IPDOMapping mapping)
+    {
         pdoMappings.Add(Conversion.CastBytes<ushort>(new byte[] { nodeId, index }), mapping);
     }
-    public void RemovePdoMapping(byte nodeId, byte index) {
+    public void RemovePdoMapping(byte nodeId, byte index)
+    {
         pdoMappings.Remove(Conversion.CastBytes<ushort>(new byte[] { nodeId, index }));
     }
 
     private Dictionary<ushort, IRxPDOMapping> syncActions = new Dictionary<ushort, IRxPDOMapping>();
 
-    public void AddSyncAction(byte nodeId, byte index, IRxPDOMapping mapping) {
-        lock (syncActions) {
+    public void AddSyncAction(byte nodeId, byte index, IRxPDOMapping mapping)
+    {
+        lock (syncActions)
+        {
             syncActions.Add(Conversion.CastBytes<ushort>(new byte[] { nodeId, index }), mapping);
         }
-        
+
     }
-    public void RemoveSyncAction(byte nodeId, byte index) {
-        lock (syncActions) {
+    public void RemoveSyncAction(byte nodeId, byte index)
+    {
+        lock (syncActions)
+        {
             syncActions.Remove(Conversion.CastBytes<ushort>(new byte[] { nodeId, index }));
         }
     }
-    public void WriteSdo<R, W>(ushort nodeId, SDO<R, W> sdo, W data, int timeout = 1000) {
+    public void WriteSdo<R, W>(ushort nodeId, SDO<R, W> sdo, W data, int timeout = 1000)
+    {
 
         var request = WriteSdoAsync(nodeId, sdo, data, timeout);
 
-        if (!request.doneEvent.WaitOne(timeout)) {
-            lock (requestQueue) {
+        if (!request.doneEvent.WaitOne(timeout))
+        {
+            lock (requestQueue)
+            {
                 requestQueue.Remove(request);//TODO use dict
             }
             throw new Exception($"Can Response for request ({request.nodeId} > {request.index:X4}:{request.subIndex:X2}) timed out({request.timeout}ms)!");
         }
 
 
-        if (request.response.hasError) {
-            lock (requestQueue) {
+        if (request.response.hasError)
+        {
+            lock (requestQueue)
+            {
                 requestQueue.Remove(request);//TODO use dict
             }
             throw new Exception($"Can Response for request ({request.nodeId} > {request.index:X4}:{request.subIndex:X2}) has error code:{request.response.hasError} description: '{request.response.errorDescription}'!");
@@ -127,20 +149,25 @@ public class CanMasterDevice : RobotDevice
         return;
     }
 
-    public R ReadSdo<R, W>(ushort nodeId, SDO<R, W> sdo, int timeout = 1000) {
+    public R ReadSdo<R, W>(ushort nodeId, SDO<R, W> sdo, int timeout = 1000)
+    {
 
         var request = ReadSdoAsync(nodeId, sdo, timeout);
 
 
-        if (!request.doneEvent.WaitOne(timeout)) {
-            lock (requestQueue) {
+        if (!request.doneEvent.WaitOne(timeout))
+        {
+            lock (requestQueue)
+            {
                 requestQueue.Remove(request);//TODO use dict
             }
             throw new Exception($"Can Response for request ({request.nodeId} > {request.index:X4}:{request.subIndex:X2}) timed out({request.timeout}ms)!");
         }
 
-        if (request.response.hasError) {
-            lock (requestQueue) {
+        if (request.response.hasError)
+        {
+            lock (requestQueue)
+            {
                 requestQueue.Remove(request);//TODO use dict
             }
             throw new Exception($"Can Response for request ({request.nodeId} > {request.index:X4}:{request.subIndex:X2}) has error code:{request.response.hasError} description: '{request.response.errorDescription}'!");
@@ -149,9 +176,11 @@ public class CanMasterDevice : RobotDevice
         return request.response.DataAs<R>();
     }
 
-    public CanSdoRequest WriteSdoAsync<R, W>(ushort nodeId, SDO<R, W> sdo, W data, int timeout = 1000) {
+    public CanSdoRequest WriteSdoAsync<R, W>(ushort nodeId, SDO<R, W> sdo, W data, int timeout = 1000)
+    {
         CanSdoRequest request = new CanSdoRequest(nodeId, sdo.index, sdo.subIndex, CanSdoRequest.Access.Write, Conversion.GetBytes(data), timeout);
-        lock (requestQueue) {
+        lock (requestQueue)
+        {
             requestQueue.Add(request);
         }
         request.sendTime = System.DateTime.Now;
@@ -159,9 +188,11 @@ public class CanMasterDevice : RobotDevice
         return request;
     }
 
-    public CanSdoRequest<R> ReadSdoAsync<R, W>(ushort canId, SDO<R, W> sdo, int timeout = 1000) {
+    public CanSdoRequest<R> ReadSdoAsync<R, W>(ushort canId, SDO<R, W> sdo, int timeout = 1000)
+    {
         var request = new CanSdoRequest<R>(canId, sdo.index, sdo.subIndex, CanSdoRequest.Access.Read, null, timeout);
-        lock (requestQueue) {
+        lock (requestQueue)
+        {
             requestQueue.Add(request);
         }
         request.sendTime = System.DateTime.Now;
@@ -173,7 +204,8 @@ public class CanMasterDevice : RobotDevice
     protected virtual bool TryReceive(out CanMessage message) { message = null; return false; }
 
 
-    public class CanRequestQueue {
+    public class CanRequestQueue
+    {
         public Queue<CanSdoRequest> requests = new Queue<CanSdoRequest>();
 
 
@@ -182,13 +214,16 @@ public class CanMasterDevice : RobotDevice
 
 
     private List<CanSdoRequest> requestQueue = new List<CanSdoRequest>();
-    
-    public void DebugConstructMessage(CanSdoRequest request) {
+
+    public void DebugConstructMessage(CanSdoRequest request)
+    {
         Debug.Log(BitConverter.ToString(request.ToBytes()));
     }
-    protected override void Update() {
+    protected override void Update()
+    {
 
-        switch (driver.operationState) {
+        switch (driver.operationState)
+        {
             case OperationState.Off:
                 operationState = OperationState.Initializing;
                 break;
@@ -207,38 +242,47 @@ public class CanMasterDevice : RobotDevice
             default:
                 break;
         }
-       
-            //List<CanSdoRequest> backup = null;
-            lock (requestQueue) {
-                for (int i = 0; i < requestQueue.Count; i++) {
-                    try {
 
-                        var request = requestQueue[i];
-                        if ((DateTime.Now - request.sendTime).TotalMilliseconds > request.timeout) {
-                            //if (backup == null)
-                            //{
-                            //    backup = requestQueue.ToList();
-                            //}
-                            requestQueue.RemoveAt(i);
-                            i--;
-                            request.response = null;
-                            request.timedout = true;
-                            // Debug.LogError($"Can Response for request ({request.nodeId} > {request.index:X4}:{request.subIndex:X2}) timed out({request.timeout}ms)!");
+        //List<CanSdoRequest> backup = null;
+        lock (requestQueue)
+        {
+            for (int i = 0; i < requestQueue.Count; i++)
+            {
+                try
+                {
 
-                        }
-                    } catch (Exception e) {
-                        Debug.LogException(e);
+                    var request = requestQueue[i];
+                    if ((DateTime.Now - request.sendTime).TotalMilliseconds > request.timeout)
+                    {
+                        //if (backup == null)
+                        //{
+                        //    backup = requestQueue.ToList();
+                        //}
+                        requestQueue.RemoveAt(i);
+                        i--;
+                        request.response = null;
+                        request.timedout = true;
+                        // Debug.LogError($"Can Response for request ({request.nodeId} > {request.index:X4}:{request.subIndex:X2}) timed out({request.timeout}ms)!");
+
                     }
                 }
-                if (requestQueue.Count > 1000) {
-                    Debug.LogError("Can Requestqueue is large " + requestQueue.Count);
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
                 }
             }
-        
+            if (requestQueue.Count > 1000)
+            {
+                Debug.LogError("Can Requestqueue is large " + requestQueue.Count);
+            }
+        }
 
-        if (DEBUG_RecordMessages) {
+
+        if (DEBUG_RecordMessages)
+        {
             var asdf = _DEBUG_RecordedMessages.Where(val => DEBUG_Filter.Match(val));
-            switch (DEBUG_orderBy) {
+            switch (DEBUG_orderBy)
+            {
                 case DEBUG_OrderBy.time:
                     DEBUG_RecordedMessages = asdf.Select(val => val.ToString()).ToList();
                     break;
@@ -254,27 +298,36 @@ public class CanMasterDevice : RobotDevice
         }
     }
 
-    protected override void OnApplicationQuit() {
+    protected override void OnApplicationQuit()
+    {
         base.OnApplicationQuit();
         syncThread?.Abort();
     }
 
-    protected void ProcessMessage(CanMessage message) {
-        
-        if (DEBUG_RecordMessages) {
+    protected void ProcessMessage(CanMessage message)
+    {
+
+        if (DEBUG_RecordMessages)
+        {
             _DEBUG_RecordedMessages.Add(message);
 
         }
-        switch (message.direction) {
+        switch (message.direction)
+        {
             case CanMessage.Direction.Transmit:
-                switch (message.serivce) {
+                switch (message.serivce)
+                {
                     case CanMessage.Serivce.PDO:
                         // Debug.Log("Received TxPDO" + message.index + " from node" + message.nodeId);// + " Msg:" + message.debugInfo);
 
-                        if (pdoMappings.TryGetValue(Conversion.CastBytes<ushort>(new byte[] { message.nodeId, (byte)message.index }), out IPDOMapping mapping)) {
-                            try {
+                        if (pdoMappings.TryGetValue(Conversion.CastBytes<ushort>(new byte[] { message.nodeId, (byte)message.index }), out IPDOMapping mapping))
+                        {
+                            try
+                            {
                                 mapping.SetData(message.data);
-                            } catch (Exception e) {
+                            }
+                            catch (Exception e)
+                            {
                                 Debug.LogException(e);
                             }
                         }
@@ -282,22 +335,28 @@ public class CanMasterDevice : RobotDevice
 
 
                     case CanMessage.Serivce.SDO:
-                        lock (requestQueue) {
+                        lock (requestQueue)
+                        {
                             //Debug.Log($"Received ({message.nodeId} > {message.index.ToString("X4")}:{message.subIndex.ToString("X2")}) !");
 
-                            for (int i = 0; i < requestQueue.Count; i++) {
-                                try {
+                            for (int i = 0; i < requestQueue.Count; i++)
+                            {
+                                try
+                                {
 
                                     var request = requestQueue[i];
                                     if (request.nodeId == message.nodeId &&
                                         request.index == message.index &&
-                                        request.subIndex == message.subIndex) {
+                                        request.subIndex == message.subIndex)
+                                    {
                                         requestQueue.RemoveAt(i);
                                         i--;
                                         request.response = message;
                                         request.doneEvent.Set();
                                     }
-                                } catch (Exception e) {
+                                }
+                                catch (Exception e)
+                                {
                                     Debug.LogException(e);
                                 }
                             }
@@ -319,14 +378,16 @@ public class CanMasterDevice : RobotDevice
     List<CanMessage> _DEBUG_RecordedMessages = new List<CanMessage>();
     public List<string> DEBUG_RecordedMessages = new List<string>();
     public DEBUG_OrderBy DEBUG_orderBy;
-    public enum DEBUG_OrderBy {
+    public enum DEBUG_OrderBy
+    {
         time,
         id,
         service
     }
     public DEBUG_MessageFilter DEBUG_Filter;
     [Serializable]
-    public class DEBUG_MessageFilter {
+    public class DEBUG_MessageFilter
+    {
         public bool id_;
         public int id;
         public bool index_;
@@ -336,7 +397,8 @@ public class CanMasterDevice : RobotDevice
         public bool service_;
         public CanMessage.Serivce service;
 
-        public bool Match(CanMessage message) {
+        public bool Match(CanMessage message)
+        {
             if (id_ && id != message.nodeId) { return false; }
             if (index_ && index != message.index) { return false; }
             if (subindex_ && subindex != message.subIndex) { return false; }
@@ -353,31 +415,36 @@ public class CanMasterDevice : RobotDevice
 
 
 
-public interface IPDOMapping {
+public interface IPDOMapping
+{
 
     public void SetData(byte[] data);
 }
 
-public interface IRxPDOMapping {
+public interface IRxPDOMapping
+{
 
-    public enum SendType {
+    public enum SendType
+    {
         EverySync,
         Every2ndSync,
         Every4thSync,
         OnChange,
     }
-    public SendType sendType {  get; set; }
-    public byte[]  GetData();
+    public SendType sendType { get; set; }
+    public byte[] GetData();
 }
 
-public enum Baudrate {
+public enum Baudrate
+{
     BAUD_128k = 128,
     BAUD_250k = 250,
     BAUD_500k = 500,
 }
 
 
-public enum CanMessageType {
+public enum CanMessageType
+{
     EMCY_Transmit = 0x080,
 
     PDO1_Transmit = 0x180,
@@ -395,25 +462,30 @@ public enum CanMessageType {
 
 public class Void { }
 
-public class SDOArray<R, W> {
+public class SDOArray<R, W>
+{
     public readonly ushort index;
-    public SDOArray(ushort index) {
+    public SDOArray(ushort index)
+    {
         this.index = index;
     }
     public SDO<byte, byte> count { get { return new SDO<byte, byte>(index); } }
-    public SDO<R, W> this[int i] {
+    public SDO<R, W> this[int i]
+    {
         get { return new SDO<R, W>(index, (byte)(i + 1)); }
     }
 }
 
-public class SDO<R, W> {
+public class SDO<R, W>
+{
     public readonly ushort index;
     public readonly byte subIndex;
     public readonly Type dataType;
 
     public uint pdoReadAddress { get { return ((uint)index << 16) + ((uint)subIndex << 8) + (uint)(Marshal.SizeOf<R>() * 8); } }
     public uint pdoWriteAddress { get { return ((uint)index << 16) + ((uint)subIndex << 8) + (uint)(Marshal.SizeOf<W>() * 8); } }
-    public SDO(ushort index, byte subIndex = 0x0) {
+    public SDO(ushort index, byte subIndex = 0x0)
+    {
         this.index = index;
         this.subIndex = subIndex;
         dataType = typeof(R);
@@ -421,12 +493,17 @@ public class SDO<R, W> {
 
     public byte[] EncodeData(W data) { return Conversion.GetBytes(data, Conversion.Endianness.Big); }
     public R DecodeData(byte[] data) { return Conversion.CastBytes<R>(data, Conversion.Endianness.Big); }
-    public int dataByteCount {
-        get {
+    public int dataByteCount
+    {
+        get
+        {
             if (typeof(R) == typeof(Void)) { return 0; }
-            if (typeof(R).IsEnum) {
+            if (typeof(R).IsEnum)
+            {
                 return System.Runtime.InteropServices.Marshal.SizeOf(Enum.GetUnderlyingType(typeof(R)));
-            } else {
+            }
+            else
+            {
                 return System.Runtime.InteropServices.Marshal.SizeOf(typeof(R));
             }
         }
@@ -434,13 +511,15 @@ public class SDO<R, W> {
 
 }
 
-public class CanPDOMessage {
+public class CanPDOMessage
+{
     public byte nodeId;
     public byte identifier;
     public byte pdoIndex;
 
 
-    public CanPDOMessage(ushort cobId, byte[] bytes) {
+    public CanPDOMessage(ushort cobId, byte[] bytes)
+    {
         nodeId = (byte)(cobId & 0b0111_1111);
 
 
@@ -448,13 +527,15 @@ public class CanPDOMessage {
 
 }
 [Serializable]
-public class CanMessage {
+public class CanMessage
+{
     public ushort cobId;
     public byte nodeId;
     public Serivce serivce;
     public Direction direction;
 
-    public enum Serivce : ushort {
+    public enum Serivce : ushort
+    {
         NMT = 0x00,
         SYNC = 0x080,
         EMCY,
@@ -465,7 +546,8 @@ public class CanMessage {
         LSS,
     }
     [Flags]
-    public enum Direction : byte {
+    public enum Direction : byte
+    {
         Transmit = 0x00,
         Receive = 0x80
     }
@@ -518,27 +600,33 @@ public class CanMessage {
 };
     public string debugInfo;
 
-    public CanMessage(byte[] bytes, string debugInfo = "") : this((ushort)(((ushort)bytes[0] << 8) + bytes[1]), bytes.Skip(2).ToArray()) {
+    public CanMessage(byte[] bytes, string debugInfo = "") : this((ushort)(((ushort)bytes[0] << 8) + bytes[1]), bytes.Skip(2).ToArray())
+    {
         ushort cobId = (ushort)((ushort)bytes[0] << 8);
         cobId += bytes[1];
 
     }
-    public CanMessage(ushort cobId, byte[] bytes, string debugInfo = "") {
+    public CanMessage(ushort cobId, byte[] bytes, string debugInfo = "")
+    {
         this.cobId = cobId;
         nodeId = (byte)(cobId & 0b0111_1111);
         ushort identifier = (ushort)(cobId - nodeId);
         this.bytes = bytes;
 
-        switch (identifier) {
+        switch (identifier)
+        {
             case 0x000:
                 serivce = Serivce.NMT;
                 direction = Direction.Receive;
                 break;
             case 0x080:
-                if (nodeId == 0) {
+                if (nodeId == 0)
+                {
                     serivce = Serivce.SYNC;
                     direction = Direction.Transmit | Direction.Receive;
-                } else {
+                }
+                else
+                {
                     serivce = Serivce.EMCY;
                     direction = Direction.Transmit;
                 }
@@ -609,10 +697,12 @@ public class CanMessage {
                 break;
         }
 
-        switch (serivce) {
+        switch (serivce)
+        {
             case Serivce.PDO:
 
-                switch (direction) {
+                switch (direction)
+                {
                     case Direction.Receive:
                         data = bytes.ToArray();
                         break;
@@ -628,10 +718,12 @@ public class CanMessage {
                 subIndex = bytes[3];
                 int dataLength = -1;
 
-                switch (direction) {
+                switch (direction)
+                {
                     case Direction.Receive:
 
-                        switch (command) {
+                        switch (command)
+                        {
                             case 0x2F: dataLength = 1; break;
                             case 0x2B: dataLength = 2; break;
                             case 0x27: dataLength = 3; break;
@@ -647,7 +739,8 @@ public class CanMessage {
                     case Direction.Transmit:
 
                         bool error = false;
-                        switch (command) {
+                        switch (command)
+                        {
                             case 0x4F: dataLength = 1; break;
                             case 0x4B: dataLength = 2; break;
                             case 0x47: dataLength = 3; break;
@@ -659,11 +752,14 @@ public class CanMessage {
                                 return;
                         }
 
-                        if (error) {
+                        if (error)
+                        {
                             errorCode = Conversion.CastBytes<uint>(bytes.Skip(4).Take(4).ToArray());
                             errorDescriptions.TryGetValue(errorCode, out errorDescription);
                             Debug.LogError($"CanMessage has error ({nodeId} 0x{index:X4}:0x{subIndex:X2}) 0x{errorCode:X}: '{errorDescription}' ");
-                        } else {
+                        }
+                        else
+                        {
                             data = bytes.Skip(4).Take(dataLength).ToArray();
                         }
                         break;
@@ -675,7 +771,8 @@ public class CanMessage {
     }
 
 
-    public CanMessage(ushort nodeId, ushort index, byte subIndex, Serivce service, byte[] data, Direction direction = Direction.Receive) {
+    public CanMessage(ushort nodeId, ushort index, byte subIndex, Serivce service, byte[] data, Direction direction = Direction.Receive)
+    {
         this.nodeId = (byte)nodeId;
         this.serivce = service;
         this.direction = direction;
@@ -683,7 +780,8 @@ public class CanMessage {
 
         this.index = index;
         this.subIndex = subIndex;
-        if (data == null) {
+        if (data == null)
+        {
             data = new byte[0];
         }
         this.data = data;
@@ -694,7 +792,8 @@ public class CanMessage {
 
         ushort identifier = 0x000;
 
-        switch (service) {
+        switch (service)
+        {
             case Serivce.NMT:
                 identifier = 0x000;
                 break;
@@ -726,7 +825,8 @@ public class CanMessage {
 
 
 
-        switch (serivce) {
+        switch (serivce)
+        {
 
 
             case Serivce.SDO:
@@ -735,11 +835,15 @@ public class CanMessage {
                 CanSdoRequest.Access access = data.Length == 0 ? CanSdoRequest.Access.Read : CanSdoRequest.Access.Write;
 
                 byte command;
-                if (access == CanSdoRequest.Access.Read) {
+                if (access == CanSdoRequest.Access.Read)
+                {
                     data = new byte[4];
                     command = 0x40;
-                } else {
-                    switch (data.Length) {
+                }
+                else
+                {
+                    switch (data.Length)
+                    {
                         case 1: command = 0x2F; break;
                         case 2: command = 0x2B; break;
                         case 3: command = 0x27; break;
@@ -748,7 +852,8 @@ public class CanMessage {
                             throw new Exception();
                     }
                 }
-                if (data.Length > 0 && data.Length < 4) {
+                if (data.Length > 0 && data.Length < 4)
+                {
                     var asdf = new List<byte>();
                     asdf.AddRange(data);
                     asdf.AddRange(new byte[4 - data.Length]);
@@ -787,27 +892,34 @@ public class CanMessage {
 
 
 
-    public T DataAs<T>() {
-        if (hasError) {
+    public T DataAs<T>()
+    {
+        if (hasError)
+        {
             return default(T);
-        } else {
+        }
+        else
+        {
             return Conversion.CastBytes<T>(data);
         }
     }
 
 
-    public byte[] ToBytes() {
+    public byte[] ToBytes()
+    {
         byte[] b = new byte[bytes.Length + 2];
         //tx_msg.can_id = ((uint32_t)payload[0] << 8) | ((uint32_t)payload[1]);
         b[0] = (byte)(cobId >> 8);
         b[1] = (byte)(cobId & 0xff);
-        for (int i = 0; i < bytes.Length; i++) {
+        for (int i = 0; i < bytes.Length; i++)
+        {
             b[i + 2] = bytes[i];
         }
         return b;
     }
 
-    public override string ToString() {
+    public override string ToString()
+    {
 
         return $"({nodeId} {index:X4}:{subIndex:X2}) " + direction + " " + serivce + " : " + (data != null ? BitConverter.ToString(data).Replace("-", " ") : "null");
     }
@@ -906,11 +1018,13 @@ public class CanMessage {
 
 
 [Serializable]
-public class CanSdoRequest<R> : CanSdoRequest {
+public class CanSdoRequest<R> : CanSdoRequest
+{
 
     public R responseData { get { return response.DataAs<R>(); } }
 
-    public CanSdoRequest(ushort nodeId, ushort index, byte subIndex, Access access, byte[] data = null, int timeout = 1000) : base(nodeId, index, subIndex, access, data, timeout) {
+    public CanSdoRequest(ushort nodeId, ushort index, byte subIndex, Access access, byte[] data = null, int timeout = 1000) : base(nodeId, index, subIndex, access, data, timeout)
+    {
 
     }
 
@@ -918,7 +1032,8 @@ public class CanSdoRequest<R> : CanSdoRequest {
 
 }
 [Serializable]
-public class CanSdoRequest {
+public class CanSdoRequest
+{
     public ushort canId;
     public ushort nodeId;
     public ushort index;
@@ -940,7 +1055,8 @@ public class CanSdoRequest {
     public bool timedout;
     public CanMessage response;
 
-    public CanSdoRequest(ushort nodeId, ushort index, byte subIndex, Access access, byte[] data = null, int timeout = 1000) {
+    public CanSdoRequest(ushort nodeId, ushort index, byte subIndex, Access access, byte[] data = null, int timeout = 1000)
+    {
         this.timeout = timeout;
         this.nodeId = nodeId;
         this.index = index;
@@ -951,11 +1067,15 @@ public class CanSdoRequest {
         canId = (ushort)(0x600 + nodeId);
 
         byte command;
-        if (access == Access.Read) {
+        if (access == Access.Read)
+        {
             data = new byte[4];
             command = 0x40;
-        } else {
-            switch (data.Length) {
+        }
+        else
+        {
+            switch (data.Length)
+            {
                 case 1: command = 0x2F; break;
                 case 2: command = 0x2B; break;
                 case 3: command = 0x27; break;
@@ -964,7 +1084,8 @@ public class CanSdoRequest {
                     throw new Exception();
             }
         }
-        if (data != null && data.Length < 4) {
+        if (data != null && data.Length < 4)
+        {
             var asdf = new List<byte>();
             asdf.AddRange(data);
             asdf.AddRange(new byte[4 - data.Length]);
@@ -991,91 +1112,139 @@ public class CanSdoRequest {
         }
         bytes = b.ToArray();
     }
-    public byte[] ToBytes() {
+    public byte[] ToBytes()
+    {
         byte[] b = new byte[bytes.Length + 2];
         //tx_msg.can_id = ((uint32_t)payload[0] << 8) | ((uint32_t)payload[1]);
         b[0] = (byte)(canId >> 8);
         b[1] = (byte)(canId & 0xff);
-        for (int i = 0; i < bytes.Length; i++) {
+        for (int i = 0; i < bytes.Length; i++)
+        {
             b[i + 2] = bytes[i];
         }
         return b;
     }
-    public enum Access : ushort {
+    public enum Access : ushort
+    {
         Read,
         Write,
     }
-    public enum Transfer : ushort {
+    public enum Transfer : ushort
+    {
         ExpeditedTransfer,
         NormalTransfer,
         BlockTransfer
     }
 }
 
-public static class Conversion {
-    public enum Endianness {
+public static class Conversion
+{
+    public enum Endianness
+    {
         Little,
         Big
     }
 
-    public static byte[] GetBytes<T>(T en, Endianness endianness = Endianness.Little) {
+    public static byte[] GetBytes<T>(T en, Endianness endianness = Endianness.Little)
+    {
         Type type = typeof(T);
-        if (type.IsEnum) {
+        if (type.IsEnum)
+        {
             type = Enum.GetUnderlyingType(type);
         }
 
         byte[] bytes;
-        if (type == typeof(byte[])) {
+        if (type == typeof(byte[]))
+        {
             bytes = (byte[])(object)en;
-        } else if (type == typeof(byte)) {
+        }
+        else if (type == typeof(byte))
+        {
             bytes = new byte[] { (byte)(object)en };
-        } else if (type == typeof(sbyte)) {
+        }
+        else if (type == typeof(sbyte))
+        {
             bytes = new byte[] { unchecked((byte)(sbyte)(object)en) };
-        } else if (type == typeof(short)) {
+        }
+        else if (type == typeof(short))
+        {
             bytes = BitConverter.GetBytes((short)(object)en);
-        } else if (type == typeof(ushort)) {
+        }
+        else if (type == typeof(ushort))
+        {
             bytes = BitConverter.GetBytes((ushort)(object)en);
-        } else if (type == typeof(uint)) {
+        }
+        else if (type == typeof(uint))
+        {
             bytes = BitConverter.GetBytes((uint)(object)en);
-        } else if (type == typeof(int)) {
+        }
+        else if (type == typeof(int))
+        {
             bytes = BitConverter.GetBytes((int)(object)en);
-        } else if (type == typeof(float)) {
+        }
+        else if (type == typeof(float))
+        {
             bytes = BitConverter.GetBytes((float)(object)en);
-        } else if (type == typeof(bool)) {
+        }
+        else if (type == typeof(bool))
+        {
             bytes = new byte[] { (bool)(object)en ? (byte)0x01 : (byte)0x00 };
-        } else {
+        }
+        else
+        {
             throw new NotImplementedException(en.GetType().Name);
         }
         return BitConverter.IsLittleEndian && endianness == Endianness.Little ? bytes : bytes.Reverse().ToArray();
     }
 
-    public static T CastBytes<T>(byte[] bytes, Endianness endianness = Endianness.Little) {
+    public static T CastBytes<T>(byte[] bytes, Endianness endianness = Endianness.Little)
+    {
         bytes = BitConverter.IsLittleEndian && endianness == Endianness.Little ? bytes : bytes.Reverse().ToArray();
 
         Type type = typeof(T);
-        if (type.IsEnum) {
+        if (type.IsEnum)
+        {
             type = Enum.GetUnderlyingType(type);
         }
 
-        if (type == typeof(byte[])) {
+        if (type == typeof(byte[]))
+        {
             return (T)(object)bytes;
-        } else if (type == typeof(byte)) {
+        }
+        else if (type == typeof(byte))
+        {
             return (T)(object)bytes[0];
-        } else if (type == typeof(sbyte)) {
+        }
+        else if (type == typeof(sbyte))
+        {
             return (T)(object)unchecked((sbyte)bytes[0]);
-        } else if (type == typeof(short)) {
+        }
+        else if (type == typeof(short))
+        {
             return (T)(object)BitConverter.ToInt16(bytes, 0);
-        } else if (type == typeof(ushort)) {
+        }
+        else if (type == typeof(ushort))
+        {
             return (T)(object)BitConverter.ToUInt16(bytes, 0);
-        } else if (type == typeof(uint)) {
+        }
+        else if (type == typeof(uint))
+        {
             return (T)(object)BitConverter.ToUInt32(bytes, 0);
-        } else if (type == typeof(int)) {
+        }
+        else if (type == typeof(int))
+        {
             return (T)(object)BitConverter.ToInt32(bytes, 0);
-        } else if (type == typeof(float)) {
+        }
+        else if (type == typeof(float))
+        {
             return (T)(object)BitConverter.ToSingle(bytes, 0);
-        } else if (type == typeof(bool)) {
+        }
+        else if (type == typeof(bool))
+        {
             return (T)(object)(bytes[0] > 0);
-        } else {
+        }
+        else
+        {
             throw new NotImplementedException();
         }
     }

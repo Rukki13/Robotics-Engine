@@ -377,6 +377,10 @@ namespace URModule
                     // Note that if the 't' parameter of the movel command is not 0, the UR will ignore the 'a' and 'v' parameters, even if they are set.
                     SendCommandToUr($"movel(p[{goalX:F4}, {goalY:F4}, {goalZ:F4}, {goalRx:F4}, {goalRy:F4}, {goalRz:F4}], a={acceleration:F4}, v={velocity:F4}, t=0, r=0)", "UnityMoveL_AV");
                 }
+                else
+                {
+                    Debug.LogError($"UR Control ({ip}) Bad Goal p[{goalX:F4}, {goalY:F4}, {goalZ:F4}, {goalRx:F4}, {goalRy:F4}, {goalRz:F4}]");
+                }
             }
             else
             {
@@ -1853,6 +1857,7 @@ namespace URModule
                 return rtdeClient.Int32Data[index];
             }
         }
+
         public enum Runtime_State : uint{
             Undefined = 69,
             Stopping = 0,
@@ -1862,6 +1867,7 @@ namespace URModule
             Paused = 4,
             Resuming = 5,
         }
+
         public Runtime_State RuntimeState
         {
             get

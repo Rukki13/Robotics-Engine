@@ -3400,13 +3400,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  t3: {fileID: 0}
-  d12: 0
-  d23: 0
-  d31: 0
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &113902471
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3419,13 +3412,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  t3: {fileID: 0}
-  d12: 0
-  d23: 0
-  d31: 0
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &113902472
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3438,13 +3424,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  t3: {fileID: 0}
-  d12: 0
-  d23: 0
-  d31: 0
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &113902473
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3457,22 +3436,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 0}
-  ti2: {fileID: 0}
-  ti3: {fileID: 0}
-  r1: 0
-  r2: 0
-  r3: 0
-  rp1: 0
-  rp2: 0
-  rp3: 0
-  r_p: 0.03
-  result1: {x: 0, y: 0, z: 0}
-  result2: {x: 0, y: 0, z: 0}
-  success: 0
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &113902474
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3485,22 +3448,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 0}
-  ti2: {fileID: 0}
-  ti3: {fileID: 0}
-  r1: 0
-  r2: 0
-  r3: 0
-  rp1: 0
-  rp2: 0
-  rp3: 0
-  r_p: 0.03
-  result1: {x: 0, y: 0, z: 0}
-  result2: {x: 0, y: 0, z: 0}
-  success: 0
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &113902475
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3513,22 +3460,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 0}
-  ti2: {fileID: 0}
-  ti3: {fileID: 0}
-  r1: 0
-  r2: 0
-  r3: 0
-  rp1: 0
-  rp2: 0
-  rp3: 0
-  r_p: 0.03
-  result1: {x: 0, y: 0, z: 0}
-  result2: {x: 0, y: 0, z: 0}
-  success: 0
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!1 &114964953
 GameObject:
   m_ObjectHideFlags: 0
@@ -9057,18 +8988,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a6f13a88b2b70f947b5d4d192c585fb4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _robotTransform: {fileID: 0}
-  _operationState: 0
-  name: TestRosLargeMsg
-  id: TestRosLargeMsg538acbff-3cd4-4f3a-b086-d2d55ad8c3a0
-  ownerId: 
-  _ownership: 0
-  lastChange: 0
-  controllable: 1
-  configurable: 1
-  initializationOrder: 0
-  isDirty: 0
-  driver: {fileID: 0}
 --- !u!114 &251096349
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9126,7 +9045,7 @@ MonoBehaviour:
   rosDevice: {fileID: 251096343}
   topicName: /back_scan/filteredX
   rosComType: 1
-  targetObject: {fileID: 251096348}
+  targetObject: {fileID: 0}
   variableName: laserScan
   messageTypeName: RosSharp.RosBridgeClient.MessageTypes.Sensor.LaserScan
   publishFrequency: 0
@@ -10830,6 +10749,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &283305314
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20536,6 +20456,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &547040064
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21080,13 +21001,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  t3: {fileID: 0}
-  d12: 0
-  d23: 0
-  d31: 0
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &565129671
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21099,13 +21013,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  t3: {fileID: 0}
-  d12: 0
-  d23: 0
-  d31: 0
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &565129672
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21118,13 +21025,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  t3: {fileID: 0}
-  d12: 0
-  d23: 0
-  d31: 0
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &565129673
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21137,13 +21037,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  t3: {fileID: 0}
-  d12: 0
-  d23: 0
-  d31: 0
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &565129674
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21156,22 +21049,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 0}
-  ti2: {fileID: 0}
-  ti3: {fileID: 0}
-  r1: 0
-  r2: 0
-  r3: 0
-  rp1: 0
-  rp2: 0
-  rp3: 0
-  r_p: 0.03
-  result1: {x: 0, y: 0, z: 0}
-  result2: {x: 0, y: 0, z: 0}
-  success: 0
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &565129675
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21184,22 +21061,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 0}
-  ti2: {fileID: 0}
-  ti3: {fileID: 0}
-  r1: 0
-  r2: 0
-  r3: 0
-  rp1: 0
-  rp2: 0
-  rp3: 0
-  r_p: 0.03
-  result1: {x: 0, y: 0, z: 0}
-  result2: {x: 0, y: 0, z: 0}
-  success: 0
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &565129676
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21212,22 +21073,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 0}
-  ti2: {fileID: 0}
-  ti3: {fileID: 0}
-  r1: 0
-  r2: 0
-  r3: 0
-  rp1: 0
-  rp2: 0
-  rp3: 0
-  r_p: 0.03
-  result1: {x: 0, y: 0, z: 0}
-  result2: {x: 0, y: 0, z: 0}
-  success: 0
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!43 &566584171
 Mesh:
   m_ObjectHideFlags: 0
@@ -24791,13 +24636,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  t3: {fileID: 0}
-  d12: 0
-  d23: 0
-  d31: 0
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &665350933
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24810,22 +24648,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 0}
-  ti2: {fileID: 0}
-  ti3: {fileID: 0}
-  r1: 0
-  r2: 0
-  r3: 0
-  rp1: 0
-  rp2: 0
-  rp3: 0
-  r_p: 0.03
-  result1: {x: 0, y: 0, z: 0}
-  result2: {x: 0, y: 0, z: 0}
-  success: 0
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &665350934
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24838,22 +24660,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 0}
-  ti2: {fileID: 0}
-  ti3: {fileID: 0}
-  r1: 0
-  r2: 0
-  r3: 0
-  rp1: 0
-  rp2: 0
-  rp3: 0
-  r_p: 0.03
-  result1: {x: 0, y: 0, z: 0}
-  result2: {x: 0, y: 0, z: 0}
-  success: 0
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &665350935
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24866,22 +24672,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8f6d3979496aa14585358d9e5b365e0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  ti1: {fileID: 0}
-  ti2: {fileID: 0}
-  ti3: {fileID: 0}
-  r1: 0
-  r2: 0
-  r3: 0
-  rp1: 0
-  rp2: 0
-  rp3: 0
-  r_p: 0.03
-  result1: {x: 0, y: 0, z: 0}
-  result2: {x: 0, y: 0, z: 0}
-  success: 0
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!4 &665350936
 Transform:
   m_ObjectHideFlags: 0
@@ -24909,13 +24699,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b72ee77c71f799147a07e6b7b0b5219b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  t1: {fileID: 0}
-  t2: {fileID: 0}
-  t3: {fileID: 0}
-  d12: 0
-  d23: 0
-  d31: 0
-  color: {r: 0, g: 0, b: 0, a: 0}
 --- !u!1 &667937767
 GameObject:
   m_ObjectHideFlags: 0
@@ -26894,6 +26677,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &734364047
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28932,6 +28716,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &772728090
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -36704,6 +36489,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &919305177
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -37713,6 +37499,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &940716396
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39817,6 +39604,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &998542623
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -44785,6 +44573,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &1146998767
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46356,6 +46145,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &1174072090
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -48074,6 +47864,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &1228958787
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -49597,6 +49388,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &1273395230
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -56567,6 +56359,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &1440089371
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -61027,6 +60820,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &1549159993
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -64478,6 +64272,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &1629156190
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -65905,6 +65700,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &1660079807
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -73137,6 +72933,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &1832347574
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74547,6 +74344,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &1878794634
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -75389,7 +75187,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2decf9d5207cc9642a961d0af10b470d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  configuration: {fileID: 734364053}
+  configuration: {fileID: 547040059}
   instanceV2: {fileID: 0}
   useEditorInstance: 0
 --- !u!1 &1899014028
@@ -81376,6 +81174,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &2073975244
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -84545,7 +84344,7 @@ MonoBehaviour:
   initializationOrder: 0
   isDirty: 0
   driver: {fileID: 0}
-  ros: {fileID: 0}
+  ros: {fileID: 1275970366}
 --- !u!114 &2146892153
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -95909,6 +95708,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!4 &5051266532525460756
 Transform:
   m_ObjectHideFlags: 0
@@ -96877,6 +96677,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!4 &5672789712491555581
 Transform:
   m_ObjectHideFlags: 0
@@ -99669,6 +99470,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &6882660273989897711
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -99700,6 +99502,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &6882660274511718533
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -99731,6 +99534,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &6882660275038339455
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -99762,6 +99566,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &6882660275048193054
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -99793,6 +99598,7 @@ MonoBehaviour:
   programStatus: 
   onlyStep: 0
   doStep: 0
+  programFunctionGuid: 
 --- !u!114 &6921528181818661504
 MonoBehaviour:
   m_ObjectHideFlags: 0

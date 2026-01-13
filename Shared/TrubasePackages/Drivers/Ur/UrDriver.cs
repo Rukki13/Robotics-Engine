@@ -138,7 +138,7 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
                 //        z++;
                 //    }
                 //}
-                asdf = _ur.RuntimeState;
+                //asdf = _ur.RuntimeState;
             }
 
         }
