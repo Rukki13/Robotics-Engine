@@ -30009,8 +30009,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 787826418}
-  - component: {fileID: 787826420}
   - component: {fileID: 787826419}
+  - component: {fileID: 787826421}
+  - component: {fileID: 787826420}
   m_Layer: 0
   m_Name: Navigation
   m_TagString: Untagged
@@ -30068,9 +30069,77 @@ MonoBehaviour:
   m_GameObject: {fileID: 787826417}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2b52494734c1d7d46b441068821a0f60, type: 3}
+  m_Script: {fileID: 11500000, guid: faa0ff1ed51f0714dbe2fdcf22915c4e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: Assembly-CSharp::NavigationDriverNavmesh
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: NavigationDriverNavmesh
+  id: NavigationDriverNavmeshba32026b-3f86-40e2-a5ee-5d865721fca3
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  navigationDevice: {fileID: 787826421}
+  build: 0
+  activeMap: {fileID: 0}
+  navigationMapAgentRadius: 0
+  agentSettings_RemoveAsap:
+    maxVelocity: 1.5
+    velocityMultiplyer: 1
+    linearAcceleration: 0.3
+    decelleraton: 0.3
+  pathSubdivisionLength: 0.5
+  pathSmoothingItterations: 10
+  pathEdgeCompensation: 0.15
+  pathMaxEdgeCompensation: 0.25
+  navMeshSettings:
+    borderStepCount: 3
+    borderStepSize: 0.5
+    borderStepCost: 0.4
+  staticObstacles: []
+  maxObstacleDistance: 3
+  obstacleRadius: 0.1
+--- !u!114 &787826421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 787826417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdf34219a34f5b84c90d2bffbb1ede03, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NavigationDevice
+  _robotTransform: {fileID: 0}
+  _operationState: 0
+  name: NavigationDevice
+  id: NavigationDevicefe3a52c7-be4f-4eec-bfd7-2c299644ec16
+  ownerId: 
+  _ownership: 0
+  lastChange: 0
+  controllable: 1
+  configurable: 1
+  initializationOrder: 0
+  isDirty: 0
+  driver: {fileID: 787826420}
+  amr: {fileID: 1440089369}
+  dockedMarker: {fileID: 0}
+  lidarDevices:
+  - {fileID: 1180695355}
+  - {fileID: 2013987365}
+  pathPoints: []
+  mask:
+    min: {x: 0, y: 0, z: 0}
+    max: {x: 0, y: 0, z: 0}
+  minMask:
+    min: {x: 0, y: 0, z: 0}
+    max: {x: 0, y: 0, z: 0}
+  bounds: {fileID: 600001699}
 --- !u!1 &791129205
 GameObject:
   m_ObjectHideFlags: 0
@@ -56321,13 +56390,13 @@ MonoBehaviour:
   configurable: 1
   initializationOrder: 0
   isDirty: 0
-  battery: {fileID: 0}
+  battery: {fileID: 1135969152}
   lidars:
   - {fileID: 0}
   - {fileID: 0}
   drive: {fileID: 797761060}
-  footprint: {fileID: 0}
-  localization: {fileID: 0}
+  footprint: {fileID: 600001699}
+  localization: {fileID: 1784504095}
 --- !u!114 &1440089370
 MonoBehaviour:
   m_ObjectHideFlags: 0
