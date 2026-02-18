@@ -1,12 +1,12 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 
-public class EmergencyStopDevice : RobotDevice {
+public class EmergencyStopDevice : RobotDevice
+{
     public IEmergencyStopDriver emergencyStopDriver { get { return driver as IEmergencyStopDriver; } }
 
     [Realtime(Realtime.RealtimeLevel.Always)]
-    public bool emergencyActive;
+    public bool emergencyActive;  // TODO: Put this in UI
     public bool emergencyButtonPressed;
     public bool needsReset;
     [Configurable]
@@ -18,32 +18,42 @@ public class EmergencyStopDevice : RobotDevice {
     //public bool autoFindStatusLights;
 
     System.Diagnostics.Stopwatch blinkStopwatch = new System.Diagnostics.Stopwatch();
-    public override void Initialize() {
+    public override void Initialize()
+    {
         base.Initialize();
         needsReset = true;
         operationState = OperationState.Ready;
     }
-    protected override void Update() {
+    protected override void Update()
+    {
         base.Update();
 
-        if (emergencyButtonPressed) {
+        if (emergencyButtonPressed)
+        {
             needsReset = true;
         }
-        if (!emergencyActive) {
+        if (!emergencyActive)
+        {
             needsReset = false;
         }
-        if (needsReset) {
+        if (needsReset)
+        {
             //blink reset button
-            if (!blinkStopwatch.IsRunning) {
+            if (!blinkStopwatch.IsRunning)
+            {
                 blinkStopwatch.Restart();
             }
-            for (int i = 0; i < resetLights.Count; i++) {
+            for (int i = 0; i < resetLights.Count; i++)
+            {
                 int s = Mathf.RoundToInt((blinkStopwatch.ElapsedMilliseconds / 1000.0f) * 2);
                 resetLights[i].SetColor((s % 2 == 0) ? Color.white : Color.black);
             }
-        } else {
+        }
+        else
+        {
             blinkStopwatch.Stop();
-            for (int i = 0; i < resetLights.Count; i++) {
+            for (int i = 0; i < resetLights.Count; i++)
+            {
                 resetLights[i].SetColor(Color.black);
             }
         }
@@ -66,7 +76,8 @@ public class EmergencyStopDevice : RobotDevice {
     }
 
 }
-public interface IEmergencyStopDriver : IDriver {
-    
+public interface IEmergencyStopDriver : IDriver
+{
+
 }
 

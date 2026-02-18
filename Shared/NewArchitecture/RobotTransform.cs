@@ -40,20 +40,24 @@ public class RobotTransform : RobotObject
     private object childdrenLock = new object();
 
 
-    public RobotTransform() {
+    public RobotTransform()
+    {
         initializationOrder = -1000;
     }
 
-    public override void Initialize() {
+    public override void Initialize()
+    {
         base.Initialize();
         gameObject.name = name;
         transform.parent = parent?.transform;
         parent?._AddChild(this);
         transform.localPosition = localPosition;
         transform.localRotation = localRotation;
-        for (int i = 0; i < transform.childCount; i++) {
+        for (int i = 0; i < transform.childCount; i++)
+        {
             var currentChild = transform.GetChild(i).GetComponent<RobotTransform>();
-            if (currentChild != null) {
+            if (currentChild != null)
+            {
                 _AddChild(currentChild);
             }
         }
@@ -64,13 +68,15 @@ public class RobotTransform : RobotObject
     //[Configurable]
     internal RobotTransform parent;
 
-    public void SetParent(RobotTransform newParent) {
+    public void SetParent(RobotTransform newParent)
+    {
         GetGlobalTransformation(out var oldpos, out var oldrot);
         var wm = localToWorldMatrix;
         parent?._RemoveChild(this);
         parent = newParent;
 
-        if(newParent != null) {
+        if (newParent != null)
+        {
             parent._AddChild(this);
             Matrix4x4 pl2w = newParent.localToWorldMatrix;
             Matrix4x4 newParentWorldToLocal = pl2w.inverse;
@@ -85,7 +91,8 @@ public class RobotTransform : RobotObject
             Debug.Log("Reparent new pos \n" + localPosition + "\n" + localToWorldMatrix.GetPosition() + "\n" + pl2w.GetPosition());
         }
 
-        PlayerLoopActionManager.main.AddPlayerLoopAction(delegate () {
+        PlayerLoopActionManager.main.AddPlayerLoopAction(delegate ()
+        {
             transform.parent = newParent?.transform;
             SetDirty();
         });
@@ -94,42 +101,54 @@ public class RobotTransform : RobotObject
 
 
 
-    protected override void Update() {
+    protected override void Update()
+    {
         base.Update();
 
-        if (debugBreak) {
+        if (debugBreak)
+        {
             debugBreak = false;
         }
 
-        if (!Application.isPlaying) {
+        if (!Application.isPlaying)
+        {
             localPosition = transform.localPosition;
             localRotation = transform.localRotation;
-        } else {
-            if (transform.localPosition != localPosition) {
+        }
+        else
+        {
+            if (transform.localPosition != localPosition)
+            {
                 transform.localPosition = localPosition;
             }
-            if (transform.localRotation != localRotation) {
+            if (transform.localRotation != localRotation)
+            {
                 transform.localRotation = localRotation;
             }
         }
     }
 
-    
-    public void OnHandleChange(RobotTransformHandle handle) {
+
+    public void OnHandleChange(RobotTransformHandle handle)
+    {
         transform.position = handle.transformHandleModel.transform.position;
         transform.rotation = handle.transformHandleModel.transform.rotation;
         robotTransform.localPosition = transform.localPosition;
         robotTransform.localRotation = transform.localRotation;
         SetDirty();
     }
-   
 
 
-    private void GetGlobalTransformation(out Vector3 globalPos, out Quaternion globalRot) {
-        if (parent == null) {
+
+    private void GetGlobalTransformation(out Vector3 globalPos, out Quaternion globalRot)
+    {
+        if (parent == null)
+        {
             globalPos = localPosition;
             globalRot = localRotation;
-        } else {
+        }
+        else
+        {
             parent.GetGlobalTransformation(out var parentPos, out var parentRot);
             globalPos = parentPos + parentRot * localPosition;
             globalRot = parentRot * localRotation;
@@ -137,59 +156,79 @@ public class RobotTransform : RobotObject
     }
 
 
-    internal void _AddRobotComponent(RobotBehaviour component) {
-        lock (componentsLock) {
-            if (!_components.Contains(component)) {
+    internal void _AddRobotComponent(RobotBehaviour component)
+    {
+        lock (componentsLock)
+        {
+            if (!_components.Contains(component))
+            {
                 _components.Add(component);
             }
         }
     }
-    internal void _RemoveRobotComponent(RobotBehaviour component) {
-        lock (componentsLock) {
+    internal void _RemoveRobotComponent(RobotBehaviour component)
+    {
+        lock (componentsLock)
+        {
             _components.Remove(component);
         }
     }
 
 
-    internal void _RemoveChild(RobotTransform child) {
-        lock (childdrenLock) {
+    internal void _RemoveChild(RobotTransform child)
+    {
+        lock (childdrenLock)
+        {
             _children.Remove(child);
         }
     }
-    internal void _AddChild(RobotTransform child) {
-        lock (childdrenLock) {
-            if (!_children.Contains(child)) {
+    internal void _AddChild(RobotTransform child)
+    {
+        lock (childdrenLock)
+        {
+            if (!_children.Contains(child))
+            {
                 _children.Add(child);
             }
         }
     }
 
 
-    public T FindComponent<T>() where T : RobotBehaviour {
-        lock (componentsLock) {
+    public T FindComponent<T>() where T : RobotBehaviour
+    {
+        lock (componentsLock)
+        {
             return _components.FirstOrDefault(val => typeof(T).IsAssignableFrom(val.GetType())) as T;
         }
     }
-    public T[] FindComponents<T>() where T : RobotBehaviour {
-        lock (componentsLock) {
+    public T[] FindComponents<T>() where T : RobotBehaviour
+    {
+        lock (componentsLock)
+        {
             return _components.Where(val => typeof(T).IsAssignableFrom(val.GetType())).Cast<T>().ToArray();
         }
     }
 
-    public RobotBehaviour[] FindComponents(Type type) {
-        lock (componentsLock) {
+    public RobotBehaviour[] FindComponents(Type type)
+    {
+        lock (componentsLock)
+        {
             return _components.Where(val => type.IsAssignableFrom(val.GetType())).ToArray();
         }
     }
-    public T FindComponentInParents<T>() where T : RobotBehaviour {
+    public T FindComponentInParents<T>() where T : RobotBehaviour
+    {
         return _FindComponentInParents<T>();
     }
 
-    private T _FindComponentInParents<T>() where T : RobotBehaviour {
+    private T _FindComponentInParents<T>() where T : RobotBehaviour
+    {
         var result = FindComponent<T>();
 
-        if (result == null) {
-            if (parent != null) {
+        if (result == null)
+        {
+            if (parent != null)
+            {
                 result = parent._FindComponentInParents<T>();
             }
         }
@@ -198,30 +237,38 @@ public class RobotTransform : RobotObject
 
 
 
-    public T FindComponentInChildren<T>() where T : RobotBehaviour {
+    public T FindComponentInChildren<T>() where T : RobotBehaviour
+    {
         var result = FindComponent<T>();
-        for (int i = 0; i < _children.Count && result == null; i++) {
+        for (int i = 0; i < _children.Count && result == null; i++)
+        {
             result = _children[i].FindComponentInChildren<T>();
         }
         return result;
     }
-    public T[] FindComponentsInChildren<T>() where T : RobotBehaviour {
+    public T[] FindComponentsInChildren<T>() where T : RobotBehaviour
+    {
         return _FindComponentsInChildren<T>().ToArray();
     }
-    private IEnumerable<T> _FindComponentsInChildren<T>() where T : RobotBehaviour {
+    private IEnumerable<T> _FindComponentsInChildren<T>() where T : RobotBehaviour
+    {
         var result = FindComponents<T>().AsEnumerable();
-        for (int i = 0; i < _children.Count; i++) {
+        for (int i = 0; i < _children.Count; i++)
+        {
             result = result.Concat(_children[i]._FindComponentsInChildren<T>());
         }
         return result;
     }
 
-    public RobotBehaviour[] FindComponentsInChildren(Type type) {
+    public RobotBehaviour[] FindComponentsInChildren(Type type)
+    {
         return _FindComponentsInChildren(type).ToArray();
     }
-    private IEnumerable<RobotBehaviour> _FindComponentsInChildren(Type type) {
+    private IEnumerable<RobotBehaviour> _FindComponentsInChildren(Type type)
+    {
         var result = FindComponents(type).AsEnumerable();
-        for (int i = 0; i < _children.Count; i++) {
+        for (int i = 0; i < _children.Count; i++)
+        {
             result = result.Concat(_children[i]._FindComponentsInChildren(type));
         }
         return result;
@@ -229,7 +276,8 @@ public class RobotTransform : RobotObject
 
 
 
-    protected override void OnDestroy() {
+    protected override void OnDestroy()
+    {
         base.OnDestroy();
         parent?._RemoveChild(this);
     }

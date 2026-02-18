@@ -226,7 +226,6 @@ public class ArmDevice : RobotDevice
     public void MoveCartesian([ExportParameter("Speed")] float speed, [ExportParameter("Blend")] float blend,
         [ExportParameter("Pos", realtimeParameterName = nameof(tcpTransformation), detail = true)] Transformation position)
     {
-        Debug.Log("Hello!");
         PlayerLoopActionManager.main.AddPlayerLoopAction(delegate ()
         {
             var s = new GameObject();

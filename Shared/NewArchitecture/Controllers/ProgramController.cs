@@ -83,29 +83,39 @@ public class ProgramController : RobotController, IProgramControll
     public string programStatus;
 
     [Realtime(Realtime.RealtimeLevel.Always)]
-    public List<ProgramCallstack> callStacks { get {
-            if (ownership == Ownership.Local) {
-                lock (contextLock) {
+    public List<ProgramCallstack> callStacks
+    {
+        get
+        {
+            if (ownership == Ownership.Local)
+            {
+                lock (contextLock)
+                {
                     return callStackLookup.Select(val => new ProgramCallstack() { guids = val.Value.Select(val => val.guid).Where(val => !string.IsNullOrEmpty(val)).Reverse().ToList() }).ToList();
                 }
-            } else {
+            }
+            else
+            {
                 return _callStacks;
             }
-            
+
         }
-        set {
-            if(ownership != Ownership.Local) {
+        set
+        {
+            if (ownership != Ownership.Local)
+            {
                 _callStacks = value;
             }
         }
     }
     List<ProgramCallstack> _callStacks;
     [Serializable]
-    public class ProgramCallstack {
+    public class ProgramCallstack
+    {
         public List<string> guids = new List<string>();
     }
 
-    
+
 
     [Realtime(Realtime.RealtimeLevel.Always)]
     public Dictionary<int, Stack<ProgramInstruction>> callStackLookup = new Dictionary<int, Stack<ProgramInstruction>>();
@@ -130,18 +140,22 @@ public class ProgramController : RobotController, IProgramControll
             return contextLookup[threadId];
         }
     }
-    public static ProgramController GetContext() {
+    public static ProgramController GetContext()
+    {
         return GetContext(Thread.CurrentThread.ManagedThreadId);
     }
 
-    public static bool WaitPause(Action pauseAction = null) {
+    public static bool WaitPause(Action pauseAction = null)
+    {
         var context = GetContext();
         bool wasPaused = false;
-        if (context.isPaused) {
+        if (context.isPaused)
+        {
             pauseAction?.Invoke();
             wasPaused = true;
         }
-        while (context.isPaused) {
+        while (context.isPaused)
+        {
             Thread.Sleep(1);
         }
         return wasPaused;
@@ -335,14 +349,17 @@ public class ProgramController : RobotController, IProgramControll
     }
 
 
-    public  string programFunctionGuid;
+    public string programFunctionGuid;
     void RunProgram(string programName)
     {
-        if (programName.Contains(">")) {
+        if (programName.Contains(">"))
+        {
 
             programFunctionGuid = programName.Split('>')[1];
             programName = programName.Split('>')[0];
-        } else {
+        }
+        else
+        {
             programFunctionGuid = "";
         }
         RobotProgram loadedProgram = null;
@@ -458,7 +475,8 @@ public class ProgramController : RobotController, IProgramControll
     }
 
     [ExportFunction("CallSubProgram")]
-    public void CallSubProgram([ExportParameter("programName")] string programName) {
+    public void CallSubProgram([ExportParameter("programName")] string programName)
+    {
         var subProgram = RobotProgram.Deserialize(FileManager.main.LoadFile("Programs/" + programName + ".tpp"));
         subProgram.ExecuteInstruction();
     }
@@ -469,7 +487,7 @@ public class ProgramController : RobotController, IProgramControll
     public void TryCatch(
         [ExportParameter("Try", flow = LayoutElement.Flow.Break)] List<ProgramFunction> instructions,
 
-        [ExportParameter("Catch", flow = LayoutElement.Flow.Break)] List<ProgramFunction>  catchInstructions)
+        [ExportParameter("Catch", flow = LayoutElement.Flow.Break)] List<ProgramFunction> catchInstructions)
     {
         try
         {
@@ -509,15 +527,19 @@ public abstract class ProgramInstruction
         }
 
 
-        while (true) {
+        while (true)
+        {
 
             RobotError error = null;
-            try {
+            try
+            {
                 callStack.Push(this);
 
                 //Wait for Debugger Step
-                if (_context.onlyStep && (this as ProgramFunction != null)) {
-                    while (!_context.doStep) {
+                if (_context.onlyStep && (this as ProgramFunction != null))
+                {
+                    while (!_context.doStep)
+                    {
                         Thread.Sleep(1);
                     }
                     _context.doStep = false;
@@ -528,57 +550,73 @@ public abstract class ProgramInstruction
                 //ExecuteInstruction
                 object returnValue = null;
                 Exception exception = null;
-                try {
-                   
+                try
+                {
+
 
                     returnValue = Execute();
-
-
-                } catch (Exception e) {
+                }
+                catch (Exception e)
+                {
                     exception = e;
                 }
 
                 //Handle TryCatch
-                if (exception == null) {
+                if (exception == null)
+                {
                     return returnValue;
-                } else {
+                }
+                else
+                {
                     Debug.LogException(exception);
 
                     var callstackList = callStack.ToList();
 
                     bool foundTryCatch = false;
-                    for (int i = callstackList.Count - 2; i >= 0; i--) {
+                    for (int i = callstackList.Count - 2; i >= 0; i--)
+                    {
                         var tryCatchCaller = callstackList[i];
                         if (tryCatchCaller.GetType() == typeof(ProgramFunction) &&
                                 ((ProgramFunction)tryCatchCaller).targetComponent.GetType() == typeof(ProgramController) &&
-                                ((ProgramFunction)tryCatchCaller).method.Name == nameof(ProgramController.TryCatch)) {
+                                ((ProgramFunction)tryCatchCaller).method.Name == nameof(ProgramController.TryCatch))
+                        {
                             foundTryCatch = true;
                             break;
                         }
                     }
 
-                    if (foundTryCatch) {
+                    if (foundTryCatch)
+                    {
                         throw exception;
-                    } else {
-                        if (exception.GetType() == typeof(TargetInvocationException)) {
+                    }
+                    else
+                    {
+                        if (exception.GetType() == typeof(TargetInvocationException))
+                        {
                             error = new RobotError(context, exception.InnerException, delegate () { Debug.Log("DebugClear"); });
-                        } else {
+                        }
+                        else
+                        {
                             error = new RobotError(context, exception, delegate () { Debug.Log("DebugClear"); });
                         }
 
-                        while (!error.cleared) {
+                        while (!error.cleared)
+                        {
                             Thread.Sleep(1);
                         }
 
-                        if(this.GetType() == typeof(ProgramFunction) &&
+                        if (this.GetType() == typeof(ProgramFunction) &&
                             ((ProgramFunction)this).targetComponent.GetType() == typeof(ProgramController) &&
-                             ((ProgramFunction)this).method.Name == nameof(ProgramController.ThrowError)) {
+                             ((ProgramFunction)this).method.Name == nameof(ProgramController.ThrowError))
+                        {
                             return null;
                         }
 
                     }
                 }
-            } finally {
+            }
+            finally
+            {
                 //Exit Callstack
                 callStack.Pop();
                 error?.Clear();

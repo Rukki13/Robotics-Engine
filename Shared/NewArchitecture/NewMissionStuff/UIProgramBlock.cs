@@ -57,7 +57,7 @@ public class UIProgramBlock : MonoBehaviour
                 GetComponent<Image>().color = Color.white;
             }
         }
-            var currcol = GetComponent<Image>().color;
+        Color currcol = GetComponent<Image>().color;
         if (active) {
             GetComponent<Image>().color = new Color(currcol.r, currcol.g, currcol.b, 1);
         } else {
@@ -71,14 +71,14 @@ public class UIProgramBlock : MonoBehaviour
         this.componentName = componentId;
         this.method = method;
         methodName = method.Name;
-        var function = method.GetCustomAttribute<ExportFunction>();
+        ExportFunction function = method.GetCustomAttribute<ExportFunction>();
 
         returnType = method.ReturnType;
         title.text = componentId + "." + function.name;//(returnType != null ? $"({returnType.FullName}) " : "") +
         tooltip = function.tooltip;
-        var parameters = method.GetParameters();
+        ParameterInfo[] parameters = method.GetParameters();
 
-        var depreceatedAttr = method.GetCustomAttribute<Depreceated>();
+        Depreceated depreceatedAttr = method.GetCustomAttribute<Depreceated>();
         if (depreceatedAttr != null)
         {
             GetComponent<Image>().color = Color.red;
@@ -91,8 +91,8 @@ public class UIProgramBlock : MonoBehaviour
 
         for (int i = 0; i < parameters.Length; i++)
         {
-            var parameter = parameters[i];
-            var attr = parameter.GetCustomAttribute<ExportParameter>();
+            ParameterInfo parameter = parameters[i];
+            ExportParameter attr = parameter.GetCustomAttribute<ExportParameter>();
 
             bool isFunction = parameter.ParameterType == typeof(List<ProgramFunction>);
             UIProgramParameter uiParameter;
@@ -150,7 +150,7 @@ public class UIProgramBlock : MonoBehaviour
 
     public virtual object Pack()
     {
-        var result = new ProgramFunction();
+        ProgramFunction result = new ProgramFunction();
         result.guid = guid;
         result.name = title.text;
         result.componentName = componentName;
@@ -199,15 +199,15 @@ public class UIProgramBlock : MonoBehaviour
         method = programFunction.method;
         componentName = programFunction.componentName;
         active = programFunction.active;
-        var programParameters = programFunction.parameters;
-        var parameters = method.GetParameters();
+        List<ProgramParameter> programParameters = programFunction.parameters;
+        ParameterInfo[] parameters = method.GetParameters();
 
         for (int i = 0; i < parameters.Length; i++)
         {
-            var parameter = parameters[i];
-            var attr = parameter.GetCustomAttribute<ExportParameter>();
+            ParameterInfo parameter = parameters[i];
+            ExportParameter attr = parameter.GetCustomAttribute<ExportParameter>();
 
-            var programParameter = programParameters.FirstOrDefault(val => val.parameterInfo != null && val.parameterInfo.Name == parameter.Name);
+            ProgramParameter programParameter = programParameters.FirstOrDefault(val => val.parameterInfo != null && val.parameterInfo.Name == parameter.Name);
 
 
             bool isFunctionParameter = programParameter.type == typeof(List<ProgramFunction>);
@@ -301,7 +301,7 @@ public class ProgramFunction : ProgramInstruction
         //Find Component
         if (targetComponent == null)
         {
-            var components = context.configuration.robotTransform.FindComponentsInChildren<RobotBehaviour>();
+            RobotBehaviour[] components = context.configuration.robotTransform.FindComponentsInChildren<RobotBehaviour>();
             targetComponent = components.FirstOrDefault(val => val.name == componentName);
 
             if (targetComponent == null)
@@ -355,7 +355,7 @@ public class ProgramFunction : ProgramInstruction
 
     public static ProgramFunction Deserialize(JsonTextReader reader, RobotProgram program)
     {
-        var result = new ProgramFunction();
+        ProgramFunction result = new ProgramFunction();
         result.program = program;
 
         if (reader.TokenType != JsonToken.StartObject) { throw new Exception("Expected StartObject"); }
@@ -373,7 +373,7 @@ public class ProgramFunction : ProgramInstruction
             result.active = true;
         }
         result.componentName = SerializationUtility.ReadProperty<string>("componentName", reader);
-        var declaringType = SerializationUtility.FindType(SerializationUtility.ReadProperty<string>("declaringType", reader));
+        Type declaringType = SerializationUtility.FindType(SerializationUtility.ReadProperty<string>("declaringType", reader));
         result.methodName = SerializationUtility.ReadProperty<string>("methodName", reader);
         try {
             result.method = declaringType.GetMethod(result.methodName);

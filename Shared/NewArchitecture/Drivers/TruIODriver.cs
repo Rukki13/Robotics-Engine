@@ -8,9 +8,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
-  
-    public void UpdateLight(int address, int offset, int count, Color[] colors) {
+public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver
+{
+
+    public void UpdateLight(int address, int offset, int count, Color[] colors)
+    {
         throw new System.NotImplementedException();
     }
     [Configurable]
@@ -27,27 +29,34 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
     CancellationTokenSource cancel;
 #if ROBOT
 
-    protected override void OnDestroy() {
+    protected override void OnDestroy()
+    {
         OnApplicationQuit();
     }
-     protected override void OnApplicationQuit() {
+    protected override void OnApplicationQuit()
+    {
         cancel?.Cancel();
     }
 
 
 
-    public override void Initialize() {
-        try {
+    public override void Initialize()
+    {
+        try
+        {
             operationState = OperationState.Connecting;
             base.Initialize();
-            AddListener("rc", delegate (byte[] payload) {
+            AddListener("rc", delegate (byte[] payload)
+            {
                 canMessageEvent?.Invoke(new CanMessage(payload));
             });
             cancel = new CancellationTokenSource();
             CancellationToken cancellationToken = cancel.Token;
             connectionTask = Task.Run(() => ConnectionTask(cancellationToken));
 
-        } catch(Exception e) {
+        }
+        catch (Exception e)
+        {
             operationState = OperationState.Fault;
             Debug.LogException(e);
         }
@@ -60,11 +69,16 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
     public delegate void CallbackFunction(byte[] payload);
     Dictionary<string, CallbackFunction> callbacks = new Dictionary<string, CallbackFunction>();
 
-    public void AddListener(string method, CallbackFunction callback) {
-        lock (callbacks) {
-            if (!callbacks.ContainsKey(method)) {
+    public void AddListener(string method, CallbackFunction callback)
+    {
+        lock (callbacks)
+        {
+            if (!callbacks.ContainsKey(method))
+            {
                 callbacks.Add(method, callback);
-            } else {
+            }
+            else
+            {
                 callbacks[method] += callback;
             }
         }
@@ -73,12 +87,15 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
     bool clientConnected = false;
     //TcpClient client = null;
     //NetworkStream stream = null;
-    public async Task ConnectionTask(CancellationToken token) {
+    public async Task ConnectionTask(CancellationToken token)
+    {
         byte[] bytes = new byte[256];
-        while (!token.IsCancellationRequested) {
+        while (!token.IsCancellationRequested)
+        {
             Debug.Log("Waiting for a connection... ");
 
-            try {
+            try
+            {
                 client = new TcpClient();
                 await client.ConnectAsync(IPAddress.Parse(ip), port);
                 Debug.Log("SPClient Connected 2 " + client.Connected);
@@ -89,26 +106,36 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
                 operationState = OperationState.Ready;
                 Write("led", Enumerable.Repeat(Color.green, 60).Reverse().Select(val => ((Color32)val)).Select(val => (byte)((val.r & 0b11100000) + ((val.g & 0b11100000) >> 3) + ((val.b & 0b11000000) >> 6))).ToArray());
 
-                while (!token.IsCancellationRequested) {
+                while (!token.IsCancellationRequested)
+                {
                     (var method, var payload) = await Read(token);
                     if (method == null) { continue; }
 
                     //Debug.Log(method + " " + payload);
-                    try {
-                        lock (callbacks) {
-                            if (callbacks.TryGetValue(method, out var callback)) {
+                    try
+                    {
+                        lock (callbacks)
+                        {
+                            if (callbacks.TryGetValue(method, out var callback))
+                            {
                                 callback.Invoke(payload);
                             }
                         }
-                    } catch (Exception e) {
+                    }
+                    catch (Exception e)
+                    {
                         Debug.LogException(e);
                     }
                 }
 
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 operationState = OperationState.Fault;
                 Debug.LogException(e);
-            } finally {
+            }
+            finally
+            {
                 client?.Close();
                 client?.Dispose();
                 stream?.Close();
@@ -124,17 +151,22 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
         }
     }
 
-    async Task<(string, byte[])> Read(CancellationToken token) {
+    async Task<(string, byte[])> Read(CancellationToken token)
+    {
 
-        while (client.Connected && !token.IsCancellationRequested) {
+        while (client.Connected && !token.IsCancellationRequested)
+        {
 
-            if (!intermediateBuffer.Contains((byte)'\n')) {
+            if (!intermediateBuffer.Contains((byte)'\n'))
+            {
                 byte[] buffer = new byte[1024];
                 int length = await stream.ReadAsync(buffer, 0, buffer.Length, token);
                 if (length == 0) throw new Exception("Client disconnected!");
 
                 intermediateBuffer.AddRange(buffer.Take(length));
-            } else {
+            }
+            else
+            {
                 int nli = intermediateBuffer.IndexOf((byte)'\n');
                 List<byte> message = intermediateBuffer.Take(nli).ToList();
                 intermediateBuffer.RemoveRange(0, nli + 1);
@@ -145,40 +177,54 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
     }
 
 
-    public void Write(string method, string payload) {
+    public void Write(string method, string payload)
+    {
         Write(method, Encoding.Default.GetBytes(payload));
     }
-    public void Write(string method, byte[] payload) {
+    public void Write(string method, byte[] payload)
+    {
         //Debug.Log("TRUIO: " + method);
-        lock (sendLock) {
-            try {
-                if (clientConnected) {
+        lock (sendLock)
+        {
+            try
+            {
+                if (clientConnected)
+                {
                     (byte[] msg, int l) = EncodeMessage(method, payload);
                     stream.Write(msg, 0, l);
                     return;
                 }
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 Debug.LogException(e);
             }
         }
     }
 
-    static (string, byte[]) DecodeMessage(List<byte> msg) {
+    static (string, byte[]) DecodeMessage(List<byte> msg)
+    {
 
         int sp = msg.IndexOf((byte)' ');
         string method = Encoding.Default.GetString(msg.Take(sp).ToArray());
         byte[] payload = msg.Skip(sp + 1).ToArray();
         List<byte> unescapedPayload = new List<byte>();
         bool escapeChar = false;
-        for (int i = 0; i < payload.Length; i++) {
-            if (escapeChar) {
+        for (int i = 0; i < payload.Length; i++)
+        {
+            if (escapeChar)
+            {
                 escapeChar = false;
-                if (payload[i] == (byte)'n') {
+                if (payload[i] == (byte)'n')
+                {
                     unescapedPayload.Add((byte)'\n');
                     continue;
                 }
-            } else {
-                if (payload[i] == (byte)'\\') {
+            }
+            else
+            {
+                if (payload[i] == (byte)'\\')
+                {
                     escapeChar = true;
                     continue;
                 }
@@ -188,12 +234,14 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
         return (method, unescapedPayload.ToArray());
     }
 
-    static (byte[], int) EncodeMessage(string method, byte[] payload) {
+    static (byte[], int) EncodeMessage(string method, byte[] payload)
+    {
 
         byte[] msg = new byte[method.Length + 1 + payload.Length * 2 + 1];
         int l = 0;
 
-        for (int i = 0; i < method.Length; i++) {
+        for (int i = 0; i < method.Length; i++)
+        {
             msg[l] = (byte)method[i];
             l++;
         }
@@ -201,20 +249,26 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
         msg[l] = (byte)' ';
         l++;
 
-        for (int i = 0; i < payload.Length; i++) {
+        for (int i = 0; i < payload.Length; i++)
+        {
             byte c = payload[i];
-            if (c == (byte)'\\') {
+            if (c == (byte)'\\')
+            {
                 msg[l] = (byte)'\\';
                 l++;
                 msg[l] = (byte)'\\';
                 l++;
 
-            } else if (c == (byte)'\n') {
+            }
+            else if (c == (byte)'\n')
+            {
                 msg[l] = (byte)'\\';
                 l++;
                 msg[l] = (byte)'n';
                 l++;
-            } else {
+            }
+            else
+            {
                 msg[l] = payload[i];
                 l++;
             }
@@ -230,7 +284,7 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
     //Can
     public ICanDriver.BaudRate baudRate { get { return _baudRate; } set { _baudRate = value; /*todo set baud in device*/ } }
 
-    
+
     bool[] IDIODriver.inputs { get { return inputs; } }
 
     bool[] IDIODriver.outputs { get { return outputs; } }
@@ -241,23 +295,27 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver {
 
     public ICanDriver.BaudRate _baudRate;
     Action<CanMessage> canMessageEvent;
-    void ICanDriver.SetReceiveEvent(Action<CanMessage> onMessage) {
+    void ICanDriver.SetReceiveEvent(Action<CanMessage> onMessage)
+    {
         canMessageEvent = onMessage;
     }
-    
-    void ICanDriver.Send(CanSdoRequest request) {
+
+    void ICanDriver.Send(CanSdoRequest request)
+    {
 #if ROBOT
-       
+
         Write("wc", request.ToBytes());
 #endif
     }
-    void ICanDriver.Send(CanMessage message) {
+    void ICanDriver.Send(CanMessage message)
+    {
 #if ROBOT
         Write("wc", message.ToBytes());
 #endif
     }
 
-    void IDIODriver.SetOutput(int index, bool value) {
+    void IDIODriver.SetOutput(int index, bool value)
+    {
         throw new NotImplementedException();
     }
 }

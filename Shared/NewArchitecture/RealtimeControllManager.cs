@@ -1,23 +1,24 @@
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
+using Newtonsoft.Json;
 using UnityEngine;
 
 public class RealtimeControllManager : MonoBehaviour
 {
 
     public static RealtimeControllManager main;
-    private void Awake() {
+    private void Awake()
+    {
         main = this;
     }
 
-   
 
-        // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start() {
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
         var cmd = new RealtimeControllCommand<Vector2>();
         cmd.value = new Vector2(123, 456);
         cmd.sendTime = 12341325;
@@ -30,11 +31,15 @@ public class RealtimeControllManager : MonoBehaviour
         Debug.Log(serialized);
     }
 
-    void Update() {
-        lock (delayCutoffCmds) {
-            for (int i = 0; i < delayCutoffCmds.Count; i++) {
+    void Update()
+    {
+        lock (delayCutoffCmds)
+        {
+            for (int i = 0; i < delayCutoffCmds.Count; i++)
+            {
                 var handle = delayCutoffCmds.ElementAt(i).Value;
-                if(DateTime.Now > handle.timeout) {
+                if (DateTime.Now > handle.timeout)
+                {
                     handle.varInfo.SetValue(handle.behavior, handle.cmd.GetDefaultValue());
                     delayCutoffCmds.Remove(delayCutoffCmds.ElementAt(i).Key);
                     i--;
@@ -48,7 +53,8 @@ public class RealtimeControllManager : MonoBehaviour
 
     object delayCutoffLock = new object();
     Dictionary<string, DelayCutoffHandle> delayCutoffCmds = new Dictionary<string, DelayCutoffHandle>();
-    class DelayCutoffHandle {
+    class DelayCutoffHandle
+    {
         public RealtimeControllCommand cmd;
         public RobotBehaviour behavior;
         public VarInfo varInfo;
@@ -56,38 +62,45 @@ public class RealtimeControllManager : MonoBehaviour
     }
 
 
-    public void HandleRealtimeCommand(RealtimeControllCommand cmd) {
-
+    public void HandleRealtimeCommand(RealtimeControllCommand cmd)
+    {
         var behavior = (RobotBehaviour)EnvironmentManager.main.activeEnvironment.robotTransform.FindComponentsInChildren<RobotBehaviour>().FirstOrDefault(val => ((RobotBehaviour)val).id == cmd.componentId);
-        if (behavior == null) {
+        if (behavior == null)
+        {
             Debug.LogError("Could not find component with id " + cmd.componentId);
             return;
         }
-        if (!behavior.controllable) {
+        if (!behavior.controllable)
+        {
             Debug.LogError("Component with id " + cmd.componentId + " is disabled for realtimecontroll");
             return;
         }
 
         var varInfo = VarInfo.Create(behavior.GetType(), cmd.fieldName);
 
-        if (varInfo == null) {
+        if (varInfo == null)
+        {
             Debug.LogError("Could not find field with name " + cmd.fieldName + " on component " + cmd.componentId + " with type " + behavior.GetType());
             return;
         }
 
         RealtimeControll attr = varInfo.GetCustomAttribute<RealtimeControll>();
-        if (attr == null) {
+        if (attr == null)
+        {
             Debug.LogError("field with name " + cmd.fieldName + " on component " + cmd.componentId + " with type " + behavior.GetType() + " is not realtimecontrollable");
             return;
         }
 
 
-        if (attr.delayCutoff > 0 && (DateTime.Now - new DateTime(cmd.sendTime)).TotalSeconds > attr.delayCutoff) {
+        if (attr.delayCutoff > 0 && (DateTime.Now - new DateTime(cmd.sendTime)).TotalSeconds > attr.delayCutoff)
+        {
             Debug.LogError("delay to big");
-            lock (delayCutoffLock) {
+            lock (delayCutoffLock)
+            {
                 var id = cmd.GetIdentifier();
-                
-                if (!delayCutoffCmds.TryGetValue(id, out var handle)){
+
+                if (!delayCutoffCmds.TryGetValue(id, out var handle))
+                {
                     handle = new DelayCutoffHandle();
                     handle.varInfo = varInfo;
                     handle.timeout = DateTime.Now + TimeSpan.FromSeconds(attr.delayCutoff);
@@ -105,8 +118,10 @@ public class RealtimeControllManager : MonoBehaviour
 
 
 
-    public void GetRealtimeInfos(DateTime lastState) {
-        lock (realtimeComponents) {
+    public void GetRealtimeInfos(DateTime lastState)
+    {
+        lock (realtimeComponents)
+        {
 
 
             //for (int i = 0; i < realtimeComponents.Count; i++) {
@@ -148,25 +163,31 @@ public class RealtimeControllManager : MonoBehaviour
 
     public List<RealtimeComponentFields> realtimeComponents = new List<RealtimeComponentFields>();
     [Serializable]
-    public class RealtimeComponentFields {
+    public class RealtimeComponentFields
+    {
         public RobotBehaviour component;
         public List<RealtimeComponentField> realtimeFields = new List<RealtimeComponentField>();
-        public class RealtimeComponentField {
+        public class RealtimeComponentField
+        {
             public Realtime.RealtimeLevel level;
             public FieldInfo fieldInfo;
             public Realtime attriute;
             public FieldInfo changeFieldInfo;
-            public RealtimeComponentField(FieldInfo fieldInfo) {
+            public RealtimeComponentField(FieldInfo fieldInfo)
+            {
                 this.fieldInfo = fieldInfo;
                 attriute = fieldInfo.GetCustomAttribute<Realtime>();
                 level = attriute.level;
-                if(attriute.changeDatetimeField != null) {
+                if (attriute.changeDatetimeField != null)
+                {
                     changeFieldInfo = fieldInfo.DeclaringType.GetField(attriute.changeDatetimeField);
                 }
             }
 
-            public void TryWrite(JsonTextWriter writer, DateTime lastState) {
-                switch (level) {
+            public void TryWrite(JsonTextWriter writer, DateTime lastState)
+            {
+                switch (level)
+                {
                     case Realtime.RealtimeLevel.Always:
                         break;
                     case Realtime.RealtimeLevel.Timed:
@@ -184,9 +205,11 @@ public class RealtimeControllManager : MonoBehaviour
         }
 
 
-        public RealtimeComponentFields(RobotBehaviour component, FieldInfo[] fieldInfos) {
+        public RealtimeComponentFields(RobotBehaviour component, FieldInfo[] fieldInfos)
+        {
             this.component = component;
-            for (int i = 0; i < fieldInfos.Length; i++) {
+            for (int i = 0; i < fieldInfos.Length; i++)
+            {
                 var field = fieldInfos[i];
                 realtimeFields.Add(new RealtimeComponentField(field));
             }
@@ -194,42 +217,54 @@ public class RealtimeControllManager : MonoBehaviour
 
         //public Dictionary<Realtime.RealtimeLevel, List<FieldInfo>> 
 
-        public static bool TryCreate(RobotBehaviour component, out RealtimeComponentFields realtimeComponentFields) {
+        public static bool TryCreate(RobotBehaviour component, out RealtimeComponentFields realtimeComponentFields)
+        {
 
             var type = component.GetType();
 
             var fieldInfos = type.GetFields().Where(val => val.GetCustomAttribute<Realtime>() != null).ToArray();
-            if (fieldInfos.Length > 0) {
+            if (fieldInfos.Length > 0)
+            {
                 realtimeComponentFields = new RealtimeComponentFields(component, fieldInfos);
                 return true;
-            } else {
+            }
+            else
+            {
                 realtimeComponentFields = null;
                 return false;
             }
         }
 
 
-        public void WriteFields(JsonTextWriter writer) {
+        public void WriteFields(JsonTextWriter writer)
+        {
 
 
         }
     }
 
 
-    public void AddRealtimeInfo(RobotBehaviour component) {
-        lock (realtimeComponents) {
-            if (realtimeComponents.FirstOrDefault(val => val.component == component) == null) {
-                if (RealtimeComponentFields.TryCreate(component, out var realtimeComponentFields)) {
+    public void AddRealtimeInfo(RobotBehaviour component)
+    {
+        lock (realtimeComponents)
+        {
+            if (realtimeComponents.FirstOrDefault(val => val.component == component) == null)
+            {
+                if (RealtimeComponentFields.TryCreate(component, out var realtimeComponentFields))
+                {
                     realtimeComponents.Add(realtimeComponentFields);
                 }
             }
         }
     }
 
-    public void RemoveFromRealtimeInfo(RobotObject component) {
-        lock (realtimeComponents) {
+    public void RemoveFromRealtimeInfo(RobotObject component)
+    {
+        lock (realtimeComponents)
+        {
             int index = realtimeComponents.FindIndex(val => val.component == component);
-            if (index > -1) {
+            if (index > -1)
+            {
                 realtimeComponents.RemoveAt(index);
             }
         }

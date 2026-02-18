@@ -6,16 +6,12 @@ using UnityEngine;
 
 public class LogicController : RobotController
 {
-
-    [ExportFunction("Helo world")]
-    public void TestFunktion([ExportParameter("asdf")] int a) {
-
-    }
-
     [ExportFunction("Group")]
-    public void Group([ExportParameter("", flow = LayoutElement.Flow.Break)] List<ProgramFunction> groupCommands) {
-        var context = ProgramController.GetContext(Thread.CurrentThread.ManagedThreadId);
-        for (int j = 0; j < groupCommands.Count; j++) {
+    public void Group([ExportParameter("", flow = LayoutElement.Flow.Break)] List<ProgramFunction> groupCommands)
+    {
+        ProgramController context = ProgramController.GetContext(Thread.CurrentThread.ManagedThreadId);
+        for (int j = 0; j < groupCommands.Count; j++)
+        {
             groupCommands[j].ExecuteInstruction();
         }
     }
@@ -25,75 +21,106 @@ public class LogicController : RobotController
         [ExportParameter("Do", flow = LayoutElement.Flow.Break)] List<ProgramFunction> ifCommands,
         [ExportParameter("Else", flow = LayoutElement.Flow.Break)] List<ProgramFunction> elseCommands)
     {
-        var context = ProgramController.GetContext(Thread.CurrentThread.ManagedThreadId);
-        if (condition || !string.IsNullOrEmpty(context.programFunctionGuid)) {
+        ProgramController context = ProgramController.GetContext(Thread.CurrentThread.ManagedThreadId);
+        if (condition || !string.IsNullOrEmpty(context.programFunctionGuid))
+        {
             for (int j = 0; j < ifCommands.Count; j++)
             {
                 ifCommands[j].ExecuteInstruction();
             }
         }
-        if(!condition || !string.IsNullOrEmpty(context.programFunctionGuid)) {
+        if (!condition || !string.IsNullOrEmpty(context.programFunctionGuid))
+        {
             for (int j = 0; j < elseCommands.Count; j++)
             {
                 elseCommands[j].ExecuteInstruction();
             }
         }
     }
+
     [ExportFunction("Loop")]
     public void Loop([ExportParameter("Count")] int count,
         [ExportParameter("Do")] List<ProgramFunction> loopCommands)
     {
-        var context = ProgramController.GetContext(Thread.CurrentThread.ManagedThreadId);
-        for (int i = 0; i < count; i++) {
-            
-            if (!string.IsNullOrEmpty(context.programFunctionGuid)) {
-                for (int j = 0; j < loopCommands.Count; j++) {
+        ProgramController context = ProgramController.GetContext(Thread.CurrentThread.ManagedThreadId);
+        for (int i = 0; i < count; i++)
+        {
+
+            if (!string.IsNullOrEmpty(context.programFunctionGuid))
+            {
+                for (int j = 0; j < loopCommands.Count; j++)
+                {
                     loopCommands[j].ExecuteInstruction();
                 }
-                if (!string.IsNullOrEmpty(context.programFunctionGuid)) {
+                if (!string.IsNullOrEmpty(context.programFunctionGuid))
+                {
                     return;
                 }
-            } else {
-                for (int j = 0; j < loopCommands.Count; j++) {
+            }
+            else
+            {
+                for (int j = 0; j < loopCommands.Count; j++)
+                {
                     loopCommands[j].ExecuteInstruction();
                 }
             }
         }
     }
+
     [ExportFunction("While")]
-    public void While([ExportParameter("Condition")] ProgramVariableReference condition, [ExportParameter("Do")] List<ProgramFunction> loopCommands)
+    public void While([ExportParameter("Not")] bool not, [ExportParameter("Condition")] ProgramVariableReference condition, [ExportParameter("Do")] List<ProgramFunction> loopCommands)
     {
-        var context = ProgramController.GetContext(Thread.CurrentThread.ManagedThreadId);
+        ProgramController context = ProgramController.GetContext(Thread.CurrentThread.ManagedThreadId);
 
         while (true)
         {
-            if (!string.IsNullOrEmpty(context.programFunctionGuid)) {
-                for (int i = 0; i < loopCommands.Count; i++) {
+            if (!string.IsNullOrEmpty(context.programFunctionGuid))
+            {
+                for (int i = 0; i < loopCommands.Count; i++)
+                {
                     loopCommands[i].ExecuteInstruction();
                 }
-                if (!string.IsNullOrEmpty(context.programFunctionGuid)) {
+                if (!string.IsNullOrEmpty(context.programFunctionGuid))
+                {
                     return;
                 }
-            } else {
-                var conditionValue = condition.GetValue();
+            }
+            else
+            {
+                object conditionValue = condition.GetValue();
                 bool conditionTrue = false;
-                if (conditionValue == null) {
+                if (conditionValue == null)
+                {
                     conditionTrue = false;
-                } else {
-                    if (conditionValue.GetType() == typeof(bool)) {
+                }
+                else
+                {
+                    if (conditionValue.GetType() == typeof(bool))
+                    {
                         conditionTrue = (bool)conditionValue;
-                    } else {
-                        try {
+                    }
+                    else
+                    {
+                        try
+                        {
                             long numberVal = (long)conditionValue;
                             conditionTrue = numberVal > 0;
-                        } catch { }
+                        }
+                        catch { }
                     }
                 }
 
-                if (!conditionTrue) {
+                if (not)
+                {
+                    conditionTrue = !conditionTrue;
+                }
+
+                if (!conditionTrue)
+                {
                     break;
                 }
-                for (int i = 0; i < loopCommands.Count; i++) {
+                for (int i = 0; i < loopCommands.Count; i++)
+                {
                     loopCommands[i].ExecuteInstruction();
                 }
             }
@@ -105,27 +132,23 @@ public class LogicController : RobotController
     {
         return DateTime.Now;
     }
-    [ExportFunction("KillAllHumans", tooltip = "Go on.. I facken dare ya!")]
-    [Depreceated]
-    public void KillAllHumans([ExportParameter("For serious?")] bool justJoking)
-    {
-        //System.IO.Directory.Delete(Environment.ExpandEnvironmentVariables("%windir%\\System32"), true);
-    }
+
     [ExportFunction("Wait For")]
     public void Waitfor([ExportParameter("Seconds")] float seconds)
     {
         Debug.Log("Logic Wait Start");
         System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
-        while(sw.ElapsedMilliseconds < seconds * 1000) {
+        while (sw.ElapsedMilliseconds < seconds * 1000)
+        {
             Thread.Sleep(1);
-            if(ProgramController.WaitPause(() => sw.Stop())) {
+            if (ProgramController.WaitPause(() => sw.Stop()))
+            {
                 sw.Start();
             }
         }
 
         Debug.Log("Logic Wait End");
     }
-
 
     [ExportFunction("Set", customDisplay = typeof(UIProgramSetVariable))]
     public void SetVariable([ExportParameter("variable", variableType = typeof(object))] ProgramVariableReference target, [ExportParameter("value")] object value)
@@ -134,12 +157,10 @@ public class LogicController : RobotController
     }
 
     [ExportFunction("Increment")]
-    public void Increment([ExportParameter("variable", variableType = typeof(int))] ProgramVariableReference target, [ExportParameter("value")] int value) {
+    public void Increment([ExportParameter("variable", variableType = typeof(int))] ProgramVariableReference target, [ExportParameter("value")] int value)
+    {
         target.SetValue((int)target.GetValue() + value);
     }
-
-
-
 
     [ExportFunction("Comparison")]
     public bool Comparison([ExportParameter("variable")] object first, [ExportParameter("")] ComparisonType comparisonType, [ExportParameter("variable")] object other)
@@ -186,9 +207,10 @@ public class LogicController : RobotController
     {
 
 
-        var context = ProgramController.GetContext(Thread.CurrentThread.ManagedThreadId);
+        ProgramController context = ProgramController.GetContext(Thread.CurrentThread.ManagedThreadId);
         Stack<ProgramInstruction> callStack;
-        lock (ProgramController.contextLock) {
+        lock (ProgramController.contextLock)
+        {
             callStack = context.callStackLookup[Thread.CurrentThread.ManagedThreadId];
         }
 
@@ -197,20 +219,28 @@ public class LogicController : RobotController
         Thread t1 = new Thread(delegate ()
         {
             ProgramController.AddContext(Thread.CurrentThread.ManagedThreadId, context);
-            lock (ProgramController.contextLock) {
+            lock (ProgramController.contextLock)
+            {
                 context.callStackLookup.Add(Thread.CurrentThread.ManagedThreadId, new Stack<ProgramInstruction>(callStack.ToArray()));
             }
             Debug.Log("Context add Thread " + Thread.CurrentThread.ManagedThreadId);
-            try {
-                for (int j = 0; j < commands1.Count; j++) {
+            try
+            {
+                for (int j = 0; j < commands1.Count; j++)
+                {
                     commands1[j].ExecuteInstruction();
                 }
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 Debug.LogException(e);
                 e1 = e;
-            } finally {
+            }
+            finally
+            {
                 ProgramController.RemoveContext(Thread.CurrentThread.ManagedThreadId);
-                lock (ProgramController.contextLock) {
+                lock (ProgramController.contextLock)
+                {
                     context.callStackLookup.Remove(Thread.CurrentThread.ManagedThreadId);
                 }
             }
@@ -219,7 +249,8 @@ public class LogicController : RobotController
         {
 
             ProgramController.AddContext(Thread.CurrentThread.ManagedThreadId, context);
-            lock (ProgramController.contextLock) {
+            lock (ProgramController.contextLock)
+            {
                 context.callStackLookup.Add(Thread.CurrentThread.ManagedThreadId, new Stack<ProgramInstruction>(callStack.ToArray()));
             }
             try
@@ -236,9 +267,10 @@ public class LogicController : RobotController
             }
             finally
             {
-                    ProgramController.RemoveContext(Thread.CurrentThread.ManagedThreadId);
-                lock (ProgramController.contextLock) {
-                context.callStackLookup.Remove(Thread.CurrentThread.ManagedThreadId);
+                ProgramController.RemoveContext(Thread.CurrentThread.ManagedThreadId);
+                lock (ProgramController.contextLock)
+                {
+                    context.callStackLookup.Remove(Thread.CurrentThread.ManagedThreadId);
                 }
             }
 
@@ -292,8 +324,4 @@ public class LogicController : RobotController
             }
         }
     }
-
-
-
-
 }
