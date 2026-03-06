@@ -24,6 +24,8 @@ public class UIComponentRealtimeControllManager : MonoBehaviour
     public List<UIRealtimeControllMenu> customRealtimeControllPrefabs = new List<UIRealtimeControllMenu>();
     public List<UICompnentRealtimeControllField> realtimeControllFieldPrefabs = new List<UICompnentRealtimeControllField>();
     public RectTransform container;
+    public RectTransform containerDash;
+
 
 
     public IEnumerator Initialize()
@@ -41,6 +43,10 @@ public class UIComponentRealtimeControllManager : MonoBehaviour
             else
             {
                 Instantiate(realtimeControllHolderPrefab, container).Initialize(component);
+                if (component is DifferentialDriveControler)
+                {
+                    Instantiate(realtimeControllHolderPrefab, containerDash).Initialize(component);
+                }
             }
         }
         yield return null;
