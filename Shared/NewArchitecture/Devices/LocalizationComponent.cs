@@ -6,9 +6,12 @@ public class LocalizationComponent : RobotDevice
 {
     public ILocalizationDriver localizationDriver { get { return driver as ILocalizationDriver; } }
     [Realtime(Realtime.RealtimeLevel.Always)]
-    public Vector3 position;
+    public Vector3 position { get { return _position; } set { _position = value; if (!useBlend) { root.robotTransform.localPosition = value; } } }
     [Realtime(Realtime.RealtimeLevel.Always)]
-    public Quaternion rotation;
+    public Quaternion rotation { get { return _rotation; } set { _rotation = value; if (!useBlend) { root.robotTransform.localRotation = value; } } }
+    public Vector3 _position;
+    public Quaternion _rotation;
+
 
     [Persistent]
     public Transformation savedPosition;
@@ -51,8 +54,11 @@ public class LocalizationComponent : RobotDevice
             return;
         }
         operationState = OperationState.Ready;
+        if(!savedPosition.IsZero())
+        {
+            localizationDriver.SetSeedPosition(savedPosition);
 
-        localizationDriver.SetSeedPosition(savedPosition);
+        }
 
     }
 

@@ -7,12 +7,17 @@ public struct Transformation
     public Vector3 rotation;
 
     public static readonly Transformation Nan = new Transformation() { translation = new Vector3(float.NaN, float.NaN, float.NaN), rotation = new Vector3(float.NaN, float.NaN, float.NaN) };
+    public static readonly Transformation Zero = new Transformation() { translation = new Vector3(), rotation = new Vector3() };
     
     public bool IsNan()
     {
         return translation.IsNan() || rotation.IsNan();
     }
 
+    public bool IsZero()
+    {
+        return translation == Vector3.zero || rotation == Vector3.zero;
+    }
     public Transformation(Vector3 position, Vector3 rotation)
     {
         this.translation = position;
