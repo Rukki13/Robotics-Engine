@@ -36,8 +36,9 @@ public class DifferentialDriveControler : DriveController
     private DateTime lastMaualMoveTime;
     private System.Diagnostics.Stopwatch manualMoveStopwatch = new System.Diagnostics.Stopwatch();
 
-    public void Update()
+    protected override void Update()
     {
+        base.Update();
         if (ownership == Ownership.Local)
         {
             VelocitiesTOLinAng(rightWheel.actualVelocity, leftWheel.actualVelocity, out float actualLinear, out float actualAngular);

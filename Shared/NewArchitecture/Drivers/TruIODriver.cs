@@ -10,15 +10,17 @@ using UnityEngine;
 
 public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver
 {
-
     public void UpdateLight(int address, int offset, int count, Color[] colors)
     {
         throw new System.NotImplementedException();
     }
+
     [Configurable]
     public string ip;
+
     [Configurable]
     public int port;
+
     TcpClient client;
     NetworkStream stream;
     List<byte> intermediateBuffer = new List<byte>();
@@ -176,11 +178,11 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver
         return (null, null);
     }
 
-
     public void Write(string method, string payload)
     {
         Write(method, Encoding.Default.GetBytes(payload));
     }
+
     public void Write(string method, byte[] payload)
     {
         //Debug.Log("TRUIO: " + method);
@@ -289,7 +291,9 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver
 
     bool[] IDIODriver.outputs { get { return outputs; } }
 
+    [Configurable]
     public bool[] inputs;
+    [Configurable]
     public bool[] outputs;
 
 
@@ -316,6 +320,8 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver
 
     void IDIODriver.SetOutput(int index, bool value)
     {
-        throw new NotImplementedException();
+#if ROBOT
+        Write("wpo", new byte[] { (byte)index, (byte)(value ? 1 : 0) });
+#endif
     }
 }
