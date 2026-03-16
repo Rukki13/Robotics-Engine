@@ -10,6 +10,15 @@ public class DashImage : MonoBehaviour
     public Button secretButton;
     public string programPath;
 
+    private int clickCounter = 0;
+    private readonly System.Diagnostics.Stopwatch sw = new();
+
+    private void Start()
+    {
+        targetImage.enabled = false;
+        secretButton.gameObject.SetActive(false);
+    }
+
     void OnEnable()
     {
         string fullPath = Path.Combine(Application.persistentDataPath, fileName);
@@ -26,7 +35,6 @@ public class DashImage : MonoBehaviour
         LoadStartProgram();
     }
 
-    int clickCounter = 0;
     public void SecretButton()
     {
         clickCounter++;
@@ -65,7 +73,7 @@ public class DashImage : MonoBehaviour
 
     void LoadStartProgram()
     {
-        if(PlayerPrefs.HasKey("StartProgram"))
+        if (PlayerPrefs.HasKey("StartProgram"))
         {
             Debug.Log("Start Program Name loaded successfully");
             programPath = PlayerPrefs.GetString("StartProgram");
@@ -76,15 +84,14 @@ public class DashImage : MonoBehaviour
         }
     }
 
-    System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
 
     IEnumerator PlayStartProgram()
     {
-
         yield return null;
         Debug.Log("Playing");
-        
-        if ((!sw.IsRunning || sw.ElapsedMilliseconds > 5000) && FindObjectOfType<ProgramController>().queue.Count == 0) {
+
+        if ((!sw.IsRunning || sw.ElapsedMilliseconds > 5000) && FindObjectOfType<ProgramController>().queue.Count == 0)
+        {
             sw.Restart();
             FindObjectOfType<ProgramController>().AddProgramToQueueByName(programPath);
         }
