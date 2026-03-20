@@ -1,16 +1,17 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
+using System.IO;
 using System.Threading;
 using UnityEngine;
 using UnityEngine.Networking;
-using System.Collections.Generic;
-using System;
-using System.IO;
-public class AudioController : RobotController {
+public class AudioController : RobotController
+{
 
 
 
     [ExportFunction("Play", order = 100)]
-    public void Play([ExportParameter("name")] string name) {
+    public void Play([ExportParameter("name")] string name)
+    {
         playing = true;
         //try {
         //    PlayerLoopActionManager.main.AddPlayerLoopAction(() => StartCoroutine(LoadAndPlay(name)));
@@ -23,34 +24,41 @@ public class AudioController : RobotController {
         //        PlayerLoopActionManager.main.AddPlayerLoopAction(() => { if (temp != null) { Destroy(temp); } });
         //    }
         //}
-        File.WriteAllText("/home/truuser/playpath.txt", "/home/truuser/" + name);
-      //  Debug.Log("Execute: " + name);
-      // System.Diagnostics.ProcessStartInfo startInfo = new System.Diagnostics.ProcessStartInfo() { FileName = "/bin/bash", Arguments =  name, UserName = "truuser", Password = new System.Net.NetworkCredential("", "Csgsrpz09").SecurePassword };
-      //  System.Diagnostics.Process process = System.Diagnostics.Process.Start(startInfo);
-      //  try {
-      //      process.Start();
-      //
-      //      while (!process.HasExited) {
-      //          Thread.Sleep(100);
-      //      }
-      //  } catch (Exception e) {
-      //      Debug.LogException(e);
-      //      process.Kill();
-      //  
-      //  }
+        File.WriteAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "playpath.txt"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), name));
+        //  Debug.Log("Execute: " + name);
+        // System.Diagnostics.ProcessStartInfo startInfo = new System.Diagnostics.ProcessStartInfo() { FileName = "/bin/bash", Arguments =  name, UserName = "truuser", Password = new System.Net.NetworkCredential("", "Csgsrpz09").SecurePassword };
+        //  System.Diagnostics.Process process = System.Diagnostics.Process.Start(startInfo);
+        //  try {
+        //      process.Start();
+        //
+        //      while (!process.HasExited) {
+        //          Thread.Sleep(100);
+        //      }
+        //  } catch (Exception e) {
+        //      Debug.LogException(e);
+        //      process.Kill();
+        //  
+        //  }
     }
 
     [ExportFunction("PlayByIndex", order = 100)]
-    public void PlayByIndex([ExportParameter("index")] int name) {
+    public void PlayByIndex([ExportParameter("index")] int name)
+    {
         playing = true;
-        try {
+        try
+        {
             PlayerLoopActionManager.main.AddPlayerLoopAction(() => StartCoroutine(Play(name)));
 
-            while (playing) {
+            while (playing)
+            {
                 Thread.Sleep(100);
             }
-        } catch {
-            if (temp != null) {
+        }
+        catch
+        {
+            if (temp != null)
+            {
                 PlayerLoopActionManager.main.AddPlayerLoopAction(() => { if (temp != null) { Destroy(temp); } });
             }
         }
@@ -60,7 +68,8 @@ public class AudioController : RobotController {
     bool playing = false;
     GameObject temp;
 
-    IEnumerator LoadAndPlay(string fileName) {
+    IEnumerator LoadAndPlay(string fileName)
+    {
         playing = true;
 
         string path = FileManager.main.AbsolutePath(fileName);
@@ -73,19 +82,22 @@ public class AudioController : RobotController {
 
         yield return req.SendWebRequest();
 
-        if (req.result != UnityWebRequest.Result.Success) {
+        if (req.result != UnityWebRequest.Result.Success)
+        {
             Debug.LogError("MP3 load failed: " + req.error);
             playing = false;
             yield break;
         }
 
         AudioClip clip = DownloadHandlerAudioClip.GetContent(req);
-        if (clip.loadState != AudioDataLoadState.Loaded) {
+        if (clip.loadState != AudioDataLoadState.Loaded)
+        {
             Debug.LogError("Clip failed to load.");
             playing = false;
             yield break;
         }
-        if (temp != null) {
+        if (temp != null)
+        {
             Destroy(temp);
         }
         temp = new GameObject("TempAudio");
@@ -101,14 +113,18 @@ public class AudioController : RobotController {
 
     }
 
-    IEnumerator Play(int fileName) {
+    IEnumerator Play(int fileName)
+    {
         playing = true;
         AudioClip clip = null;
-        try {
+        try
+        {
 
-             clip = FmlAudioDict.Instance.audioClips[fileName];
+            clip = FmlAudioDict.Instance.audioClips[fileName];
             clip.LoadAudioData();
-        } catch(Exception e) {
+        }
+        catch (Exception e)
+        {
             Debug.LogException(e);
         }
         Debug.Log(clip);
@@ -118,7 +134,8 @@ public class AudioController : RobotController {
         //    yield break;
         //}
         Debug.Log(clip.loadState);
-        if (temp != null) {
+        if (temp != null)
+        {
             Destroy(temp);
         }
         temp = new GameObject("TempAudio");
