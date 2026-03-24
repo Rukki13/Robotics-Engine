@@ -1,0 +1,186 @@
+PROGRAM TRUCOMM
+-- TruBase Communication Server — State Stream (TX)
+-- Streams joint positions, TCP cartesian pose, and robot status
+-- over TCP socket on S3: (port 59002) at ~20 Hz.
+--
+-- Output format (one line per cycle):
+--   S,J1,J2,J3,J4,J5,J6,X,Y,Z,W,P,R,SRV,FLT,RUN,MODE,ESTOP,SPD
+--
+-- Setup on Teach Pendant:
+--   MENU > SETUP > Host Comm > Show > Servers
+--   S3: Protocol=SM, Port=59002, Startup=START
+--   S4: Protocol=SM, Port=59003, Startup=START
+--
+-- Required options: R632 (Karel), R648 (User Socket Messaging)
+--
+-- Register allocation (shared with TRUCMDRX and TRUCMD):
+--   F[1]  CMD_READY      F[2]  CMD_DONE       F[3]  STOP_REQ
+--   F[4]  FAULT_RESET    F[5]  JOG_ACTIVE     F[6]  ABORT_MOTION
+--   F[7]  KAREL_ALIVE    F[8]  TP_ALIVE
+--   R[1]  CMD_TYPE        R[2]  CMD_SEQ        R[3]  MOVE_SPEED
+--   R[4]  MOVE_ACC        R[5]  PROG_ID        R[6]  CMD_STATUS
+--   R[7]  ERROR_CODE      R[8]  SPEED_OVRD     R[9]  MOTION_TYPE
+--   PR[1] MOVE_TARGET     PR[2] JOG_INCREMENT
+
+%COMMENT = 'TruBase State TX'
+%NOLOCKGROUP
+%NOPAUSE = COMMAND + TPENABLE + ERROR
+%NOBUSYLAMP
+%STACKSIZE = 4000
+
+VAR
+  sock_file    : FILE
+  status       : INTEGER
+  entry        : INTEGER
+  loop_flag    : BOOLEAN
+
+  -- Joint data
+  cur_jpos     : JOINTPOS6
+  jvals        : ARRAY[9] OF REAL
+
+  -- Cartesian data
+  cur_pos      : XYZWPR
+  pos_real     : ARRAY[6] OF REAL
+
+  -- Status variables
+  servo_on     : BOOLEAN
+  fault_num    : INTEGER
+  tp_running   : INTEGER
+  mode_val     : INTEGER
+  estop_val    : BOOLEAN
+  spd_ovrd     : INTEGER
+
+  -- Heartbeat
+  hb_flag      : BOOLEAN
+
+BEGIN
+  loop_flag = TRUE
+
+  WHILE loop_flag DO
+
+    -- Disconnect any prior connection on S3:
+    MSG_DISCO('S3:', status)
+
+    -- Ensure server port is set (MSG_DISCO resets it)
+    SET_VAR(entry, '*SYSTEM*', '$HOSTS_CFG[3].$SERVER_PORT', 59002, status)
+
+    WRITE('TRUCOMM: Waiting for client...', CR)
+    MSG_CONNECT('S3:', status)
+    IF status <> 0 THEN
+      WRITE('TRUCOMM: Connect error: ', status, CR)
+      DELAY 1000
+      GOTO cleanup
+    ENDIF
+
+    WRITE('TRUCOMM: Client connected.', CR)
+
+    -- Open socket file
+    SET_FILE_ATR(sock_file, ATR_IA)
+    OPEN FILE sock_file('rw', 'S3:')
+    status = IO_STATUS(sock_file)
+    IF status <> 0 THEN
+      WRITE('TRUCOMM: Open error: ', status, CR)
+      GOTO cleanup
+    ENDIF
+
+    -- Initialize flags
+    FLG[1] = FALSE   -- CMD_READY
+    FLG[2] = TRUE    -- CMD_DONE
+    FLG[3] = FALSE   -- STOP_REQ
+    FLG[4] = FALSE   -- FAULT_RESET
+    FLG[5] = FALSE   -- JOG_ACTIVE
+    FLG[6] = FALSE   -- ABORT_MOTION
+    FLG[7] = FALSE   -- KAREL_ALIVE
+    SET_INT_REG(6, 0, status)    -- CMD_STATUS = idle
+
+    hb_flag = FALSE
+
+    -- Stream loop
+    WHILE TRUE DO
+
+      -- 1. Read joint positions
+      cur_jpos = CURJPOS(0, 0)
+      CNV_JPOS_REL(cur_jpos, jvals, status)
+      IF status <> 0 THEN
+        GOTO cleanup
+      ENDIF
+
+      -- 2. Read cartesian TCP position
+      cur_pos = CURPOS(0, 0)
+      -- Extract components
+      pos_real[1] = cur_pos.x
+      pos_real[2] = cur_pos.y
+      pos_real[3] = cur_pos.z
+      pos_real[4] = cur_pos.w
+      pos_real[5] = cur_pos.p
+      pos_real[6] = cur_pos.r
+
+      -- 3. Read robot status
+      GET_VAR(entry, '*SYSTEM*', '$MOR_GRP[1].$servo_on', servo_on, status)
+      IF status <> 0 THEN servo_on = FALSE; ENDIF
+
+      GET_VAR(entry, '*SYSTEM*', '$MOR_GRP[1].$fault_num', fault_num, status)
+      IF status <> 0 THEN fault_num = -1; ENDIF
+
+      -- Check if TP program is running (0=idle, 1=running, 2=paused)
+      GET_VAR(entry, '*SYSTEM*', '$TP_DEFPROG.$RUN_ST', tp_running, status)
+      IF status <> 0 THEN tp_running = 0; ENDIF
+
+      -- Mode: 1=T1, 2=T2, 3=AUTO
+      GET_VAR(entry, '*SYSTEM*', '$SCR.$mode', mode_val, status)
+      IF status <> 0 THEN mode_val = 0; ENDIF
+
+      -- E-stop
+      GET_VAR(entry, '*SYSTEM*', '$MOR_GRP[1].$e_stop', estop_val, status)
+      IF status <> 0 THEN estop_val = FALSE; ENDIF
+
+      -- Speed override
+      GET_VAR(entry, '*SYSTEM*', '$MCR.$genoverride', spd_ovrd, status)
+      IF status <> 0 THEN spd_ovrd = 0; ENDIF
+
+      -- 4. Write state line:
+      -- S,J1,J2,J3,J4,J5,J6,X,Y,Z,W,P,R,SRV,FLT,RUN,MODE,ESTOP,SPD
+      WRITE sock_file(                  &
+        'S,',                           &
+        jvals[1]::8::3, ',',            &
+        jvals[2]::8::3, ',',            &
+        jvals[3]::8::3, ',',            &
+        jvals[4]::8::3, ',',            &
+        jvals[5]::8::3, ',',            &
+        jvals[6]::8::3, ',',            &
+        pos_real[1]::9::3, ',',         &
+        pos_real[2]::9::3, ',',         &
+        pos_real[3]::9::3, ',',         &
+        pos_real[4]::9::3, ',',         &
+        pos_real[5]::9::3, ',',         &
+        pos_real[6]::9::3, ',',         &
+        servo_on, ',',                  &
+        fault_num, ',',                 &
+        tp_running, ',',                &
+        mode_val, ',',                  &
+        estop_val, ',',                 &
+        spd_ovrd, CR)
+
+      status = IO_STATUS(sock_file)
+      IF status <> 0 THEN
+        WRITE('TRUCOMM: Client disconnected.', CR)
+        GOTO cleanup
+      ENDIF
+
+      -- 5. Toggle heartbeat
+      hb_flag = NOT hb_flag
+      FLG[7] = hb_flag
+
+      -- ~50ms delay = ~20 Hz
+      DELAY 50
+
+    ENDWHILE
+
+    cleanup::
+    CLOSE FILE sock_file
+    MSG_DISCO('S3:', status)
+    DELAY 500
+
+  ENDWHILE
+
+END TRUCOMM

@@ -9,6 +9,8 @@ public class ArmJointDevice : RobotDevice {
     public float minAngle;
     [Configurable(Configurable.PermissionLevel.Admin)]
     public float maxAngle;
+    [Configurable(Configurable.PermissionLevel.Admin)]
+    public float angleOffset;
 
     [RealtimeControll("Angle", ValueDisplayType.None, delayCutoff = 0.3f)]
     [Realtime(Realtime.RealtimeLevel.Always)]
@@ -30,17 +32,20 @@ public class ArmJointDevice : RobotDevice {
     public int index;
 
     bool initialized;
+    Quaternion restRotation;
+
     public override void Initialize() {
         base.Initialize();
         initialized = true;
         arm = robotTransform.FindComponentInParents<ArmDevice>();
         index = arm.joints.IndexOf(this);
+        restRotation = robotTransform.localRotation;
     }
 
 
     private void Update() {
         if (!initialized) { return; }
-        robotTransform.localRotation = Quaternion.AngleAxis(angle, axis);
+        robotTransform.localRotation = restRotation * Quaternion.AngleAxis(angle + angleOffset, axis);
     }
     public static float WrapAngle(float angle) {
         angle = (angle + 180) % 360;

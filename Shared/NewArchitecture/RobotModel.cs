@@ -21,28 +21,25 @@ public class RobotModel : RobotBehaviour
     public override void Initialize()
     {
         base.Initialize();
+
         if (mesh == null)
-        {
             return;
-        }
         mesh.RecalculateNormals();
         mesh.RecalculateBounds();
-        MeshFilter meshFilter = GetComponent<MeshFilter>();
-        if (meshFilter == null)
+
+        if (!TryGetComponent<MeshFilter>(out var meshFilter))
         {
             meshFilter = gameObject.AddComponent<MeshFilter>();
         }
         meshFilter.mesh = mesh;
 
-        MeshRenderer meshRenderer = GetComponent<MeshRenderer>();
-        if (meshRenderer == null)
+        if (!TryGetComponent<MeshRenderer>(out var meshRenderer))
         {
             meshRenderer = gameObject.AddComponent<MeshRenderer>();
         }
         meshRenderer.material = EnvironmentPrefabs.main.defaultMaterial;
 
-        MeshCollider meshCollider = GetComponent<MeshCollider>();
-        if (meshCollider == null)
+        if (!TryGetComponent<MeshCollider>(out var meshCollider))
         {
             meshCollider = gameObject.AddComponent<MeshCollider>();
         }
@@ -56,19 +53,17 @@ public class RobotModel : RobotBehaviour
             mesh.RecalculateBounds();
         }
         
-        MeshFilter meshFilter = GetComponent<MeshFilter>();
-        if (meshFilter == null) {
+        if (!TryGetComponent<MeshFilter>(out var meshFilter)) {
             meshFilter = gameObject.AddComponent<MeshFilter>();
         }
         meshFilter.mesh = mesh;
 
-        MeshRenderer meshRenderer = GetComponent<MeshRenderer>();
-        if (meshRenderer == null) {
+        if (!TryGetComponent<MeshRenderer>(out var meshRenderer)) {
             meshRenderer = gameObject.AddComponent<MeshRenderer>();
         }
+        meshRenderer.material = EnvironmentPrefabs.main.defaultMaterial;
 
-        MeshCollider meshCollider = GetComponent<MeshCollider>();
-        if (meshCollider == null) {
+        if (!TryGetComponent<MeshCollider>(out var meshCollider)) {
             meshCollider = gameObject.AddComponent<MeshCollider>();
         }
         meshCollider.sharedMesh = mesh;
@@ -83,4 +78,17 @@ public class RobotModel : RobotBehaviour
     {
 
     }
+
+    #region Editor
+
+    [UnityEngine.ContextMenu("Copy Mesh from MeshFilter")]
+    private void CopyMeshFromFilter()
+    {
+        if(TryGetComponent<MeshFilter>(out var meshFilter))
+        {
+            mesh = meshFilter.sharedMesh;
+        }
+    }
+
+    #endregion
 }
