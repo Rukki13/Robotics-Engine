@@ -21,8 +21,8 @@ public class DashImage : MonoBehaviour
 
     void OnEnable()
     {
-        string fullPath = Path.Combine(Application.persistentDataPath, fileName);
-        LoadImage(fullPath);
+        //string fullPath = Path.Combine(Application.persistentDataPath, fileName);
+        //LoadImage(fullPath);
         targetImage.enabled = true;
 
         LoadStartProgram();
