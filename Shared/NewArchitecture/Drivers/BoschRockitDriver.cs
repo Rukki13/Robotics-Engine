@@ -5,6 +5,7 @@ using System.Linq;
 using System.Net.Sockets;
 using System.Threading;
 using UnityEngine;
+using static UnityEngine.Audio.ProcessorInstance;
 
 public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver
 {
@@ -1523,96 +1524,99 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver
     #endregion
     private string SendJsonRPCRequest(JsonRpcMethod rpcMethod, JsonRpcReceiver receiver)
     {
-        byte[] requestContent = System.Text.Encoding.UTF8.GetBytes(rpcMethod.ToJson());
-        System.Net.HttpWebRequest request;
-
-        //switch (receiver)
-        //{
-        //    case JsonRpcReceiver.Client:
-        //        request = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(string.Format("http://{0}:{1}", boschIp, jsonPortClientUnsecured));
-        //        break;
-        //    case JsonRpcReceiver.Server:
-        //        request = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(string.Format("http://{0}:{1}", boschServerIp, jsonPortServerUnsecured));
-        //        break;
-        //    default:
-        //        Debug.LogError("Unknown receiver: " + receiver.ToString());
-        //        throw new ArgumentException("Unknown receiver: " + receiver.ToString());
-        //}
-
-        Uri uri;
-        switch (receiver)
+        while (true)
         {
-            case JsonRpcReceiver.Client:
-                uri = new($"http://{boschIp}:{jsonPortClientUnsecured}");
-                break;
-            case JsonRpcReceiver.Server:
-                uri = new($"http://{boschServerIp}:{jsonPortServerUnsecured}");
-                break;
-            default:
-                Debug.LogError("Unknown receiver: " + receiver.ToString());
-                throw new ArgumentException("Unknown receiver: " + receiver.ToString());
-        }
+            byte[] requestContent = System.Text.Encoding.UTF8.GetBytes(rpcMethod.ToJson());
+            System.Net.HttpWebRequest request;
 
-        try
-        {
-            request = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(uri);
-        }
-        catch (NotSupportedException nse)
-        {
-            Debug.LogError($"You got the \"The URI prefix is not recognized.\" error, for your URI {uri}. If:\n" +
-            $"  - the URI prefix is either \"http\" or \"https\"\n" +
-            $"  - this is running in Linux\n" +
-            $"  - this is a Unity build\n" +
-            $"Look in the WebRequestWorkaround folder, in the trubase repository." +
-            $"");
-            throw nse;
-        }
+            //switch (receiver)
+            //{
+            //    case JsonRpcReceiver.Client:
+            //        request = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(string.Format("http://{0}:{1}", boschIp, jsonPortClientUnsecured));
+            //        break;
+            //    case JsonRpcReceiver.Server:
+            //        request = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(string.Format("http://{0}:{1}", boschServerIp, jsonPortServerUnsecured));
+            //        break;
+            //    default:
+            //        Debug.LogError("Unknown receiver: " + receiver.ToString());
+            //        throw new ArgumentException("Unknown receiver: " + receiver.ToString());
+            //}
 
-        request.Method = "POST";
-        request.ContentType = "application/json";
-        request.ContentLength = requestContent.Length;
-        request.ServicePoint.Expect100Continue = false;  // Needs to be set to false or we get a 417 error.
-                                                         //request.KeepAlive = true;
-        try
-        {
-            System.IO.Stream requestDataStream = request.GetRequestStream();
-            requestDataStream.Write(requestContent, 0, requestContent.Length);
-            requestDataStream.Close();
-            System.Net.HttpWebResponse response = (System.Net.HttpWebResponse)request.GetResponse();
-            // Debug.Log(string.Format("Response status: {0}/{1}", response.StatusDescription, response.StatusCode));
-            if (response.ContentLength > 0)
+            Uri uri;
+            switch (receiver)
             {
-                byte[] responseContent = new byte[response.ContentLength];
-                System.IO.Stream responseDataStream = response.GetResponseStream();
-                // We have to read the response stream into a buffer.
-                // Smaller buffers will cause the read to take longer - but don't make
-                // the buffer too big, or parts of big responses will not get written into the buffer.
-                byte[] responseReadBuffer = new byte[4096];
-                int responseWritten = 0;
-                int readBytes = 1;
-                while (readBytes > 0)
-                {
-                    readBytes = responseDataStream.Read(responseReadBuffer, 0, responseReadBuffer.Length);
-                    int writeBytes = Math.Min(responseReadBuffer.Length, readBytes);
-                    Array.Copy(
-                    responseReadBuffer, 0,
-                    responseContent, responseWritten,
-                    writeBytes);
-                    responseWritten += writeBytes;
-                }
-
-                responseDataStream.Close();
-                response.Close();  // I think it is sufficient to close the data stream, but just to be safe we close the response too.
-                return System.Text.Encoding.UTF8.GetString(responseContent);
+                case JsonRpcReceiver.Client:
+                    uri = new($"http://{boschIp}:{jsonPortClientUnsecured}");
+                    break;
+                case JsonRpcReceiver.Server:
+                    uri = new($"http://{boschServerIp}:{jsonPortServerUnsecured}");
+                    break;
+                default:
+                    Debug.LogError("Unknown receiver: " + receiver.ToString());
+                    throw new ArgumentException("Unknown receiver: " + receiver.ToString());
             }
 
-        }
+            try
+            {
+                request = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(uri);
+            }
+            catch (NotSupportedException nse)
+            {
+                Debug.LogError($"You got the \"The URI prefix is not recognized.\" error, for your URI {uri}. If:\n" +
+                $"  - the URI prefix is either \"http\" or \"https\"\n" +
+                $"  - this is running in Linux\n" +
+                $"  - this is a Unity build\n" +
+                $"Look in the WebRequestWorkaround folder, in the trubase repository." +
+                $"");
+                throw nse;
+            }
 
-        catch (System.Net.WebException ex)
-        {
-            string log = string.Format("Please Check Bosch Software. TruOS Could not send RPC request to localization {0}.\n{1}", receiver, ex.Message);
-            Debug.Log(log);
-            return ErrorString;
+            request.Method = "POST";
+            request.ContentType = "application/json";
+            request.ContentLength = requestContent.Length;
+            request.ServicePoint.Expect100Continue = false;  // Needs to be set to false or we get a 417 error.
+                                                             //request.KeepAlive = true;
+            try
+            {
+                System.IO.Stream requestDataStream = request.GetRequestStream();
+                requestDataStream.Write(requestContent, 0, requestContent.Length);
+                requestDataStream.Close();
+                System.Net.HttpWebResponse response = (System.Net.HttpWebResponse)request.GetResponse();
+                // Debug.Log(string.Format("Response status: {0}/{1}", response.StatusDescription, response.StatusCode));
+                if (response.ContentLength > 0)
+                {
+                    byte[] responseContent = new byte[response.ContentLength];
+                    System.IO.Stream responseDataStream = response.GetResponseStream();
+                    // We have to read the response stream into a buffer.
+                    // Smaller buffers will cause the read to take longer - but don't make
+                    // the buffer too big, or parts of big responses will not get written into the buffer.
+                    byte[] responseReadBuffer = new byte[4096];
+                    int responseWritten = 0;
+                    int readBytes = 1;
+                    while (readBytes > 0)
+                    {
+                        readBytes = responseDataStream.Read(responseReadBuffer, 0, responseReadBuffer.Length);
+                        int writeBytes = Math.Min(responseReadBuffer.Length, readBytes);
+                        Array.Copy(
+                        responseReadBuffer, 0,
+                        responseContent, responseWritten,
+                        writeBytes);
+                        responseWritten += writeBytes;
+                    }
+
+                    responseDataStream.Close();
+                    response.Close();  // I think it is sufficient to close the data stream, but just to be safe we close the response too.
+                    return System.Text.Encoding.UTF8.GetString(responseContent);
+                }
+            }
+            catch (System.Net.WebException ex)
+            {
+                string log = string.Format("Please Check Bosch Software. TruOS Could not send RPC request to localization {0}.\n{1}", receiver, ex.Message);
+                Debug.Log(log);
+                //return ErrorString;
+            }
+
+            Thread.Sleep(200);
         }
 
         return "";
@@ -1916,7 +1920,8 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver
 
                 string responseJson = unprocessedJson.Substring(0, responseEndIndex);
                 Response = (ResponseMessageType)JsonUtility.FromJson(responseJson, typeof(ResponseMessageType));
-            }catch(Exception e)
+            }
+            catch (Exception e)
             {
                 Debug.LogError("Bosch Proplem with message " + jsonFromServer);
                 throw e;

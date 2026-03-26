@@ -1,15 +1,11 @@
-﻿using UnityEngine;
-using System.Collections;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Net.Sockets;
-using System.Net;
 using System.IO;
-using System.Threading;
-using System.Diagnostics;
+using System.Linq;
+using System.Net;
 using System.Reflection;
+using System.Text;
+using System.Threading;
 using System.Web;
 
 public class SimpleHTTPServer
@@ -208,33 +204,41 @@ body{
         //    }
         //}
 
-        while (true) {
-            try {
+        while (true)
+        {
+            try
+            {
                 var context = _listener.BeginGetContext(new AsyncCallback(ListenerCallback), _listener);
-            context.AsyncWaitHandle.WaitOne();
-            } catch (Exception ex) {
+                context.AsyncWaitHandle.WaitOne();
+            }
+            catch (Exception ex)
+            {
                 UnityEngine.Debug.LogException(ex);
             }
         }
     }
-  
 
-    private void ListenerCallback(IAsyncResult ar) {
+
+    private void ListenerCallback(IAsyncResult ar)
+    {
         var listener = ar.AsyncState as HttpListener;
 
         var context = listener.EndGetContext(ar);
-         try
-            {
-        Process(context);
-        } catch (Exception ex) {
+        try
+        {
+            Process(context);
+        }
+        catch (Exception ex)
+        {
             UnityEngine.Debug.LogException(ex);
         }
     }
+
     private void Process(HttpListenerContext context)
     {
         string filename = context.Request.Url.AbsolutePath;
-       // UnityEngine.Debug.Log(context.Request.Url.AbsolutePath);
-        
+        // UnityEngine.Debug.Log(context.Request.Url.AbsolutePath);
+
         filename = filename.Substring(1);
 
         if (string.IsNullOrEmpty(filename))
@@ -249,7 +253,8 @@ body{
             }
         }
 
-        if (context.Request.HttpMethod == "OPTIONS") {
+        if (context.Request.HttpMethod == "OPTIONS")
+        {
             context.Response.AddHeader("Access-Control-Allow-Headers", "Content-Type, Accept, X-Requested-With");
             context.Response.AddHeader("Access-Control-Allow-Methods", "GET, POST");
             context.Response.AddHeader("Access-Control-Max-Age", "1728000");
@@ -273,8 +278,10 @@ body{
                 namedParameters.Add(t[0], HttpUtility.UrlDecode(t[1]));
             }
         }
-        if(context.Request.HttpMethod == "POST") {
-            using(var reader = new StreamReader(context.Request.InputStream, context.Request.ContentEncoding)) {
+        if (context.Request.HttpMethod == "POST")
+        {
+            using (var reader = new StreamReader(context.Request.InputStream, context.Request.ContentEncoding))
+            {
                 namedParameters.Add("data", HttpUtility.UrlDecode(reader.ReadToEnd()));
             }
         }
@@ -292,7 +299,8 @@ body{
             object result = null;
             try
             {
-                if (filename.Contains("SetLocalizationSeed")) {
+                if (filename.Contains("SetLocalizationSeed"))
+                {
                     filename = filename;
                 }
                 result = method.InvokeWithNamedParameters(_methodController, namedParameters);
@@ -332,7 +340,7 @@ body{
         }
         else
         {
-            
+
 
             byte[] resultByte = Encoding.UTF8.GetBytes(default404Page);
             Stream resultStream = new MemoryStream(resultByte);
@@ -401,8 +409,8 @@ body{
         {
             return null;
         }
-       //var segment = uri.Segments[1].Replace("/", "");
-       //UnityEngine.Debug.Log("segment " + segment + "   _   " + uri.Segments[2].Replace("/", ""));
+        //var segment = uri.Segments[1].Replace("/", "");
+        //UnityEngine.Debug.Log("segment " + segment + "   _   " + uri.Segments[2].Replace("/", ""));
         string methodName = uri.Segments[1].Replace("/", "");
         System.Reflection.MethodInfo method = null;
         try
@@ -461,11 +469,16 @@ public static class ReflectionExtensions
             parameterInfo.ParameterType == typeof(System.Int64))
         {
             return (int)Convert.ChangeType(value, typeof(int));
-        } else if (parameterInfo.ParameterType == typeof(float)) {
+        }
+        else if (parameterInfo.ParameterType == typeof(float))
+        {
             return (float)Convert.ChangeType(value, typeof(float));
-        } else if (parameterInfo.ParameterType == typeof(bool)) {
+        }
+        else if (parameterInfo.ParameterType == typeof(bool))
+        {
             return (bool)Convert.ChangeType(value, typeof(bool));
-        } else
+        }
+        else
         {
             return value;
         }

@@ -27,6 +27,7 @@ public class UnityHTTPServer : MonoBehaviour
             Init();
         }
     }
+
     void Init()
     {
         StartServer();
@@ -45,6 +46,7 @@ public class UnityHTTPServer : MonoBehaviour
 #endif
         };
     }
+
     string GetSaveFolderPath
     {
         get
@@ -56,6 +58,7 @@ public class UnityHTTPServer : MonoBehaviour
             return SaveFolder;
         }
     }
+
     public static string GetHttpUrl()
     {
         return $"http://{GetLocalIPAddress()}:" + Instance.myServer.Port + "/";
@@ -77,6 +80,7 @@ public class UnityHTTPServer : MonoBehaviour
         }
         throw new Exception("No network adapters with an IPv4 address in the system!");
     }
+
     public void StopServer()
     {
         Application.Quit();
@@ -86,5 +90,4 @@ public class UnityHTTPServer : MonoBehaviour
     {
         myServer.Stop();
     }
-
 }

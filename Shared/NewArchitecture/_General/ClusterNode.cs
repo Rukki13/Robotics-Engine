@@ -229,6 +229,7 @@ public class ClusterNode : MonoBehaviour
 
         await Task.Delay(100, token);
 
+        int exCnt = 0;
         while (!token.IsCancellationRequested)
         {
 
@@ -260,8 +261,15 @@ public class ClusterNode : MonoBehaviour
             }
             catch (Exception e)
             {
-                Debug.LogException(e);
+                exCnt++;
+                Debug.LogError($"Broadcast problem for {endpoint}: {e}");
                 await Task.Delay(1000, token);
+
+                if (exCnt > 10)
+                {
+                    Debug.Log("Quitting!");
+                    Application.Quit(10);
+                }
             }
         }
     }
