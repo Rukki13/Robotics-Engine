@@ -10,10 +10,7 @@ using UnityEngine;
 
 public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver
 {
-    public void UpdateLight(int address, int offset, int count, Color[] colors)
-    {
-        throw new System.NotImplementedException();
-    }
+    public void UpdateLight(int address, int offset, int count, Color[] colors) => throw new NotImplementedException();
 
     [Configurable]
     public string ip;
@@ -21,14 +18,14 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver
     [Configurable]
     public int port;
 
-    TcpClient client;
-    NetworkStream stream;
-    List<byte> intermediateBuffer = new List<byte>();
+    private TcpClient client;
+    private NetworkStream stream;
+    private readonly List<byte> intermediateBuffer = new List<byte>();
     [LogParameter]
     public Thread connectionThread;
 
-    Task connectionTask;
-    CancellationTokenSource cancel;
+    private Task connectionTask;
+    private CancellationTokenSource cancel;
 #if ROBOT
 
     protected override void OnDestroy()
@@ -67,9 +64,9 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver
 
 
 
-    static object sendLock = new object();
+    private static object sendLock = new object();
     public delegate void CallbackFunction(byte[] payload);
-    Dictionary<string, CallbackFunction> callbacks = new Dictionary<string, CallbackFunction>();
+    private Dictionary<string, CallbackFunction> callbacks = new Dictionary<string, CallbackFunction>();
 
     public void AddListener(string method, CallbackFunction callback)
     {
@@ -86,7 +83,7 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver
         }
     }
 
-    bool clientConnected = false;
+    private bool clientConnected = false;
     //TcpClient client = null;
     //NetworkStream stream = null;
     public async Task ConnectionTask(CancellationToken token)
@@ -153,7 +150,7 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver
         }
     }
 
-    async Task<(string, byte[])> Read(CancellationToken token)
+    private async Task<(string, byte[])> Read(CancellationToken token)
     {
 
         while (client.Connected && !token.IsCancellationRequested)
@@ -204,7 +201,7 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver
         }
     }
 
-    static (string, byte[]) DecodeMessage(List<byte> msg)
+    private static (string, byte[]) DecodeMessage(List<byte> msg)
     {
 
         int sp = msg.IndexOf((byte)' ');
@@ -236,7 +233,7 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver
         return (method, unescapedPayload.ToArray());
     }
 
-    static (byte[], int) EncodeMessage(string method, byte[] payload)
+    private static (byte[], int) EncodeMessage(string method, byte[] payload)
     {
 
         byte[] msg = new byte[method.Length + 1 + payload.Length * 2 + 1];
@@ -298,7 +295,7 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver
 
 
     public ICanDriver.BaudRate _baudRate;
-    Action<CanMessage> canMessageEvent;
+    private Action<CanMessage> canMessageEvent;
     void ICanDriver.SetReceiveEvent(Action<CanMessage> onMessage)
     {
         canMessageEvent = onMessage;

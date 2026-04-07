@@ -21,6 +21,7 @@ public interface ICanDriver : IDriver
     public void Send(CanMessage message);
     public void SetReceiveEvent(Action<CanMessage> onMessage);
 }
+
 [ExecuteInEditMode]
 public class CanMasterDevice : RobotDevice
 {
@@ -78,9 +79,9 @@ public class CanMasterDevice : RobotDevice
                 {
                     for (int i = 0; i < syncActions.Count; i++)
                     {
-                        var syncAction = syncActions.ElementAt(i);
-                        var bytes = Conversion.GetBytes(syncAction.Key);
-                        var msg = new CanMessage(bytes[0], bytes[1], 0, CanMessage.Serivce.PDO, syncAction.Value.GetData());
+                        KeyValuePair<ushort, IRxPDOMapping> syncAction = syncActions.ElementAt(i);
+                        byte[] bytes = Conversion.GetBytes(syncAction.Key);
+                        CanMessage msg = new CanMessage(bytes[0], bytes[1], 0, CanMessage.Serivce.PDO, syncAction.Value.GetData());
                         //Debug.Log($"Can Send {syncAction.Key} {msg.cobId} {string.Join(" ", msg.data)}");
                         canDriver.Send(msg);
                     }
@@ -122,10 +123,10 @@ public class CanMasterDevice : RobotDevice
             syncActions.Remove(Conversion.CastBytes<ushort>(new byte[] { nodeId, index }));
         }
     }
-    public void WriteSdo<R, W>(ushort nodeId, SDO<R, W> sdo, W data, int timeout = 1000)
-    {
 
-        var request = WriteSdoAsync(nodeId, sdo, data, timeout);
+    public bool WriteSdo<R, W>(ushort nodeId, SDO<R, W> sdo, W data, int timeout = 1000)
+    {
+        CanSdoRequest request = WriteSdoAsync(nodeId, sdo, data, timeout);
 
         if (!request.doneEvent.WaitOne(timeout))
         {
@@ -146,13 +147,13 @@ public class CanMasterDevice : RobotDevice
             throw new Exception($"Can Response for request ({request.nodeId} > {request.index:X4}:{request.subIndex:X2}) has error code:{request.response.hasError} description: '{request.response.errorDescription}'!");
         }
 
-        return;
+        return request.response.hasError;
     }
 
     public R ReadSdo<R, W>(ushort nodeId, SDO<R, W> sdo, int timeout = 1000)
     {
 
-        var request = ReadSdoAsync(nodeId, sdo, timeout);
+        CanSdoRequest<R> request = ReadSdoAsync(nodeId, sdo, timeout);
 
 
         if (!request.doneEvent.WaitOne(timeout))
@@ -190,7 +191,7 @@ public class CanMasterDevice : RobotDevice
 
     public CanSdoRequest<R> ReadSdoAsync<R, W>(ushort canId, SDO<R, W> sdo, int timeout = 1000)
     {
-        var request = new CanSdoRequest<R>(canId, sdo.index, sdo.subIndex, CanSdoRequest.Access.Read, null, timeout);
+        CanSdoRequest<R> request = new CanSdoRequest<R>(canId, sdo.index, sdo.subIndex, CanSdoRequest.Access.Read, null, timeout);
         lock (requestQueue)
         {
             requestQueue.Add(request);
@@ -251,7 +252,7 @@ public class CanMasterDevice : RobotDevice
                 try
                 {
 
-                    var request = requestQueue[i];
+                    CanSdoRequest request = requestQueue[i];
                     if ((DateTime.Now - request.sendTime).TotalMilliseconds > request.timeout)
                     {
                         //if (backup == null)
@@ -280,7 +281,7 @@ public class CanMasterDevice : RobotDevice
 
         if (DEBUG_RecordMessages)
         {
-            var asdf = _DEBUG_RecordedMessages.Where(val => DEBUG_Filter.Match(val));
+            IEnumerable<CanMessage> asdf = _DEBUG_RecordedMessages.Where(val => DEBUG_Filter.Match(val));
             switch (DEBUG_orderBy)
             {
                 case DEBUG_OrderBy.time:
@@ -344,7 +345,7 @@ public class CanMasterDevice : RobotDevice
                                 try
                                 {
 
-                                    var request = requestQueue[i];
+                                    CanSdoRequest request = requestQueue[i];
                                     if (request.nodeId == message.nodeId &&
                                         request.index == message.index &&
                                         request.subIndex == message.subIndex)
@@ -509,6 +510,53 @@ public class SDO<R, W>
         }
     }
 
+}
+
+public readonly struct SdoCiA402
+{
+    public static readonly SDO<ushort, ushort> Controlword = new(0x6040);
+    public static readonly SDO<ushort, Void> Statusword = new(0x6041);
+    public static readonly SDO<int, int> TargetVelocity = new(0x60FF); // For Velocity Mode
+
+    public static readonly SDO<uint, uint> ReferenceAcceleration = new(0x609A);
+    public static readonly SDO<uint, uint> ReferenceSpeedSwitch = new(0x6099, 1);
+    public static readonly SDO<uint, uint> ReferenceSpeedZero = new(0x6099, 2);
+    public static readonly SDO<uint, uint> ProfileAcceleration = new(0x6083);
+    public static readonly SDO<uint, uint> ProfileDeceleration = new(0x6084);
+    public static readonly SDO<uint, uint> ProfileVelocity = new(0x6081); // For Profile Position Mode
+    public static readonly SDO<uint, uint> MaxMotorSpeed = new(0x6080);
+
+    public static readonly SDO<int, Void> VelocityActualValue = new(0x606C);
+
+    public static readonly SDO<int, Void> PositionActualValue = new(0x6064);
+
+    public static readonly SDO<Void, sbyte> ModeOfOperation = new(0x6060);
+    public static readonly SDO<sbyte, Void> ModeOfOperationDisplay = new(0x6061);
+
+    public static readonly SDO<int, int> TargetPosition = new(0x607A);
+
+    public static readonly SDO<short, short> TargetTorque = new(0x6071);
+
+    public static readonly SDO<int, int> HomeOffset = new(0x607C);
+    public static readonly SDO<uint, uint> HomingAcceleration = new(0x609A);
+    public static readonly SDO<uint, uint> HomingSpeedSearchForSwitch = new(0x6099, 1);
+    public static readonly SDO<uint, uint> HomingSpeedSearchForZero = new(0x6099, 2);
+
+    public static readonly SDO<sbyte, sbyte> HomingMethod = new(0x6098);
+
+    public static readonly SDO<uint, Void> DigitalInputs = new(0x60FD);
+    public static readonly SDO<uint, uint> DigitalOutputs = new(0x60FE, 1);
+
+    public static readonly SDO<uint, uint> SiUnitPosition = new(0x60A8);
+    public static readonly SDO<uint, uint> SiUnitVelocity = new(0x60A9);
+    public static readonly SDO<uint, uint> GearRatioMotorRevolutions = new(0x6091, 1);
+    public static readonly SDO<uint, uint> GearRatioShaftRevolutions = new(0x6091, 2);
+    public static readonly SDO<uint, uint> FeedConstantFeed = new(0x6092, 1);
+    public static readonly SDO<uint, uint> FeedConstantShaftRevolutions = new(0x6092, 2);
+    public static readonly SDO<uint, uint> MaxProfileVelocity = new(0x607F);
+    public static readonly SDO<uint, uint> MaxAcceleration = new(0x60C5);
+    public static readonly SDO<uint, uint> MaxDeceleration = new(0x60C6);
+    public static readonly SDO<uint, uint> QuickStopDeceleration = new(0x6085);
 }
 
 public class CanPDOMessage
@@ -854,14 +902,14 @@ public class CanMessage
                 }
                 if (data.Length > 0 && data.Length < 4)
                 {
-                    var asdf = new List<byte>();
+                    List<byte> asdf = new List<byte>();
                     asdf.AddRange(data);
                     asdf.AddRange(new byte[4 - data.Length]);
                     data = asdf.ToArray();
                 }
 
 
-                var b = new List<byte>();
+                List<byte> b = new List<byte>();
                 //Expedited Transfer
                 {
                     //{//CAN ID
@@ -1086,14 +1134,14 @@ public class CanSdoRequest
         }
         if (data != null && data.Length < 4)
         {
-            var asdf = new List<byte>();
+            List<byte> asdf = new List<byte>();
             asdf.AddRange(data);
             asdf.AddRange(new byte[4 - data.Length]);
             data = asdf.ToArray();
         }
 
 
-        var b = new List<byte>();
+        List<byte> b = new List<byte>();
         //Expedited Transfer
         {
             //{//CAN ID

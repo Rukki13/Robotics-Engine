@@ -70,7 +70,7 @@ public class LinearAxisDevice : RobotDevice
     [RealtimeControll("Jog", ValueDisplayType.Default, delayCutoff = 0.3f)]
     public JogControll jog { get { return new JogControll(position, limits); } set { if (ownership == Ownership.Local) { linearAxisDriver.velocityJog = new JogCommand(value.target, 1); jogStopwatch.Restart(); } } }
 
-    System.Diagnostics.Stopwatch jogStopwatch = new System.Diagnostics.Stopwatch();
+    System.Diagnostics.Stopwatch jogStopwatch = new();
 
     [ExportFunction("Goto")]
     public void MoveTo(float pos)
@@ -80,7 +80,8 @@ public class LinearAxisDevice : RobotDevice
 
 
     [ExportFunction("GotoRelative")]
-    public void MoveToRelative(float pos) {
+    public void MoveToRelative(float pos)
+    {
         linearAxisDriver.GotoPositionRelative(pos);
     }
 

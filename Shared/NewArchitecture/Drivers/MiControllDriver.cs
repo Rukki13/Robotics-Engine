@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
 
-public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
+public class MiControllDriver : Driver, IMotorDriver, IDIODriver
+{
     [Configurable]
     public bool useTxPdo = true;
     [Configurable]
@@ -16,7 +17,8 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
     bool[] IDIODriver.outputs { get { return outputs; } }
 
 
-    void IDIODriver.SetOutput(int index, bool value) {
+    void IDIODriver.SetOutput(int index, bool value)
+    {
         outputs[index] = value;
     }
 
@@ -27,7 +29,8 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
 
     [SerializeField]
     float targetRpm;
-    void IMotorDriver.SetRPM(float rpm) {
+    void IMotorDriver.SetRPM(float rpm)
+    {
         targetRpm = rpm;
 #if ROBOT
 
@@ -35,14 +38,16 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
 #endif
     }
 
-    float IMotorDriver.GetRPM() {
+    float IMotorDriver.GetRPM()
+    {
 #if ROBOT
         return txPdo1.VEL_ActualVel;
 #else 
         return 0;
 #endif
     }
-    void IMotorDriver.SetAcceleration(float rpms) {
+    void IMotorDriver.SetAcceleration(float rpms)
+    {
         targetAccelleration = Mathf.RoundToInt(rpms);
     }
     [SerializeField]
@@ -62,7 +67,8 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
 
 #if ROBOT
     Thread operationThread;
-    public override void Initialize() {
+    public override void Initialize()
+    {
         base.Initialize();
 
         operationThread = new Thread(OperationThread);
@@ -71,16 +77,21 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
     CanSdoRequest<int> velRequest;
     System.Diagnostics.Stopwatch swR = System.Diagnostics.Stopwatch.StartNew();
 
-    void OperationThread() {
+    void OperationThread()
+    {
         int iocounter = 0;
         byte safetyReset = 0;
 
-        while (true) {
-            try {
+        while (true)
+        {
+            try
+            {
                 InitializeMotor();
 
-                while (true) {
-                    try {
+                while (true)
+                {
+                    try
+                    {
                         UpdateStatus();
 
 
@@ -94,12 +105,15 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
                         //}
 
 
-                        if (status.HasFlag(Status.STAT_Error)) {
+                        if (status.HasFlag(Status.STAT_Error))
+                        {
                             ClearError();
                             UpdateErrorRegister();
                             Debug.LogError("miControlRight" + error);
                             operationState = OperationState.Fault;
-                        } else {
+                        }
+                        else
+                        {
                             error = DeviceError.None;
                         }
 
@@ -121,13 +135,16 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
                         //    }
                         //}
 
-                        if(iocounter % 10 == 0) {
+                        if (iocounter % 10 == 0)
+                        {
                             inputs = BytesToBoolArray(ReadInPins());
                         }
-                        if (iocounter % 10 == 5) {
+                        if (iocounter % 10 == 5)
+                        {
                             //dirtyfuckingFix
                             safetyReset += 1;
-                            for (int i = 0; i < 4; i++) {
+                            for (int i = 0; i < 4; i++)
+                            {
                                 outputs[i + 4] = (safetyReset & (1 << i)) > 0;
                             }
                             SetOutPins(BoolArrayToBytes(outputs)[0]);
@@ -135,7 +152,9 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
                         iocounter++;
 
                         operationState = OperationState.Ready;
-                    } catch(Exception e) {
+                    }
+                    catch (Exception e)
+                    {
                         operationState = OperationState.Fault;
                         Debug.LogException(e);
                     }
@@ -144,19 +163,24 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
                     Thread.Sleep(10);
                 }
 
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 Debug.LogException(e);
             }
         }
     }
 
 
-    protected static byte[] BoolArrayToBytes(bool[] bools) {
+    protected static byte[] BoolArrayToBytes(bool[] bools)
+    {
         var bytes = new byte[Mathf.CeilToInt(bools.Length / 8.0f)];
         int k = 0;
-        for (int i = 0; i < bytes.Length; i++) {
+        for (int i = 0; i < bytes.Length; i++)
+        {
             byte currentByte = 0;
-            for (int j = 0; j < 8 && k < bools.Length; j++, k++) {
+            for (int j = 0; j < 8 && k < bools.Length; j++, k++)
+            {
                 currentByte += (byte)(bools[k] ? (1 << j) : 0);
             }
             bytes[i] = currentByte;
@@ -164,51 +188,62 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
         return bytes;
     }
 
-    protected static bool[] BytesToBoolArray(byte[] bytes) {
+    protected static bool[] BytesToBoolArray(byte[] bytes)
+    {
         var bools = new bool[bytes.Length * 8];
         int k = 0;
-        for (int i = 0; i < bytes.Length; i++) {
+        for (int i = 0; i < bytes.Length; i++)
+        {
             byte currentByte = bytes[i];
-            for (int j = 0; j < 8 && k < bools.Length; j++, k++) {
+            for (int j = 0; j < 8 && k < bools.Length; j++, k++)
+            {
                 bools[k] = (currentByte & (1 << j)) > 0;
             }
         }
         return bools;
     }
-    public void InitializeMotor() {
+    public void InitializeMotor()
+    {
         operationState = OperationState.Connecting;
-        while (canBus.operationState != OperationState.Ready) {
+        while (canBus.operationState != OperationState.Ready)
+        {
             System.Threading.Thread.Sleep(100);
         }
         operationState = OperationState.Initializing;
-        while (true) {
-            try {
+        while (true)
+        {
+            try
+            {
                 //canBus.WriteSdo(nodeId, MPU_Autostart, true);
 
-                canBus.WriteSdo(nodeId, DEV_Enable, false);
-                canBus.WriteSdo(nodeId, DEV_Mode, DEVMode.MODE_Vel);
-                canBus.WriteSdo(nodeId, VEL_DesiredValue_Source, VelocitySource.Param_Vel_DesiredValue);
-                //canBus.WriteSdo(nodeId, MOTOR_ENC_Diag_Status, true);
-                canBus.WriteSdo(nodeId, VEL_BlockageGuarding_ConfigFlags, false);
-                canBus.WriteSdo(nodeId, VEL_BlockageGuarding_VelLow, 100);
-                canBus.WriteSdo(nodeId, VEL_BlockageGuarding_VelHigh, 200);
-                canBus.WriteSdo(nodeId, VEL_BlockageGuarding_Time, (ushort)10);
-                canBus.WriteSdo(nodeId, DEV_Enable, true);
+                canBus.WriteSdo(nodeId, SdoMi.DEV_Enable, false);
+                canBus.WriteSdo(nodeId, SdoMi.DEV_Mode, DEVMode.MODE_Vel);
+                canBus.WriteSdo(nodeId, SdoMi.VEL_DesiredValue_Source, VelocitySource.Param_Vel_DesiredValue);
+                //canBus.WriteSdo(nodeIdSdo., MOTOR_ENC_Diag_Status, true);
+                canBus.WriteSdo(nodeId, SdoMi.VEL_BlockageGuarding_ConfigFlags, false);
+                canBus.WriteSdo(nodeId, SdoMi.VEL_BlockageGuarding_VelLow, 100);
+                canBus.WriteSdo(nodeId, SdoMi.VEL_BlockageGuarding_VelHigh, 200);
+                canBus.WriteSdo(nodeId, SdoMi.VEL_BlockageGuarding_Time, (ushort)10);
+                canBus.WriteSdo(nodeId, SdoMi.DEV_Enable, true);
                 SetAcceleration(targetAccelleration, 1000);
 
                 break;
 
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 Thread.Sleep(100);
                 Debug.LogError("Could not initialize MiControl");
                 Debug.LogException(e);
 
             }
         }
-        if (useTxPdo) {
+        if (useTxPdo)
+        {
             canBus.RegisterPdoMapping((byte)nodeId, 0, txPdo1);
         }
-        if (useRxPdo) {
+        if (useRxPdo)
+        {
             canBus.AddSyncAction((byte)nodeId, 0, rxPdo1);
         }
 
@@ -247,22 +282,27 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
     }
 
 
-    protected override void OnDestroy() {
+    protected override void OnDestroy()
+    {
         base.OnDestroy();
-        try {
+        try
+        {
             operationThread?.Abort();
-        }catch(Exception e) {
+        }
+        catch (Exception e)
+        {
             Debug.LogException(e);
         }
     }
 
-  
+
 
     public Status status;
     public DeviceError error;
 
     #region Types
-    public enum DEVMode : byte {
+    public enum DEVMode : byte
+    {
         MODE_OFF = 0,
         MODE_Current = 2,
         MODE_Vel = 3,
@@ -270,20 +310,23 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
         MODE_Pos = 7,
     }
 
-    public enum VelocitySource : ushort {
+    public enum VelocitySource : ushort
+    {
         AnalogueInput0 = 0x100,
         AnalogueInput1 = 0x101,
         Param_Vel_DesiredValue = 0x300,
     }
 
-    public enum CurrentSource : ushort {
+    public enum CurrentSource : ushort
+    {
         AnalogueInput0 = 0x100,
         AnalogueInput1 = 0x101,
         Param_Curr_DesiredValue = 0x200,
     }
 
     [Flags]
-    public enum Status : uint {
+    public enum Status : uint
+    {
         STAT_Enabled = 1 << 0,//Controller and power stage areenabled. 
         STAT_Error = 1 << 1,//An error has occurred. You canfind the error code in DEV_ErrorReg. 
         STAT_Warning = 1 << 2,//Not used at the moment 
@@ -303,7 +346,8 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
     }
 
     [Flags]
-    public enum DeviceCommand : byte {
+    public enum DeviceCommand : byte
+    {
         CMD_Nop = 0,// - No operation 
         CMD_ClearError = 1,// ClearError() Potential errors are cleared.If the drivewas enabled before an error occurred, the drive will beenabled(Only if the problem is solved and no more errorsexist) .
         CMD_QuickStop = 2,// QuickStop() Executes a QuickStop.The motor stops usingthe QuickStop-Deceleration(VEL_Dec_QuickStop_dV / VEL_Dec_QuickStop_dT). 
@@ -316,7 +360,8 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
         CMD_ClearParam = 131,//ClearParam() Runs the commands CMD_DefaultParam andCMD_StoreParam successively. 
     }
 
-    public enum DeviceError : short {
+    public enum DeviceError : short
+    {
         None = (short)0,
 
 
@@ -411,7 +456,8 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
     }
 
     [Flags]
-    public enum HomingStatus : byte {
+    public enum HomingStatus : byte
+    {
         HOME_STAT_Active = 1 << 0, // Homing is running. 
         HOME_STAT_Error = 1 << 1, // There was an error during homing. 
         HOME_STAT_Warning = 1 << 2, // Not uses at the moment 
@@ -422,7 +468,8 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
         HOME_STAT_DirNeg = 1 << 7, // Negative rotation for the homing.
     }
 
-    public enum HomingError : short {
+    public enum HomingError : short
+    {
         OK = 0, // No error. 
         ERR_Homing_UnknownMethod = -4200, // Unknown method for the homing(Parameter POS_HomingMethod) is not supported.
         ERR_Homing_IndexNotFound = -4201, // Index pulse was not detected. Thiserror can only occur using homing method with index pulse. 
@@ -434,7 +481,8 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
         ERR_Homing_NoContinue = -4207, // A previous movement was interrupted with ahalt or quick stop (see DEV_Cmd, DEV_Status). To start ahoming with HOMING_CMD_Start (POS_HomingCmd), aDEV_CMD_Continue must first be executed (see DEV_Cmd). A DEV_CMD_Continue command can be executed automaticallywhen HOMING_CMD_Start is used (see DEV_ContinueMode). Note: This error is reported since firmware versionV1.85.03.B6. 
     }
 
-    public enum LimitSwitchInput : short {
+    public enum LimitSwitchInput : short
+    {
         NoHardwareLimitInput = 0,
         DigitalInput_7_LowActive = -311,
         DigitalInput_6_LowActive = -310,
@@ -459,82 +507,89 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
 
     #endregion
     #region Dictionary
-    public static readonly SDO<bool, bool> DEV_Enable = new SDO<bool, bool>(0x3004);
-    public static readonly SDO<DEVMode, DEVMode> DEV_Mode = new SDO<DEVMode, DEVMode>(0x3003);
-    public static readonly SDO<int, int> VEL_DesiredValue = new SDO<int, int>(0x3300);
-    public static readonly SDO<VelocitySource, VelocitySource> VEL_DesiredValue_Source = new SDO<VelocitySource, VelocitySource>(0x3304, 0x00);
-    public static readonly SDO<int, Void> MEASUREMENT_Vel_rpm = new SDO<int, Void>(0x3A04, 0x01);
-    public static readonly SDO<byte, Void> IO_DIN_P0 = new SDO<byte, Void>(0x3120, 0x00);
-    public static readonly SDO<byte, Void> IO_DIN_P1 = new SDO<byte, Void>(0x3120, 0x01);
-    public static readonly SDO<byte, byte> IO_DOUT_P0 = new SDO<byte, byte>(0x3150, 0x00);
-    public static readonly SDO<Void, bool> MOTOR_ENC_Diag_Status = new SDO<Void, bool>(0x3964, 0x01);
-    public static readonly SDO<bool, bool> VEL_BlockageGuarding_ConfigFlags = new SDO<bool, bool>(0x33C0);
-    public static readonly SDO<int, int> VEL_BlockageGuarding_VelLow = new SDO<int, int>(0x33C0, 0x01);
-    public static readonly SDO<int, int> VEL_BlockageGuarding_VelHigh = new SDO<int, int>(0x33C0, 0x02);
-    public static readonly SDO<ushort, ushort> VEL_BlockageGuarding_Time = new SDO<ushort, ushort>(0x33C0, 0x03);
-    public static readonly SDO<int, int> VEL_Acc_dV = new SDO<int, int>(0x3340);
-    public static readonly SDO<int, int> VEL_Acc_dT = new SDO<int, int>(0x3341);
-    public static readonly SDO<int, int> VEL_Dec_dV = new SDO<int, int>(0x3342);
-    public static readonly SDO<int, int> VEL_Dec_dT = new SDO<int, int>(0x3343);
-    public static readonly SDO<int, Void> VEL_ActualVel = new SDO<int, Void>(0x3362);
-    public static readonly SDOArray<uint, uint> TxPDO1 = new SDOArray<uint, uint>(0x1A00);
-    public static readonly SDOArray<uint, uint> RxPDO1 = new SDOArray<uint, uint>(0x1600);
-    public static readonly SDOArray<uint, uint> TxPDO1CommunicationParameters = new SDOArray<uint, uint>(0x1800);
-    public static readonly SDO<Status, Void> DEV_Status = new SDO<Status, Void>(0x3002);
-    public static readonly SDO<DeviceCommand, DeviceCommand> DEV_Cmd = new SDO<DeviceCommand, DeviceCommand>(0x3000);
-    public static readonly SDO<DeviceError, Void> DEV_ErrorReg = new SDO<DeviceError, Void>(0x3001);
+    public readonly struct SdoMi
+    {
+        public static readonly SDO<bool, bool> DEV_Enable = new SDO<bool, bool>(0x3004);
+        public static readonly SDO<DEVMode, DEVMode> DEV_Mode = new SDO<DEVMode, DEVMode>(0x3003);
+        public static readonly SDO<int, int> VEL_DesiredValue = new SDO<int, int>(0x3300);
+        public static readonly SDO<VelocitySource, VelocitySource> VEL_DesiredValue_Source = new SDO<VelocitySource, VelocitySource>(0x3304, 0x00);
+        public static readonly SDO<int, Void> MEASUREMENT_Vel_rpm = new SDO<int, Void>(0x3A04, 0x01);
+        public static readonly SDO<byte, Void> IO_DIN_P0 = new SDO<byte, Void>(0x3120, 0x00);
+        public static readonly SDO<byte, Void> IO_DIN_P1 = new SDO<byte, Void>(0x3120, 0x01);
+        public static readonly SDO<byte, byte> IO_DOUT_P0 = new SDO<byte, byte>(0x3150, 0x00);
+        public static readonly SDO<Void, bool> MOTOR_ENC_Diag_Status = new SDO<Void, bool>(0x3964, 0x01);
+        public static readonly SDO<bool, bool> VEL_BlockageGuarding_ConfigFlags = new SDO<bool, bool>(0x33C0);
+        public static readonly SDO<int, int> VEL_BlockageGuarding_VelLow = new SDO<int, int>(0x33C0, 0x01);
+        public static readonly SDO<int, int> VEL_BlockageGuarding_VelHigh = new SDO<int, int>(0x33C0, 0x02);
+        public static readonly SDO<ushort, ushort> VEL_BlockageGuarding_Time = new SDO<ushort, ushort>(0x33C0, 0x03);
+        public static readonly SDO<int, int> VEL_Acc_dV = new SDO<int, int>(0x3340);
+        public static readonly SDO<int, int> VEL_Acc_dT = new SDO<int, int>(0x3341);
+        public static readonly SDO<int, int> VEL_Dec_dV = new SDO<int, int>(0x3342);
+        public static readonly SDO<int, int> VEL_Dec_dT = new SDO<int, int>(0x3343);
+        public static readonly SDO<int, Void> VEL_ActualVel = new SDO<int, Void>(0x3362);
+        public static readonly SDOArray<uint, uint> TxPDO1 = new SDOArray<uint, uint>(0x1A00);
+        public static readonly SDOArray<uint, uint> RxPDO1 = new SDOArray<uint, uint>(0x1600);
+        public static readonly SDOArray<uint, uint> TxPDO1CommunicationParameters = new SDOArray<uint, uint>(0x1800);
+        public static readonly SDO<Status, Void> DEV_Status = new SDO<Status, Void>(0x3002);
+        public static readonly SDO<DeviceCommand, DeviceCommand> DEV_Cmd = new SDO<DeviceCommand, DeviceCommand>(0x3000);
+        public static readonly SDO<DeviceError, Void> DEV_ErrorReg = new SDO<DeviceError, Void>(0x3001);
 
-    public static readonly SDO<int, int> CURR_DesiredValue = new(0x3200);
-    public static readonly SDO<CurrentSource, CurrentSource> CURR_DesiredValue_Source = new(0x3304, 0x00);
-    public static readonly SDO<int, int> CURR_Acc_dI = new(0x3240);
-    public static readonly SDO<int, int> CURR_Acc_dT = new(0x3241);
-    public static readonly SDO<int, int> CURR_Dec_dI = new(0x3242);
-    public static readonly SDO<int, int> CURR_Dec_dT = new(0x3243);
-    public static readonly SDO<int, Void> CURR_ActualCurrent = new(0x3262);
-    public static readonly SDO<int, Void> CURR_ActualAvgCurrent = new(0x3262, 0x01);
-
-
-    //4310.01h
-    public static readonly SDO<int, int> VEL_Kp_4000 = new SDO<int, int>(0x4310, 0x01);
-    public static readonly SDO<int, int> VEL_Ki_4000 = new SDO<int, int>(0x4311, 0x01);
-    public static readonly SDO<int, int> VEL_Kd_4000 = new SDO<int, int>(0x4312, 0x01);
-    public static readonly SDO<ushort, ushort> VEL_ILimit_4000 = new SDO<ushort, ushort>(0x4313, 0x01);
-    public static readonly SDO<ushort, ushort> VEL_Kvff_4000 = new SDO<ushort, ushort>(0x4314, 0x01);
-    public static readonly SDO<uint, uint> VEL_Kaff_4000 = new SDO<uint, uint>(0x4315, 0x01);
-    public static readonly SDO<ushort, ushort> VEL_KIxR_4000 = new SDO<ushort, ushort>(0x4317, 0x01);
+        public static readonly SDO<int, int> CURR_DesiredValue = new(0x3200);
+        public static readonly SDO<CurrentSource, CurrentSource> CURR_DesiredValue_Source = new(0x3304, 0x00);
+        public static readonly SDO<int, int> CURR_Acc_dI = new(0x3240);
+        public static readonly SDO<int, int> CURR_Acc_dT = new(0x3241);
+        public static readonly SDO<int, int> CURR_Dec_dI = new(0x3242);
+        public static readonly SDO<int, int> CURR_Dec_dT = new(0x3243);
+        public static readonly SDO<int, Void> CURR_ActualCurrent = new(0x3262);
+        public static readonly SDO<int, Void> CURR_ActualAvgCurrent = new(0x3262, 0x01);
 
 
+        //4310.01h
+        public static readonly SDO<int, int> VEL_Kp_4000 = new SDO<int, int>(0x4310, 0x01);
+        public static readonly SDO<int, int> VEL_Ki_4000 = new SDO<int, int>(0x4311, 0x01);
+        public static readonly SDO<int, int> VEL_Kd_4000 = new SDO<int, int>(0x4312, 0x01);
+        public static readonly SDO<ushort, ushort> VEL_ILimit_4000 = new SDO<ushort, ushort>(0x4313, 0x01);
+        public static readonly SDO<ushort, ushort> VEL_Kvff_4000 = new SDO<ushort, ushort>(0x4314, 0x01);
+        public static readonly SDO<uint, uint> VEL_Kaff_4000 = new SDO<uint, uint>(0x4315, 0x01);
+        public static readonly SDO<ushort, ushort> VEL_KIxR_4000 = new SDO<ushort, ushort>(0x4317, 0x01);
 
-    public static readonly SDO<int, int> SVEL_Kp_4000 = new SDO<int, int>(0x4510, 0x01);
-    public static readonly SDO<int, int> SVEL_Ki_4000 = new SDO<int, int>(0x4511, 0x01);
 
-    public static readonly SDO<int, int> CURR_Kp_4000 = new SDO<int, int>(0x4210, 0x01);
-    public static readonly SDO<int, int> CURR_Ki_4000 = new SDO<int, int>(0x4211, 0x01);
 
-    public static readonly SDO<uint, uint> COP_StoreParameters_All = new SDO<uint, uint>(0x1010, 0x01);
+        public static readonly SDO<int, int> SVEL_Kp_4000 = new SDO<int, int>(0x4510, 0x01);
+        public static readonly SDO<int, int> SVEL_Ki_4000 = new SDO<int, int>(0x4511, 0x01);
 
-    // Position Mode
-    public static readonly SDO<Void, byte> POS_Mode = new(0x3708, 0x00);
-    public static readonly SDO<int, int> POS_PositionLimitMin = new(0x3720, 0x00);
-    public static readonly SDO<int, int> POS_PositionLimitMax = new(0x3720, 0x01);
-    public static readonly SDO<int, int> POS_ActualPosition = new(0x3762, 0x00);
-    public static readonly SDO<Void, int> POS_Mova = new(0x3790, 0x00); // Absolute Move
-    public static readonly SDO<Void, int> POS_Movr = new(0x3791, 0x00); // Relative Move
+        public static readonly SDO<int, int> CURR_Kp_4000 = new SDO<int, int>(0x4210, 0x01);
+        public static readonly SDO<int, int> CURR_Ki_4000 = new SDO<int, int>(0x4211, 0x01);
 
-    // Position Mode - Homing
-    public static readonly SDO<Void, byte> POS_HomingCmd = new(0x37B0, 0x00);
-    public static readonly SDO<HomingStatus, Void> POS_HomingStatus = new(0x37B1, 0x00);
-    public static readonly SDO<HomingError, Void> POS_HomingError = new(0x37B1, 0x01);
-    public static readonly SDO<sbyte, sbyte> POS_HomingMethod = new(0x37B2, 0x00);
-    public static readonly SDO<uint, uint> POS_HomingVelSwitch = new(0x37B4, 0x00);
-    public static readonly SDO<uint, uint> POS_HomingVelZero = new(0x37B4, 0x01);
-    public static readonly SDO<uint, uint> POS_HomingAcc = new(0x37B5, 0x00); // in rev/min^2
-    public static readonly SDO<uint, uint> POS_HomingDec = new(0x37B5, 0x01); // in rev/min^2
+        public static readonly SDO<uint, uint> COP_StoreParameters_All = new SDO<uint, uint>(0x1010, 0x01);
 
-    public static readonly SDO<LimitSwitchInput, LimitSwitchInput> DEV_DinLimitPos = new(0x3055, 0x00);
-    public static readonly SDO<LimitSwitchInput, LimitSwitchInput> DEV_DinLimitNeg = new(0x3056, 0x00);
+        // Position Mode
+        public static readonly SDO<Void, byte> POS_Mode = new(0x3708, 0x00);
+        public static readonly SDO<int, int> POS_PositionLimitMin = new(0x3720, 0x00);
+        public static readonly SDO<int, int> POS_PositionLimitMax = new(0x3720, 0x01);
+        public static readonly SDO<int, int> POS_ActualPosition = new(0x3762, 0x00);
+        public static readonly SDO<Void, int> POS_Mova = new(0x3790, 0x00); // Absolute Move
+        public static readonly SDO<Void, int> POS_Movr = new(0x3791, 0x00); // Relative Move
 
-    public enum MPU_CMD : short {
+        // Position Mode - Homing
+        public static readonly SDO<Void, byte> POS_HomingCmd = new(0x37B0, 0x00);
+        public static readonly SDO<HomingStatus, Void> POS_HomingStatus = new(0x37B1, 0x00);
+        public static readonly SDO<HomingError, Void> POS_HomingError = new(0x37B1, 0x01);
+        public static readonly SDO<sbyte, sbyte> POS_HomingMethod = new(0x37B2, 0x00);
+        public static readonly SDO<uint, uint> POS_HomingVelSwitch = new(0x37B4, 0x00);
+        public static readonly SDO<uint, uint> POS_HomingVelZero = new(0x37B4, 0x01);
+        public static readonly SDO<uint, uint> POS_HomingAcc = new(0x37B5, 0x00); // in rev/min^2
+        public static readonly SDO<uint, uint> POS_HomingDec = new(0x37B5, 0x01); // in rev/min^2
+
+        public static readonly SDO<LimitSwitchInput, LimitSwitchInput> DEV_DinLimitPos = new(0x3055, 0x00);
+        public static readonly SDO<LimitSwitchInput, LimitSwitchInput> DEV_DinLimitNeg = new(0x3056, 0x00);
+
+        public static readonly SDO<Void, MPU_CMD> MPU_Cmd = new SDO<Void, MPU_CMD>(0x5000, 0x00);
+        public static readonly SDO<bool, bool> MPU_Autostart = new SDO<bool, bool>(0x5000, 0x01);
+    }
+
+    public enum MPU_CMD : short
+    {
         ClearError = 0x01, //ClearError() Clears an potential error.
         Start = 0x02, //Start() Starts the MPU program in the device.
         Break = 0x03, //Break() Breaks the MPU program in the device. 
@@ -544,20 +599,21 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
         Default = 0x82, //Default() Deletes the MPU program from RAM (theprogram remains in the non-volatile memory). 
         Clear = 0x83, //Clear() Deletes the MPU program from the device.
     }
-    public static readonly SDO<Void, MPU_CMD> MPU_Cmd = new SDO<Void, MPU_CMD>(0x5000, 0x00);
-    public static readonly SDO<bool, bool> MPU_Autostart = new SDO<bool, bool>(0x5000, 0x01);
 
 
     //4210.01h
     public TXPDO1 txPdo1 = new TXPDO1();
 
     [Serializable]
-    public class TXPDO1 : IPDOMapping {
+    public class TXPDO1 : IPDOMapping
+    {
 
         public int VEL_ActualVel;
 
-        public void SetData(byte[] data) {
-            if (data.Length >= 4) {
+        public void SetData(byte[] data)
+        {
+            if (data.Length >= 4)
+            {
                 VEL_ActualVel = Conversion.CastBytes<int>(data, Conversion.Endianness.Little);
             }
         }
@@ -565,19 +621,20 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
     public RXPDO1 rxPdo1 = new RXPDO1();
 
     [Serializable]
-    public class RXPDO1 : IRxPDOMapping {
+    public class RXPDO1 : IRxPDOMapping
+    {
 
         public int VEL_DesiredValue;
         public IRxPDOMapping.SendType sendType { get; set; }
 
-        public byte[] GetData() {
+        public byte[] GetData()
+        {
             return Conversion.GetBytes(VEL_DesiredValue);
         }
     }
 
 
     #endregion
-
     //public void SetPID(MiControllPID pid) {
     //    canBus.WriteSdo(nodeId, VEL_Kp_4000, pid.kp);
     //    canBus.WriteSdo(nodeId, VEL_Ki_4000, pid.ki);
@@ -597,80 +654,89 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
     //    canBus.WriteSdo(nodeId, COP_StoreParameters_All, (uint)0x65766173);
     //
     //}
-    public void ReadPID() {
 
-
+    public void ReadPID()
+    {
         Debug.Log(
-            "VEL_Kp_4000: " + canBus.ReadSdo(nodeId, VEL_Kp_4000) + "\n," +
-            "VEL_Ki_4000: " + canBus.ReadSdo(nodeId, VEL_Ki_4000) + "\n," +
-            "VEL_Kd_4000: " + canBus.ReadSdo(nodeId, VEL_Kd_4000) + "\n," +
-
-            "VEL_ILimit_4000: " + canBus.ReadSdo(nodeId, VEL_ILimit_4000) + "\n," +
-
-            "VEL_Kvff_4000: " + canBus.ReadSdo(nodeId, VEL_Kvff_4000) + "\n," +
-            "VEL_Kaff_4000: " + canBus.ReadSdo(nodeId, VEL_Kaff_4000) + "\n," +
-            "VEL_KIxR_4000: " + canBus.ReadSdo(nodeId, VEL_KIxR_4000) + "\n," +
-
-            "SVEL_Ki_4000: " + canBus.ReadSdo(nodeId, SVEL_Ki_4000) + "\n," +
-            "SVEL_Ki_4000: " + canBus.ReadSdo(nodeId, SVEL_Ki_4000) + "\n," +
-
-            "CURR_Kp_4000: " + canBus.ReadSdo(nodeId, CURR_Kp_4000) + "\n," +
-            "CURR_Ki_4000: " + canBus.ReadSdo(nodeId, CURR_Ki_4000) + "\n,");
+            "VEL_Kp_4000: " + canBus.ReadSdo(nodeId, SdoMi.VEL_Kp_4000) + "\n," +
+            "VEL_Ki_4000: " + canBus.ReadSdo(nodeId, SdoMi.VEL_Ki_4000) + "\n," +
+            "VEL_Kd_4000: " + canBus.ReadSdo(nodeId, SdoMi.VEL_Kd_4000) + "\n," +
+            "VEL_ILimit_4000: " + canBus.ReadSdo(nodeId, SdoMi.VEL_ILimit_4000) + "\n," +
+            "VEL_Kvff_4000: " + canBus.ReadSdo(nodeId, SdoMi.VEL_Kvff_4000) + "\n," +
+            "VEL_Kaff_4000: " + canBus.ReadSdo(nodeId, SdoMi.VEL_Kaff_4000) + "\n," +
+            "VEL_KIxR_4000: " + canBus.ReadSdo(nodeId, SdoMi.VEL_KIxR_4000) + "\n," +
+            "SVEL_Ki_4000: " + canBus.ReadSdo(nodeId, SdoMi.SVEL_Ki_4000) + "\n," +
+            "SVEL_Ki_4000: " + canBus.ReadSdo(nodeId, SdoMi.SVEL_Ki_4000) + "\n," +
+            "CURR_Kp_4000: " + canBus.ReadSdo(nodeId, SdoMi.CURR_Kp_4000) + "\n," +
+            "CURR_Ki_4000: " + canBus.ReadSdo(nodeId, SdoMi.CURR_Ki_4000) + "\n,");
     }
 
-
-
-
-
-
-    public void SetAcceleration(int deltaV, int deltaT) {
-        canBus.WriteSdo(nodeId, VEL_Acc_dV, deltaV);
-        canBus.WriteSdo(nodeId, VEL_Acc_dT, deltaT);
-        canBus.WriteSdo(nodeId, VEL_Dec_dV, deltaV);
-        canBus.WriteSdo(nodeId, VEL_Dec_dT, deltaT);
+    public void SetAcceleration(int deltaV, int deltaT)
+    {
+        canBus.WriteSdo(nodeId, SdoMi.VEL_Acc_dV, deltaV);
+        canBus.WriteSdo(nodeId, SdoMi.VEL_Acc_dT, deltaT);
+        canBus.WriteSdo(nodeId, SdoMi.VEL_Dec_dV, deltaV);
+        canBus.WriteSdo(nodeId, SdoMi.VEL_Dec_dT, deltaT);
     }
 
-    public CanSdoRequest GetActualRpmAsync() {
-        return canBus.ReadSdoAsync(nodeId, VEL_ActualVel);
+    public CanSdoRequest GetActualRpmAsync()
+    {
+        return canBus.ReadSdoAsync(nodeId, SdoMi.VEL_ActualVel);
     }
-    public CanSdoRequest SetTargetRpmAsync(int rpm) {
-        return canBus.WriteSdoAsync(nodeId, VEL_DesiredValue, rpm);
-    }
-
-    public CanSdoRequest<int> GetCurrentVelocity() {
-        return canBus.ReadSdoAsync(nodeId, VEL_ActualVel);
+    public CanSdoRequest SetTargetRpmAsync(int rpm)
+    {
+        return canBus.WriteSdoAsync(nodeId, SdoMi.VEL_DesiredValue, rpm);
     }
 
-    public byte[] ReadInPins() {
-        return new byte[] { canBus.ReadSdo(nodeId, IO_DIN_P0), canBus.ReadSdo(nodeId, IO_DIN_P1) };
+    public CanSdoRequest<int> GetCurrentVelocity()
+    {
+        return canBus.ReadSdoAsync(nodeId, SdoMi.VEL_ActualVel);
     }
 
-    public void SetOutPins(byte pins) {
-        canBus.WriteSdo(nodeId, IO_DOUT_P0, pins);
-    }
-    public void DisableMotor() {
-        canBus.WriteSdo(nodeId, DEV_Enable, false);
-    }
-    public void EnableMotor() {
-        canBus.WriteSdo(nodeId, DEV_Enable, true);
+    public byte[] ReadInPins()
+    {
+        return new byte[] { canBus.ReadSdo(nodeId, SdoMi.IO_DIN_P0), canBus.ReadSdo(nodeId, SdoMi.IO_DIN_P1) };
     }
 
-    public void Continue() {
-        canBus.WriteSdo(nodeId, DEV_Cmd, DeviceCommand.CMD_Continue);
+    public void SetOutPins(byte pins)
+    {
+        canBus.WriteSdo(nodeId, SdoMi.IO_DOUT_P0, pins);
+    }
+    public void DisableMotor()
+    {
+        canBus.WriteSdo(nodeId, SdoMi.DEV_Enable, false);
+    }
+    public void EnableMotor()
+    {
+        canBus.WriteSdo(nodeId, SdoMi.DEV_Enable, true);
     }
 
-    public void SetDeviceMode(DEVMode mode) {
-        canBus.WriteSdo(nodeId, DEV_Mode, mode);
+    public void Continue()
+    {
+        canBus.WriteSdo(nodeId, SdoMi.DEV_Cmd, DeviceCommand.CMD_Continue);
+    }
+
+    public void SetDeviceMode(DEVMode mode)
+    {
+        canBus.WriteSdo(nodeId, SdoMi.DEV_Mode, mode);
     }
     private CanSdoRequest<Status> statusRequest;
-    public void UpdateStatus() {
-        if (statusRequest == null) {
-            statusRequest = canBus.ReadSdoAsync(nodeId, DEV_Status);
-        } else if (statusRequest.done) {
-            if (statusRequest.response != null) {
-                try {
+    public void UpdateStatus()
+    {
+        if (statusRequest == null)
+        {
+            statusRequest = canBus.ReadSdoAsync(nodeId, SdoMi.DEV_Status);
+        }
+        else if (statusRequest.done)
+        {
+            if (statusRequest.response != null)
+            {
+                try
+                {
                     status = statusRequest.responseData;
-                } catch (Exception e) {
+                }
+                catch (Exception e)
+                {
                     Debug.LogException(e);
                 }
             }
@@ -678,12 +744,14 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver {
         }
 
     }
-    public void UpdateErrorRegister() {
-        error = canBus.ReadSdo(nodeId, DEV_ErrorReg);
+    public void UpdateErrorRegister()
+    {
+        error = canBus.ReadSdo(nodeId, SdoMi.DEV_ErrorReg);
 
     }
-    public void ClearError() {
-        canBus.WriteSdo(nodeId, DEV_Cmd, DeviceCommand.CMD_ClearError);
+    public void ClearError()
+    {
+        canBus.WriteSdo(nodeId, SdoMi.DEV_Cmd, DeviceCommand.CMD_ClearError);
 
     }
 

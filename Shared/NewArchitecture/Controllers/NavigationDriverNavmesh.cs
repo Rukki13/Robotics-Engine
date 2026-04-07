@@ -17,8 +17,7 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver
 
     private long lastAppliedMapChange;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private void Start()
     {
         debugColors = new int[1000].Select(val => UnityEngine.Random.ColorHSV(0, 1)).ToArray();
     }
@@ -74,7 +73,7 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver
 #endif
     }
 
-    void CheckForChanges()
+    private void CheckForChanges()
     {
         EnvironmentMap foundMap = robotTransform.FindComponentInParents<EnvironmentMap>();
 #if ROBOT
@@ -90,7 +89,7 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver
 #endif
     }
 
-    Color[] debugColors;
+    private Color[] debugColors;
     // Update is called once per frame
     public void MoveRelative(float distance)
     {
@@ -215,7 +214,7 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver
     }
 
 #if ROBOT
-    bool LocalPlanning(GlobalPath globalPath)
+    private bool LocalPlanning(GlobalPath globalPath)
     {
         DifferentialDriveControler drive = navigationDevice.amr.drive as DifferentialDriveControler;
         try
@@ -225,15 +224,14 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver
             float bSign = path.backward ? -1 : 1;
             NavigationPath.PathPoint pathPoint = globalPath.navigationPath.GetCurrentPathPoint(robotRootTransform.position.AsVector2());
 
-
-            Debug.Log("asdfasdf");
+            Debug.Log("Start Navigating");
 
             while (true)
             {
                 ProgramController.WaitPause(() => drive.velocity = new Velocity2D(0, 0));
                 Vector2 forward = (robotRootTransform.rotation * Vector3.forward).AsVector2();
                 float angle = Vector2.Angle(pathPoint.dir, bSign * forward);
-                Debug.Log("asdfasdf" + name + " " + forward + " " + angle);
+                //Debug.Log("asdfasdf" + name + " " + forward + " " + angle);
                 if (angle < 1)
                 {
                     break;
@@ -244,7 +242,6 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver
                 drive.velocity = new Velocity2D(0, angularVel);
                 Thread.Sleep(1);
             }
-            Debug.Log("asdfasdf 2");
 
             drive.velocity = new Velocity2D(0, 0);
             System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
@@ -490,8 +487,12 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver
             resultMarker.forward = new Vector2(markerBuffer.Average(val => val.forward.x), markerBuffer.Average(val => val.forward.y)).normalized;
             resultMarker.position = new Vector2(markerBuffer.Average(val => val.position.x), markerBuffer.Average(val => val.position.y));
             Debug.Log("Marker found at " + resultMarker.position);
-            MoveTo(new Transformation((resultMarker.position + resultMarker.right * marker.entryPosition.robotTransform.localPosition.x +
-            resultMarker.forward * marker.entryPosition.robotTransform.localPosition.z).AsVector3(), marker.entryPosition.robotTransform.rotation.eulerAngles), 10);
+            MoveTo(new Transformation(
+                (
+                resultMarker.position + 
+                resultMarker.right * marker.entryPosition.robotTransform.localPosition.x +
+                resultMarker.forward * marker.entryPosition.robotTransform.localPosition.z).AsVector3(), 
+                marker.entryPosition.robotTransform.rotation.eulerAngles), 10);
             retries = 0;
             while (markerBuffer.Count < 30)
             {
@@ -638,67 +639,15 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver
 
                     Thread.Sleep(10);
                 }
-
-                //int count = 0;
-                //while (!stopDocking) {
-                //    var cropedLaserPoints = FollowUnityPath.main.GetLaserData().Where(val => (val - stationPosition).magnitude < 0.5f).ToList();
-                //
-                //    var foundMarker = newMarkerDetection.DetectMarker(markerName, cropedLaserPoints, searchPos, out var newMarkerTransform); ;// ICPLineRegistration.FindMarker(ICPLineRegistration.lvlMarker, cropedLaserPoints, resultMarker);
-                //    if (foundMarker) {
-                //        markerBuffer.Add(new TruMarkerTransform(newMarkerTransform.GetPosition().AsVector2(), (newMarkerTransform.rotation * Vector3.forward).AsVector2()));
-                //        if (markerBuffer.Count > 50) {
-                //            markerBuffer.RemoveAt(0);
-                //        }
-
-                //    }
-
-                //
-                //    resultMarker.forward = new Vector2(markerBuffer.Average(val => val.forward.x), markerBuffer.Average(val => val.forward.y)).normalized;
-                //    resultMarker.position = new Vector2(markerBuffer.Average(val => val.position.x), markerBuffer.Average(val => val.position.y));
-                //
-                //    searchPos = Matrix4x4.TRS(new Vector3(resultMarker.position.x, 0, resultMarker.position.y), Quaternion.Euler(0, -Vector2.SignedAngle(new Vector2(0, 1), resultMarker.forward), 0), Vector3.one);
-                //    Debug.DrawRay(resultMarker.position.AsVector3(), resultMarker.forward.AsVector3(), Color.green); ;
-                //
-                //
-                //    Vector2 targetPos = resultMarker.position + targetOffset.y * resultMarker.forward + targetOffset.x * resultMarker.right;
-                //    Vector2 robotPos = NavigationAgent.main.state.position;
-                //    Vector2 direction = robotPos - targetPos;
-                //
-                //
-                //    if (float.IsNaN(linearSpeed) || float.IsNaN(angularSpeed)) {
-                //        NavigationAgent.main.LogEvent("Docking code produced NAN " + linearSpeed + " " + angularSpeed);
-                //        AgvInterface.main.differentialDrive.SetTargetVelocity(0, 0);
-                //
-                //        throw new System.Exception("Docking code produced NAN " + linearSpeed + " " + angularSpeed);
-                //    }
-
-                //
-                //
-                //
-                //
-                //    AgvInterface.main.differentialDrive.SetTargetVelocity(linearSpeed * Navigation.NavigationAgent.main.settings.velocityMultiplyer, angularSpeed);
-                //
-                //    if (forwardOffset < 0) {
-                //        AgvInterface.main.differentialDrive.SetTargetVelocity(0, 0);
-                //
-                //        break;
-                //    }
-
-                //
-                //    yield return new WaitForEndOfFrame();
-                //}
-
-                //  yield return new WaitForEndOfFrame();
             }
         }
-
         finally
         {
             drive.velocity = new Velocity2D(0, 0);
         }
     }
 
-    void GlobalPlanner()
+    private void GlobalPlanner()
     {
     }
 
@@ -746,7 +695,7 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver
     public float pathEdgeCompensation = 0.15f;
     [Configurable]
     public float pathMaxEdgeCompensation = 0.25f;
-    bool TryGenerateGlobalPath(Transformation start, Transformation target, out GlobalPath globalPath)
+    private bool TryGenerateGlobalPath(Transformation start, Transformation target, out GlobalPath globalPath)
     {
         //public NavigationPath GetPath(NavigationAgent agent, Vector2 to, Vector2 direction, bool allowReplaning = true) {
         NavMeshPath navMeshPath = new NavMeshPath();
@@ -817,8 +766,8 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver
         return true;
     }
 
-    List<NavMeshBuildSource> areaSources = new List<NavMeshBuildSource>();
-    List<Mesh> areaMeshes = new List<Mesh>();
+    private List<NavMeshBuildSource> areaSources = new List<NavMeshBuildSource>();
+    private List<Mesh> areaMeshes = new List<Mesh>();
     [Configurable(Configurable.PermissionLevel.Developer)]
     public NavmeshSettings navMeshSettings;
     [Serializable]
@@ -1013,9 +962,9 @@ new NavMeshBuildMarkup() { area = 0, ignoreFromBuild = false}
     public List<StaticObstacle> staticObstacles = new List<StaticObstacle>();
     public float maxObstacleDistance = 3;
     public float obstacleRadius = 0.1f;
-    Transform obstacleRoot;
-    Thread obstacleTrackingThread;
-    bool stopObstacleTracking = false;
+    private Transform obstacleRoot;
+    private Thread obstacleTrackingThread;
+    private bool stopObstacleTracking = false;
     public void ObstackleTracking()
     {
         while (true)
@@ -1194,7 +1143,7 @@ new NavMeshBuildMarkup() { area = 0, ignoreFromBuild = false}
         }
     }
 
-    void ApplyVisibilityMask(Vector2 laserPos, List<Vector2> laserPoints)
+    private void ApplyVisibilityMask(Vector2 laserPos, List<Vector2> laserPoints)
     {
         Profiler.BeginSample("Generate Laser Mask");
         //Remove Dynamic with LaserMask
@@ -1328,7 +1277,7 @@ new NavMeshBuildMarkup() { area = 0, ignoreFromBuild = false}
             }
         }
 
-        System.Diagnostics.Stopwatch replanStopwatch = new System.Diagnostics.Stopwatch();
+        private System.Diagnostics.Stopwatch replanStopwatch = new System.Diagnostics.Stopwatch();
         public float GetRemainingDistance(Vector2 agentPos)
         {
             if (done || targetReached)
@@ -1475,7 +1424,7 @@ new NavMeshBuildMarkup() { area = 0, ignoreFromBuild = false}
             }
         }
 
-        Vector2 GetCatmullRomPosition(float t, Vector2 p0, Vector2 p1, Vector2 p2, Vector2 p3)
+        private Vector2 GetCatmullRomPosition(float t, Vector2 p0, Vector2 p1, Vector2 p2, Vector2 p3)
         {
             Vector2 a = 2f * p1;
             Vector2 b = p2 - p0;
@@ -1485,7 +1434,7 @@ new NavMeshBuildMarkup() { area = 0, ignoreFromBuild = false}
             return pos;
         }
 
-        void CatmullRom(float t, Vector2 p0, Vector2 p1, Vector2 p2, Vector2 p3, out Vector2 pos, out Vector2 deriv)
+        private void CatmullRom(float t, Vector2 p0, Vector2 p1, Vector2 p2, Vector2 p3, out Vector2 pos, out Vector2 deriv)
         {
             Vector2 a = 2f * p1;
             Vector2 b = p2 - p0;
@@ -1495,7 +1444,7 @@ new NavMeshBuildMarkup() { area = 0, ignoreFromBuild = false}
             deriv = 0.5f * (b + t * (2 * c + 3 * d * t));
         }
 
-        float CatmullRom(float t, float p0, float p1, float p2, float p3)
+        private float CatmullRom(float t, float p0, float p1, float p2, float p3)
         {
             float a = 2f * p1;
             float b = p2 - p0;
