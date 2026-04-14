@@ -1,0 +1,141 @@
+PROGRAM STATE_BROADCASTER
+%COMMENT = 'State Broadcaster'
+%NOLOCKGROUP
+%NOPAUSE = COMMAND + TPENABLE + ERROR
+%NOBUSYLAMP
+%STACKSIZE = 4000
+
+CONST
+  SERVER_LABEL = 'S3:'     -- Port 59002
+  MIN_RATE_MS  = 20        -- Minimum 20 ms (50 Hz max)
+  DEF_RATE_MS  = 50        -- Default 20 Hz
+
+VAR
+  sock_file   : FILE
+  status      : INTEGER
+  entry       : INTEGER
+  cycle_cnt   : INTEGER
+  stream_flag : BOOLEAN
+
+  -- Robot state data
+  cur_jpos    : JOINTPOS6
+  jvals       : ARRAY[9] OF REAL
+  cur_pos     : XYZWPR
+  servo_on    : BOOLEAN
+  fault_num   : INTEGER
+  tp_running  : INTEGER
+  mode        : INTEGER
+  e_stop      : BOOLEAN
+  speed_ovr   : INTEGER
+
+BEGIN
+  WRITE('STATE_BROADCASTER starting', CR)
+  entry = 0
+  cycle_cnt = 0
+
+  -- Initialize server socket
+  MSG_DISCO(SERVER_LABEL, status)
+  IF status <> 0 THEN
+    WRITE('MSG_DISCO failed, status=', status, CR)
+  ENDIF
+
+  -- Set server port (59002)
+  SET_VAR(entry, '*SYSTEM*', '$HOSTS_CFG[3].$SERVER_PORT', 59002, status)
+  IF status <> 0 THEN
+    WRITE('SET_VAR port failed, status=', status, CR)
+  ENDIF
+
+  WHILE TRUE DO
+    -- Wait for client connection
+    MSG_CONNECT(SERVER_LABEL, status)
+    IF status <> 0 THEN
+      WRITE('MSG_CONNECT failed, status=', status, CR)
+      DELAY 5000
+    ELSE
+      -- Open socket file
+      SET_FILE_ATR(sock_file, ATR_IA)
+      OPEN FILE sock_file('rw', SERVER_LABEL)
+      IF IO_STATUS(sock_file) <> 0 THEN
+        WRITE('OPEN FILE failed', CR)
+        MSG_DISCO(SERVER_LABEL, status)
+        DELAY 1000
+      ELSE
+        WRITE('Client connected to STATE_BROADCASTER', CR)
+        stream_flag = TRUE
+
+        -- Streaming loop
+        WHILE stream_flag DO
+          -- Fixed delay for compatibility with V9.40 KTRANS.
+          DELAY DEF_RATE_MS
+
+          -- Update cycle counter
+          cycle_cnt = cycle_cnt + 1
+
+          -- ----------------------------------------------------
+          -- Gather robot state data
+          -- ----------------------------------------------------
+          cur_jpos = CURJPOS(0, 0)   -- Joint angles in degrees
+          CNV_JPOS_REL(cur_jpos, jvals, status)
+          IF status <> 0 THEN
+            WRITE('CNV_JPOS_REL error ', status, CR)
+          ENDIF
+
+          cur_pos = CURPOS(0, 0)     -- TCP position/orientation
+
+          GET_VAR(entry, '*SYSTEM*', '$MOR_GRP[1].$servo_on', servo_on, status)
+          IF status <> 0 THEN servo_on = FALSE; ENDIF
+
+          GET_VAR(entry, '*SYSTEM*', '$MOR_GRP[1].$fault_num', fault_num, status)
+          IF status <> 0 THEN fault_num = 0; ENDIF
+
+          GET_VAR(entry, '*SYSTEM*', '$TP_DEFPROG.$RUN_ST', tp_running, status)
+          IF status <> 0 THEN tp_running = 0; ENDIF
+
+          GET_VAR(entry, '*SYSTEM*', '$SCR.$mode', mode, status)
+          IF status <> 0 THEN mode = 0; ENDIF
+
+          GET_VAR(entry, '*SYSTEM*', '$MOR_GRP[1].$e_stop', e_stop, status)
+          IF status <> 0 THEN e_stop = FALSE; ENDIF
+
+          GET_VAR(entry, '*SYSTEM*', '$MCR.$genoverride', speed_ovr, status)
+          IF status <> 0 THEN speed_ovr = 0; ENDIF
+
+          -- ----------------------------------------------------
+          -- Write CSV line
+          -- ----------------------------------------------------
+          WRITE sock_file('S,',
+                          cycle_cnt, ',',
+                          jvals[1]::8::3, ',',
+                          jvals[2]::8::3, ',',
+                          jvals[3]::8::3, ',',
+                          jvals[4]::8::3, ',',
+                          jvals[5]::8::3, ',',
+                          jvals[6]::8::3, ',',
+                          cur_pos.X::9::3, ',',
+                          cur_pos.Y::9::3, ',',
+                          cur_pos.Z::9::3, ',',
+                          cur_pos.W::9::3, ',',
+                          cur_pos.P::9::3, ',',
+                          cur_pos.R::9::3, ',',
+                          servo_on, ',',
+                          fault_num, ',',
+                          tp_running, ',',
+                          mode, ',',
+                          e_stop, ',',
+                          speed_ovr, CR)
+
+          IF IO_STATUS(sock_file) <> 0 THEN
+            WRITE('Client disconnected during write', CR)
+            stream_flag = FALSE
+          ENDIF
+        ENDWHILE   -- End streaming loop
+
+        -- Clean up after disconnect
+        CLOSE FILE sock_file
+        MSG_DISCO(SERVER_LABEL, status)
+        WRITE('Waiting for new client...', CR)
+        DELAY 1000
+      ENDIF   -- End socket open successful
+    ENDIF   -- End MSG_CONNECT successful
+  ENDWHILE   -- Outer loop
+END STATE_BROADCASTER

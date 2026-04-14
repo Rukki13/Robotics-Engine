@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Upload KAREL (.pc) and TP (.ls) files to a FANUC CRX controller via FTP.
+# Upload KAREL (.pc) files to a FANUC CRX controller via FTP.
 # Usage: ./upload.sh [robot_ip]
 # Default IP: 192.168.12.183
 
@@ -11,10 +11,8 @@ FTP_TIMEOUT=10
 
 # Files to upload: local_name -> remote_name
 declare -A FILES=(
-    ["trucomm.pc"]="TRUCOMM.pc"
-    ["trucmdrx.pc"]="TRUCMDRX.pc"
-    ["TRUCMD.ls"]="TRUCMD.ls"
-    ["TRUSTART.ls"]="TRUSTART.ls"
+    ["reg_server.pc"]="REG_SERVER.pc"
+    ["state_broadcaster.pc"]="STATE_BROADCASTER.pc"
 )
 
 echo "=== FANUC CRX Upload Tool ==="
@@ -49,7 +47,7 @@ for local_name in "${!FILES[@]}"; do
         continue
     fi
 
-    printf "  %-20s -> %-20s ... " "$local_name" "$remote_name"
+    printf "  %-30s -> %-30s ... " "$local_name" "$remote_name"
 
     if curl -s --connect-timeout "$FTP_TIMEOUT" \
          -T "$local_path" \
