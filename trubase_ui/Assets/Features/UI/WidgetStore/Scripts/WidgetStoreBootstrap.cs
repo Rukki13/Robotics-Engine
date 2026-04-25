@@ -1,0 +1,20 @@
+using TruOS.TrubaseUI.Features.UI.Joints;
+using UnityEngine;
+
+namespace TruOS.TrubaseUI.Features.UI.WidgetStores
+{
+    public class WidgetStoreBootstrap : MonoBehaviour
+    {
+        [SerializeField] private WidgetStore _widgetStore;
+
+        [Header("Widgets")]
+        [SerializeField] private WC_JogController _jogControllerPrefab;
+        [SerializeField] private WC_JointGroup _jointGroupPrefab;
+
+        void Awake()
+        {
+            _widgetStore.Register(_jogControllerPrefab);
+            _widgetStore.Register(_jointGroupPrefab);
+        }
+    }
+}

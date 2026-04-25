@@ -5,6 +5,7 @@ using System.IO;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
+using TruOS.Shared.Features.Utilities.Connections;
 using UnityEngine;
 
 /// <summary>
@@ -12,6 +13,8 @@ using UnityEngine;
 /// Connects to a TCP socket and receives a continuous stream of CSV lines
 /// containing robot state at ~20Hz. Parses each line and dispatches an
 /// <see cref="OnStateReceived"/> callback on the Unity main thread.
+///
+/// Connection lifecycle is managed by <see cref="ManagedConnection"/>.
 /// </summary>
 public class StateBroadcasterClient : IDisposable
 {
@@ -42,38 +45,70 @@ public class StateBroadcasterClient : IDisposable
     private Thread _readThread;
     private readonly ConcurrentQueue<Action> _callbackQueue;
 
+    public ManagedConnection Connection { get; }
+
     public StateBroadcasterClient(string host, int port, ConcurrentQueue<Action> callbackQueue)
     {
         _host = host;
         _port = port;
         _callbackQueue = callbackQueue;
+
+        Connection = new ManagedConnection($"StateBroadcaster({host}:{port})", new ManagedConnection.Policy
+        {
+            MaxRetries = -1,
+            RetryDelay = 3f,
+            BackoffMultiplier = 1.5f,
+            MaxRetryDelay = 30f,
+            HeartbeatTimeout = 10f,
+        });
+        Connection.OnConnectRequested += () => ThreadPool.QueueUserWorkItem(_ => DoConnect());
+        Connection.OnDisconnectRequested += () =>
+        {
+            _running = false;
+            Disconnect();
+        };
     }
 
     #region Lifecycle
 
-    public void Connect()
+    public void Connect() => Connection.RequestConnect();
+
+    private void DoConnect()
     {
-        Disconnect();
+        try
+        {
+            _running = false;
+            _readThread?.Join(2000);
+            _readThread = null;
 
-        _client = new TcpClient();
-        _client.Connect(_host, _port);
-        _client.ReceiveTimeout = 5000;
-        _stream = _client.GetStream();
-        _readBuffer = "";
+            Disconnect();
 
-        _running = true;
-        _readThread = new Thread(ReadLoop) { IsBackground = true, Name = "FanucStateBroadcast" };
-        _readThread.Start();
+            _client = new TcpClient();
+            _client.Connect(_host, _port);
+            _client.ReceiveTimeout = 5000;
+            _stream = _client.GetStream();
+            _readBuffer = "";
 
-        Debug.Log($"[FanucCRX] StateBroadcasterClient connected to {_host}:{_port}");
+            _running = true;
+            _readThread = new Thread(ReadLoop) { IsBackground = true, Name = "FanucStateBroadcast" };
+            _readThread.Start();
+
+            Debug.Log($"[FanucCRX] StateBroadcasterClient connected to {_host}:{_port}");
+            _callbackQueue.Enqueue(() => Connection.NotifyConnected());
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"[FanucCRX] StateBroadcasterClient connection failed: {ex.Message}");
+            _callbackQueue.Enqueue(() => Connection.NotifyFailure(ex.Message));
+        }
     }
 
     public void Dispose()
     {
         _running = false;
+        Connection.RequestDisconnect();
         _readThread?.Join(2000);
         _readThread = null;
-        Disconnect();
     }
 
     private void Disconnect()
@@ -103,6 +138,8 @@ public class StateBroadcasterClient : IDisposable
                     Debug.LogWarning("[FanucCRX] STATE_BROADCASTER closed the connection.");
                     break;
                 }
+
+                _callbackQueue.Enqueue(() => Connection.NotifyHeartbeat());
 
                 _readBuffer += Encoding.ASCII.GetString(buf, 0, n);
 
@@ -137,26 +174,8 @@ public class StateBroadcasterClient : IDisposable
 
         if (_running)
         {
-            Debug.Log("[FanucCRX] STATE_BROADCASTER disconnected, attempting reconnect...");
-            try
-            {
-                Disconnect();
-                Thread.Sleep(1000);
-                if (!_running) return;
-
-                _client = new TcpClient();
-                _client.Connect(_host, _port);
-                _client.ReceiveTimeout = 5000;
-                _stream = _client.GetStream();
-                _readBuffer = "";
-
-                Debug.Log("[FanucCRX] STATE_BROADCASTER reconnected.");
-                ReadLoop();
-            }
-            catch (Exception ex)
-            {
-                Debug.LogError($"[FanucCRX] STATE_BROADCASTER reconnect failed: {ex.Message}");
-            }
+            Debug.Log("[FanucCRX] STATE_BROADCASTER disconnected, will reconnect via ManagedConnection.");
+            _callbackQueue.Enqueue(() => Connection.NotifyDisconnected());
         }
     }
 

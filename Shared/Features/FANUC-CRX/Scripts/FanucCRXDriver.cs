@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using TruOS.Shared.Features.Utilities.Connections;
 using UnityEngine;
 
 public class FanucCRXDriver : Driver, IArmDriver
@@ -23,8 +24,12 @@ public class FanucCRXDriver : Driver, IArmDriver
     #region Private Fields
 
     private RegServerClient _regServer;
+    public RegServerClient RegServer => _regServer; // Expose for testing/debugging
     private StateBroadcasterClient _stateBroadcaster;
     private readonly ConcurrentQueue<Action> _mainThreadQueue = new();
+
+    public ManagedConnection RegServerConnection => _regServer?.Connection;
+    public ManagedConnection StateBroadcasterConnection => _stateBroadcaster?.Connection;
 
     #endregion
 
@@ -33,11 +38,15 @@ public class FanucCRXDriver : Driver, IArmDriver
     protected override void Update()
     {
         base.Update();
+
         while (_mainThreadQueue.TryDequeue(out var action))
         {
             try { action(); }
             catch (Exception ex) { Debug.LogException(ex); }
         }
+
+        _regServer?.Connection.Update(Time.deltaTime);
+        _stateBroadcaster?.Connection.Update(Time.deltaTime);
     }
 
     protected override void OnApplicationQuit()
@@ -54,29 +63,22 @@ public class FanucCRXDriver : Driver, IArmDriver
     public override void Initialize()
     {
         //base.Initialize();
-        if (ownership != Ownership.Local) return;
+        // if (ownership != Ownership.Local) return;
 
         operationState = OperationState.Connecting;
 
-        try
-        {
-            _regServer = new RegServerClient(FanucIp, RegServerPort, _mainThreadQueue);
-            _regServer.Connect();
+        _regServer = new RegServerClient(FanucIp, RegServerPort, _mainThreadQueue);
+        _regServer.Connection.OnStateChanged += OnConnectionStateChanged;
+        _regServer.Connect();
 
-            _stateBroadcaster = new(FanucIp, StateBroadcasterPort, _mainThreadQueue)
-            {
-                OnStateReceived = OnStateBroadcast
-            };
-            _stateBroadcaster.Connect();
-
-            operationState = OperationState.Ready;
-            Debug.Log($"[FanucCRX] Initialized — REG_SERVER:{RegServerPort}, STATE_BROADCASTER:{StateBroadcasterPort}");
-        }
-        catch (Exception ex)
+        _stateBroadcaster = new(FanucIp, StateBroadcasterPort, _mainThreadQueue)
         {
-            Debug.LogError($"[FanucCRX] Failed to initialize: {ex.Message}");
-            operationState = OperationState.Fault;
-        }
+            OnStateReceived = OnStateBroadcast
+        };
+        _stateBroadcaster.Connection.OnStateChanged += OnConnectionStateChanged;
+        _stateBroadcaster.Connect();
+
+        Debug.Log($"[FanucCRX] Connecting — REG_SERVER:{RegServerPort}, STATE_BROADCASTER:{StateBroadcasterPort}");
     }
 
     public override void StopExecution()
@@ -85,6 +87,31 @@ public class FanucCRXDriver : Driver, IArmDriver
         _regServer = null;
         _stateBroadcaster?.Dispose();
         _stateBroadcaster = null;
+    }
+
+    #endregion
+
+    #region Connection State
+
+    private void OnConnectionStateChanged(ManagedConnection connection, ManagedConnection.State oldState, ManagedConnection.State newState)
+    {
+        bool regConnected = _regServer?.Connection.IsConnected == true;
+        bool stateConnected = _stateBroadcaster?.Connection.IsConnected == true;
+
+        if (regConnected && stateConnected)
+        {
+            operationState = OperationState.Ready;
+            Debug.Log("[FanucCRX] Both connections established.");
+        }
+        else if (newState == ManagedConnection.State.Failed)
+        {
+            operationState = OperationState.Fault;
+        }
+        else if (operationState == OperationState.Ready &&
+                 (newState == ManagedConnection.State.Reconnecting || newState == ManagedConnection.State.Disconnected))
+        {
+            operationState = OperationState.Connecting;
+        }
     }
 
     #endregion

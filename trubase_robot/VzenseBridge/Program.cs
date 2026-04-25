@@ -1,5 +1,6 @@
 using System;
 using System.IO.MemoryMappedFiles;
+using System.Runtime.InteropServices;
 using System.Threading;
 using Scepter_enums;
 using Scepter_types;
@@ -10,8 +11,8 @@ namespace VzenseBridge
     using ScDeviceHandle = System.IntPtr;
 
     /// <summary>
-    /// Standalone bridge process that captures depth frames from the Vzense NYX650
-    /// via ScepterSDK and writes point cloud data into shared memory for Unity to read.
+    /// Standalone bridge process that captures depth + color frames from the Vzense NYX650
+    /// via ScepterSDK and writes them into shared memory for Unity to read.
     ///
     /// Shared memory layout (name: "VzenseNYX650_PointCloud"):
     ///   Header (24 bytes):
@@ -21,18 +22,43 @@ namespace VzenseBridge
     ///     [16..23] reserved
     ///   Body (offset 24):
     ///     pointCount * 12 bytes of float3 (x, y, z) in meters
+    ///
+    /// Shared memory layout (name: "VzenseNYX650_RGB"):
+    ///   Header (24 bytes):
+    ///     [0..7]   frameId    (long)  - incremented each color frame
+    ///     [8..11]  width      (int)   - image width in pixels
+    ///     [12..15] height     (int)   - image height in pixels
+    ///     [16..19] status     (int)   - 0=idle, 1=writing, 2=ready
+    ///     [20..23] reserved
+    ///   Body (offset 24):
+    ///     width * height * 3 bytes of BGR888 pixel data
     /// </summary>
     class Program
     {
+        // Point cloud shared memory
         const string SharedMemoryName = "VzenseNYX650_PointCloud";
         const int MaxPoints = 500_000;
-        const int HeaderSize = 24;
-        const int SharedMemorySize = HeaderSize + MaxPoints * 12;
+        const int PCHeaderSize = 24;
+        const int PCSharedMemorySize = PCHeaderSize + MaxPoints * 12;
 
-        const int FrameIdOffset = 0;
-        const int PointCountOffset = 8;
-        const int StatusOffset = 12;
+        const int PCFrameIdOffset = 0;
+        const int PCPointCountOffset = 8;
+        const int PCStatusOffset = 12;
 
+        // RGB shared memory
+        const string RGBSharedMemoryName = "VzenseNYX650_RGB";
+        const int RGBColorWidth = 640;
+        const int RGBColorHeight = 480;
+        const int RGBHeaderSize = 24;
+        const int RGBBodySize = RGBColorWidth * RGBColorHeight * 3; // BGR888
+        const int RGBSharedMemorySize = RGBHeaderSize + RGBBodySize;
+
+        const int RGBFrameIdOffset = 0;
+        const int RGBWidthOffset = 8;
+        const int RGBHeightOffset = 12;
+        const int RGBStatusOffset = 16;
+
+        // Shared status values
         const int StatusWriting = 1;
         const int StatusReady = 2;
 
@@ -111,6 +137,13 @@ namespace VzenseBridge
 
             try
             {
+                // Set color resolution before starting stream
+                status = api.VN_SetColorResolution(deviceHandle, RGBColorWidth, RGBColorHeight);
+                if (status != ScStatus.SC_OK)
+                    Console.Error.WriteLine("[VzenseBridge] VN_SetColorResolution failed: " + status + " (color stream may not be available)");
+                else
+                    Console.WriteLine("[VzenseBridge] Color resolution set to " + RGBColorWidth + "x" + RGBColorHeight);
+
                 // Start stream
                 status = api.VN_StartStream(deviceHandle);
                 if (status != ScStatus.SC_OK)
@@ -124,12 +157,14 @@ namespace VzenseBridge
                 // Let the camera warm up
                 Thread.Sleep(1000);
 
-                // Create shared memory
-                using (var mmf = MemoryMappedFile.CreateOrOpen(SharedMemoryName, SharedMemorySize))
-                using (var accessor = mmf.CreateViewAccessor(0, SharedMemorySize))
+                // Create shared memory for both point cloud and RGB
+                using (var pcMmf = MemoryMappedFile.CreateOrOpen(SharedMemoryName, PCSharedMemorySize))
+                using (var pcAccessor = pcMmf.CreateViewAccessor(0, PCSharedMemorySize))
+                using (var rgbMmf = MemoryMappedFile.CreateOrOpen(RGBSharedMemoryName, RGBSharedMemorySize))
+                using (var rgbAccessor = rgbMmf.CreateViewAccessor(0, RGBSharedMemorySize))
                 {
                     Console.WriteLine("[VzenseBridge] Shared memory created. Capturing frames...");
-                    CaptureLoop(api, deviceHandle, accessor);
+                    CaptureLoop(api, deviceHandle, pcAccessor, rgbAccessor);
                 }
             }
             finally
@@ -140,17 +175,22 @@ namespace VzenseBridge
             }
         }
 
-        static void CaptureLoop(ScepterAPI api, ScDeviceHandle deviceHandle, MemoryMappedViewAccessor accessor)
+        static void CaptureLoop(ScepterAPI api, ScDeviceHandle deviceHandle,
+            MemoryMappedViewAccessor pcAccessor, MemoryMappedViewAccessor rgbAccessor)
         {
-            long frameId = 0;
+            long pcFrameId = 0;
+            long rgbFrameId = 0;
             ScFrameReady frameReady = new ScFrameReady();
             ScFrame depthFrame = new ScFrame();
+            ScFrame colorFrame = new ScFrame();
 
-            // Pre-allocate buffers
-            // We'll size the worldV array once we know the resolution from the first frame
+            // Pre-allocate buffers for point cloud
             ScVector3f[] worldV = null;
             float[] floatBuf = new float[MaxPoints * 3];
-            byte[] bodyBytes = new byte[MaxPoints * 12];
+            byte[] pcBodyBytes = new byte[MaxPoints * 12];
+
+            // Pre-allocate buffer for RGB
+            byte[] rgbBytes = new byte[RGBBodySize];
 
             while (_running)
             {
@@ -160,74 +200,82 @@ namespace VzenseBridge
                     if (status != ScStatus.SC_OK)
                         continue;
 
-                    if (frameReady.depth != 1)
-                        continue;
-
-                    status = api.VN_GetFrame(deviceHandle, ScFrameType.SC_DEPTH_FRAME, ref depthFrame);
-                    if (status != ScStatus.SC_OK || depthFrame.pFrameData == IntPtr.Zero)
+                    // --- Depth / Point Cloud ---
+                    if (frameReady.depth == 1)
                     {
-                        Console.Error.WriteLine("[VzenseBridge] VN_GetFrame failed: " + status);
-                        continue;
+                        status = api.VN_GetFrame(deviceHandle, ScFrameType.SC_DEPTH_FRAME, ref depthFrame);
+                        if (status == ScStatus.SC_OK && depthFrame.pFrameData != IntPtr.Zero)
+                        {
+                            int totalPixels = depthFrame.width * depthFrame.height;
+
+                            if (worldV == null || worldV.Length < totalPixels)
+                                worldV = new ScVector3f[totalPixels];
+
+                            ScFrame srcFrame = depthFrame;
+                            status = api.VN_ConvertDepthFrameToPointCloudVector(deviceHandle, ref srcFrame, ref worldV[0]);
+                            if (status == ScStatus.SC_OK)
+                            {
+                                int validCount = 0;
+                                for (int i = 0; i < totalPixels && validCount < MaxPoints; i++)
+                                {
+                                    float x = worldV[i].x;
+                                    float y = worldV[i].y;
+                                    float z = worldV[i].z;
+
+                                    if (z <= 0f || float.IsNaN(x) || float.IsNaN(y) || float.IsNaN(z) ||
+                                        float.IsInfinity(x) || float.IsInfinity(y) || float.IsInfinity(z))
+                                        continue;
+
+                                    int off = validCount * 3;
+                                    floatBuf[off]     = x * 0.001f;
+                                    floatBuf[off + 1] = y * 0.001f;
+                                    floatBuf[off + 2] = z * 0.001f;
+                                    validCount++;
+                                }
+
+                                if (validCount > 0)
+                                {
+                                    pcFrameId++;
+                                    int byteCount = validCount * 12;
+
+                                    pcAccessor.Write(PCStatusOffset, StatusWriting);
+                                    Buffer.BlockCopy(floatBuf, 0, pcBodyBytes, 0, byteCount);
+                                    pcAccessor.WriteArray(PCHeaderSize, pcBodyBytes, 0, byteCount);
+                                    pcAccessor.Write(PCPointCountOffset, validCount);
+                                    pcAccessor.Write(PCFrameIdOffset, pcFrameId);
+                                    pcAccessor.Write(PCStatusOffset, StatusReady);
+                                }
+                            }
+                        }
                     }
 
-                    int totalPixels = depthFrame.width * depthFrame.height;
-
-                    // Allocate/resize point cloud array if needed
-                    if (worldV == null || worldV.Length < totalPixels)
-                        worldV = new ScVector3f[totalPixels];
-
-                    // Convert entire depth frame to point cloud in one call
-                    ScFrame srcFrame = depthFrame;
-                    status = api.VN_ConvertDepthFrameToPointCloudVector(deviceHandle, ref srcFrame, ref worldV[0]);
-                    if (status != ScStatus.SC_OK)
+                    // --- Color / RGB ---
+                    if (frameReady.color == 1)
                     {
-                        Console.Error.WriteLine("[VzenseBridge] VN_ConvertDepthFrameToPointCloudVector failed: " + status);
-                        continue;
+                        status = api.VN_GetFrame(deviceHandle, ScFrameType.SC_COLOR_FRAME, ref colorFrame);
+                        if (status == ScStatus.SC_OK && colorFrame.pFrameData != IntPtr.Zero)
+                        {
+                            int w = colorFrame.width;
+                            int h = colorFrame.height;
+                            int expectedLen = w * h * 3;
+
+                            if (expectedLen > 0 && expectedLen <= RGBBodySize)
+                            {
+                                Marshal.Copy(colorFrame.pFrameData, rgbBytes, 0, expectedLen);
+
+                                rgbFrameId++;
+                                rgbAccessor.Write(RGBStatusOffset, StatusWriting);
+                                rgbAccessor.WriteArray(RGBHeaderSize, rgbBytes, 0, expectedLen);
+                                rgbAccessor.Write(RGBWidthOffset, w);
+                                rgbAccessor.Write(RGBHeightOffset, h);
+                                rgbAccessor.Write(RGBFrameIdOffset, rgbFrameId);
+                                rgbAccessor.Write(RGBStatusOffset, StatusReady);
+                            }
+                        }
                     }
 
-                    // Filter invalid points and convert mm -> meters
-                    int validCount = 0;
-                    for (int i = 0; i < totalPixels && validCount < MaxPoints; i++)
-                    {
-                        float x = worldV[i].x;
-                        float y = worldV[i].y;
-                        float z = worldV[i].z;
-
-                        // Skip zero/negative depth and non-finite values
-                        if (z <= 0f || float.IsNaN(x) || float.IsNaN(y) || float.IsNaN(z) ||
-                            float.IsInfinity(x) || float.IsInfinity(y) || float.IsInfinity(z))
-                            continue;
-
-                        int off = validCount * 3;
-                        floatBuf[off]     = x * 0.001f; // mm to meters
-                        floatBuf[off + 1] = y * 0.001f;
-                        floatBuf[off + 2] = z * 0.001f;
-                        validCount++;
-                    }
-
-                    if (validCount == 0)
-                        continue;
-
-                    // Write to shared memory
-                    frameId++;
-                    int byteCount = validCount * 12;
-
-                    // Signal writing
-                    accessor.Write(StatusOffset, StatusWriting);
-
-                    // Write point cloud body
-                    Buffer.BlockCopy(floatBuf, 0, bodyBytes, 0, byteCount);
-                    accessor.WriteArray(HeaderSize, bodyBytes, 0, byteCount);
-
-                    // Write header fields
-                    accessor.Write(PointCountOffset, validCount);
-                    accessor.Write(FrameIdOffset, frameId);
-
-                    // Signal ready
-                    accessor.Write(StatusOffset, StatusReady);
-
-                    if (frameId % 30 == 0)
-                        Console.WriteLine("[VzenseBridge] Frame " + frameId + ": " + validCount + " points (" + depthFrame.width + "x" + depthFrame.height + ")");
+                    if (pcFrameId % 30 == 0 && pcFrameId > 0)
+                        Console.WriteLine("[VzenseBridge] Frame " + pcFrameId + " (RGB " + rgbFrameId + ")");
                 }
                 catch (Exception ex)
                 {

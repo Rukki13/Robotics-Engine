@@ -19,7 +19,7 @@ public class ProgramControlUI : MonoBehaviour
     void Update()
     {
         if(controller == null) {
-            controller = FindObjectOfType<ProgramController>();
+            controller = FindFirstObjectByType<ProgramController>();
             return;
         }
         

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
+using TruOS.Shared.Features.AppData;
 using UnityEngine;
 using UnityEngine.Profiling;
 
@@ -41,10 +42,8 @@ public class ProgramRequest
 
 public class ProgramController : RobotController, IProgramControll
 {
-
     [NonSerialized]
     public RobotProgram activeProgram;
-
 
     [RealtimeControll("Add Program To Queue", ValueDisplayType.None)]
     public string addProgramToQueue { set { lock (queue) { queue.Add(value); } } }
@@ -52,16 +51,25 @@ public class ProgramController : RobotController, IProgramControll
     public string addProgramToQueueByName { set { lock (queue) { queue.Add(value); } } }
 
     [RealtimeControll("Play", ValueDisplayType.None)]
-    public bool play { set { isPlaying = value; } }
+    public bool play { set { isPlaying = value; if (value) AppPersistentData.program.SetState(ProgramState.Playing); } }
 
     [RealtimeControll("Pause", ValueDisplayType.None)]
     [Realtime(Realtime.RealtimeLevel.Always)]
-    public bool pause { set { isPaused = value; } get { return isPaused; } }
+    public bool pause
+    {
+        set
+        {
+            isPaused = value;
+            if (activeProgram != null)
+                AppPersistentData.program.SetState(value
+                    ? ProgramState.Paused
+                    : ProgramState.Playing);
+        }
+        get { return isPaused; }
+    }
 
     [RealtimeControll("Stop", ValueDisplayType.None)]
     public bool stop { set { ((IProgramControll)this).Stop(); } }
-
-
 
     [RealtimeControll("", ValueDisplayType.Default)]
     public ProgramControll programControll;
@@ -108,6 +116,7 @@ public class ProgramController : RobotController, IProgramControll
             }
         }
     }
+
     List<ProgramCallstack> _callStacks;
     [Serializable]
     public class ProgramCallstack
@@ -206,7 +215,8 @@ public class ProgramController : RobotController, IProgramControll
     {
         base.Initialize();
         initialized = true;
-
+        AppPersistentData.program.SetState(ProgramState.Stopped);
+        AppPersistentData.program.SubscribeOnStateRequested(OnProgramStateRequested);
     }
 
     public List<string> GetAvailablePrograms()
@@ -320,6 +330,7 @@ public class ProgramController : RobotController, IProgramControll
             }
             activeThreads.Clear();
         }
+        AppPersistentData.program.SetState(ProgramState.Stopped);
     }
 
     protected override void Update()
@@ -391,7 +402,6 @@ public class ProgramController : RobotController, IProgramControll
             sampler.Begin();
 
             ProgramController.AddContext(Thread.CurrentThread.ManagedThreadId, this);
-            Stack<ProgramInstruction> callStack;
             lock (ProgramController.contextLock)
             {
                 this.callStackLookup.Add(Thread.CurrentThread.ManagedThreadId, new Stack<ProgramInstruction>());
@@ -419,6 +429,11 @@ public class ProgramController : RobotController, IProgramControll
                 {
                     activeThreads.Remove(t);
                 }
+                lock (queue)
+                {
+                    if (queue.Count == 0)
+                        AppPersistentData.program.SetState(ProgramState.Stopped);
+                }
                 sampler.End();
                 Profiler.EndThreadProfiling();
 
@@ -438,11 +453,32 @@ public class ProgramController : RobotController, IProgramControll
 
     protected override void OnDestroy()
     {
+        AppPersistentData.program.UnsubscribeOnStateRequested(OnProgramStateRequested);
         FileManager.main?.RemoveWatch(fileWatch);
         ((IProgramControll)this).Stop();
         base.OnDestroy();
     }
 
+
+    private void OnProgramStateRequested(ProgramState state)
+    {
+        switch (state)
+        {
+            case ProgramState.Playing:
+                if (isPaused)
+                    Pause();
+                else
+                    Play();
+                break;
+            case ProgramState.Paused:
+                if (!isPaused)
+                    Pause();
+                break;
+            case ProgramState.Stopped:
+                ((IProgramControll)this).Stop();
+                break;
+        }
+    }
 
     [ExportFunction("Pause")]
     public void PauseProgram()
@@ -625,7 +661,4 @@ public abstract class ProgramInstruction
     }
 
     protected abstract object Execute();
-
-
-
 }

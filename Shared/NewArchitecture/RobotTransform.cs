@@ -283,6 +283,13 @@ public class RobotTransform : RobotObject
     }
 
 
+    [UnityEngine.ContextMenu("Use GameObject Name")]
+    private void Editor_UseGameObjectName()
+    {
+        name = gameObject.name;
+    }
+
+
 
     //continue here
     //TODO to push first get lastcommitid then send new commit with commitid as prevcommit. only if lastcommitid is equal to prevcommitid it is accepted else the new lastcommit id is sent back

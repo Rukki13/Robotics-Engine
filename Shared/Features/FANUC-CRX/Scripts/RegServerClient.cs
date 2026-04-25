@@ -6,6 +6,7 @@ using System.IO;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
+using TruOS.Shared.Features.Utilities.Connections;
 using UnityEngine;
 
 /// <summary>
@@ -17,6 +18,8 @@ using UnityEngine;
 ///
 /// Karel's formatted READ consumes one full line (\r\n) per call, so each
 /// field is sent as its own \r\n-terminated line.
+///
+/// Connection lifecycle is managed by <see cref="ManagedConnection"/>.
 /// </summary>
 public class RegServerClient : IDisposable
 {
@@ -70,36 +73,64 @@ public class RegServerClient : IDisposable
     internal readonly object _subLock = new();
     private readonly ConcurrentQueue<Action> _callbackQueue;
 
+    public ManagedConnection Connection { get; }
+
     public RegServerClient(string host, int port, ConcurrentQueue<Action> callbackQueue)
     {
         _host = host;
         _port = port;
         _callbackQueue = callbackQueue;
+
+        Connection = new ManagedConnection($"RegServer({host}:{port})", new ManagedConnection.Policy
+        {
+            MaxRetries = -1,
+            RetryDelay = 3f,
+            BackoffMultiplier = 1.5f,
+            MaxRetryDelay = 30f,
+            HeartbeatTimeout = 0f,
+        });
+        Connection.OnConnectRequested += () => ThreadPool.QueueUserWorkItem(_ => DoConnect());
+        Connection.OnDisconnectRequested += Disconnect;
     }
 
     #region Lifecycle
 
     public void Connect()
     {
-        lock (_connLock)
-        {
-            Disconnect();
-            _client = new TcpClient();
-            _client.Connect(_host, _port);
-            _client.ReceiveTimeout = 5000;
-            _client.SendTimeout = 3000;
-            _client.NoDelay = true;
-            _stream = _client.GetStream();
-            _readBuffer = "";
-        }
-
         _running = true;
-        Debug.Log($"[FanucCRX] RegServerClient connected to {_host}:{_port}");
+        Connection.RequestConnect();
+    }
+
+    private void DoConnect()
+    {
+        try
+        {
+            lock (_connLock)
+            {
+                Disconnect();
+                _client = new TcpClient();
+                _client.Connect(_host, _port);
+                _client.ReceiveTimeout = 5000;
+                _client.SendTimeout = 3000;
+                _client.NoDelay = true;
+                _stream = _client.GetStream();
+                _readBuffer = "";
+            }
+
+            Debug.Log($"[FanucCRX] RegServerClient connected to {_host}:{_port}");
+            _callbackQueue.Enqueue(() => Connection.NotifyConnected());
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"[FanucCRX] RegServerClient connection failed: {ex.Message}");
+            _callbackQueue.Enqueue(() => Connection.NotifyFailure(ex.Message));
+        }
     }
 
     public void Dispose()
     {
         _running = false;
+        Connection.RequestDisconnect();
         _pollThread?.Join(2000);
         _pollThread = null;
 
@@ -109,8 +140,6 @@ public class RegServerClient : IDisposable
                 sub.Active = false;
             _subscriptions.Clear();
         }
-
-        Disconnect();
     }
 
     private void Disconnect()
@@ -123,19 +152,6 @@ public class RegServerClient : IDisposable
             _client = null;
             _readBuffer = "";
         }
-    }
-
-    private void Reconnect()
-    {
-        Debug.Log("[FanucCRX] RegServerClient reconnecting...");
-        Disconnect();
-        _client = new TcpClient();
-        _client.Connect(_host, _port);
-        _client.ReceiveTimeout = 5000;
-        _client.SendTimeout = 3000;
-        _client.NoDelay = true;
-        _stream = _client.GetStream();
-        _readBuffer = "";
     }
 
     #endregion
@@ -268,7 +284,7 @@ public class RegServerClient : IDisposable
         lock (_connLock)
         {
             if (_client == null || _stream == null)
-                Reconnect();
+                throw new InvalidOperationException("[FanucCRX] RegServerClient is not connected.");
 
             foreach (string field in fields)
             {
@@ -346,6 +362,12 @@ public class RegServerClient : IDisposable
     {
         while (_running)
         {
+            if (!Connection.IsConnected)
+            {
+                Thread.Sleep(100);
+                continue;
+            }
+
             Subscription[] snapshot;
             lock (_subLock)
                 snapshot = _subscriptions.ToArray();
@@ -384,16 +406,10 @@ public class RegServerClient : IDisposable
                 }
                 catch (Exception ex)
                 {
+                    if (!_running) break;
                     Debug.LogWarning(
                         $"[FanucCRX] Subscription read failed for {sub.Type}[{sub.Index}]: {ex.Message}");
-                    try
-                    {
-                        lock (_connLock) Reconnect();
-                    }
-                    catch (Exception rex)
-                    {
-                        Debug.LogError($"[FanucCRX] Reconnect also failed: {rex.Message}");
-                    }
+                    _callbackQueue.Enqueue(() => Connection.NotifyDisconnected());
                     break;
                 }
             }

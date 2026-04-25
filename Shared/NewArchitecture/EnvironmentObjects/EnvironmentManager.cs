@@ -92,9 +92,6 @@ public class EnvironmentManager : MonoBehaviour
         }
         EnvironmentInfo activeEnvironmentInfo = JsonUtility.FromJson<EnvironmentInfo>(File.ReadAllText(environmentPath + "ActiveEnvironmentInfo.json"));
 
-
-
-
         string[] environmentDirectories =  Directory.GetDirectories(environmentPath);
 
         for (int i = 0; i < environmentDirectories.Length; i++) {
@@ -113,18 +110,8 @@ public class EnvironmentManager : MonoBehaviour
             CreateEnvironment(activeEnvironmentInfo);
         }
 
-
-
-
-
-
-
-
-
 #endif
         ConfigurationManager.main?.Unload();
-
-
 #if UI
         while (Cluster.middleman == null || !Cluster.middleman.Valid)
         {
