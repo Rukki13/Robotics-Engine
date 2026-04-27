@@ -3,9 +3,9 @@ using System.IO;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Threading;
-using MyProject.Utilities.Logging;
 using TruOS.Shared.Features.Utilities.Connections;
 using TruOS.Shared.General;
+using TruOS.Shared.Utilities.Logging;
 
 namespace TruOS.Shared.Drivers.Fairino
 {

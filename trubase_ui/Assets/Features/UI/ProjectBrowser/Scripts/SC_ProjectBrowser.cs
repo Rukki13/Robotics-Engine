@@ -1,9 +1,8 @@
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using MyProject.Utilities.Logging;
+using TruOS.Shared.Utilities.Logging;
 using TruOS.Shared.Features.AppData;
-using TruOS.Shared.Features.ProjectManagement;
 using TruOS.TrubaseUI.Features.AppRouters;
 using TruOS.TrubaseUI.Features.AppRouters.TruOS;
 using UnityEngine;
@@ -71,7 +70,7 @@ namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
         #region UI Callbacks
         private void UI_NewProject()
         {
-            ProjectSave projectSave = AppPersistentData.project.CreateProject("C:\\Users\\zeine\\Downloads","New Project", "A new project created from the Project Browser.");
+            ProjectSave projectSave = AppPersistentData.Project.CreateProject("C:\\Users\\zeine\\Downloads","New Project", "A new project created from the Project Browser.");
             _logger.Log($"Created new project: {projectSave.Name} at {projectSave.DirectoryPath}");           
         }
         #endregion

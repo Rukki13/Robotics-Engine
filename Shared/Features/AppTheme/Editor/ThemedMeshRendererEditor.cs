@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using TruOS.Shared.Features.AppData;
 using TruOS.TrubaseUI.Features.AppTheme;
 using UnityEditor;
 using UnityEngine;
@@ -85,7 +84,7 @@ namespace TruOS.TrubaseUI.Features.AppTheme.Editor
             string key = _materialKeyProp.stringValue;
             if (string.IsNullOrEmpty(key)) return;
 
-            Theme previewTheme = AppPersistentData.appTheme.ActiveTheme;
+            Theme previewTheme = ThemeResolver.CurrentTheme;
             if (previewTheme == null && _themes is { Count: > 0 })
                 previewTheme = _themes[0];
 

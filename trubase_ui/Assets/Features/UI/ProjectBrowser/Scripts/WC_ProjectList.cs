@@ -1,7 +1,6 @@
 using System.Collections.Generic;
-using MyProject.Utilities.UI.Listing;
+using TruOS.Utilities.UI.Listing;
 using TruOS.Shared.Features.AppData;
-using TruOS.Shared.Features.ProjectManagement;
 using UnityEngine;
 
 namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
@@ -19,7 +18,7 @@ namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
         public void Refresh()
         {
             Clear();
-            projectIndex = AppPersistentData.project.GetProjectsIndex();
+            projectIndex = AppPersistentData.Project.GetProjectsIndex();
             _projectLister.Show(projectIndex.Count, SetupItem);
         }
 
@@ -35,7 +34,7 @@ namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
         private void SetupItem(WC_ProjectItem item, int index)
         {
             // Retrieve project save
-            if (AppPersistentData.project.GetById(projectIndex[index].Id, out ProjectSave projectSave))
+            if (AppPersistentData.Project.GetById(projectIndex[index].Id, out ProjectSave projectSave))
             {
                 item.Initialize(projectSave);
             }

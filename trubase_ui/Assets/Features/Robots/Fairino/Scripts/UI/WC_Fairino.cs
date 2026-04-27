@@ -1,4 +1,4 @@
-using MyProject.Utilities.Logging;
+using TruOS.Shared.Utilities.Logging;
 using TruOS.Shared.Features.Utilities.Connections;
 using TruOS.TrubaseUI.Features.UI.FloatingPanels;
 using TruOS.TrubaseUI.Features.UI.Joints;

@@ -1,6 +1,5 @@
 using TMPro;
 using TruOS.Shared.Features.AppData;
-using TruOS.Shared.Features.ProjectManagement;
 using UnityEngine;
 using static TruOS.Shared.Features.AppData.Project;
 

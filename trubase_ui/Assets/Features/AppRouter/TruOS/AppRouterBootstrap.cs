@@ -1,4 +1,4 @@
-using MyProject.Utilities.Logging;
+using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 
 namespace TruOS.TrubaseUI.Features.AppRouters.TruOS

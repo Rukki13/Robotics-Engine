@@ -36,7 +36,7 @@ namespace TruOS.TrubaseUI.Features.AppTheme.Editor
             if (_schema != null && GUILayout.Button("Sync with Schema"))
                 SyncWithSchema();
             if (Application.isPlaying && GUILayout.Button("Apply to Scene"))
-                AppPersistentData.appTheme.SetTheme(_theme);
+                AppPersistentData.AppTheme.SetTheme(_theme);
             EditorGUILayout.EndHorizontal();
 
             EditorGUILayout.Space(8);

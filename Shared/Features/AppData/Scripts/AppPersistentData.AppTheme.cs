@@ -12,9 +12,6 @@ namespace TruOS.Shared.Features.AppData
 
         private UnityAction<Theme> _onThemeChanged;
 
-        protected override void SetStaticReference() => AppPersistentData.appTheme = this;
-        protected override void ClearStaticReference() => AppPersistentData.appTheme = null;
-
         protected override UniTask OnInitializeAsync()
         {
             SetTheme(AppStaticData.AppTheme.DefaultTheme);
@@ -80,6 +77,7 @@ namespace TruOS.Shared.Features.AppData
     // Static reference on AppPersistentData
     public partial class AppPersistentData : MonoBehaviour
     {
-        public static AppTheme appTheme;
+        [SerializeField] private AppTheme _appTheme;
+        public static AppTheme AppTheme => Instance._appTheme;
     }
 }

@@ -23,21 +23,41 @@ namespace TruOS.TrubaseUI.Features.AppTheme
             set
             {
                 colorKey = value;
-                Apply(AppPersistentData.appTheme.ActiveTheme);
+                Apply(ThemeResolver.CurrentTheme);
             }
         }
 
         private void OnEnable()
         {
             _graphic = GetComponent<Graphic>();
-            if (_graphic && AppPersistentData.appTheme)
-                AppPersistentData.appTheme.SubscribeOnThemeChanged(OnThemeChanged);
+
+            if (Application.isPlaying)
+            {
+                if (AppPersistentData.AppTheme)
+                    AppPersistentData.AppTheme.SubscribeOnThemeChanged(OnThemeChanged);
+            }
+#if UNITY_EDITOR
+            else
+            {
+                AppThemeSettings.EditorThemeChanged += OnThemeChanged;
+                Apply(ThemeResolver.CurrentTheme);
+            }
+#endif
         }
 
         private void OnDisable()
         {
-            if (AppPersistentData.appTheme)
-                AppPersistentData.appTheme.UnsubscribeOnThemeChanged(OnThemeChanged);
+            if (Application.isPlaying)
+            {
+                if (AppPersistentData.AppTheme)
+                    AppPersistentData.AppTheme.UnsubscribeOnThemeChanged(OnThemeChanged);
+            }
+#if UNITY_EDITOR
+            else
+            {
+                AppThemeSettings.EditorThemeChanged -= OnThemeChanged;
+            }
+#endif
         }
 
         private void OnThemeChanged(Theme theme) => Apply(theme);
@@ -53,8 +73,7 @@ namespace TruOS.TrubaseUI.Features.AppTheme
         private void OnValidate()
         {
             _graphic = GetComponent<Graphic>();
-            if (AppPersistentData.appTheme)
-                Apply(AppPersistentData.appTheme.ActiveTheme);
+            Apply(ThemeResolver.CurrentTheme);
         }
 #endif
     }

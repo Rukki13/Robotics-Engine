@@ -4,8 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using Microsoft.Extensions.Logging.Abstractions;
 using Newtonsoft.Json;
+using TruOS.Shared.Features.AppData;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -13,7 +13,6 @@ using UnityEngine.UI;
 [ExecuteInEditMode]
 public class ProgramEditor : MonoBehaviour
 {
-
     public static ProgramEditor main;
     public VariableSelectionPopup variableSelectionPopup;
     public List<SerializedComponent> components;
@@ -102,9 +101,9 @@ public class ProgramEditor : MonoBehaviour
     }
 
     private void Awake()
-    { 
-        
-    
+    {
+
+
     }
 
 
@@ -299,25 +298,18 @@ public class ProgramEditor : MonoBehaviour
 
         }
 
-
-        //if (Input.GetKeyDown(KeyCode.LeftControl)) {
-        //    OnClickPlay();
-        //}
-        //
-        //
-        //if (Input.GetKeyUp(KeyCode.LeftControl)) {
-        //    ((IProgramControll) connectedRobot).Stop();
-        //}
-
-
-        if(safePlayButton != null) {
-            if (!safeplayActive) {
-                if (Input.GetMouseButtonDown(0)) {
+        if (safePlayButton != null)
+        {
+            if (!safeplayActive)
+            {
+                if (Input.GetMouseButtonDown(0))
+                {
                     var p = new PointerEventData(EventSystem.current);
                     p.position = Input.mousePosition;
                     List<RaycastResult> results = new List<RaycastResult>();
                     EventSystem.current.RaycastAll(p, results);
-                    if (results.Count(val => val.gameObject == safePlayButton.gameObject) > 0) {
+                    if (results.Count(val => val.gameObject == safePlayButton.gameObject) > 0)
+                    {
                         safeplayActive = true;
                         OnClickPlay();
                     }
@@ -325,20 +317,26 @@ public class ProgramEditor : MonoBehaviour
             }
         }
 
-        if (safeplayActive) {
-            if (Input.GetMouseButtonUp(0)) {
+        if (safeplayActive)
+        {
+            if (Input.GetMouseButtonUp(0))
+            {
                 safeplayActive = false;
-                ((IProgramControll) connectedRobot).Stop();
+                ((IProgramControll)connectedRobot).Stop();
             }
         }
 
 
-        if(connectedRobot != null) {
+        if (connectedRobot != null)
+        {
 
-            if (connectedRobot.isPaused) {
+            if (connectedRobot.isPaused)
+            {
                 pauseButton.gameObject.SetActive(false);
                 pausePlayButton.gameObject.SetActive(true);
-            } else {
+            }
+            else
+            {
                 pauseButton.gameObject.SetActive(true);
                 pausePlayButton.gameObject.SetActive(false);
             }
@@ -349,18 +347,18 @@ public class ProgramEditor : MonoBehaviour
 
     public void LoadConfiguration(RobotConrigurationRoot configuration)
     {
-        if (configuration == null)
+        if (!configuration)
         {
             Debug.LogError("The configuration is null");
             return;
         }
-
-        this.connectedRobot = configuration.GetComponent<ProgramController>();
-        if (connectedRobot == null)
+        connectedRobot = configuration.GetComponent<ProgramController>();
+        if (!connectedRobot)
         {
             Debug.LogError("The connected robot is null");
             return;
         }
+
         for (int i = 0; i < componentMenus.Count; i++)
         {
             if (Application.isPlaying)
@@ -377,6 +375,7 @@ public class ProgramEditor : MonoBehaviour
         RobotBehaviour[] components = configuration.GetComponentsInChildren<RobotBehaviour>();
         this.components = ConfigurationUtillity.SerializeConfigurationV2(configuration.GetComponent<RobotTransform>(), typeof(Configurable)).ToList();
 
+        List<ProgramFunctionEntry> discoveredFunctions = new();
         for (int i = 0; i < components.Length; i++)
         {
             RobotBehaviour component = components[i];
@@ -386,28 +385,53 @@ public class ProgramEditor : MonoBehaviour
                 componentMenu.Initialize(component.GetType(), component.name);
 
                 List<FieldInfo> fields = component.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance).Where(val => val.GetCustomAttribute(typeof(ExportVariable)) != null).ToList();
-                List<ProgramVariableReference> currentVars = new List<ProgramVariableReference>();
+                List<ProgramVariableReference> currentVars = new();
                 for (int j = 0; j < fields.Count; j++)
                 {
                     currentVars.Add(new ProgramVariableReference(component.GetType(), component.name, fields[j]) { variableType = ProgramVariableReference.VariableType.componentField });
                 }
                 variables.AddRange(currentVars.OrderBy(val => val.order));
+
+                Type componentType = component.GetType();
+                IEnumerable<MethodInfo> methods = componentType.GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                    .Where(m => m.GetCustomAttribute<ExportFunction>() != null)
+                    .OrderBy(m => m.GetCustomAttribute<ExportFunction>().order);
+                foreach (MethodInfo method in methods)
+                {
+                    discoveredFunctions.Add(new ProgramFunctionEntry(component.name, componentType, method));
+                }
+
                 componentMenus.Add(componentMenu);
             }
         }
+
+        PushConfigurationToAppData(discoveredFunctions);
+    }
+
+    private void PushConfigurationToAppData(List<ProgramFunctionEntry> functions)
+    {
+        if (!Application.isPlaying) return;
+        AppPersistentData.Program?.SetConfiguration(variables.ToList(), functions);
+    }
+
+    private void ClearConfigurationFromAppData()
+    {
+        if (!Application.isPlaying) return;
+        AppPersistentData.Program?.ClearConfiguration();
+    }
+
+    private void OnDestroy()
+    {
+        ClearConfigurationFromAppData();
     }
 
     public void LoadProgram(string serializedProgram)
     {
-        using (TextReader treader = new StringReader(serializedProgram))
-        {
-            using (JsonTextReader reader = new JsonTextReader(treader))
-            {
-                reader.Read();
-                RobotProgram program = RobotProgram.Deserialize(reader);
-                LoadProgram(program);
-            }
-        }
+        using TextReader treader = new StringReader(serializedProgram);
+        using JsonTextReader reader = new(treader);
+        reader.Read();
+        RobotProgram program = RobotProgram.Deserialize(reader);
+        LoadProgram(program);
     }
 
     public void LoadProgram(RobotProgram program)
@@ -493,36 +517,43 @@ public class ProgramEditor : MonoBehaviour
         //connectedRobot.Play();
     }
 
-    public void OnClickPlayFromHere() {
+    public void OnClickPlayFromHere()
+    {
         StopCoroutine(nameof(PlayCurrentProgram));
         StartCoroutine(PlayCurrentProgram(true));
 
     }
 
-    IEnumerator PlayCurrentProgram(bool playFromSelection = false) {
+    IEnumerator PlayCurrentProgram(bool playFromSelection = false)
+    {
         RobotProgram program = new RobotProgram() { subPrograms = new List<RobotSubProgram>() { programContainer.GetComponentInChildren<UIRobotSubProgram>().Pack() }, localVariables = localVariableDefinitions.Pack() };
         program.name = programName.text;
         string playFromGuid = "";
-        if (playFromSelection && selectedBlock != null) {
+        if (playFromSelection && selectedBlock != null)
+        {
             playFromGuid = ">" + selectedBlock.guid;
         }
         yield return Cluster.main.SaveFile("Programs/UnsavedProgram.tpp", program.Serialize(), delegate (bool success)
         {
-            if (success) {
-                connectedRobot.AddProgramToQueueByName("UnsavedProgram"+ playFromGuid);
+            if (success)
+            {
+                connectedRobot.AddProgramToQueueByName("UnsavedProgram" + playFromGuid);
                 connectedRobot.Play();
             }
         });
     }
 
 
-    public void Duplicate() {
-        if(selectedBlock != null) {
+    public void Duplicate()
+    {
+        if (selectedBlock != null)
+        {
 
-           var c = selectedBlock.Pack() as ProgramFunction;
+            var c = selectedBlock.Pack() as ProgramFunction;
             var copy = ProgramEditor.main.CreateBlock(c.method, selectedBlock.transform.parent);
             copy.Unpack(c);
-            foreach (var item in copy.GetComponentsInChildren<UIProgramBlock>()) {
+            foreach (var item in copy.GetComponentsInChildren<UIProgramBlock>())
+            {
                 item.guid = Guid.NewGuid().ToString();
             }
         }
@@ -548,7 +579,7 @@ public class ProgramEditor : MonoBehaviour
 
     void SaveProgram()
     {
-        RobotProgram program = new RobotProgram() { subPrograms = new List<RobotSubProgram>() { programContainer.GetComponentInChildren<UIRobotSubProgram>().Pack() }, localVariables = localVariableDefinitions.Pack() };
+        RobotProgram program = new() { subPrograms = new List<RobotSubProgram>() { programContainer.GetComponentInChildren<UIRobotSubProgram>().Pack() }, localVariables = localVariableDefinitions.Pack() };
 
         FileExplorer.main.ShowSaveWithCallback("Save Program", "Programs", programName.text, new string[] { "tpp" }, delegate (string savePath)
         {

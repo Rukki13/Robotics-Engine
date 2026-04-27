@@ -51,7 +51,7 @@ public class ProgramController : RobotController, IProgramControll
     public string addProgramToQueueByName { set { lock (queue) { queue.Add(value); } } }
 
     [RealtimeControll("Play", ValueDisplayType.None)]
-    public bool play { set { isPlaying = value; if (value) AppPersistentData.program.SetState(ProgramState.Playing); } }
+    public bool play { set { isPlaying = value; if (value) AppPersistentData.Program.SetState(ProgramState.Playing); } }
 
     [RealtimeControll("Pause", ValueDisplayType.None)]
     [Realtime(Realtime.RealtimeLevel.Always)]
@@ -61,7 +61,7 @@ public class ProgramController : RobotController, IProgramControll
         {
             isPaused = value;
             if (activeProgram != null)
-                AppPersistentData.program.SetState(value
+                AppPersistentData.Program.SetState(value
                     ? ProgramState.Paused
                     : ProgramState.Playing);
         }
@@ -215,8 +215,8 @@ public class ProgramController : RobotController, IProgramControll
     {
         base.Initialize();
         initialized = true;
-        AppPersistentData.program.SetState(ProgramState.Stopped);
-        AppPersistentData.program.SubscribeOnStateRequested(OnProgramStateRequested);
+        AppPersistentData.Program.SetState(ProgramState.Stopped);
+        AppPersistentData.Program.SubscribeOnStateRequested(OnProgramStateRequested);
     }
 
     public List<string> GetAvailablePrograms()
@@ -330,7 +330,7 @@ public class ProgramController : RobotController, IProgramControll
             }
             activeThreads.Clear();
         }
-        AppPersistentData.program.SetState(ProgramState.Stopped);
+        AppPersistentData.Program.SetState(ProgramState.Stopped);
     }
 
     protected override void Update()
@@ -432,7 +432,7 @@ public class ProgramController : RobotController, IProgramControll
                 lock (queue)
                 {
                     if (queue.Count == 0)
-                        AppPersistentData.program.SetState(ProgramState.Stopped);
+                        AppPersistentData.Program.SetState(ProgramState.Stopped);
                 }
                 sampler.End();
                 Profiler.EndThreadProfiling();
@@ -453,7 +453,7 @@ public class ProgramController : RobotController, IProgramControll
 
     protected override void OnDestroy()
     {
-        AppPersistentData.program.UnsubscribeOnStateRequested(OnProgramStateRequested);
+        AppPersistentData.Program.UnsubscribeOnStateRequested(OnProgramStateRequested);
         FileManager.main?.RemoveWatch(fileWatch);
         ((IProgramControll)this).Stop();
         base.OnDestroy();

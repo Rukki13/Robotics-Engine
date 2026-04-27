@@ -1,6 +1,6 @@
 using System;
 using System.Threading.Tasks;
-using MyProject.Utilities.Logging;
+using TruOS.Shared.Utilities.Logging;
 using TruOS.Shared.Drivers.Fairino;
 using UnityEngine;
 using TruOS.Shared.Features.Utilities.Connections;

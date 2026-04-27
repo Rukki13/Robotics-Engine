@@ -1,7 +1,7 @@
-using MyProject.Utilities.Text;
+using TruOS.Shared.Features.Utilities.Text;
 using UnityEngine;
 
-namespace MyProject.Utilities.Logging
+namespace TruOS.Shared.Utilities.Logging
 {
     /// <summary>
     /// Provides methods for logging messages with automatic, colored class name prefixes
@@ -151,6 +151,21 @@ namespace MyProject.Utilities.Logging
         {
             string errorPrefix = RichTextFormatter.BoldColor($"[{typeof(T).Name}]", LoggerSettings.WarningColor);
             Debug.Log($"{errorPrefix} {message}");
+        }
+
+        /// <summary>
+        /// Defines the logging verbosity levels.
+        /// </summary>
+        public enum LogLevel
+        {
+            /// <summary>Logs all messages (Log, LogWarning, LogError).</summary>
+            INFO_ERRORS_WARNINGS,
+            /// <summary>Logs only warnings and errors (LogWarning, LogError).</summary>
+            WARNINGS_ERRORS,
+            /// <summary>Logs only errors (LogError).</summary>
+            ERRORS,
+            /// <summary>Logs nothing.</summary>
+            NONE
         }
     }
 }

@@ -22,19 +22,41 @@ namespace TruOS.TrubaseUI.Features.AppTheme
             set
             {
                 materialKey = value;
-                Apply(AppPersistentData.appTheme.ActiveTheme);
+                Apply(ThemeResolver.CurrentTheme);
             }
         }
 
         private void OnEnable()
         {
             _renderer = GetComponent<MeshRenderer>();
-            AppPersistentData.appTheme.SubscribeOnThemeChanged(OnThemeChanged);
+
+            if (Application.isPlaying)
+            {
+                if (AppPersistentData.AppTheme)
+                    AppPersistentData.AppTheme.SubscribeOnThemeChanged(OnThemeChanged);
+            }
+#if UNITY_EDITOR
+            else
+            {
+                AppThemeSettings.EditorThemeChanged += OnThemeChanged;
+                Apply(ThemeResolver.CurrentTheme);
+            }
+#endif
         }
 
         private void OnDisable()
         {
-            AppPersistentData.appTheme.UnsubscribeOnThemeChanged(OnThemeChanged);
+            if (Application.isPlaying)
+            {
+                if (AppPersistentData.AppTheme)
+                    AppPersistentData.AppTheme.UnsubscribeOnThemeChanged(OnThemeChanged);
+            }
+#if UNITY_EDITOR
+            else
+            {
+                AppThemeSettings.EditorThemeChanged -= OnThemeChanged;
+            }
+#endif
         }
 
         private void OnThemeChanged(Theme theme) => Apply(theme);
@@ -50,7 +72,7 @@ namespace TruOS.TrubaseUI.Features.AppTheme
         private void OnValidate()
         {
             _renderer = GetComponent<MeshRenderer>();
-            Apply(AppPersistentData.appTheme.ActiveTheme);
+            Apply(ThemeResolver.CurrentTheme);
         }
 #endif
     }

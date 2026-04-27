@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace MyProject.Utilities.Logging
+namespace TruOS.Shared.Utilities.Logging
 {
     /// <summary>
     /// ScriptableObject to hold global logger settings, like default colors.

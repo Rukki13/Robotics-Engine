@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -7,13 +8,15 @@ namespace TruOS.TrubaseUI.Features.AppTheme.Editor
 {
     public class AppThemeSettingsProvider : SettingsProvider
     {
-        private const string SettingsPath = "Project/TruOS/App Theme";
-        private const string SettingsAssetPath = "Assets/Features/AppTheme/Data/AppThemeSettings.asset";
+        private const string SETTINGS_PATH = "Project/TruOS/App Theme";
+        private const string SETTINGS_ASSET_NAME = "AppThemeSettings.asset";
+        private const string SETTINGS_ASSET_DIRECTORY = "Assets/Features/AppTheme/Data";
+        private static string SettingsAssetPath => Path.Combine(SETTINGS_ASSET_DIRECTORY, SETTINGS_ASSET_NAME);
 
         private SerializedObject _serializedSettings;
 
         private AppThemeSettingsProvider()
-            : base(SettingsPath, SettingsScope.Project) { }
+            : base(SETTINGS_PATH, SettingsScope.Project) { }
 
         public override void OnActivate(string searchContext, UnityEngine.UIElements.VisualElement rootElement)
         {
@@ -45,9 +48,17 @@ namespace TruOS.TrubaseUI.Features.AppTheme.Editor
                 new GUIContent("Themes", "All Theme assets available to the application."),
                 true);
 
+            EditorGUILayout.Space(4);
+
+            EditorGUILayout.PropertyField(
+                _serializedSettings.FindProperty("editorTheme"),
+                new GUIContent("Editor Theme",
+                    "Theme used to preview themed components in the editor (outside Play mode). May be null."));
+
             if (_serializedSettings.ApplyModifiedProperties())
             {
                 EnsurePreloadedAsset(GetOrCreateSettings());
+                AppThemeSettings.NotifyEditorThemeChangedFromProvider();
             }
         }
 
@@ -56,6 +67,10 @@ namespace TruOS.TrubaseUI.Features.AppTheme.Editor
             var settings = AssetDatabase.LoadAssetAtPath<AppThemeSettings>(SettingsAssetPath);
             if (settings == null)
             {
+                if (!Directory.Exists(SETTINGS_ASSET_DIRECTORY))
+                {
+                    Directory.CreateDirectory(SETTINGS_ASSET_DIRECTORY);
+                }
                 settings = ScriptableObject.CreateInstance<AppThemeSettings>();
                 AssetDatabase.CreateAsset(settings, SettingsAssetPath);
                 AssetDatabase.SaveAssets();

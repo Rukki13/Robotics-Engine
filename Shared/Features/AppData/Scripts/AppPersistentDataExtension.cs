@@ -1,5 +1,5 @@
 using Cysharp.Threading.Tasks;
-using MyProject.Utilities.Logging;
+using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 
 namespace TruOS.Shared.Features.AppData
@@ -26,7 +26,6 @@ namespace TruOS.Shared.Features.AppData
         private void Awake()
         {
             _logger.TryInit();
-            SetStaticReference();
             _initTask = InitializeInternalAsync();
         }
 
@@ -40,7 +39,6 @@ namespace TruOS.Shared.Features.AppData
         {
             IsInitialized = false;
             OnCleanup();
-            ClearStaticReference();
         }
 
         /// <summary>
@@ -60,16 +58,6 @@ namespace TruOS.Shared.Features.AppData
         {
             _logger.Assert(IsInitialized, "Used before initialization completed.");
         }
-
-        /// <summary>
-        /// Set AppPersistentData.xxx = this. Called in Awake before init starts.
-        /// </summary>
-        protected abstract void SetStaticReference();
-
-        /// <summary>
-        /// Clear AppPersistentData.xxx = null. Called in OnDestroy after cleanup.
-        /// </summary>
-        protected abstract void ClearStaticReference();
 
         /// <summary>
         /// Async initialization logic.

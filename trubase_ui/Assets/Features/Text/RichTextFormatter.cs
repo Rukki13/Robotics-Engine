@@ -1,4 +1,4 @@
-namespace MyProject.Utilities.Text
+namespace TruOS.Utilities.Text
 {
     /// <summary>
     /// Utility class for applying Unity's Rich Text formatting.

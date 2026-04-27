@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using MyProject.Utilities.Logging;
+using TruOS.Shared.Utilities.Logging;
 
 namespace TruOS.TrubaseUI.Features.AppRouters
 {

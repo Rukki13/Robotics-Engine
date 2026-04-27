@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using MyProject.Utilities.Logging;
+using TruOS.Shared.Utilities.Logging;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;

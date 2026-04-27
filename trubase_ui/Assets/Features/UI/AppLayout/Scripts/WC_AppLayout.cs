@@ -1,4 +1,5 @@
 using TruOS.Shared.Features.AppData;
+using TruOS.Shared.Features.Utilities.R3;
 using TruOS.TrubaseUI.Features.UI.Utilities.Buttons.PlayButton;
 using UnityEngine;
 using UnityEngine.Events;
@@ -6,25 +7,22 @@ using UnityEngine.UI;
 
 namespace TruOS.TrubaseUI.Features.AppLayout
 {
-    public class WC_AppLayout : MonoBehaviour
+    public class WC_AppLayout : MonoBehaviourR3
     {
         [SerializeField] private WC_PlayButton _playButton;
         [SerializeField] private WC_PlayButton _stopButton;
 
         #region Unity Lifecycle
-        void Start()
+        protected override void Initialize()
         {
-            // Program
-            AppPersistentData.program.SubscribeOnStateChanged(OnProgramStateChanged);
             _playButton.SubscribeOnClick(UI_OnPlayButtonClick);
             _stopButton.SubscribeOnClick(UI_OnStopButtonClick);
-
+            Subscribe(AppPersistentData.Program.State, OnProgramStateChanged);
         }
 
-        void OnDestroy()
+        protected override void OnDestroy()
         {
-            // Program
-            AppPersistentData.program.UnsubscribeOnStateChanged(OnProgramStateChanged);
+            base.OnDestroy();
             _playButton.UnsubscribeOnClick(UI_OnPlayButtonClick);
             _stopButton.UnsubscribeOnClick(UI_OnStopButtonClick);
         }
@@ -34,16 +32,16 @@ namespace TruOS.TrubaseUI.Features.AppLayout
         private void UI_OnPlayButtonClick()
         {
             ProgramState newState =
-                AppPersistentData.program.State == ProgramState.Playing ?
+                AppPersistentData.Program.State.CurrentValue == ProgramState.Playing ?
                 ProgramState.Paused :
                 ProgramState.Playing;
-            AppPersistentData.program.RequestState(newState);
+            AppPersistentData.Program.RequestState(newState);
             // TODO: Create and use WC_LoadingWidget
         }
 
         private void UI_OnStopButtonClick()
         {
-            AppPersistentData.program.RequestState(ProgramState.Stopped);
+            AppPersistentData.Program.RequestState(ProgramState.Stopped);
         }
         #endregion
 
@@ -58,7 +56,7 @@ namespace TruOS.TrubaseUI.Features.AppLayout
                     break;
                 case ProgramState.Paused:
                     _playButton.SetState(WC_PlayButton.State.Paused);
-                    _playButton.SetState(WC_PlayButton.State.Paused);
+                    _stopButton.SetState(WC_PlayButton.State.Paused);
                     break;
                 case ProgramState.Stopped:
                     _playButton.SetState(WC_PlayButton.State.Stopped);

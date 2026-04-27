@@ -1,8 +1,8 @@
 using System;
 using System.Net;
 using System.Net.Sockets;
-using MyProject.Utilities.Logging;
 using TruOS.Shared.Features.Utilities.Connections;
+using TruOS.Shared.Utilities.Logging;
 
 namespace TruOS.Shared.Drivers.Fairino
 {

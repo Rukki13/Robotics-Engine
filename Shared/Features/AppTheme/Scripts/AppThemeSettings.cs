@@ -11,9 +11,28 @@ namespace TruOS.TrubaseUI.Features.AppTheme
     {
         [SerializeField] private ThemeSchema schema;
         [SerializeField] private List<Theme> themes = new();
+        [SerializeField] private Theme editorTheme;
 
         public ThemeSchema Schema => schema;
         public List<Theme> Themes => themes;
+        public Theme EditorTheme => editorTheme;
+
+#if UNITY_EDITOR
+        public static event System.Action<Theme> EditorThemeChanged;
+
+        public void SetEditorThemeEditor(Theme theme)
+        {
+            if (editorTheme == theme) return;
+            editorTheme = theme;
+            UnityEditor.EditorUtility.SetDirty(this);
+            EditorThemeChanged?.Invoke(theme);
+        }
+
+        public static void NotifyEditorThemeChangedFromProvider()
+        {
+            EditorThemeChanged?.Invoke(Instance != null ? Instance.EditorTheme : null);
+        }
+#endif
 
         private static AppThemeSettings s_Instance;
 

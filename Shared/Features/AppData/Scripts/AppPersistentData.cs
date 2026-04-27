@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json;
-using MyProject.Utilities.Logging;
+using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 
 namespace TruOS.Shared.Features.AppData
@@ -14,8 +14,22 @@ namespace TruOS.Shared.Features.AppData
     /// </summary>
     public partial class AppPersistentData : MonoBehaviour
     {
+        private static AppPersistentData _instance;
+        private static AppPersistentData Instance
+        {
+            get
+            {
+                if (!_instance)
+                    _instance = FindFirstObjectByType<AppPersistentData>();
+                return _instance;
+            }
+        }
         public static string PATH_ROOT { get; private set; }
         public static string PATH_APPSAVE { get; private set; }
+
+        #region Serialized Fields
+        [SerializeField] private MyLogger<AppPersistentData> _logger;
+        #endregion
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Initialize()
@@ -31,6 +45,28 @@ namespace TruOS.Shared.Features.AppData
             PATH_ROOT = null;
             PATH_APPSAVE = null;
         }
+
+        #region Unity Lifecycle
+        void Awake()
+        {
+            if (_instance != null && _instance != this)
+            {
+                _logger.LogError("Multiple instances of AppPersistentData detected! This should never happen. Destroying duplicate.");
+                Destroy(gameObject);
+                return;
+            }
+            _instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+
+        void OnDestroy()
+        {
+            if (_instance == this)
+            {
+                _instance = null;
+            }
+        }
+        #endregion
     }
 
     #region Types

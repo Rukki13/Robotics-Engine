@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-namespace MyProject.Utilities.UI.Listing
+namespace TruOS.Utilities.UI.Listing
 {
     [System.Serializable]
     public class WC_Lister<T> where T : Component
