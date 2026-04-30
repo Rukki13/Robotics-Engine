@@ -30,7 +30,20 @@ namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
         private IDisposable _screenRegistration;
         #endregion
 
-        #region IScreen Implementation
+        #region Unity Lifecycle
+        void Start()
+        {
+            _screenRegistration = AppRouter.RegisterScreen(AppRoutes.ProjectBrowser, this);
+            _newProjectButton.onClick.AddListener(UI_NewProject);
+        }
+
+        private void OnDestroy()
+        {
+            _screenRegistration?.Dispose();
+        }
+        #endregion
+
+        #region IScreen
         public UniTask OnScreenEnter(CancellationToken ct)
         {
             Refresh();
@@ -47,19 +60,6 @@ namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
         }
         #endregion
 
-        #region Unity Lifecycle
-        private void OnEnable()
-        {
-            _screenRegistration = AppRouter.RegisterScreen(AppRoutes.ProjectBrowser, this);
-            _newProjectButton.onClick.AddListener(UI_NewProject);
-        }
-
-        private void OnDisable()
-        {
-            _screenRegistration?.Dispose();
-        }
-        #endregion
-
         #region Private Methods
         private void Refresh()
         {
@@ -70,8 +70,8 @@ namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
         #region UI Callbacks
         private void UI_NewProject()
         {
-            ProjectSave projectSave = AppPersistentData.Project.CreateProject("C:\\Users\\zeine\\Downloads","New Project", "A new project created from the Project Browser.");
-            _logger.Log($"Created new project: {projectSave.Name} at {projectSave.DirectoryPath}");           
+            ProjectSave projectSave = AppPersistentData.Project.CreateProject("C:\\Users\\zeine\\Downloads", "New Project", "A new project created from the Project Browser.");
+            _logger.Log($"Created new project: {projectSave.Name} at {projectSave.DirectoryPath}");
         }
         #endregion
     }

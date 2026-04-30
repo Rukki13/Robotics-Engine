@@ -10,7 +10,8 @@ using UnityEngine;
 
 
 [Serializable]
-public class SerializedField {
+public class SerializedField
+{
     public string name;
     public string serializedValue;
     public object value;
@@ -19,31 +20,37 @@ public class SerializedField {
     public List<SerializedField> childFields = new List<SerializedField>();
 
 
-    public enum SerializeType {
+    public enum SerializeType
+    {
         valueType,
         objectType,
         reference,
         array,
     }
 
-    public SerializedField(string name, SerializeType serializeType) {
+    public SerializedField(string name, SerializeType serializeType)
+    {
         this.name = name;
         this.serializeType = serializeType;
     }
-    public SerializedField(string name) {
+    public SerializedField(string name)
+    {
         this.name = name;
     }
 
-    public SerializedField(string name, string serializedValue) {
+    public SerializedField(string name, string serializedValue)
+    {
         this.name = name;
         this.serializedValue = serializedValue;
     }
 
-    public SerializedField(string name, JsonReader reader) {
+    public SerializedField(string name, JsonReader reader)
+    {
         this.name = name;
 
 
-        switch (reader.TokenType) {
+        switch (reader.TokenType)
+        {
 
             case JsonToken.Null:
             case JsonToken.String:
@@ -67,8 +74,10 @@ public class SerializedField {
             case JsonToken.StartObject:
                 serializeType = SerializeType.objectType;
                 reader.Read();
-                while (reader.TokenType != JsonToken.EndObject && reader.TokenType != JsonToken.None) {
-                    if (reader.TokenType != JsonToken.PropertyName) {
+                while (reader.TokenType != JsonToken.EndObject && reader.TokenType != JsonToken.None)
+                {
+                    if (reader.TokenType != JsonToken.PropertyName)
+                    {
                         throw new Exception("Expected PropertyName got " + reader.TokenType);
                     }
 
@@ -83,7 +92,8 @@ public class SerializedField {
                 serializeType = SerializeType.array;
                 reader.Read();
 
-                while (reader.TokenType != JsonToken.EndArray && reader.TokenType != JsonToken.None) {
+                while (reader.TokenType != JsonToken.EndArray && reader.TokenType != JsonToken.None)
+                {
                     childFields.Add(new SerializedField(null, reader));
                 }
 
@@ -115,41 +125,51 @@ public class SerializedField {
     static Dictionary<Type, TypeSerializationInfo> typeInfos = new Dictionary<Type, TypeSerializationInfo>();
 
 
-    class TypeSerializationInfo {
+    class TypeSerializationInfo
+    {
         public MethodInfo parseMethod;
         public FieldInfo[] fields;
-        public TypeSerializationInfo(Type type) {
+        public TypeSerializationInfo(Type type)
+        {
             parseMethod = type.GetMethod("Parse",
                   BindingFlags.Static | BindingFlags.Public,
                   null,
                   new Type[] { typeof(string) },
                   null);
-            if (parseMethod == null) {
+            if (parseMethod == null)
+            {
                 fields = type.GetFields(BindingFlags.Public | BindingFlags.Instance);
             }
         }
 
     }
 
-    public SerializedField(string name, object value, Type type) {
+    public SerializedField(string name, object value, Type type)
+    {
         this.name = name;
         this.value = value;
 
-        if (!typeInfos.TryGetValue(type, out var typeInfo)) {
+        if (!typeInfos.TryGetValue(type, out var typeInfo))
+        {
             typeInfo = new TypeSerializationInfo(type);
             typeInfos.Add(type, typeInfo);
         }
 
-        if (typeof(RobotObject).IsAssignableFrom(type)) {
+        if (typeof(RobotObject).IsAssignableFrom(type))
+        {
             serializeType = SerializeType.reference;
 
             var reference = value as RobotObject;
             serializedValue = reference != null ? reference.id : null;
 
-        } else if (typeInfo.parseMethod != null) {
+        }
+        else if (typeInfo.parseMethod != null)
+        {
             serializeType = SerializeType.valueType;
             serializedValue = value.ToString();
-        } else {
+        }
+        else
+        {
 
 
             var typeTests = new Dictionary<Type, Func<object, string>>();
@@ -162,32 +182,43 @@ public class SerializedField {
             typeTests[typeof(string)] = (object s) => (string)s;
 
 
-            if (typeTests.TryGetValue(type, out Func<object, string> v)) {
+            if (typeTests.TryGetValue(type, out Func<object, string> v))
+            {
                 serializeType = SerializedField.SerializeType.valueType;
                 serializedValue = v(value);
-            } else if (type.IsArray || type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(List<>))) {
+            }
+            else if (type.IsArray || type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(List<>)))
+            {
                 serializeType = SerializedField.SerializeType.array;
                 var array = value as IList;
                 var baseType = type.IsArray ? type.GetElementType() : type.GenericTypeArguments[0];
 
-                if (array != null) {
-                    for (int i = 0; i < array.Count; i++) {
+                if (array != null)
+                {
+                    for (int i = 0; i < array.Count; i++)
+                    {
                         childFields.Add(new SerializedField(null, array[i], baseType));
                     }
                 }
 
-            } else {
+            }
+            else
+            {
 
                 {
                     serializeType = SerializeType.objectType;
                     //var typeFields = type.GetFields(BindingFlags.Public | BindingFlags.Instance);
 
                     var typeFields = typeInfo.fields;
-                    for (int i = 0; i < typeFields.Length; i++) {
+                    for (int i = 0; i < typeFields.Length; i++)
+                    {
                         var typeField = typeFields[i];
-                        try {
+                        try
+                        {
                             childFields.Add(new SerializedField(typeField.Name, typeField.GetValue(value), typeField.FieldType));
-                        } catch (Exception e) {
+                        }
+                        catch (Exception e)
+                        {
                             Debug.LogException(e);
                         }
                     }
@@ -200,19 +231,25 @@ public class SerializedField {
     }
 
 
-    public object UnpackField(Type type, Dictionary<string, RobotObject> referenceLookup) {
-        try {
+    public object UnpackField(Type type, Dictionary<string, RobotObject> referenceLookup)
+    {
+        try
+        {
 
-            if (typeof(RobotObject).IsAssignableFrom(type)) {
+            if (typeof(RobotObject).IsAssignableFrom(type))
+            {
                 serializeType = SerializeType.reference;
-                if (!string.IsNullOrEmpty(serializedValue)) {
+                if (!string.IsNullOrEmpty(serializedValue))
+                {
                     value = referenceLookup[serializedValue];
                 }
-            } else if (type.GetMethod("Parse",
+            }
+            else if (type.GetMethod("Parse",
                       BindingFlags.Static | BindingFlags.Public,
                       null,
                       new Type[] { typeof(string) },
-                      null) != null) {
+                      null) != null)
+            {
                 serializeType = SerializeType.valueType;
 
                 value = type.GetMethod("Parse",
@@ -220,7 +257,9 @@ public class SerializedField {
                       null,
                       new Type[] { typeof(string) },
                       null).Invoke(null, new object[] { serializedValue });
-            } else {
+            }
+            else
+            {
 
 
                 var typeTests = new Dictionary<Type, Func<string, object>>();
@@ -232,79 +271,109 @@ public class SerializedField {
                 typeTests[typeof(List<Vector2>)] = (string s) => SerializationUtility.DeerializeListVector2(s);
                 typeTests[typeof(Texture2D)] = (string s) => SerializationUtility.DeserializeTexture2D(s);
 
-                if (typeTests.TryGetValue(type, out Func<string, object> v)) {
+                if (typeTests.TryGetValue(type, out Func<string, object> v))
+                {
                     value = v.Invoke(serializedValue);
-                } else if (type.IsArray || type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(List<>))) {
+                }
+                else if (type.IsArray || type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(List<>)))
+                {
                     serializeType = SerializedField.SerializeType.array;
 
-                    if (type.IsArray) {
+                    if (type.IsArray)
+                    {
                         value = Activator.CreateInstance(type, childFields.Count);
-                    } else {
+                    }
+                    else
+                    {
                         value = Activator.CreateInstance(type);
                     }
 
                     var array = value as IList;
                     var baseType = type.IsArray ? type.GetElementType() : type.GenericTypeArguments[0];
 
-                    if (array != null) {
-                        for (int i = 0; i < childFields.Count; i++) {
-                            try {
+                    if (array != null)
+                    {
+                        for (int i = 0; i < childFields.Count; i++)
+                        {
+                            try
+                            {
                                 var val = childFields[i].UnpackField(baseType, referenceLookup);
 
-                                if (type.IsArray) {
+                                if (type.IsArray)
+                                {
                                     array[i] = val;
-                                } else {
+                                }
+                                else
+                                {
                                     array.Add(val);
                                 }
-                            } catch (Exception e) {
+                            }
+                            catch (Exception e)
+                            {
                                 Debug.LogException(e);
                             }
 
                         }
 
                     }
-                } else {
+                }
+                else
+                {
                     {
-                        try {
+                        try
+                        {
                             value = Activator.CreateInstance(type);
 
-                            for (int i = 0; i < childFields.Count; i++) {
+                            for (int i = 0; i < childFields.Count; i++)
+                            {
                                 var childField = childFields[i];
                                 var fieldInfo = type.GetField(childField.name);
-                                try {
+                                try
+                                {
                                     fieldInfo.SetValue(value, childField.UnpackField(fieldInfo.FieldType, referenceLookup));
-                                } catch (Exception e) {
+                                }
+                                catch (Exception e)
+                                {
                                     Debug.LogException(e);
                                 }
                             }
-                        } catch (Exception e) {
+                        }
+                        catch (Exception e)
+                        {
                             Debug.LogException(e);
                         }
                     }
                 }
             }
 
-        } catch (Exception e) {
+        }
+        catch (Exception e)
+        {
             Debug.LogException(e);
             Debug.LogError($"Could not unpack field {name} of type {type.FullName}");
         }
         return value;
     }
 
-    public void Write(JsonTextWriter writer) {
-        try {
-            if (name != null) {
+    public void Write(JsonTextWriter writer)
+    {
+        try
+        {
+            if (name != null)
+            {
                 writer.WritePropertyName(name);
             }
 
-            switch (serializeType) {
+            switch (serializeType)
+            {
                 case SerializedField.SerializeType.valueType:
                 case SerializedField.SerializeType.reference:
                     writer.WriteValue(serializedValue);
                     break;
                 case SerializedField.SerializeType.objectType:
                     writer.WriteStartObject();
-                    for (int i = 0; i < childFields.Count; i++) {
+                    for (int i = 0; i < childFields.Count; i++)
+                    {
                         childFields[i].Write(writer);
                     }
                     writer.WriteEndObject();
@@ -313,7 +382,8 @@ public class SerializedField {
                     break;
                 case SerializedField.SerializeType.array:
                     writer.WriteStartArray();
-                    for (int i = 0; i < childFields.Count; i++) {
+                    for (int i = 0; i < childFields.Count; i++)
+                    {
                         childFields[i].Write(writer);
                     }
                     writer.WriteEndArray();
@@ -322,7 +392,9 @@ public class SerializedField {
                     writer.WriteValue("");
                     break;
             }
-        } catch (Exception e) {
+        }
+        catch (Exception e)
+        {
             Debug.LogException(e);
         }
     }
@@ -330,7 +402,8 @@ public class SerializedField {
 
 [Serializable]
 
-public class SerializedComponent {
+public class SerializedComponent
+{
     public Type type;
     public string id;
     public string ownerId;
@@ -338,14 +411,14 @@ public class SerializedComponent {
     public bool configurable;
     public string parentId;
 
-    public List<SerializedField> fields = new List<SerializedField>();
+    public List<SerializedField> fields = new();
 
     public RobotObject instance;
 
-
     public SerializedComponent() { }
 
-    public void Instantiate(Transform parent, Dictionary<string, RobotObject> referenceLookup) {
+    public void Instantiate(Transform parent, Dictionary<string, RobotObject> referenceLookup)
+    {
         instance = parent.gameObject.AddComponent(type) as RobotObject;
         instance.id = id;
         instance.ownerId = ownerId;
@@ -354,44 +427,63 @@ public class SerializedComponent {
         referenceLookup.Add(id, instance);
     }
 
-    public void InstantiateV2(Dictionary<string, RobotObject> referenceLookup, bool onlyOverrideFields = false) {
-        try {
+    public void InstantiateV2(Dictionary<string, RobotObject> referenceLookup, bool onlyOverrideFields = false)
+    {
+        try
+        {
 
-            if (!referenceLookup.TryGetValue(id, out instance)) {
-                if (!onlyOverrideFields) {
-                    if (type == typeof(RobotTransform)) {
+            if (!referenceLookup.TryGetValue(id, out instance))
+            {
+                if (!onlyOverrideFields)
+                {
+                    if (type == typeof(RobotTransform))
+                    {
                         instance = new GameObject(id).AddComponent<RobotTransform>();
-                    } else {
+                    }
+                    else
+                    {
                         instance = referenceLookup[parentId].gameObject.AddComponent(type) as RobotObject;
                     }
                     referenceLookup.Add(id, instance);
                 }
             }
-            if (!onlyOverrideFields) {
+            if (!onlyOverrideFields)
+            {
                 instance.id = id;
                 instance.ownerId = ownerId;
                 instance.controllable = controllable;
                 instance.configurable = configurable;
             }
-        } catch (Exception e) {
+        }
+        catch (Exception e)
+        {
             Debug.LogError("asdfadfs " + id);
             Debug.LogException(e);
         }
     }
 
-    public void UnpackParent(Dictionary<string, RobotObject> referenceLookup) {
-        if (type == typeof(RobotTransform)) {
-            if (!string.IsNullOrEmpty(parentId)) {
-                if (referenceLookup.TryGetValue(parentId, out var parent)) {
+    public void UnpackParent(Dictionary<string, RobotObject> referenceLookup)
+    {
+        if (type == typeof(RobotTransform))
+        {
+            if (!string.IsNullOrEmpty(parentId))
+            {
+                if (referenceLookup.TryGetValue(parentId, out var parent))
+                {
                     instance.transform.parent = parent.transform;
                     ((RobotTransform)instance).parent = ((RobotTransform)parent);
                 }
             }
-        } else {
-            if (!string.IsNullOrEmpty(parentId)) {
-                if (referenceLookup.TryGetValue(parentId, out var parent)) {
+        }
+        else
+        {
+            if (!string.IsNullOrEmpty(parentId))
+            {
+                if (referenceLookup.TryGetValue(parentId, out var parent))
+                {
                     var parentTransform = (RobotTransform)parent;
-                    if (parentTransform == null) {
+                    if (parentTransform == null)
+                    {
                         Debug.LogError("RobotTransform is null!");
                     }
                     instance._robotTransform = (RobotTransform)parent;
@@ -399,29 +491,42 @@ public class SerializedComponent {
             }
         }
     }
-    public void UnpackFieldsV2(Dictionary<string, RobotObject> referenceLookup) {
+    public void UnpackFieldsV2(Dictionary<string, RobotObject> referenceLookup)
+    {
 
-        if (instance == null) {
+        if (instance == null)
+        {
             referenceLookup.TryGetValue(id, out instance);
         }
 
 
-        for (int i = 0; i < fields.Count; i++) {
+        for (int i = 0; i < fields.Count; i++)
+        {
             var field = fields[i];
             var fieldInfo = type.GetField(field.name);
-            if (fieldInfo != null) {
-                try {
+            if (fieldInfo != null)
+            {
+                try
+                {
                     fieldInfo.SetValue(instance, field.UnpackField(fieldInfo.FieldType, referenceLookup));
-                } catch (Exception e) {
+                }
+                catch (Exception e)
+                {
                     Debug.LogException(e);
                 }
-            } else {
+            }
+            else
+            {
                 var propertyInfo = type.GetProperty(field.name);
 
-                if (propertyInfo != null) {
-                    try {
+                if (propertyInfo != null)
+                {
+                    try
+                    {
                         propertyInfo.SetValue(instance, field.UnpackField(propertyInfo.PropertyType, referenceLookup));
-                    } catch (Exception e) {
+                    }
+                    catch (Exception e)
+                    {
                         Debug.LogException(e);
                     }
                 }
@@ -430,28 +535,36 @@ public class SerializedComponent {
 
         }
 
-        if (type == typeof(RobotTransform)) {
+        if (type == typeof(RobotTransform))
+        {
             instance.gameObject.name = instance.name;
         }
 
     }
 
-    public void UnpackFields(Dictionary<string, RobotObject> referenceLookup) {
+    public void UnpackFields(Dictionary<string, RobotObject> referenceLookup)
+    {
 
-        if (instance == null) {
+        if (instance == null)
+        {
             referenceLookup.TryGetValue(id, out instance);
         }
-        for (int i = 0; i < fields.Count; i++) {
+        for (int i = 0; i < fields.Count; i++)
+        {
             var field = fields[i];
             var fieldInfo = type.GetField(field.name);
-            try {
+            try
+            {
                 fieldInfo.SetValue(instance, field.UnpackField(fieldInfo.FieldType, referenceLookup));
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 Debug.LogException(e);
             }
         }
     }
-    public SerializedComponent(RobotObject component, Type filter) {
+    public SerializedComponent(RobotObject component, Type filter)
+    {
         id = component.id;
         type = component.GetType();
         controllable = component.controllable;
@@ -461,30 +574,37 @@ public class SerializedComponent {
 
 
         var typeFields = component.GetType().GetFields().Where(val => val.GetCustomAttribute(filter) != null).ToArray();
-        if (filter == typeof(Realtime)) {
+        if (filter == typeof(Realtime))
+        {
             typeFields = typeFields.Where(val => val.GetCustomAttribute<Realtime>().level != Realtime.RealtimeLevel.OnChange).ToArray();
         }
-        for (int i = 0; i < typeFields.Length; i++) {
+        for (int i = 0; i < typeFields.Length; i++)
+        {
             var field = typeFields[i];
             fields.Add(new SerializedField(field.Name, field.GetValue(component), field.FieldType));
         }
     }
 
 
-    public SerializedComponent(JsonReader reader) {
-        if (reader.TokenType != JsonToken.StartObject) {
+    public SerializedComponent(JsonReader reader)
+    {
+        if (reader.TokenType != JsonToken.StartObject)
+        {
             throw new Exception("Expected StartObject got " + reader.TokenType);
         }
         reader.Read();
 
 
-        while (reader.TokenType != JsonToken.EndObject && reader.TokenType != JsonToken.None) {
+        while (reader.TokenType != JsonToken.EndObject && reader.TokenType != JsonToken.None)
+        {
             string fieldName = reader.Value as string;
             reader.Read();
-            switch (fieldName) {
+            switch (fieldName)
+            {
                 case "type":
                     type = typeof(RobotObject).Assembly.GetType(reader.Value as string);
-                    if (type == null) {
+                    if (type == null)
+                    {
                         Debug.LogError($"could not find type '{reader.Value as string}'");
                     }
                     break;
@@ -501,12 +621,15 @@ public class SerializedComponent {
                     configurable = (bool)reader.Value;
                     break;
                 case "fields":
-                    if (reader.TokenType != JsonToken.StartObject) {
+                    if (reader.TokenType != JsonToken.StartObject)
+                    {
                         throw new Exception("Expected StartObject got " + reader.TokenType);
                     }
                     reader.Read();
-                    while (reader.TokenType != JsonToken.EndObject && reader.TokenType != JsonToken.None) {
-                        if (reader.TokenType != JsonToken.PropertyName) {
+                    while (reader.TokenType != JsonToken.EndObject && reader.TokenType != JsonToken.None)
+                    {
+                        if (reader.TokenType != JsonToken.PropertyName)
+                        {
                             throw new Exception("Expected PropertyName got " + reader.TokenType);
                         }
 
@@ -524,7 +647,8 @@ public class SerializedComponent {
         }
     }
 
-    public void Write(JsonTextWriter writer, Type filter) {
+    public void Write(JsonTextWriter writer, Type filter)
+    {
         writer.WriteStartObject();
         writer.WritePropertyName("type");
         writer.WriteValue(type.FullName);
@@ -532,7 +656,8 @@ public class SerializedComponent {
         writer.WriteValue(ownerId);
         writer.WritePropertyName("id");
         writer.WriteValue(id);
-        if (filter != typeof(Realtime)) {
+        if (filter != typeof(Realtime))
+        {
             writer.WritePropertyName("controllable");
             writer.WriteValue(controllable);
             writer.WritePropertyName("configurable");
@@ -541,7 +666,8 @@ public class SerializedComponent {
 
         writer.WritePropertyName("fields");
         writer.WriteStartObject();
-        for (int i = 0; i < fields.Count; i++) {
+        for (int i = 0; i < fields.Count; i++)
+        {
             var field = fields[i];
             field.Write(writer);
         }
@@ -550,15 +676,19 @@ public class SerializedComponent {
 
     }
 
-    public string ToJson(Type filter) {
-        using (System.IO.TextWriter twriter = new System.IO.StringWriter()) {
-            using (JsonTextWriter writer = new JsonTextWriter(twriter)) {
+    public string ToJson(Type filter)
+    {
+        using (System.IO.TextWriter twriter = new System.IO.StringWriter())
+        {
+            using (JsonTextWriter writer = new JsonTextWriter(twriter))
+            {
                 ToJson(writer, filter);
             }
             return twriter.ToString();
         }
     }
-    public void ToJson(JsonTextWriter writer, Type filter) {
+    public void ToJson(JsonTextWriter writer, Type filter)
+    {
         writer.WriteStartObject();
         writer.WritePropertyName("type");
         writer.WriteValue(type.FullName);
@@ -568,7 +698,8 @@ public class SerializedComponent {
         writer.WriteValue(id);
         writer.WritePropertyName("parent");
         writer.WriteValue(parentId);
-        if (filter != typeof(Realtime)) {
+        if (filter != typeof(Realtime))
+        {
             writer.WritePropertyName("controllable");
             writer.WriteValue(controllable);
             writer.WritePropertyName("configurable");
@@ -577,7 +708,8 @@ public class SerializedComponent {
 
         writer.WritePropertyName("fields");
         writer.WriteStartObject();
-        for (int i = 0; i < fields.Count; i++) {
+        for (int i = 0; i < fields.Count; i++)
+        {
             var field = fields[i];
             field.Write(writer);
         }
@@ -586,24 +718,30 @@ public class SerializedComponent {
 
     }
 
-    public static SerializedComponent FromJson(JsonTextReader reader) {
+    public static SerializedComponent FromJson(JsonTextReader reader)
+    {
         SerializedComponent result = new SerializedComponent();
         result.FromJson_(reader);
         return result;
     }
-    public void FromJson_(JsonTextReader reader) {
-        if (reader.TokenType != JsonToken.StartObject) {
+    public void FromJson_(JsonTextReader reader)
+    {
+        if (reader.TokenType != JsonToken.StartObject)
+        {
             throw new Exception("Expected StartObject got " + reader.TokenType);
         }
         reader.Read();
 
-        while (reader.TokenType != JsonToken.EndObject && reader.TokenType != JsonToken.None) {
+        while (reader.TokenType != JsonToken.EndObject && reader.TokenType != JsonToken.None)
+        {
             string fieldName = reader.Value as string;
             reader.Read();
-            switch (fieldName) {
+            switch (fieldName)
+            {
                 case "type":
                     type = SerializationUtility.FindType(reader.Value as string);// typeof(RobotComponent).Assembly.GetType(reader.Value as string);
-                    if (type == null) {
+                    if (type == null)
+                    {
                         Debug.LogError($"could not find type '{reader.Value as string}'");
                     }
                     break;
@@ -623,12 +761,15 @@ public class SerializedComponent {
                     configurable = (bool)reader.Value;
                     break;
                 case "fields":
-                    if (reader.TokenType != JsonToken.StartObject) {
+                    if (reader.TokenType != JsonToken.StartObject)
+                    {
                         throw new Exception("Expected StartObject got " + reader.TokenType);
                     }
                     reader.Read();
-                    while (reader.TokenType != JsonToken.EndObject && reader.TokenType != JsonToken.None) {
-                        if (reader.TokenType != JsonToken.PropertyName) {
+                    while (reader.TokenType != JsonToken.EndObject && reader.TokenType != JsonToken.None)
+                    {
+                        if (reader.TokenType != JsonToken.PropertyName)
+                        {
                             throw new Exception("Expected PropertyName got " + reader.TokenType);
                         }
 
@@ -645,7 +786,8 @@ public class SerializedComponent {
 }
 
 [Serializable]
-public class SerializedTransform {
+public class SerializedTransform
+{
 
     public string name;
     public Vector3 localPosition;
@@ -658,40 +800,49 @@ public class SerializedTransform {
 
     public Transform instance;
     public SerializedTransform() { }
-    public SerializedTransform(Transform transform, Type filter, bool onlyEnvironmentObjects = false) {
+    public SerializedTransform(Transform transform, Type filter, bool onlyEnvironmentObjects = false)
+    {
 
         name = transform.gameObject.name;
         localPosition = transform.localPosition;
         localRotation = transform.localRotation;
         var _components = transform.GetComponents(typeof(RobotObject));
-        for (int i = 0; i < _components.Length; i++) {
+        for (int i = 0; i < _components.Length; i++)
+        {
             components.Add(new SerializedComponent(_components[i] as RobotObject, filter));
         }
-        for (int i = 0; i < transform.childCount; i++) {
+        for (int i = 0; i < transform.childCount; i++)
+        {
             var currentChild = transform.GetChild(i);
-            if (currentChild.gameObject.name.StartsWith("_")) {
+            if (currentChild.gameObject.name.StartsWith("_"))
+            {
                 continue;
             }
-            if (onlyEnvironmentObjects && currentChild.GetComponents<RobotObject>().FirstOrDefault(val => !typeof(EnvironmentObject).IsAssignableFrom(val.GetType()) && !typeof(RobotModel).IsAssignableFrom(val.GetType())) != null) {
+            if (onlyEnvironmentObjects && currentChild.GetComponents<RobotObject>().FirstOrDefault(val => !typeof(EnvironmentObject).IsAssignableFrom(val.GetType()) && !typeof(RobotModel).IsAssignableFrom(val.GetType())) != null)
+            {
                 continue;
             }
             children.Add(new SerializedTransform(currentChild, filter, onlyEnvironmentObjects));
 
         }
     }
-    public List<SerializedComponent> GatherComponents() {
+    public List<SerializedComponent> GatherComponents()
+    {
         var results = new List<SerializedComponent>();
         GatherComponents(results);
         return results;
     }
 
-    protected void GatherComponents(List<SerializedComponent> comps) {
+    protected void GatherComponents(List<SerializedComponent> comps)
+    {
         comps.AddRange(components);
-        for (int i = 0; i < children.Count; i++) {
+        for (int i = 0; i < children.Count; i++)
+        {
             children[i].GatherComponents(comps);
         }
     }
-    public Transform Instantiate(Transform parent) {
+    public Transform Instantiate(Transform parent)
+    {
 
         Dictionary<string, RobotObject> referenceLookup = new Dictionary<string, RobotObject>();
 
@@ -699,42 +850,52 @@ public class SerializedTransform {
         UnpackFields(referenceLookup);
         return instance;
     }
-    public Transform Override(Transform original) {
+    public Transform Override(Transform original)
+    {
 
         Dictionary<string, RobotObject> referenceLookup = new Dictionary<string, RobotObject>();
         var components = original.GetComponentsInChildren<RobotObject>();
-        for (int i = 0; i < components.Length; i++) {
+        for (int i = 0; i < components.Length; i++)
+        {
             referenceLookup.Add(components[i].id, components[i]);
         }
         UnpackFields(referenceLookup);
         return instance;
     }
-    private void Instantiate(Transform parent, Dictionary<string, RobotObject> referenceLookup) {
+    private void Instantiate(Transform parent, Dictionary<string, RobotObject> referenceLookup)
+    {
         instance = new GameObject(name).transform;
         instance.parent = parent;
         instance.localPosition = localPosition;
         instance.localRotation = localRotation;
-        for (int i = 0; i < components.Count; i++) {
+        for (int i = 0; i < components.Count; i++)
+        {
             components[i].Instantiate(instance, referenceLookup);
         }
-        for (int i = 0; i < children.Count; i++) {
+        for (int i = 0; i < children.Count; i++)
+        {
             children[i].Instantiate(instance, referenceLookup);
         }
     }
-    private void UnpackFields(Dictionary<string, RobotObject> referenceLookup) {
+    private void UnpackFields(Dictionary<string, RobotObject> referenceLookup)
+    {
 
-        for (int i = 0; i < components.Count; i++) {
+        for (int i = 0; i < components.Count; i++)
+        {
             components[i].UnpackFields(referenceLookup);
         }
-        for (int i = 0; i < children.Count; i++) {
+        for (int i = 0; i < children.Count; i++)
+        {
             children[i].UnpackFields(referenceLookup);
         }
     }
 
 
-    public void Write(JsonTextWriter writer, Type filter) {
+    public void Write(JsonTextWriter writer, Type filter)
+    {
         writer.WriteStartObject();
-        if (filter != typeof(Realtime)) {
+        if (filter != typeof(Realtime))
+        {
             writer.WritePropertyName("name");
             writer.WriteValue(name);
 
@@ -746,30 +907,36 @@ public class SerializedTransform {
         }
         writer.WritePropertyName("components");
         writer.WriteStartArray();
-        for (int i = 0; i < components.Count; i++) {
+        for (int i = 0; i < components.Count; i++)
+        {
             components[i].Write(writer, filter);
         }
         writer.WriteEndArray();
 
         writer.WritePropertyName("children");
         writer.WriteStartArray();
-        for (int i = 0; i < children.Count; i++) {
+        for (int i = 0; i < children.Count; i++)
+        {
             children[i].Write(writer, filter);
         }
         writer.WriteEndArray();
         writer.WriteEndObject();
 
     }
-    public SerializedTransform(SerializedTransform parent, JsonReader reader) {
-        if (reader.TokenType != JsonToken.StartObject) {
+    public SerializedTransform(SerializedTransform parent, JsonReader reader)
+    {
+        if (reader.TokenType != JsonToken.StartObject)
+        {
             throw new Exception("Expected StartObject got " + reader.TokenType);
         }
         reader.Read();
 
-        while (reader.TokenType != JsonToken.EndObject && reader.TokenType != JsonToken.None) {
+        while (reader.TokenType != JsonToken.EndObject && reader.TokenType != JsonToken.None)
+        {
             string fieldName = reader.Value as string;
             reader.Read();
-            switch (fieldName) {
+            switch (fieldName)
+            {
                 case "name":
                     name = reader.Value as string;
                     break;
@@ -780,22 +947,26 @@ public class SerializedTransform {
                     localRotation = SerializationUtility.ParseQuaternion(reader.Value as string);
                     break;
                 case "components":
-                    if (reader.TokenType != JsonToken.StartArray) {
+                    if (reader.TokenType != JsonToken.StartArray)
+                    {
                         throw new Exception("Expected StartArray got " + reader.TokenType);
                     }
                     reader.Read();
-                    while (reader.TokenType != JsonToken.EndArray && reader.TokenType != JsonToken.None) {
+                    while (reader.TokenType != JsonToken.EndArray && reader.TokenType != JsonToken.None)
+                    {
                         components.Add(new SerializedComponent(reader));
                         reader.Read();
                     }
 
                     break;
                 case "children":
-                    if (reader.TokenType != JsonToken.StartArray) {
+                    if (reader.TokenType != JsonToken.StartArray)
+                    {
                         throw new Exception("Expected StartArray got " + reader.TokenType);
                     }
                     reader.Read();
-                    while (reader.TokenType != JsonToken.EndArray && reader.TokenType != JsonToken.None) {
+                    while (reader.TokenType != JsonToken.EndArray && reader.TokenType != JsonToken.None)
+                    {
                         children.Add(new SerializedTransform(this, reader));
                         reader.Read();
                     }
@@ -812,37 +983,50 @@ public class SerializedTransform {
 
 }
 
-public static class ConfigurationUtillity {
+public static class ConfigurationUtillity
+{
 
 
 
-    public static void InitializeComponents(Transform root) {
+    public static void InitializeComponents(Transform root)
+    {
         var objects = root.GetComponentsInChildren<RobotObject>();
         objects = objects.OrderBy(val => val.initializationOrder).ToArray();// .OrderBy(val => val.GetType().GetMethod(nameof(RobotComponent.Initialize)).GetCustomAttribute<InitializationOrder>()?.order).ToArray();
         var components = objects.Select(val => (val as RobotBehaviour)).Where(val => val != null).ToArray();
 
-        for (int i = 0; i < components.Length; i++) {
-            try {
+        for (int i = 0; i < components.Length; i++)
+        {
+            try
+            {
                 var currentComponent = components[i];
                 currentComponent._robotTransform = currentComponent.GetComponent<RobotTransform>();
                 currentComponent._robotTransform._AddRobotComponent(currentComponent);
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 Debug.LogException(e);
             }
         }
-        for (int i = 0; i < objects.Length; i++) {
-            try {
+        for (int i = 0; i < objects.Length; i++)
+        {
+            try
+            {
                 var currentComponent = objects[i];
                 currentComponent.Initialize();
-            } catch (Exception e) {
+            }
+            catch (Exception e)
+            {
                 Debug.LogException(e);
             }
         }
     }
-    public static SerializedTransform DeserializeConfiguration(string s) {
+    public static SerializedTransform DeserializeConfiguration(string s)
+    {
         List<SerializedComponent> serializedComponents = new List<SerializedComponent>();
-        using (System.IO.TextReader treader = new System.IO.StringReader(s)) {
-            using (JsonTextReader reader = new JsonTextReader(treader)) {
+        using (System.IO.TextReader treader = new System.IO.StringReader(s))
+        {
+            using (JsonTextReader reader = new JsonTextReader(treader))
+            {
                 reader.Read();
 
                 return new SerializedTransform(null, reader);
@@ -851,11 +1035,14 @@ public static class ConfigurationUtillity {
     }
 
 
-    public static string SerializeConfiguration(Transform configuration, Type filter, out SerializedTransform serializedConfiguration, bool onlyEnvironmentObjects = false) {
+    public static string SerializeConfiguration(Transform configuration, Type filter, out SerializedTransform serializedConfiguration, bool onlyEnvironmentObjects = false)
+    {
         serializedConfiguration = new SerializedTransform(configuration, filter, onlyEnvironmentObjects);
 
-        using (System.IO.TextWriter twriter = new System.IO.StringWriter()) {
-            using (JsonTextWriter writer = new JsonTextWriter(twriter)) {
+        using (System.IO.TextWriter twriter = new System.IO.StringWriter())
+        {
+            using (JsonTextWriter writer = new JsonTextWriter(twriter))
+            {
                 serializedConfiguration.Write(writer, filter);
             }
             return twriter.ToString();
@@ -863,7 +1050,8 @@ public static class ConfigurationUtillity {
     }
 
 
-    public static SerializedComponent[] SerializeConfigurationV2(RobotTransform root, Type filter, bool onlyEnvironmentObjects = false) {
+    public static SerializedComponent[] SerializeConfigurationV2(RobotTransform root, Type filter, bool onlyEnvironmentObjects = false)
+    {
 
         var robotTransforms = root.GetComponentsInChildren<RobotTransform>(true);
         var robotBehaviours = root.GetComponentsInChildren<RobotBehaviour>(true);
@@ -872,32 +1060,42 @@ public static class ConfigurationUtillity {
 
         int componentIndex = 0;
 
-        for (int i = 0; i < robotTransforms.Length; i++, componentIndex++) {
+        for (int i = 0; i < robotTransforms.Length; i++, componentIndex++)
+        {
             result[componentIndex] = SerializeComponentV2(robotTransforms[i], filter);
         }
-        for (int i = 0; i < robotBehaviours.Length; i++, componentIndex++) {
+        for (int i = 0; i < robotBehaviours.Length; i++, componentIndex++)
+        {
             result[componentIndex] = SerializeComponentV2(robotBehaviours[i], filter);
         }
 
 
-        if (filter == typeof(Realtime)) {
+        if (filter == typeof(Realtime))
+        {
             return result.Where(val => val.fields.Count > 0).ToArray();
-        } else {
+        }
+        else
+        {
             return result;
 
         }
     }
 
-    public static List<SerializedComponent> SerializeConfigurationV2(List<RobotObject> components, Type filter, bool onlyEnvironmentObjects = false) {
+    public static List<SerializedComponent> SerializeConfigurationV2(List<RobotObject> components, Type filter, bool onlyEnvironmentObjects = false)
+    {
 
         List<RobotObject> robotTransforms = new List<RobotObject>();
         List<RobotObject> robotBehaviours = new List<RobotObject>();
 
-        for (int i = 0; i < components.Count; i++) {
+        for (int i = 0; i < components.Count; i++)
+        {
             var current = components[i];
-            if (current.GetType() == typeof(RobotTransform)) {
+            if (current.GetType() == typeof(RobotTransform))
+            {
                 robotTransforms.Add(current);
-            } else {
+            }
+            else
+            {
                 robotBehaviours.Add(current);
             }
         }
@@ -906,10 +1104,12 @@ public static class ConfigurationUtillity {
         List<SerializedComponent> result = new List<SerializedComponent>();// [robotTransforms.Count + robotBehaviours.Count];
 
         int componentIndex = 0;
-        for (int i = 0; i < robotTransforms.Count; i++, componentIndex++) {
+        for (int i = 0; i < robotTransforms.Count; i++, componentIndex++)
+        {
             result.Add(SerializeComponentV2(robotTransforms[i], filter));
         }
-        for (int i = 0; i < robotBehaviours.Count; i++, componentIndex++) {
+        for (int i = 0; i < robotBehaviours.Count; i++, componentIndex++)
+        {
             result.Add(SerializeComponentV2(robotBehaviours[i], filter));
         }
 
@@ -921,12 +1121,14 @@ public static class ConfigurationUtillity {
 
     static Dictionary<Type, ClassInfo> filterClasses = new Dictionary<Type, ClassInfo>();
 
-    class ClassInfo {
+    class ClassInfo
+    {
         public Dictionary<Type, FieldInfo[]> typeFields = new Dictionary<Type, FieldInfo[]>();
         public Dictionary<Type, PropertyInfo[]> typeProps = new Dictionary<Type, PropertyInfo[]>();
     }
 
-    public static SerializedComponent[] SerializeConfigurationV3(RobotTransform root, Type filter, bool onlyEnvironmentObjects = false) {
+    public static SerializedComponent[] SerializeConfigurationV3(RobotTransform root, Type filter, bool onlyEnvironmentObjects = false)
+    {
 
         var robotTransforms = root.GetComponentsInChildren<RobotTransform>(true);
         var robotBehaviours = root.GetComponentsInChildren<RobotBehaviour>(true);
@@ -935,31 +1137,41 @@ public static class ConfigurationUtillity {
 
         int componentIndex = 0;
 
-        for (int i = 0; i < robotTransforms.Length; i++, componentIndex++) {
+        for (int i = 0; i < robotTransforms.Length; i++, componentIndex++)
+        {
             result[componentIndex] = SerializeComponentV3(robotTransforms[i], filter);
         }
-        for (int i = 0; i < robotBehaviours.Length; i++, componentIndex++) {
+        for (int i = 0; i < robotBehaviours.Length; i++, componentIndex++)
+        {
             result[componentIndex] = SerializeComponentV3(robotBehaviours[i], filter);
         }
 
 
-        if (filter == typeof(Realtime)) {
+        if (filter == typeof(Realtime))
+        {
             return result.Where(val => val.fields.Count > 0).ToArray();
 
-        } else {
+        }
+        else
+        {
             return result;
 
         }
     }
-    public static SerializedComponent SerializeComponentV3(RobotObject component, Type filter) {
+    public static SerializedComponent SerializeComponentV3(RobotObject component, Type filter)
+    {
 
         var result = new SerializedComponent();
-        if (component.GetType() == typeof(RobotTransform)) {
+        if (component.GetType() == typeof(RobotTransform))
+        {
             var robotTransform = component as RobotTransform;
             result.parentId = robotTransform.parent?.id;
-        } else {
+        }
+        else
+        {
             var robotTransform = component.GetComponent<RobotTransform>();
-            if (robotTransform == null) {
+            if (robotTransform == null)
+            {
                 throw new Exception($"Component needs a {nameof(RobotTransform)} attached to it!");
             }
             result.parentId = component.GetComponent<RobotTransform>().id;
@@ -973,16 +1185,19 @@ public static class ConfigurationUtillity {
         result.instance = component;
 
 
-        if (!filterClasses.TryGetValue(filter, out ClassInfo filterClass)) {
+        if (!filterClasses.TryGetValue(filter, out ClassInfo filterClass))
+        {
             filterClass = new ClassInfo();
             filterClasses.Add(filter, filterClass);
         }
         var compType = component.GetType();
-        if (!filterClass.typeFields.TryGetValue(compType, out var typeFields)) {
+        if (!filterClass.typeFields.TryGetValue(compType, out var typeFields))
+        {
             typeFields = compType.GetFields().Where(val => val.GetCustomAttribute(filter) != null).Where(val => val.GetCustomAttribute<Realtime>().level != Realtime.RealtimeLevel.OnChange).ToArray();
             filterClass.typeFields.Add(compType, typeFields);
         }
-        if (!filterClass.typeProps.TryGetValue(compType, out var typeProperties)) {
+        if (!filterClass.typeProps.TryGetValue(compType, out var typeProperties))
+        {
             typeProperties = compType.GetProperties().Where(val => val.GetCustomAttribute(filter) != null).Where(val => val.GetCustomAttribute<Realtime>().level != Realtime.RealtimeLevel.OnChange).ToArray();
             filterClass.typeProps.Add(compType, typeProperties);
         }
@@ -992,7 +1207,8 @@ public static class ConfigurationUtillity {
         //if (filter == typeof(Realtime)) {
         //    typeFields = typeFields.Where(val => val.GetCustomAttribute<Realtime>().level != Realtime.RealtimeLevel.OnChange).ToArray();
         //}
-        for (int i = 0; i < typeFields.Length; i++) {
+        for (int i = 0; i < typeFields.Length; i++)
+        {
             var field = typeFields[i];
             result.fields.Add(new SerializedField(field.Name, field.GetValue(component), field.FieldType));
         }
@@ -1001,7 +1217,8 @@ public static class ConfigurationUtillity {
         //if (filter == typeof(Realtime)) {
         //    typeProperties = typeProperties.Where(val => val.GetCustomAttribute<Realtime>().level != Realtime.RealtimeLevel.OnChange).ToArray();
         //}
-        for (int i = 0; i < typeProperties.Length; i++) {
+        for (int i = 0; i < typeProperties.Length; i++)
+        {
             var property = typeProperties[i];
             result.fields.Add(new SerializedField(property.Name, property.GetValue(component), property.PropertyType));
         }
@@ -1012,15 +1229,20 @@ public static class ConfigurationUtillity {
         return result;
     }
 
-    public static SerializedComponent SerializeComponentV2(RobotObject component, Type filter) {
+    public static SerializedComponent SerializeComponentV2(RobotObject component, Type filter)
+    {
 
         var result = new SerializedComponent();
-        if (component.GetType() == typeof(RobotTransform)) {
+        if (component.GetType() == typeof(RobotTransform))
+        {
             var robotTransform = component as RobotTransform;
             result.parentId = robotTransform.parent?.id;
-        } else {
+        }
+        else
+        {
             var robotTransform = component.GetComponent<RobotTransform>();
-            if (robotTransform == null) {
+            if (robotTransform == null)
+            {
                 throw new Exception($"Component needs a {nameof(RobotTransform)} attached to it!");
             }
             result.parentId = component.GetComponent<RobotTransform>().id;
@@ -1035,19 +1257,23 @@ public static class ConfigurationUtillity {
 
 
         var typeFields = component.GetType().GetFields().Where(val => val.GetCustomAttribute(filter) != null).ToArray();
-        if (filter == typeof(Realtime)) {
+        if (filter == typeof(Realtime))
+        {
             typeFields = typeFields.Where(val => val.GetCustomAttribute<Realtime>().level != Realtime.RealtimeLevel.OnChange).ToArray();
         }
-        for (int i = 0; i < typeFields.Length; i++) {
+        for (int i = 0; i < typeFields.Length; i++)
+        {
             var field = typeFields[i];
             result.fields.Add(new SerializedField(field.Name, field.GetValue(component), field.FieldType));
         }
 
         var typeProperties = component.GetType().GetProperties().Where(val => val.GetCustomAttribute(filter) != null).ToArray();
-        if (filter == typeof(Realtime)) {
+        if (filter == typeof(Realtime))
+        {
             typeProperties = typeProperties.Where(val => val.GetCustomAttribute<Realtime>().level != Realtime.RealtimeLevel.OnChange).ToArray();
         }
-        for (int i = 0; i < typeProperties.Length; i++) {
+        for (int i = 0; i < typeProperties.Length; i++)
+        {
             var property = typeProperties[i];
             result.fields.Add(new SerializedField(property.Name, property.GetValue(component), property.PropertyType));
         }
@@ -1060,14 +1286,18 @@ public static class ConfigurationUtillity {
 
 
 
-    public static string ToJson(SerializedComponent[] components, Type filter) {
+    public static string ToJson(SerializedComponent[] components, Type filter)
+    {
 
-        using (System.IO.TextWriter twriter = new System.IO.StringWriter()) {
-            using (JsonTextWriter writer = new JsonTextWriter(twriter)) {
+        using (System.IO.TextWriter twriter = new System.IO.StringWriter())
+        {
+            using (JsonTextWriter writer = new JsonTextWriter(twriter))
+            {
                 writer.WriteStartObject();
                 writer.WritePropertyName("components");
                 writer.WriteStartArray();
-                for (int i = 0; i < components.Length; i++) {
+                for (int i = 0; i < components.Length; i++)
+                {
                     components[i].ToJson(writer, filter);
 
                 }
@@ -1081,14 +1311,18 @@ public static class ConfigurationUtillity {
 
 
 
-    public static List<SerializedComponent> DeserializeConfigurationV2(string s) {
+    public static List<SerializedComponent> DeserializeConfigurationV2(string s)
+    {
         List<SerializedComponent> serializedComponents = new List<SerializedComponent>();
-        using (System.IO.TextReader treader = new System.IO.StringReader(s)) {
-            using (JsonTextReader reader = new JsonTextReader(treader)) {
+        using (System.IO.TextReader treader = new System.IO.StringReader(s))
+        {
+            using (JsonTextReader reader = new JsonTextReader(treader))
+            {
                 reader.Read();
                 if (reader.TokenType != JsonToken.StartObject) { throw new Exception("Expected StartObject"); }
                 reader.Read();
-                SerializationUtility.ReadArray("components", reader, delegate () {
+                SerializationUtility.ReadArray("components", reader, delegate ()
+                {
                     serializedComponents.Add(DeserializeComponentV2(reader));
                     reader.Read();
                 });
@@ -1101,29 +1335,37 @@ public static class ConfigurationUtillity {
         }
     }
 
-    public static SerializedComponent DeserializeComponentV2(string json) {
-        using (System.IO.TextReader treader = new System.IO.StringReader(json)) {
-            using (JsonTextReader reader = new JsonTextReader(treader)) {
+    public static SerializedComponent DeserializeComponentV2(string json)
+    {
+        using (System.IO.TextReader treader = new System.IO.StringReader(json))
+        {
+            using (JsonTextReader reader = new JsonTextReader(treader))
+            {
                 reader.Read();
                 return DeserializeComponentV2(reader);
             }
         }
     }
 
-    public static SerializedComponent DeserializeComponentV2(JsonReader reader) {
-        if (reader.TokenType != JsonToken.StartObject) {
+    public static SerializedComponent DeserializeComponentV2(JsonReader reader)
+    {
+        if (reader.TokenType != JsonToken.StartObject)
+        {
             throw new Exception("Expected StartObject got " + reader.TokenType);
         }
         reader.Read();
         SerializedComponent result = new SerializedComponent();
 
-        while (reader.TokenType != JsonToken.EndObject && reader.TokenType != JsonToken.None) {
+        while (reader.TokenType != JsonToken.EndObject && reader.TokenType != JsonToken.None)
+        {
             string fieldName = reader.Value as string;
             reader.Read();
-            switch (fieldName) {
+            switch (fieldName)
+            {
                 case "type":
                     result.type = SerializationUtility.FindType(reader.Value as string);// typeof(RobotComponent).Assembly.GetType(reader.Value as string);
-                    if (result.type == null) {
+                    if (result.type == null)
+                    {
                         Debug.LogError($"could not find type '{reader.Value as string}'");
                     }
                     break;
@@ -1143,12 +1385,15 @@ public static class ConfigurationUtillity {
                     result.configurable = (bool)reader.Value;
                     break;
                 case "fields":
-                    if (reader.TokenType != JsonToken.StartObject) {
+                    if (reader.TokenType != JsonToken.StartObject)
+                    {
                         throw new Exception("Expected StartObject got " + reader.TokenType);
                     }
                     reader.Read();
-                    while (reader.TokenType != JsonToken.EndObject && reader.TokenType != JsonToken.None) {
-                        if (reader.TokenType != JsonToken.PropertyName) {
+                    while (reader.TokenType != JsonToken.EndObject && reader.TokenType != JsonToken.None)
+                    {
+                        if (reader.TokenType != JsonToken.PropertyName)
+                        {
                             throw new Exception("Expected PropertyName got " + reader.TokenType);
                         }
 
@@ -1165,37 +1410,48 @@ public static class ConfigurationUtillity {
         return result;
     }
 
-    public static RobotObject InstantiateConfigurationV2(List<SerializedComponent> serializedComponents, Dictionary<string, RobotObject> referenceLookup, bool onlyOverrideFields = false) {
+    public static RobotObject InstantiateConfigurationV2(List<SerializedComponent> serializedComponents, Dictionary<string, RobotObject> referenceLookup, bool onlyOverrideFields = false)
+    {
 
-        if (serializedComponents.Count == 0) {
+        if (serializedComponents.Count == 0)
+        {
             return null;
         }
 
         List<SerializedComponent> transforms = new List<SerializedComponent>();
         List<SerializedComponent> components = new List<SerializedComponent>();
 
-        for (int i = 0; i < serializedComponents.Count; i++) {
+        for (int i = 0; i < serializedComponents.Count; i++)
+        {
             var current = serializedComponents[i];
-            if (current.type == typeof(RobotTransform)) {
+            if (current.type == typeof(RobotTransform))
+            {
                 transforms.Add(current);
-            } else {
+            }
+            else
+            {
                 components.Add(current);
             }
         }
 
-        for (int i = 0; i < transforms.Count; i++) {
+        for (int i = 0; i < transforms.Count; i++)
+        {
             transforms[i].InstantiateV2(referenceLookup, onlyOverrideFields);
         }
-        for (int i = 0; i < transforms.Count; i++) {
+        for (int i = 0; i < transforms.Count; i++)
+        {
             transforms[i].UnpackParent(referenceLookup);
         }
-        for (int i = 0; i < components.Count; i++) {
+        for (int i = 0; i < components.Count; i++)
+        {
             components[i].InstantiateV2(referenceLookup, onlyOverrideFields);
         }
-        for (int i = 0; i < components.Count; i++) {
+        for (int i = 0; i < components.Count; i++)
+        {
             components[i].UnpackParent(referenceLookup);
         }
-        for (int i = 0; i < serializedComponents.Count; i++) {
+        for (int i = 0; i < serializedComponents.Count; i++)
+        {
             serializedComponents[i].UnpackFieldsV2(referenceLookup);
         }
 
@@ -1220,15 +1476,20 @@ public static class ConfigurationUtillity {
 
 }
 
-public static class SerializationUtility {
+public static class SerializationUtility
+{
 
     public static Dictionary<string, Type> typemap = new Dictionary<string, Type>();
-    public static Type FindType(string name) {
-        if (!typemap.TryGetValue(name, out Type type)) {
+    public static Type FindType(string name)
+    {
+        if (!typemap.TryGetValue(name, out Type type))
+        {
             var assemblies = AppDomain.CurrentDomain.GetAssemblies();
-            for (int i = 0; i < assemblies.Length; i++) {
+            for (int i = 0; i < assemblies.Length; i++)
+            {
                 type = assemblies[i].GetType(name);
-                if (type != null) {
+                if (type != null)
+                {
                     typemap.Add(name, type);
                     break;
                 }
@@ -1238,53 +1499,68 @@ public static class SerializationUtility {
     }
 
 
-    public static void ReadPropertyName(string name, JsonTextReader reader) {
+    public static void ReadPropertyName(string name, JsonTextReader reader)
+    {
         if (reader.TokenType != JsonToken.PropertyName) { throw new Exception("Expected PropertyName"); }
         if ((string)reader.Value != name) { throw new Exception($"Expected '{name}'"); }
         reader.Read();
     }
-    public static bool TryReadReadPropertyName(string name, JsonTextReader reader) {
+    public static bool TryReadReadPropertyName(string name, JsonTextReader reader)
+    {
         if (reader.TokenType != JsonToken.PropertyName) { throw new Exception("Expected PropertyName"); }
-        if ((string)reader.Value == name) {
+        if ((string)reader.Value == name)
+        {
             return true;
-        } else {
+        }
+        else
+        {
             return false;
         }
     }
 
-    public static T ReadProperty<T>(string name, JsonTextReader reader) {
+    public static T ReadProperty<T>(string name, JsonTextReader reader)
+    {
         if (reader.TokenType != JsonToken.PropertyName) { throw new Exception("Expected PropertyName"); }
         if ((string)reader.Value != name) { throw new Exception($"Expected '{name}'"); }
         reader.Read();
         T value;
-        if (typeof(T).IsEnum) {
+        if (typeof(T).IsEnum)
+        {
             value = (T)Enum.ToObject(typeof(T), reader.Value);
-        } else {
+        }
+        else
+        {
             value = (T)reader.Value;
         }
         reader.Read();
         return value;
     }
-    public static object ReadProperty(string name, Type type, JsonTextReader reader) {
+    public static object ReadProperty(string name, Type type, JsonTextReader reader)
+    {
         if (reader.TokenType != JsonToken.PropertyName) { throw new Exception("Expected PropertyName"); }
         if ((string)reader.Value != name) { throw new Exception($"Expected '{name}'"); }
         reader.Read();
         object value;
-        if (type.IsEnum) {
+        if (type.IsEnum)
+        {
             value = Enum.ToObject(type, reader.Value);
-        } else {
+        }
+        else
+        {
             value = reader.Value;
         }
         reader.Read();
         return value;
     }
-    public static void ReadArray(string name, JsonTextReader reader, Action foreachElement) {
+    public static void ReadArray(string name, JsonTextReader reader, Action foreachElement)
+    {
         if (reader.TokenType != JsonToken.PropertyName) { throw new Exception("Expected PropertyName"); }
         if ((string)reader.Value != name) { throw new Exception($"Expected '{name}'"); }
         reader.Read();
         if (reader.TokenType != JsonToken.StartArray) { throw new Exception("Expected StartArray"); }
         reader.Read();
-        while (reader.TokenType != JsonToken.EndArray) {
+        while (reader.TokenType != JsonToken.EndArray)
+        {
             foreachElement.Invoke();
         }
         reader.Read();
@@ -1292,7 +1568,8 @@ public static class SerializationUtility {
 
 
 
-    public static string SerializeListVector2(List<Vector2> val) {
+    public static string SerializeListVector2(List<Vector2> val)
+    {
         var floats = val.SelectMany(val => new float[] { val.x, val.y }).ToArray();
         var byteArray = new byte[floats.Length * 4];
         Buffer.BlockCopy(floats, 0, byteArray, 0, byteArray.Length);
@@ -1302,7 +1579,8 @@ public static class SerializationUtility {
             hex.AppendFormat("{0:x2}", b);
         return hex.ToString();
     }
-    public static List<Vector2> DeerializeListVector2(string val) {
+    public static List<Vector2> DeerializeListVector2(string val)
+    {
 
         //int NumberChars = val.Length;
         //byte[] bytes = new byte[NumberChars / 2];
@@ -1314,20 +1592,25 @@ public static class SerializationUtility {
         var floatArray2 = new float[bytes.Length / 4];
         Buffer.BlockCopy(bytes, 0, floatArray2, 0, bytes.Length);
         List<Vector2> result = new List<Vector2>();
-        for (int i = 0; i < floatArray2.Length; i += 2) {
+        for (int i = 0; i < floatArray2.Length; i += 2)
+        {
             result.Add(new Vector2(floatArray2[i], floatArray2[i + 1]));
         }
         return result;
     }
-    public static string SerializeVector3(Vector3 val) {
+    public static string SerializeVector3(Vector3 val)
+    {
         return val.x + "|" + val.y + "|" + val.z;
     }
-    public static string SerializeVector4(Vector4 val) {
+    public static string SerializeVector4(Vector4 val)
+    {
         return val.x + "|" + val.y + "|" + val.z + "|" + val.w;
     }
 
-    public static string SerializedTexture2D(Texture2D texture) {
-        if (texture == null) {
+    public static string SerializedTexture2D(Texture2D texture)
+    {
+        if (texture == null)
+        {
             return "";
         }
         var byteArray = texture.EncodeToPNG();
@@ -1341,8 +1624,10 @@ public static class SerializationUtility {
         return Convert.ToBase64String(byteArray);
     }
 
-    public static Texture2D DeserializeTexture2D(string encoded) {
-        if (string.IsNullOrEmpty(encoded)) {
+    public static Texture2D DeserializeTexture2D(string encoded)
+    {
+        if (string.IsNullOrEmpty(encoded))
+        {
             return null;
         }
         //ReadOnlySpan<byte> base64Bytes = Encoding.UTF8.GetBytes(encoded);
@@ -1358,13 +1643,16 @@ public static class SerializationUtility {
         return tex;
     }
 
-    public static string SerializeMesh(Mesh mesh) {
-        if (mesh == null) {
+    public static string SerializeMesh(Mesh mesh)
+    {
+        if (mesh == null)
+        {
             return "";
         }
         Vector3[] verts = mesh.vertices;
         Color32[] cols = mesh.colors32;
-        if (cols.Length != verts.Length) {
+        if (cols.Length != verts.Length)
+        {
             cols = Enumerable.Repeat((Color32)Color.white, verts.Length).ToArray();
         }
         int[] tris = mesh.triangles;
@@ -1387,14 +1675,17 @@ public static class SerializationUtility {
             hex.AppendFormat("{0:x2}", b);
         return hex.ToString();
     }
-    public static Mesh DeserializeMesh(string hex) {
-        if (string.IsNullOrWhiteSpace(hex)) {
+    public static Mesh DeserializeMesh(string hex)
+    {
+        if (string.IsNullOrWhiteSpace(hex))
+        {
             return null;
         }
 
         int byteLength = hex.Length / 2;
         byte[] bytes = new byte[byteLength];
-        for (int i = 0; i < byteLength; i++) {
+        for (int i = 0; i < byteLength; i++)
+        {
             bytes[i] = Convert.ToByte(hex.Substring(i * 2, 2), 16);
         }
 
@@ -1411,7 +1702,8 @@ public static class SerializationUtility {
         offset += vertFloatCount * 4;
 
         Vector3[] vertices = new Vector3[count];
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < count; i++)
+        {
             vertices[i] = new Vector3(
                 vertFloats[i * 3],
                 vertFloats[i * 3 + 1],
@@ -1421,7 +1713,8 @@ public static class SerializationUtility {
 
         // Read colors (4 bytes per color)
         Color32[] colors = new Color32[count];
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < count; i++)
+        {
             colors[i] = new Color32(
                 bytes[offset++],
                 bytes[offset++],
@@ -1445,25 +1738,31 @@ public static class SerializationUtility {
 
 
 
-    public static string SerializeRect(Rect val) {
+    public static string SerializeRect(Rect val)
+    {
         return val.x + "|" + val.y + "|" + val.width + "|" + val.height;
     }
-    public static string SerializeQuaternion(Quaternion val) {
+    public static string SerializeQuaternion(Quaternion val)
+    {
         return val.x + "|" + val.y + "|" + val.z + "|" + val.w;
     }
-    public static Vector3 ParseVector3(string val) {
+    public static Vector3 ParseVector3(string val)
+    {
         float[] values = val.Split("|").Select(val => float.Parse(val)).ToArray();
         return new Vector3(values[0], values[1], values[2]);
     }
-    public static Vector4 ParseVector4(string val) {
+    public static Vector4 ParseVector4(string val)
+    {
         float[] values = val.Split("|").Select(val => float.Parse(val)).ToArray();
         return new Vector4(values[0], values[1], values[2], values[3]);
     }
-    public static Rect ParseRect(string val) {
+    public static Rect ParseRect(string val)
+    {
         float[] values = val.Split("|").Select(val => float.Parse(val)).ToArray();
         return new Rect(values[0], values[1], values[2], values[3]);
     }
-    public static Quaternion ParseQuaternion(string val) {
+    public static Quaternion ParseQuaternion(string val)
+    {
         float[] values = val.Split("|").Select(val => float.Parse(val)).ToArray();
         return new Quaternion(values[0], values[1], values[2], values[3]);
     }

@@ -9,7 +9,10 @@ namespace TruOS.Utilities.UI.Listing
     [System.Serializable]
     public class WC_Lister<T> where T : Component
     {
+        [Header("Lister")]
+        [SerializeField] private ItemParentType _itemParentType;
         [SerializeField] private ScrollRect _scrollRect;
+        [SerializeField] private Transform _itemParentT;
         [SerializeField] private T _itemPrefab;
 
         [Header("Cache")]
@@ -21,8 +24,47 @@ namespace TruOS.Utilities.UI.Listing
         private Func<T, bool> _filter;
 
         #region Public API
+        /// <summary>
+        /// Adds the specified number of items without removing the existing ones.
+        /// </summary>
+        /// <param name="itemCount"></param>
+        /// <param name="SetupItem"></param>
+        public void Add(int itemCount, UnityAction<T, int> SetupItem)
+        {
+            if (!_isInitialized)
+            {
+                _isInitialized = true;
+            }
 
-        public void Show(int itemCount, UnityAction<T, int> SetupItem)
+            int startIndex = _lastItemCount;
+            _lastItemCount += itemCount;
+            _lastSetupCallback = SetupItem;
+
+            for (int i = startIndex; i < _lastItemCount; i++)
+            {
+                T item;
+                if (i < _items.Count)
+                {
+                    item = _items[i];
+                }
+                else
+                {
+                    item = InstantiateItem();
+                }
+                SetupItem?.Invoke(item, i);
+
+                // Apply filter if set
+                bool isVisible = _filter == null || _filter(item);
+                SetItemActive(item, isVisible);
+            }
+        }
+
+        /// <summary>
+        /// Removes existing items and creates new ones as needed to match the specified count. Calls SetupItem for each item.
+        /// </summary>
+        /// <param name="itemCount"></param>
+        /// <param name="SetupItem"></param>
+        public void Set(int itemCount, UnityAction<T, int> SetupItem)
         {
             if (!_isInitialized)
             {
@@ -57,6 +99,17 @@ namespace TruOS.Utilities.UI.Listing
         }
 
         /// <summary>
+        /// Deactivates all items. Does not destroy them, so they can be reused when adding new items.
+        /// </summary>
+        public void Clear()
+        {
+            for (int i = 0; i < _items.Count; i++)
+            {
+                SetItemActive(_items[i], false);
+            }
+        }
+
+        /// <summary>
         /// Sets the filter predicate. Pass null to clear filter.
         /// Automatically refreshes the view.
         /// </summary>
@@ -75,10 +128,11 @@ namespace TruOS.Utilities.UI.Listing
         }
 
         /// <summary>
-        /// Scrolls to the item at the specified index.
+        /// Scrolls to the item at the specified index. Only valid when the parent is a ScrollView.
         /// </summary>
         public void ScrollTo(int index)
         {
+            if (_itemParentType != ItemParentType.ScrollView) return;
             if (index < 0 || index >= _items.Count || !_items[index].gameObject.activeSelf)
                 return;
 
@@ -97,14 +151,6 @@ namespace TruOS.Utilities.UI.Listing
             contentRect.anchoredPosition = new Vector2(contentRect.anchoredPosition.x, targetScroll);
         }
 
-        public void Hide()
-        {
-            for (int i = 0; i < _items.Count; i++)
-            {
-                SetItemActive(_items[i], false);
-            }
-        }
-
         public bool TryGet(int index, out T item)
         {
             if (index >= 0 && index < _items.Count)
@@ -115,11 +161,9 @@ namespace TruOS.Utilities.UI.Listing
             item = null;
             return false;
         }
-
         #endregion
 
         #region Private Methods
-
         private void SetItemActive(T item, bool isActive)
         {
             item.gameObject.SetActive(isActive);
@@ -127,11 +171,19 @@ namespace TruOS.Utilities.UI.Listing
 
         private T InstantiateItem()
         {
-            T newItem = UnityEngine.Object.Instantiate(_itemPrefab, _scrollRect.content).GetComponent<T>();
+            Transform parent = _itemParentType == ItemParentType.ScrollView ? _scrollRect.content : _itemParentT;
+            T newItem = UnityEngine.Object.Instantiate(_itemPrefab, parent).GetComponent<T>();
             _items.Add(newItem);
             return newItem;
         }
+        #endregion
 
+        #region Types
+        private enum ItemParentType
+        {
+            ScrollView,
+            Transform
+        }
         #endregion
     }
 }

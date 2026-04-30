@@ -45,7 +45,7 @@ namespace TruOS.TrubaseUI.Features.AppLayout
 
         private void UI_OnMissionClick()
         {
-            AppRouter.Push(AppRoutes.Mission).Execute();
+            AppRouter.Push(AppRoutes.Program).Execute();
         }
         #endregion
     }

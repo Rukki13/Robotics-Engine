@@ -19,7 +19,7 @@ namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
         {
             Clear();
             projectIndex = AppPersistentData.Project.GetProjectsIndex();
-            _projectLister.Show(projectIndex.Count, SetupItem);
+            _projectLister.Set(projectIndex.Count, SetupItem);
         }
 
         public void Clear()

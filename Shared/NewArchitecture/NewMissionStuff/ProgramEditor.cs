@@ -6,6 +6,8 @@ using System.Linq;
 using System.Reflection;
 using Newtonsoft.Json;
 using TruOS.Shared.Features.AppData;
+using TruOS.Shared.Features.Program;
+using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -38,13 +40,13 @@ public class ProgramEditor : MonoBehaviour
     public class ComponentFunctions
     {
         public string id;
-        public List<ComponentFunction> functions = new List<ComponentFunction>();
+        public List<ComponentFunction> functions = new();
     }
 
     public UIComponentMenu componentMenuPrefab;
     public RectTransform componentMenusContainer;
     public RectTransform programContainer;
-    public List<UIComponentMenu> componentMenus = new List<UIComponentMenu>();
+    public List<UIComponentMenu> componentMenus = new();
     public UIRobotSubProgram subProgramPrefab;
     public UIProgramBlock blockPrefab;
     public UIProgramVariableReference variablePrefab;
@@ -59,12 +61,12 @@ public class ProgramEditor : MonoBehaviour
 
     public RectTransform deleteHover;
 
-    public List<UIProgramBlock> customBlocks = new List<UIProgramBlock>();
+    public List<UIProgramBlock> customBlocks = new();
 
     public ProgramDetailView detailView;
     public UIVariableDefinitions localVariableDefinitions;
 
-    public List<ProgramVariableReference> environmentObjects = new List<ProgramVariableReference>();
+    public List<ProgramVariableReference> environmentObjects = new();
 
     public UIRobotSubProgram programEntryPoint;
 
@@ -92,6 +94,9 @@ public class ProgramEditor : MonoBehaviour
 
     public Button pauseButton;
     public Button pausePlayButton;
+
+    [SerializeField] private bool _runUpdate = true;
+
     void Start()
     {
         if (Application.isPlaying)
@@ -99,13 +104,6 @@ public class ProgramEditor : MonoBehaviour
             DEBUG_LoadProgram = true;
         }
     }
-
-    private void Awake()
-    {
-
-
-    }
-
 
     void Update()
     {
@@ -159,6 +157,7 @@ public class ProgramEditor : MonoBehaviour
             LoadProgram(new RobotProgram());
         }
 
+        if (!_runUpdate) return;
         if (dragBlock != null)
         {
             PointerEventData eventData = new PointerEventData(EventSystem.current);
@@ -349,7 +348,7 @@ public class ProgramEditor : MonoBehaviour
     {
         if (!configuration)
         {
-            Debug.LogError("The configuration is null");
+            Debug.Log("The configuration is null");
             return;
         }
         connectedRobot = configuration.GetComponent<ProgramController>();
@@ -373,9 +372,10 @@ public class ProgramEditor : MonoBehaviour
         componentMenus.Clear();
 
         RobotBehaviour[] components = configuration.GetComponentsInChildren<RobotBehaviour>();
+        ExportablesReader.Instance.OnComponentsAvailable(components);
+
         this.components = ConfigurationUtillity.SerializeConfigurationV2(configuration.GetComponent<RobotTransform>(), typeof(Configurable)).ToList();
 
-        List<ProgramFunctionEntry> discoveredFunctions = new();
         for (int i = 0; i < components.Length; i++)
         {
             RobotBehaviour component = components[i];
@@ -384,45 +384,34 @@ public class ProgramEditor : MonoBehaviour
                 UIComponentMenu componentMenu = Instantiate(componentMenuPrefab, componentMenusContainer);
                 componentMenu.Initialize(component.GetType(), component.name);
 
-                List<FieldInfo> fields = component.GetType().GetFields(BindingFlags.Public | BindingFlags.Instance).Where(val => val.GetCustomAttribute(typeof(ExportVariable)) != null).ToList();
+                // Component
+                Type componentType = component.GetType();
+
+                // Fields
+                List<FieldInfo> fields = componentType.GetFields(BindingFlags.Public | BindingFlags.Instance).Where(val => val.GetCustomAttribute(typeof(ExportVariable)) != null).ToList();
+
                 List<ProgramVariableReference> currentVars = new();
                 for (int j = 0; j < fields.Count; j++)
                 {
-                    currentVars.Add(new ProgramVariableReference(component.GetType(), component.name, fields[j]) { variableType = ProgramVariableReference.VariableType.componentField });
+                    currentVars.Add(new ProgramVariableReference(componentType, component.name, fields[j]) { variableType = ProgramVariableReference.VariableType.componentField });
                 }
-                variables.AddRange(currentVars.OrderBy(val => val.order));
+                List<ProgramVariableReference> orderedVars = currentVars.OrderBy(val => val.order).ToList();
+                variables.AddRange(orderedVars);
 
-                Type componentType = component.GetType();
-                IEnumerable<MethodInfo> methods = componentType.GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                List<MethodInfo> orderedMethods = componentType.GetMethods(BindingFlags.Public | BindingFlags.Instance)
                     .Where(m => m.GetCustomAttribute<ExportFunction>() != null)
-                    .OrderBy(m => m.GetCustomAttribute<ExportFunction>().order);
-                foreach (MethodInfo method in methods)
-                {
-                    discoveredFunctions.Add(new ProgramFunctionEntry(component.name, componentType, method));
-                }
+                    .OrderBy(m => m.GetCustomAttribute<ExportFunction>().order)
+                    .ToList();
 
                 componentMenus.Add(componentMenu);
             }
         }
-
-        PushConfigurationToAppData(discoveredFunctions);
-    }
-
-    private void PushConfigurationToAppData(List<ProgramFunctionEntry> functions)
-    {
-        if (!Application.isPlaying) return;
-        AppPersistentData.Program?.SetConfiguration(variables.ToList(), functions);
-    }
-
-    private void ClearConfigurationFromAppData()
-    {
-        if (!Application.isPlaying) return;
-        AppPersistentData.Program?.ClearConfiguration();
     }
 
     private void OnDestroy()
     {
-        ClearConfigurationFromAppData();
+        if(ExportablesReader.Instance)
+            ExportablesReader.Instance.ClearComponents();
     }
 
     public void LoadProgram(string serializedProgram)
@@ -437,28 +426,37 @@ public class ProgramEditor : MonoBehaviour
     public void LoadProgram(RobotProgram program)
     {
         LoadConfiguration(FindAnyObjectByType<RobotConrigurationRoot>());
-        variableSelectionPopup.Clear();
-        localVariableDefinitions.Initialize(program.localVariables.Select(val => new ProgramVariableReference() { name = val.name, type = val.type, variableType = ProgramVariableReference.VariableType.local, typeName = val.type.FullName }).ToList());
-        for (int i = programContainer.childCount - 1; i >= 0; i--)
+        if (variableSelectionPopup)
+            variableSelectionPopup.Clear();
+        if (localVariableDefinitions)
+            localVariableDefinitions.Initialize(program.localVariables.Select(val => new ProgramVariableReference() { name = val.name, type = val.type, variableType = ProgramVariableReference.VariableType.local, typeName = val.type.FullName }).ToList());
+        if (programContainer)
         {
-            if (Application.isPlaying)
+            for (int i = programContainer.childCount - 1; i >= 0; i--)
             {
-                Destroy(programContainer.GetChild(i).gameObject);
-            }
-            else
-            {
-                DestroyImmediate(programContainer.GetChild(i).gameObject);
+                if (Application.isPlaying)
+                {
+                    Destroy(programContainer.GetChild(i).gameObject);
+                }
+                else
+                {
+                    DestroyImmediate(programContainer.GetChild(i).gameObject);
+                }
             }
         }
-        programName.text = string.IsNullOrEmpty(program.name) ? "Untitled" : program.name;
+        if (programName)
+            programName.text = string.IsNullOrEmpty(program.name) ? "Untitled" : program.name;
 
         if (program.subPrograms.Count == 0)
         {
             program.subPrograms.Add(new RobotSubProgram() { name = "Main" });
         }
-        for (int i = 0; i < program.subPrograms.Count; i++)
+        if (programContainer && subProgramPrefab)
         {
-            Instantiate(subProgramPrefab, programContainer).Unpack(program.subPrograms[i]);
+            for (int i = 0; i < program.subPrograms.Count; i++)
+            {
+                Instantiate(subProgramPrefab, programContainer).Unpack(program.subPrograms[i]);
+            }
         }
     }
 

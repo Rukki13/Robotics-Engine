@@ -216,7 +216,7 @@ public class ProgramController : RobotController, IProgramControll
         base.Initialize();
         initialized = true;
         AppPersistentData.Program.SetState(ProgramState.Stopped);
-        AppPersistentData.Program.SubscribeOnStateRequested(OnProgramStateRequested);
+        AppPersistentData.Program.OnProgramStateRequested += OnProgramStateRequested;
     }
 
     public List<string> GetAvailablePrograms()
@@ -453,12 +453,13 @@ public class ProgramController : RobotController, IProgramControll
 
     protected override void OnDestroy()
     {
-        AppPersistentData.Program.UnsubscribeOnStateRequested(OnProgramStateRequested);
-        FileManager.main?.RemoveWatch(fileWatch);
+        if (AppPersistentData.Program)
+            AppPersistentData.Program.OnProgramStateRequested -= OnProgramStateRequested;
+        if (FileManager.main)
+            FileManager.main.RemoveWatch(fileWatch);
         ((IProgramControll)this).Stop();
         base.OnDestroy();
     }
-
 
     private void OnProgramStateRequested(ProgramState state)
     {
@@ -547,13 +548,11 @@ public class ProgramController : RobotController, IProgramControll
 
 public abstract class ProgramInstruction
 {
-
     public string guid;
     public ProgramController context { get { return ProgramController.contextLookup[Thread.CurrentThread.ManagedThreadId]; } }
 
     public object ExecuteInstruction()
     {
-
         //Enter Callstack
         var _context = context;
         Stack<ProgramInstruction> callStack;
@@ -561,7 +560,6 @@ public abstract class ProgramInstruction
         {
             callStack = context.callStackLookup[Thread.CurrentThread.ManagedThreadId];
         }
-
 
         while (true)
         {
@@ -581,15 +579,11 @@ public abstract class ProgramInstruction
                     _context.doStep = false;
                 }
 
-
-
                 //ExecuteInstruction
                 object returnValue = null;
                 Exception exception = null;
                 try
                 {
-
-
                     returnValue = Execute();
                 }
                 catch (Exception e)

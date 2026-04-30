@@ -12,7 +12,6 @@ public class ProgramVariable {
     public Type type;
     public object value;
 
-
     public void Serialize(JsonTextWriter writer) {
         writer.WriteStartObject();
         writer.WritePropertyName("name");

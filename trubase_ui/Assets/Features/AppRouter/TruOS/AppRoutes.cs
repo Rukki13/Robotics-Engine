@@ -11,6 +11,6 @@ namespace TruOS.TrubaseUI.Features.AppRouters.TruOS
         public static readonly Route Home = new("home");
         public static readonly Route Dashboard = new("dashboard", Home);
         public static readonly Route Map = new("map", Home);
-        public static readonly Route Mission = new("mission", Home);
+        public static readonly Route Program = new("program", Home);
     }
 }
