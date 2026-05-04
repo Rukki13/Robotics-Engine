@@ -1,10 +1,10 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using TruOS.Shared.Utilities.Logging;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Events;
+using TruOS.TrubaseUI.Features.UI.FloatingPanels;
+using UnityEngine.UI;
 
 namespace TruOS.TrubaseUI.Features.UI.Joints
 {
@@ -12,41 +12,33 @@ namespace TruOS.TrubaseUI.Features.UI.Joints
     {
         #region Serialized Fields
         [Header("Joint Group")]
-        [SerializeField]
-        private WC_JointSlider _jointSliderPrefab;
-        private readonly List<WC_JointSlider> _jointSliders = new();
-
-        [Header("Supported/Unsupported")]
-        [SerializeField]
-        private RectTransform _contentRT;
-
-        [SerializeField]
-        private GameObject _unsupportedRoot;
-
-        [SerializeField]
-        private TMP_Text _unsupportedLabel;
-        private Coroutine _updateDimensionsCoroutine;
+        [SerializeField] private WC_JointSlider _jointSliderPrefab;
+        [SerializeField] private RectTransform _jointSliderParentRT;
+        [SerializeField] private Button _button;
+        [SerializeField] private TMP_Text _buttonLabel;
         #endregion
 
-        private bool _mustUpdateDimensions;
+        private readonly List<WC_JointSlider> _jointSliders = new();
 
         #region Public Properties
         public int JointCount => _jointSliders.Count;
         #endregion
 
         #region Events
-        public event Action<int, float> OnJointValueChanged;
+        public event Action OnApplyRequested;
         #endregion
 
         #region Unity Lifecycle
-        void OnEnable()
+        private void Awake()
         {
-            if (_mustUpdateDimensions)
-            {
-                if (_updateDimensionsCoroutine != null)
-                    StopCoroutine(_updateDimensionsCoroutine);
-                _updateDimensionsCoroutine = StartCoroutine(UpdateDimensionsAsync());
-            }
+            if (_button)
+                _button.onClick.AddListener(UI_ButtonClicked);
+        }
+
+        void OnDestroy()
+        {
+            if (_button)
+                _button.onClick.RemoveListener(UI_ButtonClicked);
         }
         #endregion
 
@@ -55,63 +47,48 @@ namespace TruOS.TrubaseUI.Features.UI.Joints
         {
             if (index < 0 || index >= _jointSliders.Count)
             {
-                MyLogger<WC_JointGroup>.StaticLogError(
-                    $"Index {index} is out of range for joint sliders."
-                );
+                MyLogger<WC_JointGroup>.StaticLogError($"Index {index} is out of range for joint sliders.");
                 return null;
             }
             return _jointSliders[index];
         }
 
-        public int AddJointSlider(string jointName, float initialValue)
+        public int AddJointSlider(string jointName, float minValue, float maxValue, float initialValue)
         {
-            WC_JointSlider slider = Instantiate(_jointSliderPrefab, _contentRT);
-            slider.name = jointName;
+            WC_JointSlider slider = Instantiate(_jointSliderPrefab, _jointSliderParentRT);
+            int index = _jointSliders.Count;
             _jointSliders.Add(slider);
-
             slider.Initialize(jointName, initialValue);
-            if (!gameObject.activeInHierarchy)
-                _mustUpdateDimensions = true;
-            else
-            {
-                if (_updateDimensionsCoroutine != null)
-                    StopCoroutine(_updateDimensionsCoroutine);
-                _updateDimensionsCoroutine = StartCoroutine(UpdateDimensionsAsync());
-            }
 
-            return _jointSliders.Count - 1;
+            if (!slider.TryGetComponent(out ContentSizeListener contentSizeListener))
+                contentSizeListener = slider.gameObject.AddComponent<ContentSizeListener>();
+
+            return index;
+        }
+
+        public void SetActionButtonLabel(string text)
+        {
+            if (_buttonLabel) _buttonLabel.text = text;
+        }
+
+        public void LockAll()
+        {
+            foreach (var slider in _jointSliders)
+                slider.Lock();
+        }
+
+        public void UnlockAll()
+        {
+            foreach (var slider in _jointSliders)
+                slider.Unlock();
         }
 
         public void SetAllJointAngles(float value)
         {
             foreach (WC_JointSlider slider in _jointSliders)
-            {
                 slider.SetValue(value);
-            }
         }
 
-        public void SetSupported()
-        {
-            if (_contentRT)
-                _contentRT.gameObject.SetActive(true);
-            if (_unsupportedRoot)
-                _unsupportedRoot.SetActive(false);
-            if (_unsupportedLabel)
-                _unsupportedLabel.text = string.Empty;
-        }
-
-        public void SetUnsupported(string reason)
-        {
-            if (_contentRT)
-                _contentRT.gameObject.SetActive(false);
-            if (_unsupportedRoot)
-                _unsupportedRoot.SetActive(true);
-            if (_unsupportedLabel)
-                _unsupportedLabel.text = reason;
-        }
-        #endregion
-
-        #region Private Methods
         public void ClearJoints()
         {
             foreach (WC_JointSlider slider in _jointSliders)
@@ -121,18 +98,12 @@ namespace TruOS.TrubaseUI.Features.UI.Joints
             }
             _jointSliders.Clear();
         }
+        #endregion
 
-        private IEnumerator UpdateDimensionsAsync()
+        #region Private Methods
+        private void UI_ButtonClicked()
         {
-            yield return null;
-            float totalHeight = 0f;
-            foreach (WC_JointSlider slider in _jointSliders)
-            {
-                totalHeight += slider.GetComponent<RectTransform>().sizeDelta.y;
-            }
-            RectTransform rectTransform = GetComponent<RectTransform>();
-            rectTransform.sizeDelta = new Vector2(rectTransform.sizeDelta.x, totalHeight);
-            _updateDimensionsCoroutine = null;
+            OnApplyRequested?.Invoke();
         }
         #endregion
     }

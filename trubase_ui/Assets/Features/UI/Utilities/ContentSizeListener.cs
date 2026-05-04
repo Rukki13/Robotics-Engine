@@ -13,6 +13,15 @@ namespace TruOS.TrubaseUI.Features.UI.FloatingPanels
     public class ContentSizeListener : UIBehaviour
     {
         public event Action OnSizeChanged;
+        public RectTransform RectTransform
+        {
+            get
+            {
+                if (!_rect) _rect = (RectTransform)transform;
+                return _rect;
+            }
+        }
+        private RectTransform _rect;
 
         protected override void OnRectTransformDimensionsChange()
         {

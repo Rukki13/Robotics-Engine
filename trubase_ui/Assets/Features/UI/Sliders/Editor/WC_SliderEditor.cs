@@ -21,6 +21,7 @@ namespace TruOS.TrubaseUI.Features.UI.Sliders.Editor
         private SerializedProperty _lerpSpeed;
         private SerializedProperty _instant;
         private SerializedProperty _stretchHandle;
+        private SerializedProperty _valueInputField;
 
         void OnEnable()
         {
@@ -39,6 +40,7 @@ namespace TruOS.TrubaseUI.Features.UI.Sliders.Editor
             _lerpSpeed = serializedObject.FindProperty("_lerpSpeed");
             _instant = serializedObject.FindProperty("_instant");
             _stretchHandle = serializedObject.FindProperty("_stretchHandle");
+            _valueInputField = serializedObject.FindProperty("_valueInputField");
         }
 
         public override void OnInspectorGUI()
@@ -51,6 +53,7 @@ namespace TruOS.TrubaseUI.Features.UI.Sliders.Editor
             EditorGUILayout.PropertyField(_handleRT);
             EditorGUILayout.PropertyField(_handleAreaRT);
             EditorGUILayout.PropertyField(_dragListener);
+            EditorGUILayout.PropertyField(_valueInputField);
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Settings", EditorStyles.boldLabel);

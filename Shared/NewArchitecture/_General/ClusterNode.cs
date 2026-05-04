@@ -3,6 +3,8 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Net;
 using Newtonsoft.Json;
+using TruOS.Shared.Utilities.Logging;
+
 
 #if !UI
 using System.Collections.Specialized;
@@ -82,7 +84,7 @@ public class ClusterNode : MonoBehaviour
             }
             else
             {
-                Debug.LogError("GetNodes Failed");
+                // MyLogger<ClusterNode>.StaticLogError("GetClusterNodes() Failed");
                 yield return new WaitForSeconds(1);
             }
             yield break;

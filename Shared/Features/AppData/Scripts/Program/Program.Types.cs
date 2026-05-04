@@ -186,6 +186,7 @@ namespace TruOS.Shared.Features.AppData
         public void SetValue(object value);
         public object GetValue();
 
+        public string Name => ExportedField.Name;
         public Type Type => ExportedField.Type;
         public Access Access => ExportedField.Access;
 

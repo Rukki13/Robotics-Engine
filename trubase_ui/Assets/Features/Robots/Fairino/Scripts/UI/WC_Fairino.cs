@@ -28,6 +28,20 @@ public class WC_Fairino : MonoBehaviour
     private WC_FloatingPanel _messagesPanel;
     private WC_FloatingPanel _programPanel;
 
+    private float[] _jointAngles;
+    private float[] _jointTargets;
+    private Vector2[] _angleLimits = new Vector2[]
+    {
+        new(-170f, 170f),
+        new(-260f, 80f),
+        new(-155f, 155f),
+        new(-260f, 80f),
+        new(-170f, 170f),
+        new(-170f, 170f),
+    };
+    private bool _isJogging;
+
+    private const float JointCompletionToleranceDeg = 1f;
     private const string LOG_PREFIX = "[WC_Fairino]";
 
     #endregion
@@ -82,15 +96,21 @@ public class WC_Fairino : MonoBehaviour
         // Jog Controller
         var jogController = widgetStore.GetWidget<WC_JogController>();
         if (jogController)
+        {
             _jogPanel = panelManager.RequestPanel("Jog Controller", jogController.GetComponent<RectTransform>());
+        }
         // Joint Group
         var jointGroup = widgetStore.GetWidget<WC_JointGroup>();
         if (jointGroup)
+        {
             _jointPanel = panelManager.RequestPanel("Joints Controller", jointGroup.GetComponent<RectTransform>());
+        }
         // Messages
         var messageList = widgetStore.GetWidget<WC_MessageList>();
         if (messageList)
+        {
             _messagesPanel = panelManager.RequestPanel("Fairino Messages", messageList.GetComponent<RectTransform>());
+        }
         // Program Status
         // var programStatus = widgetStore.GetWidget<WC_ProgramStatus>();
         // _programPanel = panelManager.RequestPanel("Program Status", programStatus.GetComponent<RectTransform>());
@@ -113,16 +133,16 @@ public class WC_Fairino : MonoBehaviour
 
     private void ConfigureSupport()
     {
-        // Mark unsupported features for the current driver
         if (_programPanel)
         {
-            _programPanel.ContentAs<WC_ProgramStatus>().SetSupported(false, "Program control not yet supported");
+            // TODO: Add support for program control (play/pause/stop) when driver supports it.
+            _programPanel.SetSupported(false, "Program control not yet supported");
         }
         if (_jointPanel)
         {
             MyLogger<WC_Fairino>.StaticLog("Configuring joint panel for Fairino FR20 support.");
             WC_JointGroup jointGroup = _jointPanel.ContentAs<WC_JointGroup>();
-            jointGroup.SetSupported();
+            _jointPanel.SetSupported(true);
             jointGroup.ClearJoints();
             jointGroup.AddJointSlider("Joint 1", 0f);
             jointGroup.AddJointSlider("Joint 2", 0f);
@@ -130,11 +150,12 @@ public class WC_Fairino : MonoBehaviour
             jointGroup.AddJointSlider("Joint 4", 0f);
             jointGroup.AddJointSlider("Joint 5", 0f);
             jointGroup.AddJointSlider("Joint 6", 0f);
+            jointGroup.SetActionButtonLabel("Apply");
         }
         if (_jogPanel)
         {
             MyLogger<WC_Fairino>.StaticLog("Configuring jog panel for Fairino FR20 support.");
-            _jogPanel.ContentAs<WC_JogController>().SetSupported(true);
+            _jogPanel.SetSupported(true);
         }
     }
 
@@ -144,15 +165,36 @@ public class WC_Fairino : MonoBehaviour
 
     private void HandleStateUpdated(double[] joints, Vector3 tcpPos, Vector3 tcpRot)
     {
-        if (_jointPanel == null || joints == null) return;
+        if (joints == null) return;
 
-        float[] floatJoints = new float[joints.Length];
+        // Always keep a fresh copy of actual angles for delta computation
+        if (_jointAngles == null || _jointAngles.Length != joints.Length)
+            _jointAngles = new float[joints.Length];
         for (int i = 0; i < joints.Length; i++)
-            floatJoints[i] = (float)joints[i];
+            _jointAngles[i] = (float)joints[i];
 
-        for (int i = 0; i < floatJoints.Length; i++)
+        // Update slider display only when not jogging toward a target
+        if (_jointPanel != null && !_isJogging)
         {
-            _jointPanel.ContentAs<WC_JointGroup>().GetJointSlider(i).SetValue(floatJoints[i]);
+            WC_JointGroup jointGroup = _jointPanel.ContentAs<WC_JointGroup>();
+            for (int i = 0; i < joints.Length; i++)
+                jointGroup.GetJointSlider(i)?.SetValue(_jointAngles[i]);
+        }
+
+        // Auto-complete: release lock once all joints have reached their targets
+        if (_isJogging && _jointTargets != null)
+        {
+            bool allReached = true;
+            for (int i = 0; i < _jointTargets.Length && i < _jointAngles.Length; i++)
+            {
+                if (Mathf.Abs(_jointAngles[i] - _jointTargets[i]) > JointCompletionToleranceDeg)
+                {
+                    allReached = false;
+                    break;
+                }
+            }
+            if (allReached)
+                FinishJog();
         }
     }
 
@@ -232,7 +274,7 @@ public class WC_Fairino : MonoBehaviour
 
     #region Private Methods — Widget Event Handlers
 
-    private void HandleJogRequested(WC_JogController.JogRequest request)
+    private void HandleJogStartRequest(WC_JogController.JogRequest request)
     {
         if (_driver == null) return;
 
@@ -244,36 +286,98 @@ public class WC_Fairino : MonoBehaviour
 
         int err = _driver.Jog(refFrame, axis, distance);
         if (err != 0)
-            Debug.LogWarning($"{LOG_PREFIX} Jog failed: {err}");
+            MyLogger<WC_Fairino>.StaticLogWarning($"{LOG_PREFIX} Jog failed: {err}");
     }
 
-    private void HandleJointValueChanged(int jointIndex, float value)
+    private void HandleJogStopRequest()
     {
         if (_driver == null) return;
 
-        _driver.PrepareForMotion();
-
-        JogAxis axis = (JogAxis)(jointIndex + 1);
-        // TODO: Replace with MoveJ absolute positioning when driver supports it.
-        // For now, compute delta from last known position and jog incrementally.
-        int err = _driver.Jog(JogRefFrame.Joint, axis, value);
+        int err = _driver.StopJOG();
         if (err != 0)
-            Debug.LogWarning($"{LOG_PREFIX} Joint move failed: {err}");
+            MyLogger<WC_Fairino>.StaticLogWarning($"{LOG_PREFIX} Stop jog failed: {err}");
+    }
+
+    private void HandleApplyRequested()
+    {
+        if (_driver == null) return;
+
+        if (_isJogging)
+        {
+            _driver.StopJOG();
+            FinishJog();
+            return;
+        }
+
+        if (_jointAngles == null || _jointPanel == null) return;
+
+        WC_JointGroup jointGroup = _jointPanel.ContentAs<WC_JointGroup>();
+
+        // Snapshot slider values as targets
+        _jointTargets = new float[_jointAngles.Length];
+        for (int i = 0; i < _jointTargets.Length; i++)
+        {
+            var slider = jointGroup.GetJointSlider(i);
+            _jointTargets[i] = slider != null ? slider.Value : _jointAngles[i];
+        }
+
+        int prepErr = _driver.PrepareForMotion();
+        if (prepErr != 0)
+        {
+            MyLogger<WC_Fairino>.StaticLogWarning($"{LOG_PREFIX} PrepareForMotion failed: {prepErr}");
+            return;
+        }
+
+        bool anyJogSent = false;
+        for (int i = 0; i < _jointTargets.Length; i++)
+        {
+            float delta = _jointTargets[i] - _jointAngles[i];
+            if (Mathf.Abs(delta) < 0.5f) continue;
+
+            // TODO: Replace with MoveJ absolute positioning when driver supports it.
+            JogAxis axis = (JogAxis)(i + 1);
+            int err = _driver.Jog(JogRefFrame.Joint, axis, delta);
+            if (err != 0)
+                MyLogger<WC_Fairino>.StaticLogWarning($"{LOG_PREFIX} Joint {i + 1} jog failed: {err}");
+            else
+                anyJogSent = true;
+        }
+
+        if (anyJogSent)
+        {
+            _isJogging = true;
+            jointGroup.LockAll();
+            jointGroup.SetActionButtonLabel("Abort");
+        }
+    }
+
+    private void FinishJog()
+    {
+        _isJogging = false;
+        _jointTargets = null;
+
+        if (_jointPanel != null)
+        {
+            WC_JointGroup jointGroup = _jointPanel.ContentAs<WC_JointGroup>();
+            jointGroup.UnlockAll();
+            jointGroup.SetActionButtonLabel("Apply");
+        }
     }
 
     private void HandleClearAllRequested()
     {
-        _driver?.ResetErrors();
+        if (_driver)
+            _driver.ResetErrors();
     }
 
     private void HandlePlayRequested()
     {
-        Debug.Log($"{LOG_PREFIX} Play requested — not yet implemented in driver.");
+        MyLogger<WC_Fairino>.StaticLog($"{LOG_PREFIX} Play requested — not yet implemented in driver.");
     }
 
     private void HandlePauseRequested()
     {
-        Debug.Log($"{LOG_PREFIX} Pause requested — not yet implemented in driver.");
+        MyLogger<WC_Fairino>.StaticLog($"{LOG_PREFIX} Pause requested — not yet implemented in driver.");
     }
 
     private void HandleStopRequested()
@@ -322,6 +426,7 @@ public class WC_Fairino : MonoBehaviour
     {
         if (_driver == null) return;
         _driver.OnStateUpdated += HandleStateUpdated;
+        HandleStateUpdated(_driver.JointsDeg, _driver.TCPPosition, _driver.TCPRotation);
         _driver.OnError += HandleError;
         _driver.OnErrorCleared += HandleErrorCleared;
         _driver.OnConnectionStateChanged += HandleConnectionStateChanged;
@@ -345,10 +450,13 @@ public class WC_Fairino : MonoBehaviour
     private void SubscribeToWidgets()
     {
         if (_jogPanel != null)
-            _jogPanel.ContentAs<WC_JogController>().OnJogRequested += HandleJogRequested;
+        {
+            _jogPanel.ContentAs<WC_JogController>().OnJogStartRequested += HandleJogStartRequest;
+            _jogPanel.ContentAs<WC_JogController>().OnJogStopRequested += HandleJogStopRequest;
+        }
 
         if (_jointPanel != null)
-            _jointPanel.ContentAs<WC_JointGroup>().OnJointValueChanged += HandleJointValueChanged;
+            _jointPanel.ContentAs<WC_JointGroup>().OnApplyRequested += HandleApplyRequested;
 
         if (_messagesPanel != null)
             _messagesPanel.ContentAs<WC_MessageList>().OnClearAllRequested += HandleClearAllRequested;
@@ -363,16 +471,19 @@ public class WC_Fairino : MonoBehaviour
 
     private void UnsubscribeFromWidgets()
     {
-        if (_jogPanel != null)
-            _jogPanel.ContentAs<WC_JogController>().OnJogRequested -= HandleJogRequested;
+        if (_jogPanel)
+        {
+            _jogPanel.ContentAs<WC_JogController>().OnJogStartRequested -= HandleJogStartRequest;
+            _jogPanel.ContentAs<WC_JogController>().OnJogStopRequested -= HandleJogStopRequest;
+        }
 
-        if (_jointPanel != null)
-            _jointPanel.ContentAs<WC_JointGroup>().OnJointValueChanged -= HandleJointValueChanged;
+        if (_jointPanel)
+            _jointPanel.ContentAs<WC_JointGroup>().OnApplyRequested -= HandleApplyRequested;
 
-        if (_messagesPanel != null)
+        if (_messagesPanel)
             _messagesPanel.ContentAs<WC_MessageList>().OnClearAllRequested -= HandleClearAllRequested;
 
-        if (_programPanel != null)
+        if (_programPanel)
         {
             _programPanel.ContentAs<WC_ProgramStatus>().OnPlayRequested -= HandlePlayRequested;
             _programPanel.ContentAs<WC_ProgramStatus>().OnPauseRequested -= HandlePauseRequested;
