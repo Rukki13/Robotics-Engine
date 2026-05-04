@@ -61998,6 +61998,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 207745818119126424, guid: 762eba4cdf9552943abfe88b05597236, type: 3}
+      propertyPath: _reconnectionPolicy.MaxRetries
+      value: 10000
+      objectReference: {fileID: 0}
+    - target: {fileID: 207745818119126424, guid: 762eba4cdf9552943abfe88b05597236, type: 3}
+      propertyPath: _reconnectionPolicy.RetryDelay
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 207745818119126424, guid: 762eba4cdf9552943abfe88b05597236, type: 3}
+      propertyPath: _reconnectionPolicy.HeartbeatTimeout
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 207745818119126424, guid: 762eba4cdf9552943abfe88b05597236, type: 3}
+      propertyPath: _reconnectionPolicy.BackoffMultiplier
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2685148341457699797, guid: 762eba4cdf9552943abfe88b05597236, type: 3}
       propertyPath: m_Name
       value: FairinoFR20v6

@@ -144,12 +144,14 @@ public class WC_Fairino : MonoBehaviour
             WC_JointGroup jointGroup = _jointPanel.ContentAs<WC_JointGroup>();
             _jointPanel.SetSupported(true);
             jointGroup.ClearJoints();
-            jointGroup.AddJointSlider("Joint 1", 0f);
-            jointGroup.AddJointSlider("Joint 2", 0f);
-            jointGroup.AddJointSlider("Joint 3", 0f);
-            jointGroup.AddJointSlider("Joint 4", 0f);
-            jointGroup.AddJointSlider("Joint 5", 0f);
-            jointGroup.AddJointSlider("Joint 6", 0f);
+            for (int i = 0; i < _angleLimits.Length; i++)
+            {
+                string jointName = $"Joint {i + 1}";
+                float initialValue = 0f;
+                float minValue = _angleLimits[i].x;
+                float maxValue = _angleLimits[i].y;
+                jointGroup.AddJointSlider(jointName, initialValue, minValue, maxValue);
+            }
             jointGroup.SetActionButtonLabel("Apply");
         }
         if (_jogPanel)

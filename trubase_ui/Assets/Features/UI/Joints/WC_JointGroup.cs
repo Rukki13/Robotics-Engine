@@ -53,12 +53,12 @@ namespace TruOS.TrubaseUI.Features.UI.Joints
             return _jointSliders[index];
         }
 
-        public int AddJointSlider(string jointName, float minValue, float maxValue, float initialValue)
+        public int AddJointSlider(string jointName, float initialValue, float minValue, float maxValue)
         {
             WC_JointSlider slider = Instantiate(_jointSliderPrefab, _jointSliderParentRT);
             int index = _jointSliders.Count;
             _jointSliders.Add(slider);
-            slider.Initialize(jointName, initialValue);
+            slider.Initialize(jointName, initialValue, minValue, maxValue);
 
             if (!slider.TryGetComponent(out ContentSizeListener contentSizeListener))
                 contentSizeListener = slider.gameObject.AddComponent<ContentSizeListener>();
