@@ -285,7 +285,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &3552235366956276006
 Transform:
   m_ObjectHideFlags: 0
@@ -328,14 +328,18 @@ MonoBehaviour:
   isDirty: 0
   _robotIp: 192.168.58.2
   _connectOnStart: 1
+  _reconnectionPolicy:
+    MaxRetries: 5
+    RetryDelay: 3
+    BackoffMultiplier: 1.5
+    MaxRetryDelay: 30
+    HeartbeatTimeout: 0
   _stateUpdateRate: 10
   _defaultJogVelocity: 20
   _defaultJogAcceleration: 100
   _logger:
     level: 0
     logColor: {r: 1, g: 1, b: 1, a: 1}
-  _connectRetriesCount: 100
-  _connectRetryDelay: 3
 --- !u!114 &8061223078947773709
 MonoBehaviour:
   m_ObjectHideFlags: 0

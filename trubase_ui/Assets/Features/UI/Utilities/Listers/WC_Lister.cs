@@ -99,10 +99,11 @@ namespace TruOS.Utilities.UI.Listing
         }
 
         /// <summary>
-        /// Deactivates all items. Does not destroy them, so they can be reused when adding new items.
+        /// Clears all items.
         /// </summary>
         public void Clear()
         {
+            _lastSetupCallback = null;
             for (int i = 0; i < _items.Count; i++)
             {
                 SetItemActive(_items[i], false);

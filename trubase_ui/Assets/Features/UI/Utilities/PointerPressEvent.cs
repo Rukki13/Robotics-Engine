@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 
-namespace TruOS.TrubaseUI.Features.UI
+namespace TruOS.TrubaseUI.Features.UI.Utilities
 {
     /// <summary>
     /// Lightweight listener that forwards pointer down and pointer up events.
@@ -39,7 +39,6 @@ namespace TruOS.TrubaseUI.Features.UI
             if (_pointerEventData != null)
                 callback.Invoke(_pointerEventData);
         }
-
         public void UnsubscribeOnPointerDown(UnityAction<PointerEventData> callback) => _onPointerDownT -= callback;
 
         public void SubscribeOnPointerDown(UnityAction callback)
@@ -48,8 +47,23 @@ namespace TruOS.TrubaseUI.Features.UI
             if (_pointerEventData != null)
                 callback.Invoke();
         }
-
         public void UnsubscribeOnPointerDown(UnityAction callback) => _onPointerDown -= callback;
+
+        public void SubscribeOnPointerUp(UnityAction<PointerEventData> callback)
+        {
+            _onPointerUpT += callback;
+            if (_pointerEventData != null)
+                callback.Invoke(_pointerEventData);
+        }
+        public void UnsubscribeOnPointerUp(UnityAction<PointerEventData> callback) => _onPointerUpT -= callback;
+
+        public void SubscribeOnPointerUp(UnityAction callback)
+        {
+            _onPointerUp += callback;
+            if (_pointerEventData != null)
+                callback.Invoke();
+        }
+        public void UnsubscribeOnPointerUp(UnityAction callback) => _onPointerUp -= callback;
 
         public void OnPointerDown(PointerEventData eventData)
         {

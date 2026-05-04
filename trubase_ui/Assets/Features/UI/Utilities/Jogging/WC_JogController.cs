@@ -2,7 +2,8 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using TruOS.TrubaseUI.Features.UI;
+using TruOS.TrubaseUI.Features.UI.Utilities;
+using TruOS.TrubaseUI.Features.UI.Sliders;
 
 /// <summary>
 /// Reusable widget for Cartesian JOG control (translation + rotation).
@@ -80,8 +81,7 @@ public class WC_JogController : MonoBehaviour
     [SerializeField] private PointerPressEvent _btnRZMinus;
 
     [Header("Distance Control")]
-    [SerializeField] private Slider _distanceSlider;
-    [SerializeField] private TMP_InputField _distanceLabel;
+    [SerializeField] private WC_Slider _distanceSlider;
     [SerializeField] private float _minDistance = 1f;
     [SerializeField] private float _maxDistance = 100f;
     [SerializeField] private string _distanceUnit = "mm";
@@ -98,11 +98,6 @@ public class WC_JogController : MonoBehaviour
     [SerializeField] private Color _activeFrameColor = Color.white;
     [SerializeField] private Color _inactiveFrameColor = Color.gray;
 
-    [Header("Supported/Unsupported")]
-    [SerializeField] private GameObject _contentRoot;
-    [SerializeField] private GameObject _unsupportedRoot;
-    [SerializeField] private TMP_Text _unsupportedLabel;
-
     #endregion
 
     #region Private Fields
@@ -116,7 +111,7 @@ public class WC_JogController : MonoBehaviour
     #region Public Properties
 
     /// <summary>Current distance/step value from the slider.</summary>
-    public float Distance => _distanceSlider != null ? _distanceSlider.value : _minDistance;
+    public float Distance => _distanceSlider ? _distanceSlider.Value : _minDistance;
 
     /// <summary>Currently selected reference frame.</summary>
     public RefFrame CurrentFrame => _currentFrame;
@@ -126,7 +121,8 @@ public class WC_JogController : MonoBehaviour
     #region Events
 
     /// <summary>Fired when the user requests a jog movement.</summary>
-    public event Action<JogRequest> OnJogRequested;
+    public event Action<JogRequest> OnJogStartRequested;
+    public event Action OnJogStopRequested;
 
     /// <summary>Fired when the user changes the reference frame.</summary>
     public event Action<RefFrame> OnFrameChanged;
@@ -153,13 +149,13 @@ public class WC_JogController : MonoBehaviour
         TryInitialize();
         foreach (PointerPressEvent button in _allButtons)
         {
-            if (button != null) button.IsInteractable = interactable;
+            if (button) button.IsInteractable = interactable;
         }
 
-        if (_distanceSlider != null) _distanceSlider.interactable = interactable;
-        if (_btnFrameBase != null) _btnFrameBase.interactable = interactable;
-        if (_btnFrameTool != null) _btnFrameTool.interactable = interactable;
-        if (_btnFrameWorkpiece != null) _btnFrameWorkpiece.interactable = interactable;
+        if (_distanceSlider) _distanceSlider.IsInteractable = interactable;
+        if (_btnFrameBase) _btnFrameBase.interactable = interactable;
+        if (_btnFrameTool) _btnFrameTool.interactable = interactable;
+        if (_btnFrameWorkpiece) _btnFrameWorkpiece.interactable = interactable;
     }
 
     /// <summary>
@@ -171,17 +167,6 @@ public class WC_JogController : MonoBehaviour
         UpdateFrameVisuals();
         OnFrameChanged?.Invoke(frame);
     }
-
-    /// <summary>
-    /// Mark this widget as supported or unsupported.
-    /// </summary>
-    public void SetSupported(bool supported, string reason = "Not supported")
-    {
-        if (_contentRoot != null) _contentRoot.SetActive(supported);
-        if (_unsupportedRoot != null) _unsupportedRoot.SetActive(!supported);
-        if (_unsupportedLabel != null) _unsupportedLabel.text = reason;
-    }
-
     #endregion
 
     #region Private Methods
@@ -189,7 +174,7 @@ public class WC_JogController : MonoBehaviour
     {
         if (_isInitialized)
             return;
-            
+
         _allButtons = new[]
         {
             _btnXPlus, _btnXMinus, _btnYPlus, _btnYMinus, _btnZPlus, _btnZMinus,
@@ -209,16 +194,14 @@ public class WC_JogController : MonoBehaviour
         WireButton(_btnRZPlus, Axis.RZ, 1);
         WireButton(_btnRZMinus, Axis.RZ, -1);
 
-        if (_btnFrameBase != null) _btnFrameBase.onClick.AddListener(() => SetFrame(RefFrame.Base));
-        if (_btnFrameTool != null) _btnFrameTool.onClick.AddListener(() => SetFrame(RefFrame.Tool));
-        if (_btnFrameWorkpiece != null) _btnFrameWorkpiece.onClick.AddListener(() => SetFrame(RefFrame.Workpiece));
+        if (_btnFrameBase) _btnFrameBase.onClick.AddListener(() => SetFrame(RefFrame.Base));
+        if (_btnFrameTool) _btnFrameTool.onClick.AddListener(() => SetFrame(RefFrame.Tool));
+        if (_btnFrameWorkpiece) _btnFrameWorkpiece.onClick.AddListener(() => SetFrame(RefFrame.Workpiece));
 
-        if (_distanceSlider != null)
+        if (_distanceSlider)
         {
-            _distanceSlider.minValue = _minDistance;
-            _distanceSlider.maxValue = _maxDistance;
-            _distanceSlider.onValueChanged.AddListener(OnDistanceChanged);
-            OnDistanceChanged(_distanceSlider.value);
+            _distanceSlider.MinValue = _minDistance;
+            _distanceSlider.MaxValue = _maxDistance;
         }
 
         UpdateFrameVisuals();
@@ -228,18 +211,26 @@ public class WC_JogController : MonoBehaviour
     private void WireButton(PointerPressEvent button, Axis axis, int direction)
     {
         if (button != null)
-            button.SubscribeOnPointerDown(() => RequestJog(axis, direction));
+        {
+            button.SubscribeOnPointerDown(() => RequestJogStart(axis, direction));
+            button.SubscribeOnPointerUp(RequestJogStop);
+        }
     }
 
-    private void RequestJog(Axis axis, int direction)
+    private void RequestJogStart(Axis axis, int direction)
     {
-        OnJogRequested?.Invoke(new JogRequest
+        OnJogStartRequested?.Invoke(new JogRequest
         {
             Axis = axis,
             Direction = direction,
             Distance = Distance,
             ReferenceFrame = _currentFrame
         });
+    }
+
+    private void RequestJogStop()
+    {
+        OnJogStopRequested?.Invoke();
     }
 
     private void UpdateFrameVisuals()
@@ -253,12 +244,6 @@ public class WC_JogController : MonoBehaviour
     {
         if (img != null)
             img.color = active ? _activeFrameColor : _inactiveFrameColor;
-    }
-
-    private void OnDistanceChanged(float value)
-    {
-        if (_distanceLabel != null)
-            _distanceLabel.text = $"{value:F1} {_distanceUnit}";
     }
 
     #endregion

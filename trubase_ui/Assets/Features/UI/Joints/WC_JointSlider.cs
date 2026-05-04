@@ -2,6 +2,7 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 namespace TruOS.TrubaseUI.Features.UI.Joints
 {
@@ -24,6 +25,7 @@ namespace TruOS.TrubaseUI.Features.UI.Joints
         private float _displayValue;
         public float DisplayValue => _displayValue;
         private bool _isDragging;
+        private bool _isLocked;
         private float _dragLocalOffset;
         private Camera _dragCamera;
 
@@ -74,8 +76,20 @@ namespace TruOS.TrubaseUI.Features.UI.Joints
             SetValue(initialValue);
         }
 
+        public void Initialize(string jointName, float initialValue, float min, float max)
+        {
+            _minValue = min;
+            _maxValue = max;
+            if (_jointLabelText) _jointLabelText.text = jointName;
+            SetValue(initialValue);
+        }
+
+        public void Lock() => _isLocked = true;
+        public void Unlock() => _isLocked = false;
+
         public void SetValue(float value)
         {
+            if (_isDragging || _isLocked) return;
             Value = Mathf.Clamp(value, _minValue, _maxValue);
         }
 
@@ -93,6 +107,7 @@ namespace TruOS.TrubaseUI.Features.UI.Joints
         public void OnPointerDown(PointerEventData eventData)
         {
             _isDragging = true;
+            _isLocked = true;
             _dragCamera = eventData.pressEventCamera;
 
             RectTransformUtility.ScreenPointToLocalPointInRectangle(
@@ -114,7 +129,7 @@ namespace TruOS.TrubaseUI.Features.UI.Joints
             if (!_fillAreaRT) return;
 
             RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                _fillAreaRT, Input.mousePosition, _dragCamera, out Vector2 localPoint);
+                _fillAreaRT, Pointer.current.position.value, _dragCamera, out Vector2 localPoint);
 
             Rect rect = _fillAreaRT.rect;
             float correctedX = localPoint.x + _dragLocalOffset;

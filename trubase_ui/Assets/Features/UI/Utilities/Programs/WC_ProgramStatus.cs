@@ -122,16 +122,6 @@ public class WC_ProgramStatus : MonoBehaviour
         UpdateButtonStates();
     }
 
-    /// <summary>
-    /// Mark this widget as supported or unsupported.
-    /// </summary>
-    public void SetSupported(bool supported, string reason = "Not supported")
-    {
-        if (_contentRoot != null) _contentRoot.SetActive(supported);
-        if (_unsupportedRoot != null) _unsupportedRoot.SetActive(!supported);
-        if (_unsupportedLabel != null) _unsupportedLabel.text = reason;
-    }
-
     #endregion
 
     #region Private Methods
