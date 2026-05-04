@@ -213,6 +213,9 @@ public class FairinoFR20Driver : Driver
     /// <summary>Fired when robot mode changes.</summary>
     public event Action<RobotOperatingMode> OnModeChanged;
 
+    /// <summary>Fired when program execution state changes.</summary>
+    public event Action<RobotProgramState> OnProgramStateChanged;
+
     #endregion
 
     #region Private Fields
@@ -227,6 +230,7 @@ public class FairinoFR20Driver : Driver
     private bool _prevCollision;
     private int _prevMotionDone;
     private RobotOperatingMode _prevRobotMode = (RobotOperatingMode)(-1);
+    private RobotProgramState _prevProgramState = (RobotProgramState)(-1);
 
     private ArmDevice _armDevice;
 
@@ -242,7 +246,8 @@ public class FairinoFR20Driver : Driver
 
     public override void Initialize()
     {
-        base.Initialize();
+        try { base.Initialize(); }
+        catch (Exception e) { Debug.LogWarning($"Base initialization incomplete (missing RobotTransform): {e.Message}"); }
 
         _logger ??= new MyLogger<FairinoFR20Driver>();
 
@@ -494,6 +499,33 @@ public class FairinoFR20Driver : Driver
     }
 
     /// <summary>
+    /// Start or resume program execution.
+    /// </summary>
+    public int ProgramRun()
+    {
+        if (!EnsureConnected()) return -1;
+        return _robot.ProgramRun();
+    }
+
+    /// <summary>
+    /// Pause the currently running program.
+    /// </summary>
+    public int ProgramPause()
+    {
+        if (!EnsureConnected()) return -1;
+        return _robot.ProgramPause();
+    }
+
+    /// <summary>
+    /// Stop program execution.
+    /// </summary>
+    public int ProgramStop()
+    {
+        if (!EnsureConnected()) return -1;
+        return _robot.ProgramStop();
+    }
+
+    /// <summary>
     /// Get direct access to the underlying Robot SDK instance for advanced operations.
     /// </summary>
     public Robot GetRobotSDK() => _robot;
@@ -577,6 +609,30 @@ public class FairinoFR20Driver : Driver
         int err = SetMode(mode);
         if (err != 0)
             _logger.LogError($"SetMode failed: {RobotErrorHelper.Describe(err)}");
+    }
+
+    [ExportFunction("Program Run", order = 80)]
+    public void ExportProgramRun()
+    {
+        int err = ProgramRun();
+        if (err != 0)
+            _logger.LogError($"ProgramRun failed: {RobotErrorHelper.Describe(err)}");
+    }
+
+    [ExportFunction("Program Pause", order = 90)]
+    public void ExportProgramPause()
+    {
+        int err = ProgramPause();
+        if (err != 0)
+            _logger.LogError($"ProgramPause failed: {RobotErrorHelper.Describe(err)}");
+    }
+
+    [ExportFunction("Program Stop", order = 100)]
+    public void ExportProgramStop()
+    {
+        int err = ProgramStop();
+        if (err != 0)
+            _logger.LogError($"ProgramStop failed: {RobotErrorHelper.Describe(err)}");
     }
 
     #endregion
@@ -728,7 +784,7 @@ public class FairinoFR20Driver : Driver
 
         // Feed ArmDevice
         if (_armDevice == null)
-            _armDevice = robotTransform.FindComponentInParents<ArmDevice>();
+            _armDevice = FindFirstObjectByType<ArmDevice>();
 
         if (_armDevice != null)
         {
@@ -781,6 +837,13 @@ public class FairinoFR20Driver : Driver
         {
             OnModeChanged?.Invoke(OperatingMode);
             _prevRobotMode = OperatingMode;
+        }
+
+        // Change detection: program state
+        if (ProgramState != _prevProgramState)
+        {
+            OnProgramStateChanged?.Invoke(ProgramState);
+            _prevProgramState = ProgramState;
         }
     }
 

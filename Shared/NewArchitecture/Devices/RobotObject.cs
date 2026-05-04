@@ -75,7 +75,8 @@ public abstract class RobotObject : MonoBehaviour
         {
             Debug.LogError("Could not find a robottransform attached!");
         }
-        _ownership = OwnerShipManager.GetOwnership(this);
+        // _ownership = OwnerShipManager.GetOwnership(this);
+        _ownership = Ownership.Local;
         lastChange = DateTime.Now.Ticks;
 
         FieldInfo[] persistentFields = this.GetType().GetFields().Where(val => val.GetCustomAttribute(typeof(Persistent)) != null).ToArray();

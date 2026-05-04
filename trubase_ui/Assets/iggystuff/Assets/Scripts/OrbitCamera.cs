@@ -9,10 +9,9 @@ public class OrbitCamera : MonoBehaviour
     public float ySpeed = 120f;
     public float yMinLimit = -20f;
     public float yMaxLimit = 80f;
+    [SerializeField] private Vector3 _offset;
 
     float x = 0f, y = 0f;
-
-
 
     void Start()
     {
@@ -24,9 +23,13 @@ public class OrbitCamera : MonoBehaviour
     void LateUpdate()
     {
 
-        if(target == null) {
-            target = FindObjectOfType<RobotConrigurationRoot>()?.transform;
-            return;
+        if (target == null)
+        {
+            var root = FindFirstObjectByType<RobotConrigurationRoot>();
+            if (root != null)
+                target = root.transform;
+            else
+                return;
         }
 
         if ((Input.touchCount == 1 && !IsTouchOverUI()) || (Input.GetMouseButton(0) && !EventSystem.current.IsPointerOverGameObject()))
@@ -38,8 +41,8 @@ public class OrbitCamera : MonoBehaviour
         }
 
         Quaternion rotation = Quaternion.Euler(y, x, 0);
-        Vector3 negDistance = new Vector3(0, 0, -distance);
-        transform.position = rotation * negDistance + target.position;
+        Vector3 negDistance = new(0, 0, -distance);
+        transform.position = rotation * negDistance + target.position + _offset;
         transform.rotation = rotation;
     }
 
@@ -49,5 +52,5 @@ public class OrbitCamera : MonoBehaviour
             return EventSystem.current.IsPointerOverGameObject(Input.GetTouch(0).fingerId);
         return false;
     }
-    
+
 }

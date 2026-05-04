@@ -112,8 +112,11 @@ public class WC_Fairino : MonoBehaviour
             _messagesPanel = panelManager.RequestPanel("Fairino Messages", messageList.GetComponent<RectTransform>());
         }
         // Program Status
-        // var programStatus = widgetStore.GetWidget<WC_ProgramStatus>();
-        // _programPanel = panelManager.RequestPanel("Program Status", programStatus.GetComponent<RectTransform>());
+        var programStatus = widgetStore.GetWidget<WC_ProgramStatus>();
+        if (programStatus)
+        {
+            _programPanel = panelManager.RequestPanel("Program Status", programStatus.GetComponent<RectTransform>());
+        }
     }
 
     private void ReleaseWidgets()
@@ -135,8 +138,7 @@ public class WC_Fairino : MonoBehaviour
     {
         if (_programPanel)
         {
-            // TODO: Add support for program control (play/pause/stop) when driver supports it.
-            _programPanel.SetSupported(false, "Program control not yet supported");
+            _programPanel.SetSupported(true);
         }
         if (_jointPanel)
         {
@@ -372,23 +374,40 @@ public class WC_Fairino : MonoBehaviour
             _driver.ResetErrors();
     }
 
+    private void HandleProgramStateChanged(RobotProgramState state)
+    {
+        if (_programPanel == null) return;
+        var displayState = state switch
+        {
+            RobotProgramState.Running => WC_ProgramStatus.ProgramDisplayState.Running,
+            RobotProgramState.Paused  => WC_ProgramStatus.ProgramDisplayState.Paused,
+            _                         => WC_ProgramStatus.ProgramDisplayState.Stopped,
+        };
+        _programPanel.ContentAs<WC_ProgramStatus>().SetState(displayState);
+    }
+
     private void HandlePlayRequested()
     {
-        MyLogger<WC_Fairino>.StaticLog($"{LOG_PREFIX} Play requested — not yet implemented in driver.");
+        if (_driver == null) return;
+        int err = _driver.ProgramRun();
+        if (err != 0)
+            MyLogger<WC_Fairino>.StaticLogWarning($"{LOG_PREFIX} ProgramRun failed: {err}");
     }
 
     private void HandlePauseRequested()
     {
-        MyLogger<WC_Fairino>.StaticLog($"{LOG_PREFIX} Pause requested — not yet implemented in driver.");
+        if (_driver == null) return;
+        int err = _driver.ProgramPause();
+        if (err != 0)
+            MyLogger<WC_Fairino>.StaticLogWarning($"{LOG_PREFIX} ProgramPause failed: {err}");
     }
 
     private void HandleStopRequested()
     {
-        if (_driver)
-        {
-            _driver.StopMotion();
-            _driver.StopJOG();
-        }
+        if (_driver == null) return;
+        int err = _driver.ProgramStop();
+        if (err != 0)
+            MyLogger<WC_Fairino>.StaticLogWarning($"{LOG_PREFIX} ProgramStop failed: {err}");
     }
 
     #endregion
@@ -435,6 +454,8 @@ public class WC_Fairino : MonoBehaviour
         _driver.OnModeChanged += HandleModeChanged;
         _driver.OnEmergencyStopChanged += HandleEmergencyStopChanged;
         _driver.OnCollisionDetected += HandleCollisionDetected;
+        _driver.OnProgramStateChanged += HandleProgramStateChanged;
+        HandleProgramStateChanged(_driver.ProgramState);
     }
 
     private void UnsubscribeFromDriver()
@@ -447,6 +468,7 @@ public class WC_Fairino : MonoBehaviour
         _driver.OnModeChanged -= HandleModeChanged;
         _driver.OnEmergencyStopChanged -= HandleEmergencyStopChanged;
         _driver.OnCollisionDetected -= HandleCollisionDetected;
+        _driver.OnProgramStateChanged -= HandleProgramStateChanged;
     }
 
     private void SubscribeToWidgets()

@@ -128,8 +128,7 @@ public class ArmDevice : RobotDevice
 
     void Update()
     {
-
-
+        return;
         if (jogStopwatch.IsRunning)
         {
             if (jogStopwatch.ElapsedMilliseconds > 300)

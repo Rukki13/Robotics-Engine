@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class ArmJointDevice : RobotDevice {
+public class ArmJointDevice : RobotDevice
+{
     [Configurable(Configurable.PermissionLevel.Admin)]
     public Vector3 axis;
     [Configurable(Configurable.PermissionLevel.Admin)]
@@ -14,19 +15,23 @@ public class ArmJointDevice : RobotDevice {
 
     [RealtimeControll("Angle", ValueDisplayType.None, delayCutoff = 0.3f)]
     [Realtime(Realtime.RealtimeLevel.Always)]
-    public float angle {
-        get { return arm._jointAngles[index]; }
-        set {
-            if (ownership == Ownership.Local) {
-                var angles = arm._jointAngles; angles[index] = value; arm.jointAngles = angles;
-            } else { arm._jointAngles[index] = value; }
+    public float Angle
+    {
+        get { return arm ? arm._jointAngles[index] : 0f; }
+        set
+        {
+            // if (ownership == Ownership.Local) {
+            var angles = arm._jointAngles;
+            angles[index] = value;
+            arm.jointAngles = angles;
+            // } else { arm._jointAngles[index] = value; }
         }
     }
-    
+
     [RealtimeControll("Speed", ValueDisplayType.None, delayCutoff = 0.3f)]
     [Realtime(Realtime.RealtimeLevel.Always)]
-    public float velocity { get { return arm._jointVelocities[index]; } set { if (ownership == Ownership.Local) { var velocities = arm._jointVelocities; velocities[index] = value; arm.jointVelocities = velocities; } else { arm._jointVelocities[index] = value; } } }
-    
+    public float Velocity { get { return arm._jointVelocities[index]; } set { if (ownership == Ownership.Local) { var velocities = arm._jointVelocities; velocities[index] = value; arm.jointVelocities = velocities; } else { arm._jointVelocities[index] = value; } } }
+
 
     public ArmDevice arm;
     public int index;
@@ -34,20 +39,24 @@ public class ArmJointDevice : RobotDevice {
     bool initialized;
     Quaternion restRotation;
 
-    public override void Initialize() {
+    public override void Initialize()
+    {
         base.Initialize();
         initialized = true;
-        arm = robotTransform.FindComponentInParents<ArmDevice>();
+        if (!arm)
+            arm = robotTransform.FindComponentInParents<ArmDevice>();
         index = arm.joints.IndexOf(this);
-        restRotation = robotTransform.localRotation;
+        restRotation = transform.localRotation;
     }
 
 
-    private void Update() {
-        if (!initialized) { return; }
-        robotTransform.localRotation = restRotation * Quaternion.AngleAxis(angle + angleOffset, axis);
+    private void Update()
+    {
+        // if (!initialized) { Initialize(); }
+        transform.localRotation = Quaternion.AngleAxis(Angle + angleOffset, axis);
     }
-    public static float WrapAngle(float angle) {
+    public static float WrapAngle(float angle)
+    {
         angle = (angle + 180) % 360;
         if (angle < 0)
             angle += 360;
@@ -59,42 +68,46 @@ public class ArmJointDevice : RobotDevice {
 
 
     public float deltaAcc;
-    public void OnTransformHandleChange(RobotTransformHandle handle) {
-
-
+    public void OnTransformHandleChange(RobotTransformHandle handle)
+    {
         var angles = GetComponentInParent<ArmDevice>().jointAngles;
 
-        for (int i = 0; i < 6; i++) {
-            if (float.IsNaN(angles[i])) {
+        for (int i = 0; i < 6; i++)
+        {
+            if (float.IsNaN(angles[i]))
+            {
                 Debug.Log("asdf");
             }
         }
-        if (handle.transformHandleModel.dragState == RobotTransfromHandleModel.DragState.Start) {
+        if (handle.transformHandleModel.dragState == RobotTransfromHandleModel.DragState.Start)
+        {
             targetAngle = angles[GetComponentInParent<ArmDevice>().joints.IndexOf(this)];
         }
         targetAngle += handle.transformHandleModel.deltaRot;
         deltaAcc += handle.transformHandleModel.deltaRot;
         float deltaAngle = targetAngle - angles[GetComponentInParent<ArmDevice>().joints.IndexOf(this)];
 
-       
-
         //float targetAngle = WrapAngle(Vector3.Dot(transform.parent.InverseTransformRotation(handle.transformHandleModel.transform.rotation).eulerAngles, axis)); 
         //var angles = GetComponentInParent<ArmDevice>().jointAngles;
         ////angles[GetComponentInParent<ArmDevice>().joints.IndexOf(this)] = targetAngle;
         //float deltaAngle = targetAngle - angles[GetComponentInParent<ArmDevice>().joints.IndexOf(this)];
         JointAngles jogAngles = new JointAngles();
-        if (handle.transformHandleModel.dragState == RobotTransfromHandleModel.DragState.End) {
-        } else {
+        if (handle.transformHandleModel.dragState == RobotTransfromHandleModel.DragState.End)
+        {
+        }
+        else
+        {
             jogAngles[GetComponentInParent<ArmDevice>().joints.IndexOf(this)] = Mathf.Clamp(deltaAngle * Mathf.Deg2Rad, -1, 1);
         }
 
-
-        for (int i = 0; i < 6; i++) {
-            if (float.IsNaN(jogAngles[i])) {
+        for (int i = 0; i < 6; i++)
+        {
+            if (float.IsNaN(jogAngles[i]))
+            {
                 Debug.Log("asdf");
             }
         }
-        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<float>(id, nameof(ArmJointDevice.angle), targetAngle)));
 
+        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<float>(id, nameof(ArmJointDevice.Angle), targetAngle)));
     }
 }

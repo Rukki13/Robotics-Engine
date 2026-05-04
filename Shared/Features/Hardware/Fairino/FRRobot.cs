@@ -575,6 +575,58 @@ namespace TruOS.Shared.Drivers.Fairino
 
         #endregion
 
+        #region Program Control
+
+        public int ProgramRun()
+        {
+            if (HasConnectionError()) return (int)RobotError.ERR_SOCKET_COM_FAILED;
+            try
+            {
+                int rtn = _rpcClient.CallInt("ProgramRun");
+                RpcConnection.NotifyHeartbeat();
+                log?.LogInfo($"ProgramRun() : {rtn}");
+                return rtn;
+            }
+            catch (Exception ex)
+            {
+                return HandleRpcException(ex);
+            }
+        }
+
+        public int ProgramPause()
+        {
+            if (HasConnectionError()) return (int)RobotError.ERR_SOCKET_COM_FAILED;
+            try
+            {
+                int rtn = _rpcClient.CallInt("ProgramPause");
+                RpcConnection.NotifyHeartbeat();
+                log?.LogInfo($"ProgramPause() : {rtn}");
+                return rtn;
+            }
+            catch (Exception ex)
+            {
+                return HandleRpcException(ex);
+            }
+        }
+
+        public int ProgramStop()
+        {
+            if (HasConnectionError()) return (int)RobotError.ERR_SOCKET_COM_FAILED;
+            try
+            {
+                int rtn = _rpcClient.CallInt("ProgramStop");
+                RpcConnection.NotifyHeartbeat();
+                log?.LogInfo($"ProgramStop() : {rtn}");
+                return rtn;
+            }
+            catch (Exception ex)
+            {
+                return HandleRpcException(ex);
+            }
+        }
+
+        #endregion
+
         #region Logging
 
         public int LoggerInit(FrLogType logType = FrLogType.DIRECT, FrLogLevel logLevel = FrLogLevel.INFO, string filePath = "", int saveFileNum = 10, int saveDays = 10)
