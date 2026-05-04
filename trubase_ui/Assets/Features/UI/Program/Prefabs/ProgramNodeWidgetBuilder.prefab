@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5045887405732813276
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 821492116785047673}
+  - component: {fileID: 4326672859830045934}
+  m_Layer: 0
+  m_Name: ProgramNodeWidgetBuilder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &821492116785047673
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5045887405732813276}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4326672859830045934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5045887405732813276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6752523cb64e057458517029098722d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TruOS.TrubaseUI.Features.UI.Program.ProgramNodeWidgetBuilder
+  _nodeHeight: 36
+  _labelPrefab: {fileID: 424067910176842023, guid: 3a7f7fda7a696c44e94029826ed76f73, type: 3}
+  _dropdownPrefab: {fileID: 2741682128046606074, guid: d10dd4c38becdae4c97fac7c4d2760ac, type: 3}
+  inputfieldPrefab: {fileID: 3057729851270824526, guid: 7e5a9fb0c4e733f4e92eb080ce01a844, type: 3}

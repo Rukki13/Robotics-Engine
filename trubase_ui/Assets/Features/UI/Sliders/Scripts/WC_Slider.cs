@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -36,6 +37,9 @@ namespace TruOS.TrubaseUI.Features.UI.Sliders
 
         [SerializeField, UnityEngine.Tooltip("PointerDragEvent component that forwards drag and click events to this slider.")]
         private PointerDragEvent _dragListener;
+
+        [SerializeField, UnityEngine.Tooltip("Optional input field to update with the slider's value.")]
+        private TMP_InputField _valueInputField;
 
         [Header("Settings")]
         [SerializeField, UnityEngine.Tooltip("The direction the slider fills from minimum to maximum value.")]
@@ -83,7 +87,6 @@ namespace TruOS.TrubaseUI.Features.UI.Sliders
         private bool Reverse => _direction == Direction.RightToLeft || _direction == Direction.TopToBottom;
 
         #region Public Properties
-
         public float Value
         {
             get => _wholeNumbers ? Mathf.Round(_value) : _value;
@@ -134,11 +137,11 @@ namespace TruOS.TrubaseUI.Features.UI.Sliders
             set { _direction = value; ApplyVisuals(_displayValue); }
         }
 
+        public bool IsInteractable { get; set; }
         #endregion
 
         #region Unity Lifecycle
-
-        void OnEnable()
+        void Awake()
         {
             if (_dragListener)
             {
@@ -146,13 +149,13 @@ namespace TruOS.TrubaseUI.Features.UI.Sliders
                 _dragListener.OnDragging += OnDrag;
                 _dragListener.OnClick += OnClick;
             }
-
-            _value = ClampValue(_value);
-            _displayValue = Value;
-            ApplyVisuals(_displayValue);
+            if (_valueInputField)
+            {
+                _valueInputField.onValueChanged.AddListener(UI_ValueInputFieldChanged);
+            }
         }
 
-        void OnDisable()
+        void OnDestroy()
         {
             if (_dragListener)
             {
@@ -160,7 +163,21 @@ namespace TruOS.TrubaseUI.Features.UI.Sliders
                 _dragListener.OnDragging -= OnDrag;
                 _dragListener.OnClick -= OnClick;
             }
+            if (_valueInputField)
+            {
+                _valueInputField.onValueChanged.RemoveListener(UI_ValueInputFieldChanged);
+            }
+        }
 
+        void OnEnable()
+        {
+            _value = ClampValue(_value);
+            _displayValue = Value;
+            ApplyVisuals(_displayValue);
+        }
+
+        void OnDisable()
+        {
             _tracker.Clear();
         }
 
@@ -213,11 +230,9 @@ namespace TruOS.TrubaseUI.Features.UI.Sliders
             if (isActiveAndEnabled)
                 ApplyVisuals(_displayValue);
         }
-
         #endregion
 
         #region Public API
-
         public void SetValueWithoutNotify(float input)
         {
             Set(input, sendCallback: false);
@@ -241,11 +256,9 @@ namespace TruOS.TrubaseUI.Features.UI.Sliders
             _visualsDirty = false;
             ApplyVisuals(_displayValue);
         }
-
         #endregion
 
         #region Drag Handling
-
         private void OnClick(PointerEventData eventData)
         {
             if (eventData.button != PointerEventData.InputButton.Left)
@@ -300,10 +313,15 @@ namespace TruOS.TrubaseUI.Features.UI.Sliders
             NormalizedValue = Reverse ? 1f - val : val;
         }
 
+        private void UI_ValueInputFieldChanged(string input)
+        {
+            if (!float.TryParse(input, out float parsed))
+                return;
+            Set(parsed);
+        }
         #endregion
 
         #region Internal
-
         private float ClampValue(float input)
         {
             float clamped = Mathf.Clamp(input, _minValue, _maxValue);
@@ -438,6 +456,12 @@ namespace TruOS.TrubaseUI.Features.UI.Sliders
                     pos[axis] = reverse ? -areaRect.size[axis] * normalized : areaRect.size[axis] * normalized;
                     _handleRT.anchoredPosition = pos;
                 }
+            }
+
+            if (_valueInputField)
+            {
+                const string F2 = "F2";
+                _valueInputField.SetTextWithoutNotify(_value.ToString(F2));
             }
         }
 

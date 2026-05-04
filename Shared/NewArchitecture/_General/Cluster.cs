@@ -438,7 +438,7 @@ public class Cluster : MonoBehaviour
                 case UnityWebRequest.Result.ProtocolError:
                 case UnityWebRequest.Result.DataProcessingError:
                 default:
-                    Debug.LogError(path + ":\nError: " + webRequest.error);
+                    // Debug.LogError(path + ":\nError: " + webRequest.error);
                     callback?.Invoke(false, default(T));
                     break;
             }

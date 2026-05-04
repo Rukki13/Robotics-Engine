@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5416778371566560098}
   - component: {fileID: 7848499802769348106}
+  - component: {fileID: 3191870685982865385}
   m_Layer: 0
   m_Name: WidgetStore
   m_TagString: Untagged
@@ -45,3 +46,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WidgetStore
   _widgetParent: {fileID: 0}
+--- !u!114 &3191870685982865385
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8208552947591464286}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1734c64f933ed8b49a1ff57ef989ee02, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TruOS.TrubaseUI.Features.UI.WidgetStores.WidgetStoreBootstrap
+  _widgetStore: {fileID: 7848499802769348106}
+  _jogControllerPrefab: {fileID: 7302263863496794599, guid: 5dcc00eb482144244bdfc232c4edd177, type: 3}
+  _jointGroupPrefab: {fileID: 7790125145796663960, guid: a0de57930970c764b80cfbddc30340ef, type: 3}

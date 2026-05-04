@@ -104,7 +104,8 @@ public abstract class RobotObject : MonoBehaviour
 
 
 [Serializable]
-public class RobotError {
+public class RobotError
+{
     public string id;
     public RobotBehaviour behaviour;
     public string message;
@@ -112,12 +113,15 @@ public class RobotError {
 
     public bool cleared { get { return _cleared; } }
     Action onClear;
-    public RobotError() {
+    public RobotError()
+    {
 
     }
-    public RobotError(RobotBehaviour behaviour, Exception e, Action onClear = null) : this(behaviour, e.Message, e.StackTrace, onClear) {
+    public RobotError(RobotBehaviour behaviour, Exception e, Action onClear = null) : this(behaviour, e.Message, e.StackTrace, onClear)
+    {
     }
-    public RobotError(RobotBehaviour behaviour, string message, string details, Action onClear = null) {
+    public RobotError(RobotBehaviour behaviour, string message, string details, Action onClear = null)
+    {
         id = Guid.NewGuid().ToString();
         this.behaviour = behaviour;
         this.message = message;
@@ -126,8 +130,10 @@ public class RobotError {
         behaviour.configurationRoot.errors.Add(this);
     }
     bool _cleared;
-    public void Clear() {
-        if (!_cleared) {
+    public void Clear()
+    {
+        if (!_cleared)
+        {
             _cleared = true;
             behaviour.configurationRoot.errors.Remove(this);
             onClear?.Invoke();
@@ -136,7 +142,7 @@ public class RobotError {
 }
 public abstract class RobotBehaviour : RobotObject
 {
-   
+
 
 
 
@@ -152,12 +158,12 @@ public abstract class RobotBehaviour : RobotObject
     public override void Initialize()
     {
         base.Initialize();
-        
-        RealtimeControllManager.main?.AddRealtimeInfo(this);
-        _robotTransform?._AddRobotComponent(this);
-        _conrigurationRoot =  robotTransform.FindComponentInParents<RobotConrigurationRoot>();
 
-
+        if (RealtimeControllManager.main)
+            RealtimeControllManager.main.AddRealtimeInfo(this);
+        if (_robotTransform)
+            _robotTransform._AddRobotComponent(this);
+        _conrigurationRoot = robotTransform.FindComponentInParents<RobotConrigurationRoot>();
     }
 
     public virtual void StopExecution()

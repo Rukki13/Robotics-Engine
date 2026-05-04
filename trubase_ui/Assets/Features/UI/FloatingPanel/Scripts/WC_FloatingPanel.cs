@@ -31,6 +31,14 @@ namespace TruOS.TrubaseUI.Features.UI.FloatingPanels
         [Header("Widgets")]
         [SerializeField] private WC_FPW[] _widgets;
 
+        [Header("Supported / Unsupported")]
+        [UnityEngine.Tooltip("Root object for supported content. Shows up when content is set and supported")]
+        [SerializeField] private GameObject _contentRoot;
+        [UnityEngine.Tooltip("Root object for unsupported message. Shows up when content is not supported")]
+        [SerializeField] private GameObject _unsupportedRoot;
+        [UnityEngine.Tooltip("Text explaining unsupported message")]
+        [SerializeField] private TMP_Text _unsupportedText;
+
         #region Unity Lifecycle
 
         private void Awake()
@@ -60,7 +68,6 @@ namespace TruOS.TrubaseUI.Features.UI.FloatingPanels
         #endregion
 
         #region Public Methods
-
         public void Initialize(string title, RectTransform content)
         {
             ClearContent(true);
@@ -75,6 +82,16 @@ namespace TruOS.TrubaseUI.Features.UI.FloatingPanels
 
             LayoutRebuilder.ForceRebuildLayoutImmediate(content);
             ApplySize(content);
+        }
+
+        /// <summary>
+        /// Mark this widget as supported or unsupported.
+        /// </summary>
+        public void SetSupported(bool supported, string reason = "Not supported")
+        {
+            if (_contentRoot != null) _contentRoot.SetActive(supported);
+            if (_unsupportedRoot != null) _unsupportedRoot.SetActive(!supported);
+            if (_unsupportedText != null) _unsupportedText.text = reason;
         }
 
         public T GetWidget<T>() where T : WC_FPW

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -19,27 +20,24 @@ namespace TruOS.TrubaseUI.Features.UI.FloatingPanels
         [SerializeField] private float _rightPadding;
 
         [Header("Content")]
-        [SerializeField] private ContentSizeListener[] _content;
+        [SerializeField] private List<ContentSizeListener> _content;
         #endregion
 
         private RectTransform _rect;
-        private RectTransform[] _contentRects;
         private bool _recalculating;
         private static readonly Vector3[] _cornersBuffer = new Vector3[4];
 
+        #region Unity Lifecycle
         protected override void Awake()
         {
             base.Awake();
+            _content ??= new();
             _rect = (RectTransform)transform;
 
-            int count = _content != null ? _content.Length : 0;
-            _contentRects = new RectTransform[count];
+            int count = _content != null ? _content.Count : 0;
             for (int i = 0; i < count; i++)
             {
-                ContentSizeListener listener = _content[i];
-                if (listener == null) continue;
-                _contentRects[i] = (RectTransform)listener.transform;
-                listener.OnSizeChanged += Apply;
+                _content[i].OnSizeChanged += Apply;
             }
         }
 
@@ -53,19 +51,50 @@ namespace TruOS.TrubaseUI.Features.UI.FloatingPanels
         {
             base.OnDestroy();
             if (_content == null) return;
-            for (int i = 0; i < _content.Length; i++)
+            for (int i = 0; i < _content.Count; i++)
             {
                 ContentSizeListener listener = _content[i];
                 if (listener != null) listener.OnSizeChanged -= Apply;
             }
         }
+        #endregion
 
+        #region Public Methods
+        public void AddToContent(ContentSizeListener listener)
+        {
+            if (!listener) return;
+            if (_content.Contains(listener)) return;
+
+            _content.Add(listener);
+            listener.OnSizeChanged += Apply;
+        }
+
+        public void RemoveFromContent(ContentSizeListener listener)
+        {
+            if (!listener) return;
+
+            _content.Remove(listener);
+            listener.OnSizeChanged -= Apply;
+        }
+
+        public void RemoveAllContent()
+        {
+            for (int i = 0; i < _content.Count; i++)
+            {
+                ContentSizeListener listener = _content[i];
+                if (listener != null) listener.OnSizeChanged -= Apply;
+            }
+            _content.Clear();
+        }
+        #endregion
+
+        #region Private Methods
         private void Apply()
         {
             if (_recalculating) return;
             if (!_adapterVertically && !_adapterHorizontally) return;
 
-            int count = _contentRects.Length;
+            int count = _content.Count;
             if (count == 0) return;
 
             float minX = float.PositiveInfinity, maxX = float.NegativeInfinity;
@@ -74,7 +103,7 @@ namespace TruOS.TrubaseUI.Features.UI.FloatingPanels
 
             for (int i = 0; i < count; i++)
             {
-                RectTransform rt = _contentRects[i];
+                RectTransform rt = _content[i].RectTransform;
                 if (rt == null) continue;
 
                 rt.GetWorldCorners(_cornersBuffer);
@@ -119,11 +148,13 @@ namespace TruOS.TrubaseUI.Features.UI.FloatingPanels
                 _recalculating = false;
             }
         }
+        #endregion
 
+        #region Editor
 #if UNITY_EDITOR
         private void OnDrawGizmosSelected()
         {
-            if (_content == null || _content.Length == 0) return;
+            if (_content == null || _content.Count == 0) return;
 
             RectTransform self = (RectTransform)transform;
 
@@ -131,12 +162,11 @@ namespace TruOS.TrubaseUI.Features.UI.FloatingPanels
             float minY = float.PositiveInfinity, maxY = float.NegativeInfinity;
             bool any = false;
 
-            for (int i = 0; i < _content.Length; i++)
+            for (int i = 0; i < _content.Count; i++)
             {
                 ContentSizeListener listener = _content[i];
                 if (listener == null) continue;
-                RectTransform rt = (RectTransform)listener.transform;
-                rt.GetWorldCorners(_cornersBuffer);
+                listener.RectTransform.GetWorldCorners(_cornersBuffer);
                 for (int c = 0; c < 4; c++)
                 {
                     Vector3 local = self.InverseTransformPoint(_cornersBuffer[c]);
@@ -177,5 +207,6 @@ namespace TruOS.TrubaseUI.Features.UI.FloatingPanels
             Gizmos.DrawLine(tl, bl);
         }
 #endif
+        #endregion
     }
 }
