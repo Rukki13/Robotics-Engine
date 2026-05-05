@@ -684,8 +684,6 @@ namespace TruOS.Shared.Drivers.Fairino
                         {
                             if (recvRtn == -1)
                                 continue; // RecvPkg already notified ManagedConnection
-                            if (recvRtn == -5)
-                                continue; // receive timeout — no data yet, just retry
                             if (!_shutdownRequested)
                                 log?.LogWarn($"State packet error: {recvRtn}");
                             continue;

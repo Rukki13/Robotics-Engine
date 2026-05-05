@@ -50,11 +50,11 @@ public class ArmJointDevice : RobotDevice
         restRotation = transform.localRotation;
     }
 
-
     private void Update()
     {
         // if (!initialized) { Initialize(); }
-        transform.localRotation = Quaternion.AngleAxis(Angle + angleOffset, axis);
+        const float DAMP = 50f;
+        transform.localRotation = Quaternion.Lerp(transform.localRotation, Quaternion.AngleAxis(Angle + angleOffset, axis), DAMP * Time.deltaTime);
     }
     public static float WrapAngle(float angle)
     {
