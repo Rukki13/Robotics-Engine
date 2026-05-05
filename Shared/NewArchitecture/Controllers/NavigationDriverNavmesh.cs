@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using TruOS.Shared;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Profiling;

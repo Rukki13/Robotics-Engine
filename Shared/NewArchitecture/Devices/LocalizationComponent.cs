@@ -1,5 +1,6 @@
 using System;
 using System.Reactive.Joins;
+using TruOS.Shared;
 using UnityEngine;
 
 public class LocalizationComponent : RobotDevice

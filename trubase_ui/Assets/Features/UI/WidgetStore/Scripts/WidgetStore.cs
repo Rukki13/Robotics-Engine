@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 
 namespace TruOS.TrubaseUI.Features.UI.WidgetStores
@@ -23,17 +24,14 @@ namespace TruOS.TrubaseUI.Features.UI.WidgetStores
         }
 
         #region Serialized Fields
-
         [Header("Instantiation Target")]
         [SerializeField] private RectTransform _widgetParent;
-
+        [SerializeField] private MyLogger<WidgetStore> _logger;
         #endregion
 
         #region Private Fields
-
         private readonly Dictionary<Type, MonoBehaviour> _prefabs = new();
         private readonly Dictionary<Type, MonoBehaviour> _cache = new();
-
         #endregion
 
         #region Unity Lifecycle
@@ -52,7 +50,7 @@ namespace TruOS.TrubaseUI.Features.UI.WidgetStores
         {
             if (prefab == null)
             {
-                Debug.LogError($"[WidgetStore] Cannot register null prefab for {typeof(T).Name}");
+                _logger.LogError($"[WidgetStore] Cannot register null prefab for {typeof(T).Name}");
                 return;
             }
 
@@ -85,7 +83,7 @@ namespace TruOS.TrubaseUI.Features.UI.WidgetStores
 
             if (!_prefabs.TryGetValue(type, out MonoBehaviour prefab) || prefab == null)
             {
-                Debug.LogError($"[WidgetStore] No prefab registered for {type.Name}");
+                _logger.LogError($"[WidgetStore] No prefab registered for {type.Name}");
                 return null;
             }
 

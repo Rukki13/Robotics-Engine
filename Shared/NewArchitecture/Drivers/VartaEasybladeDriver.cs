@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using TruOS.Shared;
 using UnityEngine;
 
 public class VartaEasybladeDriver : Driver, IBatteryDriver

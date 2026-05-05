@@ -6,6 +6,7 @@ using UnityEngine;
 using System.Linq;
 using System.Threading;
 using UnityEditor;
+using TruOS.Shared;
 public class ZividBlyat: RobotDevice {
     public static ZividBlyat main;
     public bool DEBUGCapture;

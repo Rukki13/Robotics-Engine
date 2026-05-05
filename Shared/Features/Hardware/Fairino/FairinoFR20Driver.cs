@@ -4,6 +4,7 @@ using TruOS.Shared.Utilities.Logging;
 using TruOS.Shared.Drivers.Fairino;
 using UnityEngine;
 using TruOS.Shared.Features.Utilities.Connections;
+using TruOS.Shared;
 
 /// <summary>
 /// Robot operating mode.

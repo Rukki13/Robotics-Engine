@@ -10,6 +10,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Security.Cryptography;
+using TruOS.Shared;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;

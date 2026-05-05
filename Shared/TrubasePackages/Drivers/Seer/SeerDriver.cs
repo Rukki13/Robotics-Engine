@@ -7,6 +7,8 @@ using SeerApi;
 using SeerApi.SeerMessages;
 using UnityEngine;
 using System.IO;
+using TruOS.Shared;
+
 
 
 #if !MAP_TESTING
@@ -906,13 +908,13 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
             switch (navigationStatus.TaskStatus)
             {
                 case NavigationTaskStatus.Completed:
-                    Debug.Log($"Move to position ({x}m,{y}m) {angle}° finished");
+                    Debug.Log($"Move to position ({x}m,{y}m) {angle}ï¿½ finished");
                     break;
                 case NavigationTaskStatus.Failed:
-                    Debug.Log($"Move to position ({x}m,{y}m) {angle}° failed");
+                    Debug.Log($"Move to position ({x}m,{y}m) {angle}ï¿½ failed");
                     break;
                 case NavigationTaskStatus.Canceled:
-                    Debug.Log($"Move to position ({x}m,{y}m) {angle}° cancelled");
+                    Debug.Log($"Move to position ({x}m,{y}m) {angle}ï¿½ cancelled");
                     break;
             }
         }

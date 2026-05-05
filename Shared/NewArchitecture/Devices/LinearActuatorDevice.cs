@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using RosSharp.RosBridgeClient.Protocols;
+using TruOS.Shared;
 using UnityEngine;
 
 public class LinearActuatorDevice : RobotDevice

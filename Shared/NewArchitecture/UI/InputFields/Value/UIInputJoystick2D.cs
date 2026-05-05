@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using TruOS.Shared;
 using UnityEngine;
 
 public class UIInputJoystick2D : UIValueInput {

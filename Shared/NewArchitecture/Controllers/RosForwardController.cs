@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using RosSharp.RosBridgeClient;
+using TruOS.Shared;
 using UnityEngine;
 
 public class RosForwardController : RobotController

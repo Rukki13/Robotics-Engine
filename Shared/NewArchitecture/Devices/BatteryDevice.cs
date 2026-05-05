@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using System;
+using TruOS.Shared;
 
 [Serializable]
 public struct BatteryChargeInfo {

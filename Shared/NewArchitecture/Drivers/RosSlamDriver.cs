@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using UnityEngine;
 using RosSharp.RosBridgeClient.MessageTypes;
+using TruOS.Shared;
 
 public static class FLU {
     public static RosSharp.RosBridgeClient.MessageTypes.Geometry.Point ToRos(this Vector3 v) => new RosSharp.RosBridgeClient.MessageTypes.Geometry.Point(v.x, v.z, v.y);

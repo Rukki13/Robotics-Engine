@@ -1,4 +1,5 @@
 using System.Linq;
+using TruOS.Shared;
 using UnityEngine;
 [EnvironmentObjectCreateMenuAttr("Advanced/GenericPayload")]
 public class Payload : EnvironmentObject

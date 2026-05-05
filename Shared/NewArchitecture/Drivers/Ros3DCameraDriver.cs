@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using RosSharp;
+using TruOS.Shared;
 public class Ros3DCameraDriver : RobotDevice {
     [Configurable]
     public string topicName = "/camera/depth/color/points";

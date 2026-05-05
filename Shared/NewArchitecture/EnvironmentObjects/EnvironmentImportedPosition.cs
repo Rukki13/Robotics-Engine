@@ -1,3 +1,5 @@
+using TruOS.Shared;
+
 public class EnvironmentImportedPosition : EnvironmentPosition
 {
     [Configurable]
@@ -8,6 +10,6 @@ public class EnvironmentImportedPosition : EnvironmentPosition
 
     public override string ToString()
     {
-        return $"Environment Imported Position {name}: {position.x:F3}, {position.y:F3} {rotation}° (remote name: {remoteName}, from: {importSource})";
+        return $"Environment Imported Position {name}: {position.x:F3}, {position.y:F3} {rotation}ï¿½ (remote name: {remoteName}, from: {importSource})";
     }
 }

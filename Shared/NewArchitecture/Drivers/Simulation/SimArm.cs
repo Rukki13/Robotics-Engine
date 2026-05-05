@@ -8,6 +8,7 @@ using static SimArm;
 using System.Threading;
 using TMPro;
 using UnityEngine.UIElements;
+using TruOS.Shared;
 public class SimArm : Driver, IArmDriver {
 
     [Configurable]

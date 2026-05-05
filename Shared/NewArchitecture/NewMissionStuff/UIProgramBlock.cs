@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using Newtonsoft.Json;
+using TruOS.Shared;
 using UnityEngine;
 using UnityEngine.UI;
 

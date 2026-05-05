@@ -6,6 +6,7 @@ using BaseSLAM;
 using HectorSLAM.Main;
 using HectorSLAM.Map;
 using HectorSLAM.Matcher;
+using TruOS.Shared;
 using UnityEngine;
 public class HecktorSlamDriver : Driver, ILocalizationDriver
 {

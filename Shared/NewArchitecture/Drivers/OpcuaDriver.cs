@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using TruOpcuaNet21;
 using TruOpcuaNet21.Authentication;
+using TruOS.Shared;
 using UnityEngine;
 
 public class OpcuaDriver : Driver, IOpcuaDriver

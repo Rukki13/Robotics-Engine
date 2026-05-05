@@ -2,6 +2,7 @@
 using System.Collections;
 using System.IO;
 using System.Threading;
+using TruOS.Shared;
 using UnityEngine;
 using UnityEngine.Networking;
 public class AudioController : RobotController

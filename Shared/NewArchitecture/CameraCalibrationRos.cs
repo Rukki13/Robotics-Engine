@@ -1,4 +1,5 @@
 using System.Threading;
+using TruOS.Shared;
 using UnityEngine;
 
 public class CameraCalibrationRos : RobotDevice {

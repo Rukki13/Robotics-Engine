@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TruOS.Shared;
 using UnityEngine;
 
 [Serializable]

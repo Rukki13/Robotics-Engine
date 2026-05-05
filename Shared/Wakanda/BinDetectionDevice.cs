@@ -2,6 +2,7 @@
 using RosSharp.RosBridgeClient.MessageTypes.Baeum;
 #endif
 using System.Threading;
+using TruOS.Shared;
 using UnityEngine;
 
 public class BinDetectionDevice : RobotDevice

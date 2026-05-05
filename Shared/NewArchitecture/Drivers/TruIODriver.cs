@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using TruOS.Shared;
 using UnityEngine;
 
 public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver

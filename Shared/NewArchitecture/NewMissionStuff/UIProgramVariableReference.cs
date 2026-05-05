@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using TMPro;
+using TruOS.Shared;
 using TruOS.Shared.Features.AppData;
 
 public class UIProgramVariableReference : UIProgramBlock

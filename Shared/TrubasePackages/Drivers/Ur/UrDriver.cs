@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Threading;
+using TruOS.Shared;
 using UnityEngine;
 using URModule;
 

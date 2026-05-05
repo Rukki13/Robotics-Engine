@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using TruOS.Shared;
 using UnityEngine;
 
 public abstract class UIInput : MonoBehaviour

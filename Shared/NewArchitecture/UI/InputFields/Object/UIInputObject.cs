@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using System.Reflection;
+using TruOS.Shared;
 public class UIInputObject : UIInput {
 
     public List<VarFieldInfo> varInfos = new List<VarFieldInfo>();

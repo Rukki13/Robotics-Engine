@@ -1,4 +1,5 @@
 using System.Linq;
+using TruOS.Shared;
 using UnityEngine;
 
 public class RosLidarDriver : Driver, ILidarDriver {

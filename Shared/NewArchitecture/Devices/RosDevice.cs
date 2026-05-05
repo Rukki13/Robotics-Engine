@@ -4,6 +4,7 @@ using System.Threading;
 using RosSharp.RosBridgeClient;
 using RosSharp.RosBridgeClient.Actionlib;
 using RosSharp.RosBridgeClient.Protocols;
+using TruOS.Shared;
 
 #if ROBOT
 using RosSharp.RosBridgeClient.MessageTypes.Action;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TruOS.Shared;
 
 [EnvironmentObjectCreateMenuAttr("General/Position")]
 public class EnvironmentPosition : EnvironmentObject2D
@@ -41,6 +42,6 @@ public class EnvironmentPosition : EnvironmentObject2D
 
     public override string ToString()
     {
-        return $"Environment Position {name}: {position.x:F3}, {position.y:F3} {rotation}°";
+        return $"Environment Position {name}: {position.x:F3}, {position.y:F3} {rotation}ï¿½";
     }
 }

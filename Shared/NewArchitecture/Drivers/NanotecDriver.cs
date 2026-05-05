@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Threading;
 using System.Threading.Tasks;
+using TruOS.Shared;
 using UnityEngine;
 
 public class NanotecDriver : Driver, ILinearAxisDriver, IDIODriver
@@ -1308,7 +1309,7 @@ public class NanotecDriver : Driver, ILinearAxisDriver, IDIODriver
 
             if (factor == UnitsFactor.Millionth && unit == PositionUnits.Meter)
             {
-                return "µm";
+                return "ï¿½m";
             }
 
             string factorString = factor switch
@@ -1335,7 +1336,7 @@ public class NanotecDriver : Driver, ILinearAxisDriver, IDIODriver
                 PositionUnits.Foot => "ft",
                 PositionUnits.Grade => "g",
                 PositionUnits.Radian => "rad",
-                PositionUnits.Degree => "°",
+                PositionUnits.Degree => "ï¿½",
                 PositionUnits.Arcminute => "'",
                 PositionUnits.Arcsecond => "\"",
                 PositionUnits.MechanicalRevolution => "mechanical revolution(s)",
@@ -1705,7 +1706,7 @@ public struct Controlword
     public bool halt;
 
     // OMS(Operation Mode Specific)
-    //Bedeutung abhängig vom gewählten Betriebsmodus
+    //Bedeutung abhï¿½ngig vom gewï¿½hlten Betriebsmodus
     public bool operationModeSpecificBit9;
 
     private Controlword(bool switchedOn, bool enableVoltage, bool notQuickStop,

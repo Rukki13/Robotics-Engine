@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Sockets;
 using System.Threading;
+using TruOS.Shared;
 using UnityEngine;
 using static UnityEngine.Audio.ProcessorInstance;
 
@@ -2067,9 +2068,9 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver
     /*
     From the Bosch API documentation:
     The RPC interfaces use containers to transmit binary data via JSON. The data is
-    encoded in RFC4648-compliant base64 and stored within the “content” string (see
-    FAQ for example). “contentMediaType” is a non-empty string that describes the type
-    of media which the binary data encodes, e.g., “image/png” for a PNG image.
+    encoded in RFC4648-compliant base64 and stored within the ï¿½contentï¿½ string (see
+    FAQ for example). ï¿½contentMediaTypeï¿½ is a non-empty string that describes the type
+    of media which the binary data encodes, e.g., ï¿½image/pngï¿½ for a PNG image.
     */
     [Serializable]
     public class Container
@@ -2096,8 +2097,8 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver
     public class AboutApiModule
     {
         public string name;  // name of the module, as specified in the API module overview.
-        public int majorVersion;  // the module’s major version number.
-        public int minorVersion;  // the module’s minor version number
+        public int majorVersion;  // the moduleï¿½s major version number.
+        public int minorVersion;  // the moduleï¿½s minor version number
         public override string ToString()
         {
             return string.Format("Name: {0}, v{1}.{2}", name, majorVersion, minorVersion);

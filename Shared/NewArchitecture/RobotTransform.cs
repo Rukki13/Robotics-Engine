@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using static UnityEngine.Networking.UnityWebRequest;
 using System;
+using TruOS.Shared;
 [ExecuteInEditMode]
 [DisallowMultipleComponent]
 public class RobotTransform : RobotObject

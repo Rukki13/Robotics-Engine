@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TruMirManager;
 using System;
+using TruOS.Shared;
 
 public class MiRDriver : Driver, ILocalizationDriver, IBatteryDriver {
 

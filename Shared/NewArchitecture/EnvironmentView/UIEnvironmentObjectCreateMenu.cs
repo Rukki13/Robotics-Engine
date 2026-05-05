@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using TruOS.Shared;
 using UnityEngine;
 
 public class UIEnvironmentObjectCreateMenu : MonoBehaviour

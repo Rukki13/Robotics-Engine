@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using System.Collections.Generic;
+using TruOS.Shared;
 using UnityEngine;
 
 public class PickByLightStorageController : RobotController {

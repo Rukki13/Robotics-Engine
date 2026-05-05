@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using Newtonsoft.Json;
+using TruOS.Shared;
 using TruOS.Shared.Features.AppData;
 using TruOS.Shared.Features.Program;
 using TruOS.Shared.Utilities.Logging;

@@ -1,3 +1,4 @@
+using TruOS.Shared;
 using UnityEngine;
 
 [EnvironmentObjectCreateMenuAttr("General/LVLMarker")]

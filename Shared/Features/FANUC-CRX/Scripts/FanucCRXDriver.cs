@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using TruOS.Shared;
 using TruOS.Shared.Features.Utilities.Connections;
 using UnityEngine;
 

@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
+using TruOS.Shared;
 using UnityEngine;
 
 public class PersistenceManager : MonoBehaviour

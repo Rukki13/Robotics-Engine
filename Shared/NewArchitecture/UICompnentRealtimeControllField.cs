@@ -1,4 +1,5 @@
 using System;
+using TruOS.Shared;
 using UnityEngine;
 public abstract class UICompnentRealtimeControllField : MonoBehaviour
 {

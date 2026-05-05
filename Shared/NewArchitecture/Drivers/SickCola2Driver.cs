@@ -9,6 +9,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Net.NetworkInformation;
+using TruOS.Shared;
 public class SickCola2Driver : Driver, ILidarDriver {
 
     [Configurable]
