@@ -327,8 +327,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0.09700012, y: 0}
+  m_SizeDelta: {x: 3.115, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7357627165847351733
 CanvasRenderer:
@@ -358,7 +358,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "24.90\u200B"
+  m_text: "15.20\u200B"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 92f9c9e2856fcef4cb9d48f9aca5795a, type: 2}
   m_sharedMaterial: {fileID: -6402780053125248476, guid: 92f9c9e2856fcef4cb9d48f9aca5795a, type: 2}
@@ -385,13 +385,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 9.75
+  m_fontSize: 9.65
   m_fontSizeBase: 4.13
   m_fontWeight: 400
   m_enableAutoSizing: 1
   m_fontSizeMin: 0
-  m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontSizeMax: 77.4
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
@@ -535,7 +535,7 @@ MonoBehaviour:
   _minValue: 0
   _maxValue: 100
   _wholeNumbers: 0
-  _value: 24.9
+  _value: 15.2
   _fillPadding: {x: 0, y: 0}
   _lerpSpeed: 15
   _instant: 0
@@ -2118,7 +2118,7 @@ MonoBehaviour:
     serializedVersion: 2
     rgba: 4294967295
   m_fontSize: 12.23
-  m_fontSizeBase: 6
+  m_fontSizeBase: 12.23
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2529,6 +2529,10 @@ PrefabInstance:
       value: RX
       objectReference: {fileID: 0}
     - target: {fileID: 8181429691886512751, guid: c8ccf94169c4d7044a7712e83b8af999, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 18.96
+      objectReference: {fileID: 0}
+    - target: {fileID: 8181429691886512751, guid: c8ccf94169c4d7044a7712e83b8af999, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4294967295
       objectReference: {fileID: 0}
@@ -2661,6 +2665,10 @@ PrefabInstance:
     - target: {fileID: 8029329585410916809, guid: c8ccf94169c4d7044a7712e83b8af999, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: -77
+      objectReference: {fileID: 0}
+    - target: {fileID: 8029329585410916809, guid: c8ccf94169c4d7044a7712e83b8af999, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -3.2
       objectReference: {fileID: 0}
     - target: {fileID: 8181429691886512751, guid: c8ccf94169c4d7044a7712e83b8af999, type: 3}
       propertyPath: m_text
