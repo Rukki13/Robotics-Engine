@@ -24,7 +24,10 @@ namespace TruOS.Shared.Drivers.Fairino
         private Socket _socket;
         private Log _log;
         private int _connectTimeoutMs = 2000;
-        private int _receiveTimeoutMs = 0; // 0 = infinite; the state thread's job IS to block and wait
+        // Must be finite: if the robot drops ungracefully (no TCP FIN), Receive() would block forever,
+        // preventing Update() from being called and stopping reconnection entirely.
+        // The robot streams at ~100 Hz, so 5 s of silence definitively means a dead connection.
+        private int _receiveTimeoutMs = 5000;
         private int _sendTimeoutMs = 2000;
 
         public StatusTCPClient(string ip, int port, ManagedConnection.Policy policy)
@@ -163,9 +166,11 @@ namespace TruOS.Shared.Drivers.Fairino
                 }
                 catch (SocketException ex) when (ex.SocketErrorCode == SocketError.TimedOut)
                 {
-                    // Receive timeout — no data within the timeout window.
-                    // This is NOT a disconnect; return a distinct code so the caller can decide.
-                    return -5;
+                    // No data for _receiveTimeoutMs while supposedly connected.
+                    // The robot streams continuously; silence means the connection is dead.
+                    lock (_socketLock) { CloseSocketLocked(); }
+                    Connection.NotifyDisconnected();
+                    return -1;
                 }
                 catch (SocketException ex)
                 {
