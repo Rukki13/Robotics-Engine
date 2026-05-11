@@ -8,6 +8,7 @@ using UnityEngine.UI;
 
 namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
 {
+    /// <summary>Popup for creating a new project with title, directory, and description fields.</summary>
     public class WC_NewProjectPopup : MonoBehaviour
     {
         #region Serialized Fields

@@ -10,6 +10,7 @@ using UnityEngine.UI;
 
 namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
 {
+    /// <summary>Context menu with actions for a selected project (open, rename, delete, etc.).</summary>
     public class WC_ProjectOptionsMenu : MonoBehaviour
     {
         #region Serialized Fields
@@ -65,6 +66,10 @@ namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
 
         #region Public API
 
+        /// <summary>Shows the menu anchored at <paramref name="screenPosition"/> for the given project.</summary>
+        /// <param name="projectId">ID of the project to act on.</param>
+        /// <param name="onListChanged">Invoked after any action that modifies the project list.</param>
+        /// <param name="screenPosition">Screen-space position at which to anchor the panel.</param>
         public void Show(string projectId, Action onListChanged, Vector2 screenPosition)
         {
             _currentProjectId = projectId;

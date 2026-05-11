@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
 {
+    /// <summary>Popup for renaming an existing project.</summary>
     public class WC_RenameProjectPopup : MonoBehaviour
     {
         #region Serialized Fields
@@ -45,6 +46,7 @@ namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
 
         #region Public Methods
 
+        /// <summary>Pre-populates the name field with <paramref name="currentName"/> and shows the popup.</summary>
         public void Show(string projectId, string currentName)
         {
             _projectId = projectId;

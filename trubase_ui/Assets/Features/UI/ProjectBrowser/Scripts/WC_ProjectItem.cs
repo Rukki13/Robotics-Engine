@@ -9,6 +9,7 @@ using static TruOS.Shared.Features.AppData.Project;
 
 namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
 {
+    /// <summary>List item widget displaying metadata for a single project.</summary>
     public class WC_ProjectItem : MonoBehaviour, IPointerClickHandler
     {
         #region Serialized Fields
@@ -53,6 +54,7 @@ namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
             Refresh();
         }
 
+        /// <summary>Initializes the item from an index entry, used when the project save file cannot be found on disk.</summary>
         public void Initialize(ProjectIndex_Entry projectIndexEntry, bool nonExistent = false)
         {
             _projectIndexEntry = projectIndexEntry;
@@ -69,6 +71,7 @@ namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
                 || id.Contains(query, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>Provides the shared options menu and a callback invoked after any list-modifying action.</summary>
         public void SetContext(WC_ProjectOptionsMenu optionsMenu, Action onChanged)
         {
             _optionsMenu = optionsMenu;

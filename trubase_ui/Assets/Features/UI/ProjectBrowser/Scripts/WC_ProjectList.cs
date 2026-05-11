@@ -4,6 +4,7 @@ using UnityEngine;
 
 namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
 {
+    /// <summary>Manages and displays the scrollable list of project items.</summary>
     public class WC_ProjectList : MonoBehaviour
     {
         #region Serialized Fields
