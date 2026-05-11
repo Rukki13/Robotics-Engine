@@ -1,6 +1,7 @@
 using TruOS.Shared.Features.Utilities.R3;
 using UnityEngine;
 using UnityEngine.Pool;
+using UnityEngine.UI;
 
 namespace TruOS.TrubaseUI.Features.UI.FloatingMenu
 {
@@ -56,8 +57,15 @@ namespace TruOS.TrubaseUI.Features.UI.FloatingMenu
         }
 
 
-        public void RequestFloatingMenu(WC_FloatingMenu.ItemData[] items)
+        public void RequestFloatingMenu(WC_FloatingMenu.ItemData[] items, Vector2 screenPosition = default)
         {
+            if (screenPosition != default)
+            {
+                var canvas = _canvasRT.GetComponentInParent<Canvas>();
+                var cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRT, screenPosition, cam, out Vector2 localPoint);
+                ((RectTransform)_wc_floatingPanel.transform).anchoredPosition = localPoint;
+            }
             _wc_floatingPanel.Initialize(items);
             _wc_floatingPanel.gameObject.SetActive(true);
         }

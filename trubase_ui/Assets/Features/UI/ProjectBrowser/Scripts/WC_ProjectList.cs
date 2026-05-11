@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using TruOS.Utilities.UI.Listing;
 using TruOS.Shared.Features.AppData;
 using UnityEngine;
@@ -7,41 +6,56 @@ namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
 {
     public class WC_ProjectList : MonoBehaviour
     {
+        #region Serialized Fields
+
         [Header("Project List")]
         [SerializeField] private WC_Lister<WC_ProjectItem> _projectLister;
-        private List<WC_ProjectItem> _projectItems = new();
-        private IReadOnlyList<Project.ProjectIndex_Entry> projectIndex;
 
-        /// <summary>
-        /// Clears and repopulates the project list from the current project index.
-        /// </summary>
+        [Header("Options Menu")]
+        [SerializeField] private WC_ProjectOptionsMenu _optionsMenu;
+
+        #endregion
+
+        #region Private Fields
+
+        private System.Collections.Generic.IReadOnlyList<Project.ProjectIndex_Entry> _projectIndex;
+
+        #endregion
+
+        #region Public Methods
+
         public void Refresh()
         {
-            Clear();
-            projectIndex = AppPersistentData.Project.GetProjectsIndex();
-            _projectLister.Set(projectIndex.Count, SetupItem);
+            _projectIndex = AppPersistentData.Project.GetProjectsIndex();
+            _projectLister.Set(_projectIndex.Count, SetupItem);
+        }
+
+        public void SetSearch(string query)
+        {
+            _projectLister.SetFilter(string.IsNullOrEmpty(query)
+                ? null
+                : item => item.MatchesSearch(query));
         }
 
         public void Clear()
         {
-            foreach (var projectItem in _projectItems)
-            {
-                Destroy(projectItem.gameObject);
-            }
-            _projectItems.Clear();
+            _projectLister.Clear();
         }
+
+        #endregion
+
+        #region Private Methods
 
         private void SetupItem(WC_ProjectItem item, int index)
         {
-            // Retrieve project save
-            if (AppPersistentData.Project.GetById(projectIndex[index].Id, out ProjectSave projectSave))
-            {
+            if (AppPersistentData.Project.GetById(_projectIndex[index].Id, out ProjectSave projectSave))
                 item.Initialize(projectSave);
-            }
             else
-            {
-                item.Initialize(projectIndex[index], nonExistant: true);
-            }
+                item.Initialize(_projectIndex[index], nonExistent: true);
+
+            item.SetContext(_optionsMenu, Refresh);
         }
+
+        #endregion
     }
 }

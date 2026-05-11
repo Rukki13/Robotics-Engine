@@ -95,7 +95,12 @@ namespace TruOS.Shared.Features.AppData
                 CreatedAt = now,
                 LastModifiedAt = now
             };
-            projectSave.Save();
+            Directory.CreateDirectory(projectSave.DirectoryPath);
+            if (!projectSave.Save())
+            {
+                _logger.LogError($"Failed to save project file: {projectSave.Name}");
+                return null;
+            }
 
             var newEntry = new ProjectIndex_Entry
             {
@@ -115,6 +120,53 @@ namespace TruOS.Shared.Features.AppData
             _logger.Log($"Project created: {projectSave.Name} ({projectSave.Id})");
             _onProjectCreated.OnNext(projectSave);
             return projectSave;
+        }
+
+        public bool RenameProject(string id, string newName)
+        {
+            AssertInitialized();
+            newName = newName.Trim();
+            if (string.IsNullOrWhiteSpace(newName)) return false;
+
+            var indexEntry = _projectIndexSave.ProjectIndex.FirstOrDefault(e => e.Id == id);
+            if (indexEntry == null) return false;
+            if (!GetById(id, out ProjectSave project)) return false;
+            if (project.Name == newName) return true;
+
+            string oldDir = project.DirectoryPath;
+            string newDir = Path.Combine(Path.GetDirectoryName(oldDir)!, newName);
+
+            if (Directory.Exists(newDir))
+            {
+                _logger.LogError($"Cannot rename project: directory already exists at {newDir}");
+                return false;
+            }
+
+            Directory.Move(oldDir, newDir);
+
+            var renamed = new ProjectSave(newDir)
+            {
+                Id = project.Id,
+                Name = newName,
+                Description = project.Description,
+                ThumbnailPath = project.ThumbnailPath,
+                CreatedAt = project.CreatedAt,
+                LastModifiedAt = DateTime.UtcNow
+            };
+
+            if (!renamed.Save())
+            {
+                Directory.Move(newDir, oldDir);
+                return false;
+            }
+
+            indexEntry.Name = newName;
+            indexEntry.DirectoryPath = newDir;
+            _projectIndexSave.Save();
+
+            _logger.Log($"Project renamed: {project.Name} → {newName} ({id})");
+            _onProjectUpdated.OnNext(renamed);
+            return true;
         }
 
         public bool UpdateProject(string id, Action<ProjectSave> modify)
@@ -137,6 +189,26 @@ namespace TruOS.Shared.Features.AppData
 
             _logger.Log($"Project updated: {project.Name} ({project.Id})");
             _onProjectUpdated.OnNext(project);
+            return true;
+        }
+
+        public bool RemoveProjectFromIndex(string id)
+        {
+            AssertInitialized();
+            var indexEntry = _projectIndexSave.ProjectIndex.FirstOrDefault(e => e.Id == id);
+            if (indexEntry == null)
+            {
+                _logger.LogError($"Failed to remove project from index: {id} not found.");
+                return false;
+            }
+
+            _projectIndexSave.ProjectIndex.Remove(indexEntry);
+            if (_projectIndexSave.LastOpenedProjectId == id)
+                _projectIndexSave.LastOpenedProjectId = string.Empty;
+            _projectIndexSave.Save();
+
+            _logger.Log($"Project removed from index: {id}");
+            _onProjectDeleted.OnNext(id);
             return true;
         }
 

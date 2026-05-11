@@ -1,8 +1,10 @@
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using TruOS.Shared.Utilities.Logging;
+using TMPro;
 using TruOS.Shared.Features.AppData;
+using TruOS.Shared.Features.Utilities.R3;
+using TruOS.Shared.Utilities.Logging;
 using TruOS.TrubaseUI.Features.AppRouters;
 using TruOS.TrubaseUI.Features.AppRouters.TruOS;
 using UnityEngine;
@@ -13,41 +15,59 @@ namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
     /// <summary>
     /// Project browser screen. Tests: no-payload route, basic enter/exit.
     /// </summary>
-    public class SC_ProjectBrowser : MonoBehaviour, IScreen
+    public class SC_ProjectBrowser : MonoBehaviourR3, IScreen
     {
         #region Serialized Fields
 
         [Header("Screen References")]
         [SerializeField] private GameObject _screen;
         [SerializeField] private WC_ProjectList _projectList;
-        [SerializeField] private Button _newProjectButton;
+        [SerializeField] private TMP_Dropdown _dropdown;
+        [SerializeField] private TMP_InputField _searchField;
+        [SerializeField] private WC_NewProjectPopup _newProjectPopup;
 
         [Header("Logging")]
         [SerializeField] private MyLogger<SC_ProjectBrowser> _logger;
+
         #endregion
 
         #region Private Fields
+
         private IDisposable _screenRegistration;
+        private const int DropdownIndexCreateNew = 1;
+
         #endregion
 
         #region Unity Lifecycle
-        void Start()
+
+        protected override void Initialize()
         {
             _screenRegistration = AppRouter.RegisterScreen(AppRoutes.ProjectBrowser, this);
-            _newProjectButton.onClick.AddListener(UI_NewProject);
+            _dropdown.onValueChanged.AddListener(OnDropdownValueChanged);
+            _searchField.onValueChanged.AddListener(OnSearchChanged);
+            Subscribe(AppPersistentData.Project.OnProjectCreated, _ => Refresh());
+            Subscribe(AppPersistentData.Project.OnProjectUpdated, _ => Refresh());
+            Subscribe(AppPersistentData.Project.OnProjectDeleted, _ => Refresh());
         }
 
-        private void OnDestroy()
+        protected override void OnDestroy()
         {
+            base.OnDestroy();
             _screenRegistration?.Dispose();
+            _dropdown.onValueChanged.RemoveListener(OnDropdownValueChanged);
+            _searchField.onValueChanged.RemoveListener(OnSearchChanged);
         }
+
         #endregion
 
         #region IScreen
+
         public UniTask OnScreenEnter(CancellationToken ct)
         {
-            Refresh();
             _screen.SetActive(true);
+            _searchField.SetTextWithoutNotify(string.Empty);
+            _projectList.SetSearch(string.Empty);
+            Refresh();
             return UniTask.CompletedTask;
         }
 
@@ -58,21 +78,29 @@ namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
             _screen.SetActive(false);
             return UniTask.CompletedTask;
         }
+
         #endregion
 
         #region Private Methods
+
         private void Refresh()
         {
             _projectList.Refresh();
         }
-        #endregion
 
-        #region UI Callbacks
-        private void UI_NewProject()
+        private void OnSearchChanged(string query)
         {
-            ProjectSave projectSave = AppPersistentData.Project.CreateProject("C:\\Users\\zeine\\Downloads", "New Project", "A new project created from the Project Browser.");
-            _logger.Log($"Created new project: {projectSave.Name} at {projectSave.DirectoryPath}");
+            _projectList.SetSearch(query);
         }
+
+        private void OnDropdownValueChanged(int index)
+        {
+            if (index == DropdownIndexCreateNew)
+                _newProjectPopup.Show();
+
+            _dropdown.SetValueWithoutNotify(0);
+        }
+
         #endregion
     }
 }
