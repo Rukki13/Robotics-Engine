@@ -93,10 +93,8 @@ LightmapSettings:
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
-  m_LightingDataAsset: {fileID: 112000000, guid: 49a399dcac5bd4dd79fe4d1cbd2d9cc7,
-    type: 2}
-  m_LightingSettings: {fileID: 4890085278179872738, guid: 9c0d0148da70e413094bb07529f9b15b,
-    type: 2}
+  m_LightingDataAsset: {fileID: 112000000, guid: 49a399dcac5bd4dd79fe4d1cbd2d9cc7, type: 2}
+  m_LightingSettings: {fileID: 4890085278179872738, guid: 9c0d0148da70e413094bb07529f9b15b, type: 2}
 --- !u!196 &4
 NavMeshSettings:
   serializedVersion: 2
@@ -192,8 +190,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 89105a352fd924d1d92467154c7543f0, type: 3}
 --- !u!4 &4862808 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: 89105a352fd924d1d92467154c7543f0,
-    type: 3}
+  m_CorrespondingSourceObject: {fileID: 400000, guid: 89105a352fd924d1d92467154c7543f0, type: 3}
   m_PrefabInstance: {fileID: 4862807}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &40661453
@@ -284,6 +281,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &40661456
 MeshFilter:
@@ -395,6 +393,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &87509741
 MeshFilter:
@@ -445,14 +444,14 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 170076733}
   m_Enabled: 1
-  serializedVersion: 11
+  serializedVersion: 12
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Intensity: 1
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.802082
-  m_CookieSize: 10
+  m_CookieSize2D: {x: 10, y: 10}
   m_Shadows:
     m_Type: 2
     m_Resolution: -1
@@ -634,6 +633,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &226934865
 MeshFilter:
@@ -745,6 +745,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &246695625
 MeshFilter:
@@ -872,6 +873,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &249749347
 MeshFilter:
@@ -969,6 +971,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &298010294
 MeshFilter:
@@ -1092,8 +1095,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 7e9eb65571e4347be8d3e1944b714377, type: 3}
 --- !u!4 &342511751 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: 7e9eb65571e4347be8d3e1944b714377,
-    type: 3}
+  m_CorrespondingSourceObject: {fileID: 400000, guid: 7e9eb65571e4347be8d3e1944b714377, type: 3}
   m_PrefabInstance: {fileID: 342511750}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &349257871
@@ -1184,6 +1186,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &349257874
 MeshFilter:
@@ -1311,6 +1314,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &388683677
 MeshFilter:
@@ -1423,6 +1427,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &489371012
 MeshFilter:
@@ -1540,8 +1545,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: c5c09e69075a44ff49c146527e165b37, type: 3}
 --- !u!4 &562740337 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: c5c09e69075a44ff49c146527e165b37,
-    type: 3}
+  m_CorrespondingSourceObject: {fileID: 400000, guid: c5c09e69075a44ff49c146527e165b37, type: 3}
   m_PrefabInstance: {fileID: 562740336}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &626906895
@@ -1801,6 +1805,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &670186314
 MeshFilter:
@@ -1904,8 +1909,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 1322354ca00f74f31974714339b5d7c6, type: 3}
 --- !u!4 &688688243 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: 1322354ca00f74f31974714339b5d7c6,
-    type: 3}
+  m_CorrespondingSourceObject: {fileID: 400000, guid: 1322354ca00f74f31974714339b5d7c6, type: 3}
   m_PrefabInstance: {fileID: 688688242}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &699604250
@@ -2165,6 +2169,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &707356870
 MeshFilter:
@@ -2277,6 +2282,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &722546822
 MeshFilter:
@@ -2389,6 +2395,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &840732874
 MeshFilter:
@@ -2501,15 +2508,13 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 100002, guid: 8b06c7d0e3e7e4b08944d62f3965da28,
-        type: 3}
+    - targetCorrespondingSourceObject: {fileID: 100002, guid: 8b06c7d0e3e7e4b08944d62f3965da28, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1663200703}
   m_SourcePrefab: {fileID: 100100000, guid: 8b06c7d0e3e7e4b08944d62f3965da28, type: 3}
 --- !u!4 &846356805 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: 8b06c7d0e3e7e4b08944d62f3965da28,
-    type: 3}
+  m_CorrespondingSourceObject: {fileID: 400000, guid: 8b06c7d0e3e7e4b08944d62f3965da28, type: 3}
   m_PrefabInstance: {fileID: 846356804}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &868339674
@@ -2591,8 +2596,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 96ae35cdd3c2b4567907fe4010aa9ab3, type: 3}
 --- !u!4 &868339675 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: 96ae35cdd3c2b4567907fe4010aa9ab3,
-    type: 3}
+  m_CorrespondingSourceObject: {fileID: 400000, guid: 96ae35cdd3c2b4567907fe4010aa9ab3, type: 3}
   m_PrefabInstance: {fileID: 868339674}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &871694423
@@ -2697,6 +2701,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &871694427
 MeshFilter:
@@ -2908,6 +2913,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &978863664
 MeshFilter:
@@ -3015,8 +3021,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 4597dbcc8f2a344ef85ecc5d4ef67ef4, type: 3}
 --- !u!4 &1012892589 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: 4597dbcc8f2a344ef85ecc5d4ef67ef4,
-    type: 3}
+  m_CorrespondingSourceObject: {fileID: 400000, guid: 4597dbcc8f2a344ef85ecc5d4ef67ef4, type: 3}
   m_PrefabInstance: {fileID: 1012892588}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1116019810
@@ -3107,6 +3112,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1116019813
 MeshFilter:
@@ -3388,6 +3394,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1191974133
 MeshFilter:
@@ -3500,6 +3507,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1242241952
 MeshFilter:
@@ -3623,8 +3631,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 8f0451fcfade54841bb19b4dbf6e94bb, type: 3}
 --- !u!4 &1381761576 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: 8f0451fcfade54841bb19b4dbf6e94bb,
-    type: 3}
+  m_CorrespondingSourceObject: {fileID: 400000, guid: 8f0451fcfade54841bb19b4dbf6e94bb, type: 3}
   m_PrefabInstance: {fileID: 1381761575}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1416710255
@@ -3746,8 +3753,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: b6b5d67cc2ec747fc9179c7dd998b5db, type: 3}
 --- !u!4 &1416710256 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: b6b5d67cc2ec747fc9179c7dd998b5db,
-    type: 3}
+  m_CorrespondingSourceObject: {fileID: 400000, guid: b6b5d67cc2ec747fc9179c7dd998b5db, type: 3}
   m_PrefabInstance: {fileID: 1416710255}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1476394984
@@ -3829,8 +3835,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 127204a1c55d144698b29e611daed15e, type: 3}
 --- !u!4 &1476394985 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: 127204a1c55d144698b29e611daed15e,
-    type: 3}
+  m_CorrespondingSourceObject: {fileID: 400000, guid: 127204a1c55d144698b29e611daed15e, type: 3}
   m_PrefabInstance: {fileID: 1476394984}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1532961544
@@ -4101,8 +4106,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 34beddb0e81cd40a1a9fd8f6a1a5a110, type: 3}
 --- !u!4 &1605500621 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: 34beddb0e81cd40a1a9fd8f6a1a5a110,
-    type: 3}
+  m_CorrespondingSourceObject: {fileID: 400000, guid: 34beddb0e81cd40a1a9fd8f6a1a5a110, type: 3}
   m_PrefabInstance: {fileID: 1605500620}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1606863660
@@ -4256,6 +4260,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1622330103
 MeshFilter:
@@ -4353,6 +4358,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1659368601
 MeshFilter:
@@ -4379,8 +4385,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 90, y: 180, z: -0.000015258789}
 --- !u!1 &1663200701 stripped
 GameObject:
-  m_CorrespondingSourceObject: {fileID: 100002, guid: 8b06c7d0e3e7e4b08944d62f3965da28,
-    type: 3}
+  m_CorrespondingSourceObject: {fileID: 100002, guid: 8b06c7d0e3e7e4b08944d62f3965da28, type: 3}
   m_PrefabInstance: {fileID: 846356804}
   m_PrefabAsset: {fileID: 0}
 --- !u!95 &1663200703
@@ -4507,6 +4512,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1754749038
 MeshFilter:
@@ -4604,6 +4610,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1824967291
 MeshFilter:
@@ -4731,6 +4738,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1851121865
 MeshFilter:
@@ -4828,6 +4836,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1893194536
 MeshFilter:
@@ -4940,6 +4949,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1920021225
 MeshFilter:
@@ -5051,6 +5061,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &1980289125
 MeshFilter:
@@ -5162,6 +5173,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &2020462407
 MeshFilter:
@@ -5274,6 +5286,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &2036078250
 MeshFilter:
@@ -5397,8 +5410,7 @@ PrefabInstance:
   m_SourcePrefab: {fileID: 100100000, guid: 34beddb0e81cd40a1a9fd8f6a1a5a110, type: 3}
 --- !u!4 &2057526078 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: 34beddb0e81cd40a1a9fd8f6a1a5a110,
-    type: 3}
+  m_CorrespondingSourceObject: {fileID: 400000, guid: 34beddb0e81cd40a1a9fd8f6a1a5a110, type: 3}
   m_PrefabInstance: {fileID: 2057526077}
   m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807

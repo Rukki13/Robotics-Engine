@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.UI.WidgetStores
+namespace TruOS.Features.UI.WidgetStores
 {
     /// <summary>
     /// Serves widget controller instances from prefabs.

@@ -4,7 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace TruOS.TrubaseUI.Features.UI.Utilities.Buttons.PlayButton.Editor
+namespace TruOS.Features.UI.Utilities.Buttons.PlayButton.Editor
 {
     [CustomEditor(typeof(WC_PlayButton))]
     public class WC_PlayButtonEditor : UnityEditor.Editor

@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 
-namespace TruOS.TrubaseUI.Features.AppRouters
+namespace TruOS.Features.AppRouters
 {
     /// <summary>
     /// AppRouter partial: guard management.

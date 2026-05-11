@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace TruOS.TrubaseUI.Features.UI.FloatingPanels
+namespace TruOS.Features.UI.FloatingPanels
 {
     [RequireComponent(typeof(RectTransform))]
     public class ContentSizeAdapter : UIBehaviour
@@ -186,21 +186,25 @@ namespace TruOS.TrubaseUI.Features.UI.FloatingPanels
             Gizmos.matrix = self.localToWorldMatrix;
 
             Gizmos.color = Color.green;
-            DrawRectGizmo(minX, minY, maxX, maxY);
+            Gizmos_Rect(minX, minY, maxX, maxY);
 
             Gizmos.color = Color.yellow;
-            DrawRectGizmo(minX - _leftPadding, minY - _bottomPadding, maxX + _rightPadding, maxY + _topPadding);
+            Gizmos_Rect(minX - _leftPadding, minY - _bottomPadding, maxX + _rightPadding, maxY + _topPadding);
 
             Gizmos.matrix = prevMatrix;
             Gizmos.color = prevColor;
         }
 
-        private static void DrawRectGizmo(float minX, float minY, float maxX, float maxY)
+        private static void Gizmos_Rect(float minX, float minY, float maxX, float maxY)
         {
+            var color = Gizmos.color;
             Vector3 bl = new(minX, minY, 0f);
             Vector3 br = new(maxX, minY, 0f);
             Vector3 tr = new(maxX, maxY, 0f);
             Vector3 tl = new(minX, maxY, 0f);
+            Gizmos.color = new(color.r, color.g, color.b, color.a * 0.25f);
+            Gizmos.DrawCube((bl + tr) * 0.5f, new Vector3(maxX - minX, maxY - minY, 0.01f));
+            Gizmos.color = color;
             Gizmos.DrawLine(bl, br);
             Gizmos.DrawLine(br, tr);
             Gizmos.DrawLine(tr, tl);

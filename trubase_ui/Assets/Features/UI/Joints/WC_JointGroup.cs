@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using TruOS.Shared.Utilities.Logging;
 using TMPro;
 using UnityEngine;
-using TruOS.TrubaseUI.Features.UI.FloatingPanels;
+using TruOS.Features.UI.FloatingPanels;
 using UnityEngine.UI;
 
-namespace TruOS.TrubaseUI.Features.UI.Joints
+namespace TruOS.Features.UI.Joints
 {
     public class WC_JointGroup : MonoBehaviour
     {

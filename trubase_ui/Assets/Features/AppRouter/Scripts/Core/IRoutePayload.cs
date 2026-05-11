@@ -1,4 +1,4 @@
-namespace TruOS.TrubaseUI.Features.AppRouters
+namespace TruOS.Features.AppRouters
 {
     /// <summary>
     /// Marker interface for route payloads.

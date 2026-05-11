@@ -3,7 +3,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.AppRouters
+namespace TruOS.Features.AppRouters
 {
     /// <summary>
     /// A simple IScreen implementation that just toggles a GameObject's active state on enter/exit.

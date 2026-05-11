@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using TruOS.Features.TransformationSpaces;
 using TruOS.Shared;
 using UnityEngine;
 
@@ -17,6 +18,9 @@ public class EpsonDriver : Driver, IArmDriver
     public string _epsonIp;
     [Configurable]
     public int _epsonRemotePort;
+
+    [SerializeField] private TransformationSpace _transformationSpace;
+    public TransformationSpace TransformationSpace => _transformationSpace;
 
     public enum MoveType { Tcp, Joint };
     public enum Power { High, Low };

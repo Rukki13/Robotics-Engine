@@ -3,7 +3,7 @@ using TruOS.Utilities.UI.Listing;
 using TruOS.Shared.Features.AppData;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
+namespace TruOS.Features.ProjectManagement.UI
 {
     public class WC_ProjectList : MonoBehaviour
     {

@@ -16,26 +16,13 @@ public class ArmJointDevice : RobotDevice
 
     [RealtimeControll("Angle", ValueDisplayType.None, delayCutoff = 0.3f)]
     [Realtime(Realtime.RealtimeLevel.Always)]
-    public float Angle
-    {
-        get { return arm ? arm._jointAngles[index] : 0f; }
-        set
-        {
-            // if (ownership == Ownership.Local) {
-            var angles = arm._jointAngles;
-            angles[index] = value;
-            arm.jointAngles = angles;
-            // } else { arm._jointAngles[index] = value; }
-        }
-    }
+    public float Angle { get; set; }
 
     [RealtimeControll("Speed", ValueDisplayType.None, delayCutoff = 0.3f)]
     [Realtime(Realtime.RealtimeLevel.Always)]
-    public float Velocity { get { return arm._jointVelocities[index]; } set { if (ownership == Ownership.Local) { var velocities = arm._jointVelocities; velocities[index] = value; arm.jointVelocities = velocities; } else { arm._jointVelocities[index] = value; } } }
+    public float Velocity { get; set; }
 
-
-    public ArmDevice arm;
-    public int index;
+    public int Index { get; set; }
 
     bool initialized;
     Quaternion restRotation;
@@ -44,9 +31,6 @@ public class ArmJointDevice : RobotDevice
     {
         base.Initialize();
         initialized = true;
-        if (!arm)
-            arm = robotTransform.FindComponentInParents<ArmDevice>();
-        index = arm.joints.IndexOf(this);
         restRotation = transform.localRotation;
     }
 

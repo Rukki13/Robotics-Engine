@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.DraggableWidgets
+namespace TruOS.Features.DraggableWidgets
 {
     /// <summary>
     /// Project-wide drag-and-drop configuration. Referenced via Project Settings > TruOS > Draggable Widgets.

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using TruOS.Shared.Utilities.Logging;
 
-namespace TruOS.TrubaseUI.Features.AppRouters
+namespace TruOS.Features.AppRouters
 {
     /// <summary>
     /// Fluent builder for navigations. Always ends with .Execute().

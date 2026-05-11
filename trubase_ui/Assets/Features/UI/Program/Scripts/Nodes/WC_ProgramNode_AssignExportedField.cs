@@ -2,7 +2,7 @@ using TruOS.Shared.Features.AppData;
 using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.UI.Program
+namespace TruOS.Features.UI.Program
 {
     public class WC_ProgramNode_AssignExportedField : WC_ProgramNode<ProgramNode_AssignField>
     {

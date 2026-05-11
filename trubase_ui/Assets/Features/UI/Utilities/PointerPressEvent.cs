@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 
-namespace TruOS.TrubaseUI.Features.UI.Utilities
+namespace TruOS.Features.UI.Utilities
 {
     /// <summary>
     /// Lightweight listener that forwards pointer down and pointer up events.

@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.UI.Sliders.Editor
+namespace TruOS.Features.UI.Sliders.Editor
 {
     [CustomEditor(typeof(WC_Slider))]
     public class WC_SliderEditor : UnityEditor.Editor

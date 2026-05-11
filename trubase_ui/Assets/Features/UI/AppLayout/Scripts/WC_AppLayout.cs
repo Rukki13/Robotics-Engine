@@ -1,16 +1,24 @@
+using TMPro;
 using TruOS.Shared.Features.AppData;
 using TruOS.Shared.Features.Utilities.R3;
-using TruOS.TrubaseUI.Features.UI.Utilities.Buttons.PlayButton;
+using TruOS.Features.Input;
+using TruOS.Features.UI.Utilities.Buttons.PlayButton;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-namespace TruOS.TrubaseUI.Features.AppLayout
+namespace TruOS.Features.AppLayout
 {
     public class WC_AppLayout : MonoBehaviourR3
     {
         [SerializeField] private WC_PlayButton _playButton;
         [SerializeField] private WC_PlayButton _stopButton;
+
+        [Header("Bottom Bar")]
+        /// <summary>
+        /// Text element in the bottom bar for displaying the currently pressed inputs (like keyboard or mouse buttons)
+        /// </summary>
+        [SerializeField] private TMP_Text _inputText;
 
         #region Unity Lifecycle
         protected override void Initialize()

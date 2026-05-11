@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.UI.FloatingPanels
+namespace TruOS.Features.UI.FloatingPanels
 {
     public class FloatingPanelManager : MonoBehaviour
     {

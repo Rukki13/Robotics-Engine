@@ -4,7 +4,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using TruOS.Shared.Utilities.Logging;
 
-namespace TruOS.TrubaseUI.Features.AppRouters
+namespace TruOS.Features.AppRouters
 {
     /// <summary>
     /// Pure C# routing state machine. Contains all navigation logic, guard evaluation,

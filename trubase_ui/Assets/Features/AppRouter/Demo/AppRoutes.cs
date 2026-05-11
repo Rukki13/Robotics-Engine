@@ -1,4 +1,4 @@
-namespace TruOS.TrubaseUI.Features.AppRouters.Demo
+namespace TruOS.Features.AppRouters.Demo
 {
     /// <summary>
     /// Route definitions for the AppRouter demo/test scenario.

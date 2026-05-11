@@ -135,10 +135,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1467075081998822109}
     m_Modifications:
-    - target: {fileID: 125340581150430516, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 3211229530144203790, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -219,46 +215,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3334597587516286519, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4155927890208270398, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
-      propertyPath: m_Color.b
-      value: 0.75686276
-      objectReference: {fileID: 0}
-    - target: {fileID: 4155927890208270398, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
-      propertyPath: m_Color.g
-      value: 0.7921569
-      objectReference: {fileID: 0}
-    - target: {fileID: 4155927890208270398, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
-      propertyPath: m_Color.r
-      value: 0.33333334
-      objectReference: {fileID: 0}
-    - target: {fileID: 4833427967396143694, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
-      propertyPath: m_RaycastTarget
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5532741521785816586, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -23.778
-      objectReference: {fileID: 0}
-    - target: {fileID: 6305127799164725484, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6747941012343213522, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6794406629113135231, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
-      propertyPath: m_Transition
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6794406629113135231, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 7777843201470686815, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
       propertyPath: m_Name
       value: Canvas
@@ -266,10 +222,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 404638036014649212, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 5682358431783728938}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
 --- !u!114 &810403800333555486 stripped
 MonoBehaviour:
@@ -331,21 +284,3 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3211229530144203790, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
   m_PrefabInstance: {fileID: 8339724587005924697}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &8512145746933815845 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 404638036014649212, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
-  m_PrefabInstance: {fileID: 8339724587005924697}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &5682358431783728938
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8512145746933815845}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b25b255378d5504438cd3460a443ff29, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TruOS.TrubaseUI.Features.AppTheme.ThemedGraphic
-  colorKey: 

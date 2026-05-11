@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace TruOS.TrubaseUI.Features.AppRouters
+namespace TruOS.Features.AppRouters
 {
     /// <summary>
     /// Context passed through the navigation pipeline (guards and middleware).

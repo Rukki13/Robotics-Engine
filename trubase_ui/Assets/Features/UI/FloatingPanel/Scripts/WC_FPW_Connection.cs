@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace TruOS.TrubaseUI.Features.UI.FloatingPanels
+namespace TruOS.Features.UI.FloatingPanels
 {
     public class WC_FPW_Connection : WC_FPW
     {

@@ -3,7 +3,7 @@ using TruOS.Shared.Features.AppData;
 using UnityEngine;
 using static TruOS.Shared.Features.AppData.Project;
 
-namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
+namespace TruOS.Features.ProjectManagement.UI
 {
     /// <summary>
     /// UI component for displaying a project in the project list.

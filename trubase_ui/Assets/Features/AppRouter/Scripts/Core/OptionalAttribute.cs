@@ -1,6 +1,6 @@
 using System;
 
-namespace TruOS.TrubaseUI.Features.AppRouters
+namespace TruOS.Features.AppRouters
 {
     /// <summary>
     /// Marks a reference-type payload field as optional.

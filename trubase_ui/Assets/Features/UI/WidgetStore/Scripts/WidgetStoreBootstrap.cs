@@ -1,7 +1,9 @@
-using TruOS.TrubaseUI.Features.UI.Joints;
+using TruOS.Features.UI.Jogging;
+using TruOS.Features.UI.Joints;
+using TruOS.Features.UI.Messages;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.UI.WidgetStores
+namespace TruOS.Features.UI.WidgetStores
 {
     public class WidgetStoreBootstrap : MonoBehaviour
     {

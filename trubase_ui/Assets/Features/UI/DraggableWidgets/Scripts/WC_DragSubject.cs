@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using TruOS.TrubaseUI.Features.UI;
+using TruOS.Features.UI;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace TruOS.TrubaseUI.Features.DraggableWidgets
+namespace TruOS.Features.DraggableWidgets
 {
     public enum DragSubjectMode
     {

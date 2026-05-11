@@ -4,7 +4,7 @@ using Cysharp.Threading.Tasks;
 using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.AppRouters
+namespace TruOS.Features.AppRouters
 {
     /// <summary>
     /// Core AppRouter MonoBehaviour. Thin wrapper over RouterStateMachine.

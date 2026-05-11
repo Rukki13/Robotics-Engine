@@ -4,7 +4,7 @@ using Cysharp.Threading.Tasks;
 using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.AppRouters.Demo
+namespace TruOS.Features.AppRouters.Demo
 {
     /// <summary>
     /// Missions list screen. Tests: hierarchical activation (parent of MissionDetail),

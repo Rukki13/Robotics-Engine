@@ -1,4 +1,4 @@
-namespace TruOS.TrubaseUI.Features.AppRouters
+namespace TruOS.Features.AppRouters
 {
     public enum GuardResultType
     {

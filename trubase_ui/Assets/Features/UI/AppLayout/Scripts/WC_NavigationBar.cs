@@ -1,10 +1,10 @@
 using System;
-using TruOS.TrubaseUI.Features.AppRouters;
-using TruOS.TrubaseUI.Features.AppRouters.TruOS;
+using TruOS.Features.AppRouters;
+using TruOS.Features.AppRouters.TruOS;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace TruOS.TrubaseUI.Features.AppLayout
+namespace TruOS.Features.AppLayout
 {
 
     public class WC_NavigationBar : MonoBehaviour

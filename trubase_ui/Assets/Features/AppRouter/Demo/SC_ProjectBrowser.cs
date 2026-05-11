@@ -4,7 +4,7 @@ using Cysharp.Threading.Tasks;
 using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.AppRouters.Demo
+namespace TruOS.Features.AppRouters.Demo
 {
     /// <summary>
     /// Project browser screen. Tests: no-payload route, basic enter/exit.

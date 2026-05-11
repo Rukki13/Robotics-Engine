@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using TruOS.Features.TransformationSpaces;
 using TruOS.Shared;
 using TruOS.Shared.Features.Utilities.Connections;
 using UnityEngine;
@@ -7,23 +8,20 @@ using UnityEngine;
 public class FanucCRXDriver : Driver, IArmDriver
 {
     #region Serialized Fields
-
     [Configurable] public string FanucIp = "192.168.12.183";
     [Configurable] public ArmDevice Arm;
     [Configurable] public int RegServerPort = 59003;
     [Configurable] public int StateBroadcasterPort = 59002;
-
+    [SerializeField] private TransformationSpace _transformationSpace;
     #endregion
 
-    #region Public State
-
+    #region Public Properties
     /// <summary>Latest state from STATE_BROADCASTER. Updated on the main thread at ~20Hz.</summary>
     public StateBroadcasterClient.RobotState LatestState { get; private set; }
-
+    public TransformationSpace TransformationSpace => _transformationSpace;
     #endregion
 
     #region Private Fields
-
     private RegServerClient _regServer;
     public RegServerClient RegServer => _regServer; // Expose for testing/debugging
     private StateBroadcasterClient _stateBroadcaster;
@@ -31,11 +29,9 @@ public class FanucCRXDriver : Driver, IArmDriver
 
     public ManagedConnection RegServerConnection => _regServer?.Connection;
     public ManagedConnection StateBroadcasterConnection => _stateBroadcaster?.Connection;
-
     #endregion
 
     #region Unity Lifecycle
-
     protected override void Update()
     {
         base.Update();

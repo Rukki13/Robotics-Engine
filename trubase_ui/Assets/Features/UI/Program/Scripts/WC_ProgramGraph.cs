@@ -1,9 +1,9 @@
 using TruOS.Shared.Features.AppData;
-using TruOS.TrubaseUI.Features.DraggableWidgets;
+using TruOS.Features.DraggableWidgets;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace TruOS.TrubaseUI.Features.UI.Program
+namespace TruOS.Features.UI.Program
 {
     public class WC_ProgramGraph : MonoBehaviour
     {

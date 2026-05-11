@@ -2,7 +2,7 @@ using TruOS.Shared.Features.Utilities.R3;
 using UnityEngine;
 using UnityEngine.Pool;
 
-namespace TruOS.TrubaseUI.Features.UI.FloatingMenu
+namespace TruOS.Features.UI.FloatingMenu
 {
     public class FloatingMenuManager : MonoBehaviourR3
     {

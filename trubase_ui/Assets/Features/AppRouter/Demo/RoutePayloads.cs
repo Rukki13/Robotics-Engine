@@ -1,6 +1,6 @@
 using System;
 
-namespace TruOS.TrubaseUI.Features.AppRouters.Demo
+namespace TruOS.Features.AppRouters.Demo
 {
     public readonly struct HomePayload : IRoutePayload
     {

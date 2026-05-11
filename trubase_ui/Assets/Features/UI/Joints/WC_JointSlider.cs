@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-namespace TruOS.TrubaseUI.Features.UI.Joints
+namespace TruOS.Features.UI.Joints
 {
     [ExecuteAlways]
     public class WC_JointSlider : MonoBehaviour, IPointerDownHandler, IPointerUpHandler

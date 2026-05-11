@@ -8,7 +8,7 @@ using TruOS.Shared.Utilities.Logging;
 using TruOS.Utilities.UI.Listing;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.UI.Program
+namespace TruOS.Features.UI.Program
 {
     public class WC_LeftPanel : MonoBehaviourR3
     {

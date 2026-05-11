@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.AppRouters.TruOS
+namespace TruOS.Features.AppRouters.TruOS
 {
     [RouteProvider]
     public static class AppRoutes

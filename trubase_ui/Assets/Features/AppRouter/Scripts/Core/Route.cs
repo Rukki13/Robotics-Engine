@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TruOS.TrubaseUI.Features.AppRouters
+namespace TruOS.Features.AppRouters
 {
     /// <summary>
     /// Non-generic route base. Holds segment, parent chain, metadata, and computed full path.

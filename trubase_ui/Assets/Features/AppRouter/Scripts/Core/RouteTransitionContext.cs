@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace TruOS.TrubaseUI.Features.AppRouters
+namespace TruOS.Features.AppRouters
 {
     /// <summary>
     /// Context passed to transition hooks during navigation.

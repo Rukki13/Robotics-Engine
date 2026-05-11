@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.DraggableWidgets.Editor
+namespace TruOS.Features.DraggableWidgets.Editor
 {
     [CustomEditor(typeof(WC_DragSubject))]
     [CanEditMultipleObjects]

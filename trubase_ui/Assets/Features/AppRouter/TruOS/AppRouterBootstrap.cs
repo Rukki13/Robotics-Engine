@@ -1,7 +1,7 @@
 using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.AppRouters.TruOS
+namespace TruOS.Features.AppRouters.TruOS
 {
     public class AppRouterBootstrap : MonoBehaviour
     {

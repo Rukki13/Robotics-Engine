@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TruOS.Features.TransformationSpaces;
 using TruOS.Shared;
 using UnityEngine;
 
@@ -106,7 +107,7 @@ public class ArmDevice : RobotDevice
     System.Diagnostics.Stopwatch jogStopwatch = new System.Diagnostics.Stopwatch();
 
     [Configurable]
-    public RobotTransform tcpTransform;
+    public Transform tcpTransform;
 
 
     public float[] jogTargetJoints;
@@ -127,8 +128,28 @@ public class ArmDevice : RobotDevice
         CartTarget,
     }
 
+    void Awake()
+    {
+        for(int i = 0; i < 6; i++)
+        {
+            joints[i].Index = i;
+        }
+    }
+
     void Update()
     {
+        if (tcpTransform)
+        {
+            tcpTransform.localPosition = _tcpTransformation.translation;
+            tcpTransform.localRotation = Quaternion.Euler(_tcpTransformation.rotation);
+        }
+
+        foreach(ArmJointDevice joint in joints)
+        {
+            joint.Angle = _jointAngles[joint.Index];
+            joint.Velocity = _jointVelocities[joint.Index];
+        }
+
         return;
         if (jogStopwatch.IsRunning)
         {
@@ -156,13 +177,6 @@ public class ArmDevice : RobotDevice
                         break;
                 }
             }
-        }
-
-
-        if (tcpTransform != null)
-        {
-            tcpTransform.localPosition = _tcpTransformation.translation;
-            tcpTransform.localRotation = Quaternion.Euler(_tcpTransformation.rotation);
         }
     }
 
@@ -288,6 +302,8 @@ public class ArmDevice : RobotDevice
 
 public interface IArmDriver : IDriver
 {
+    public TransformationSpace TransformationSpace { get; }
+
     public void JogJoints(float[] angularVelocities, float angularAcceleration);
     public void JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular);
 

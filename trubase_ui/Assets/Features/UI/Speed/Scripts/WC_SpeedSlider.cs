@@ -1,9 +1,9 @@
 using TMPro;
-using TruOS.TrubaseUI.Features.UI.Sliders;
+using TruOS.Features.UI.Sliders;
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace TruOS.TrubaseUI.Features.UI.Speed
+namespace TruOS.Features.UI.Speed
 {
     public class WC_SpeedSlider : MonoBehaviour
     {

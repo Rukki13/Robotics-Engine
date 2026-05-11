@@ -1,8 +1,8 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using TruOS.TrubaseUI.Features.AppRouters;
+using TruOS.Features.AppRouters;
 
-namespace TruOS.TrubaseUI.Features.UI.Map
+namespace TruOS.Features.UI.Map
 {
     public class SC_Map : IScreen
     {

@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.AppRouters.Editor
+namespace TruOS.Features.AppRouters.Editor
 {
     [CustomPropertyDrawer(typeof(RouteRef))]
     public class RouteRefDrawer : PropertyDrawer

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using TruOS.Shared.Features.AppData;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.UI.Program
+namespace TruOS.Features.UI.Program
 {
     public abstract class WC_ProgramNode<ProgramNodeT> : MonoBehaviour where ProgramNodeT : ProgramNode
     {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace TruOS.TrubaseUI.Features.DraggableWidgets
+namespace TruOS.Features.DraggableWidgets
 {
     /// <summary>
     /// Centralizes drag-and-drop lifecycle for <see cref="WC_DragSubject"/> instances.

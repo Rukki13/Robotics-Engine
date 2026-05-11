@@ -4,7 +4,7 @@ using TruOS.Shared.Features.Utilities.R3;
 using UnityEngine;
 using UnityEngine.Pool;
 
-namespace TruOS.TrubaseUI.Features.UI.Program
+namespace TruOS.Features.UI.Program
 {
     public class ProgramNodeWidgetBuilder : MonoBehaviourR3
     {

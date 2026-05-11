@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-namespace TruOS.TrubaseUI.Features.UI.FloatingMenu
+namespace TruOS.Features.UI.FloatingMenu
 {
     public class WC_FloatingMenuItem : MonoBehaviour
     {

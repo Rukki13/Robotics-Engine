@@ -4,7 +4,7 @@ using Cysharp.Threading.Tasks;
 using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.AppRouters.Demo
+namespace TruOS.Features.AppRouters.Demo
 {
     /// <summary>
     /// Home screen. Tests: payload reception, basic navigation, Pop/Resume.

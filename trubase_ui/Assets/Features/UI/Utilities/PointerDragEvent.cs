@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace TruOS.TrubaseUI.Features.UI
+namespace TruOS.Features.UI
 {
     /// <summary>
     /// Lightweight listener that forwards pointer drag events.

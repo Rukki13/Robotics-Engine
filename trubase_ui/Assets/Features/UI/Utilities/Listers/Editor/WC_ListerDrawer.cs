@@ -2,7 +2,7 @@ using TruOS.Utilities.UI.Listing;
 using UnityEditor;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.UI.Utilities.Listers.Editor
+namespace TruOS.Features.UI.Utilities.Listers.Editor
 {
     [CustomPropertyDrawer(typeof(WC_Lister<>), true)]
     public class WC_ListerDrawer : PropertyDrawer

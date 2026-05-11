@@ -1,6 +1,6 @@
 using System;
 
-namespace TruOS.TrubaseUI.Features.AppRouters
+namespace TruOS.Features.AppRouters
 {
     /// <summary>
     /// Handler for route events without payload access.

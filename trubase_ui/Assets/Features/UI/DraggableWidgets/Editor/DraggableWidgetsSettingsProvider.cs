@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.DraggableWidgets.Editor
+namespace TruOS.Features.DraggableWidgets.Editor
 {
     public class DraggableWidgetsSettingsProvider : SettingsProvider
     {

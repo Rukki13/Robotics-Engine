@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace TruOS.TrubaseUI.Features.UI.FloatingPanels
+namespace TruOS.Features.UI.FloatingPanels
 {
     /// <summary>
     /// Lightweight listener that fires an event when the RectTransform's dimensions change.

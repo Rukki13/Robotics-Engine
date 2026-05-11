@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-namespace TruOS.TrubaseUI.Features.UI
+namespace TruOS.Features.UI
 {
     public class ToggleController : MonoBehaviour
     {

@@ -145,13 +145,12 @@ namespace URModule
                 StartProtectiveTask();
 
                 programListCancel = new CancellationTokenSource();
-                GetProgramList();
+                // GetProgramList();
             }, token);
         }
 
         public void Stop()
         {
-
             StopURProgram();
             StopUr();
             stopped = true;
@@ -368,7 +367,11 @@ namespace URModule
 
         // CAREFUL: Input in meters!
         // Move to goal with specific velocity and acceleration
-        public void MoveTcpInTcpCoord(double goalX, double goalY, double goalZ, double goalRx, double goalRy, double goalRz, double acceleration, double velocity)
+        /// <summary>
+        /// Move the robot's TCP to the specified position (in meters) and rotation (in radians) in the robot's TCP coordinate system, with specific acceleration and velocity.
+        /// Note that the UR will ignore the acceleration and velocity parameters if the time parameter is not 0.
+        /// </summary>
+        public void MoveL_BaseSpace(double goalX, double goalY, double goalZ, double goalRx, double goalRy, double goalRz, double acceleration, double velocity)
         {
             if (velocity < tcpVelocityLimit)
             {
@@ -411,9 +414,9 @@ namespace URModule
                 )
             {
                 Debug.LogError($"UR Control ({ip}): Bad TCP goal: {goalX:F2}m, {goalY:F2}m, {goalZ:F2}m, " +
-                    $"{goalRx * (180 / Math.PI):F2}°, " +
-                    $"{goalRy * (180 / Math.PI):F2}°, " +
-                    $"{goalRz * (180 / Math.PI):F2}°" +
+                    $"{goalRx * (180 / Math.PI):F2}ï¿½, " +
+                    $"{goalRy * (180 / Math.PI):F2}ï¿½, " +
+                    $"{goalRz * (180 / Math.PI):F2}ï¿½" +
                     $"");
                 return false;
             }
@@ -432,12 +435,12 @@ namespace URModule
                 )
             {
                 Debug.LogError($"UR Control ({ip}): Bad joint goal: " +
-                    $"{j1 * (180 / Math.PI):F2}°, " +
-                    $"{j2 * (180 / Math.PI):F2}°, " +
-                    $"{j3 * (180 / Math.PI):F2}°, " +
-                    $"{j4 * (180 / Math.PI):F2}°, " +
-                    $"{j5 * (180 / Math.PI):F2}°, " +
-                    $"{j6 * (180 / Math.PI):F2}°" +
+                    $"{j1 * (180 / Math.PI):F2}ï¿½, " +
+                    $"{j2 * (180 / Math.PI):F2}ï¿½, " +
+                    $"{j3 * (180 / Math.PI):F2}ï¿½, " +
+                    $"{j4 * (180 / Math.PI):F2}ï¿½, " +
+                    $"{j5 * (180 / Math.PI):F2}ï¿½, " +
+                    $"{j6 * (180 / Math.PI):F2}ï¿½" +
                     $"");
                 return false;
             }
@@ -1488,8 +1491,10 @@ namespace URModule
             {
                 try
                 {
+                    Debug.Log($"UR Control ({ip}): Sending message to UR");
                     connection.Send(messageBytes);
                     sent = true;
+                    Debug.Log($"UR Control ({ip}): Message sent to UR successfully");
                 }
                 catch (SocketException sockEx)
                 {

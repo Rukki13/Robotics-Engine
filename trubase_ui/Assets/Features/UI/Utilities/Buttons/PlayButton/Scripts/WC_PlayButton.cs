@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-namespace TruOS.TrubaseUI.Features.UI.Utilities.Buttons.PlayButton
+namespace TruOS.Features.UI.Utilities.Buttons.PlayButton
 {
     public class WC_PlayButton : MonoBehaviour
     {

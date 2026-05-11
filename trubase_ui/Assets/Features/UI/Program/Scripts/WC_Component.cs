@@ -3,7 +3,7 @@ using TruOS.Shared.Features.AppData;
 using TruOS.Utilities.UI.Listing;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.UI.Program
+namespace TruOS.Features.UI.Program
 {
     public class WC_Component : MonoBehaviour
     {

@@ -6,9 +6,9 @@ public struct Transformation
     public Vector3 translation;
     public Vector3 rotation;
 
-    public static readonly Transformation Nan = new Transformation() { translation = new Vector3(float.NaN, float.NaN, float.NaN), rotation = new Vector3(float.NaN, float.NaN, float.NaN) };
-    public static readonly Transformation Zero = new Transformation() { translation = new Vector3(), rotation = new Vector3() };
-    
+    public static readonly Transformation Nan = new() { translation = new Vector3(float.NaN, float.NaN, float.NaN), rotation = new Vector3(float.NaN, float.NaN, float.NaN) };
+    public static readonly Transformation Zero = new() { translation = new Vector3(), rotation = new Vector3() };
+
     public bool IsNan()
     {
         return translation.IsNan() || rotation.IsNan();

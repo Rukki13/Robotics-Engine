@@ -7,6 +7,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using CRI;
+using TruOS.Features.TransformationSpaces;
 using TruOS.Shared;
 using UnityEngine;
 
@@ -23,13 +24,16 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
     [Configurable]
     public int startupDelay;
 
+    [SerializeField] private TransformationSpace _transformationSpace;
+    public TransformationSpace TransformationSpace => _transformationSpace;
+
     RobotError error;
     // Update is called once per frame
     protected override void Update()
     {
         if (ownership == Ownership.Local)
         {
-            cri.velocityScale = Mathf.RoundToInt(Mathf.Clamp(configurationRoot.speedMultiplier * 100,1,100));
+            cri.velocityScale = Mathf.RoundToInt(Mathf.Clamp(configurationRoot.speedMultiplier * 100, 1, 100));
 
             if (setMotionMode)
             {
@@ -84,26 +88,34 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
                 cri.ContinueProgram();
             }
 
-            if (cri != null && cri.IsConnected) {
+            if (cri != null && cri.IsConnected)
+            {
 
 
-                for (int i = 0; i < 6; i++) {
+                for (int i = 0; i < 6; i++)
+                {
                     arm._jointAngles[i] = -cri.status.posJointCurrent[i];
                 }
                 arm._tcpTransformation = new Transformation(new Vector3(cri.status.posCartRobot[0], cri.status.posCartRobot[1], cri.status.posCartRobot[2]), new Vector3(cri.status.posCartRobot[3], cri.status.posCartRobot[4], cri.status.posCartRobot[5]));
 
 
-                if (!string.IsNullOrWhiteSpace(cri.status.combinedError) && cri.status.combinedError.ToLower() != "noerror") {
-                    if (error.cleared) {
+                if (!string.IsNullOrWhiteSpace(cri.status.combinedError) && cri.status.combinedError.ToLower() != "noerror")
+                {
+                    if (error.cleared)
+                    {
                         error = null;
                         new Thread(cri.Reset).Start();
                     }
-                    if (error == null) {
+                    if (error == null)
+                    {
                         error = new RobotError(this, cri.status.combinedError, "");
                     }
                     error.message = cri.status.combinedError;
-                } else {
-                   if(error != null) {
+                }
+                else
+                {
+                    if (error != null)
+                    {
                         error.Clear();
                         error = null;
                     }
@@ -149,7 +161,7 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
         initialized = true;
     }
 
-    
+
 
 
 
@@ -206,10 +218,10 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
 
     void IArmDriver.JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular)
     {
-       // linearVelocity *= conrigurationRoot.speedMultiplier;
-       // angularVelocity *= conrigurationRoot.speedMultiplier;
-       // accelerationLinear *= conrigurationRoot.speedMultiplier;
-       // accelerationAngular *= conrigurationRoot.speedMultiplier;
+        // linearVelocity *= conrigurationRoot.speedMultiplier;
+        // angularVelocity *= conrigurationRoot.speedMultiplier;
+        // accelerationLinear *= conrigurationRoot.speedMultiplier;
+        // accelerationAngular *= conrigurationRoot.speedMultiplier;
         Debug.Log("JogCartTcpasdf" + angularVelocity);
         cri.jogMode = MotionMode.CartTool;
         cri.jogValues = new float[] { linearVelocity.x * 1000, linearVelocity.z * 1000, linearVelocity.y * 1000, angularVelocity.y, angularVelocity.z, angularVelocity.x };
@@ -283,7 +295,8 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
         cri.STOP = true;
         Debug.Log("Rebel Stop");
     }
-    void IArmDriver.Reset() {
+    void IArmDriver.Reset()
+    {
         cri.Reset();
     }
     void IDIODriver.SetOutput(int index, bool value)
@@ -291,7 +304,7 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
         cri.SetOutput(index, value);
     }
 
-    
+
 }
 
 
@@ -350,27 +363,37 @@ namespace CRI
         private void MainLoop(string ipAddress, int port, int aliveInterval)
         {
             Thread.Sleep(startupDelay);
-            while (true) {
+            while (true)
+            {
                 _running = true;
-                try {
+                try
+                {
                     Debug.Log("Rebel " + ip + " Connecting... ");
 
                     var pinger = new System.Net.NetworkInformation.Ping();
                     int waitCount = 0;
-                    while (true) {
-                        try {
+                    while (true)
+                    {
+                        try
+                        {
                             var reply = pinger.Send(ip, 1000);
-                            if (reply.Status == System.Net.NetworkInformation.IPStatus.Success) {
+                            if (reply.Status == System.Net.NetworkInformation.IPStatus.Success)
+                            {
                                 waitCount++;
-                            } else {
+                            }
+                            else
+                            {
                                 waitCount = 0;
                             }
                             Debug.Log("Ping Rebel " + ip + " " + waitCount + " - " + reply.Status);
 
-                            if (waitCount >= 10) {
+                            if (waitCount >= 10)
+                            {
                                 break;
                             }
-                        } catch (Exception e) {
+                        }
+                        catch (Exception e)
+                        {
                             Debug.Log(e);
                         }
                         Thread.Sleep(1000);
@@ -412,15 +435,17 @@ namespace CRI
                     //    Thread.Sleep(1000);
                     //
                     //}
-                    
 
-                     Debug.Log("Rebel took " + sw.ElapsedMilliseconds);
+
+                    Debug.Log("Rebel took " + sw.ElapsedMilliseconds);
                     sw.Restart();
 
-                    while (_running && _client.Connected) {
+                    while (_running && _client.Connected)
+                    {
                         SendJogMessage();
                         velocityScale = Mathf.Clamp(velocityScale, 1, 100);
-                        if (_velocityScale != velocityScale) {
+                        if (_velocityScale != velocityScale)
+                        {
                             _velocityScale = velocityScale;
                             SendCommand("Override " + velocityScale);
                         }
@@ -428,23 +453,30 @@ namespace CRI
                         sw.Start();
                         maxTime = Math.Max(maxTime, sw.ElapsedMilliseconds);
                         sw.Restart();
-                       
+
 
                     }
-                    Debug.Log("Rebel " + ip + " disconnected. " + _running +  " " + _client.Connected);
-                } catch (Exception e) {
+                    Debug.Log("Rebel " + ip + " disconnected. " + _running + " " + _client.Connected);
+                }
+                catch (Exception e)
+                {
                     _running = false;
                     Debug.Log("Rebel " + ip + " disconnected. " + e.Message);
                     Debug.LogException(e);
                     //IsConnected = false;
-                }finally {
+                }
+                finally
+                {
                     Debug.Log("Rebel " + ip + " Disconnect finally.");
 
-                    try {
+                    try
+                    {
                         _receiveThread?.Abort();
                         _client?.Close();
                         _client?.Dispose();
-                    } catch(Exception e) {
+                    }
+                    catch (Exception e)
+                    {
                         Debug.Log("Rebel " + ip + " Disconnect. " + e.Message);
                         Debug.LogException(e);
                     }
@@ -455,7 +487,8 @@ namespace CRI
             }
         }
 
-        public void Reset() {
+        public void Reset()
+        {
             SendCommand("SetActive true");
             Thread.Sleep(100);
             SendCommand("Reset");
@@ -490,7 +523,8 @@ namespace CRI
         public void Disconnect()
         {
             Debug.Log("Rebel " + ip + " Disconnect...");
-            if (IsConnected) {
+            if (IsConnected)
+            {
                 IsConnected = false;
                 _running = false;
 
@@ -606,8 +640,10 @@ namespace CRI
                 throw new TimeoutException("Program Failed to get Accept");
             }
 
-            while (!_motionFinishedEvent.WaitOne(100)) {
-                if(ProgramController.WaitPause(() => PauseProgram())) {
+            while (!_motionFinishedEvent.WaitOne(100))
+            {
+                if (ProgramController.WaitPause(() => PauseProgram()))
+                {
                     ContinueProgram();
                 }
             }
@@ -659,7 +695,9 @@ namespace CRI
                 else if (message.Contains(" EXECACK "))
                 {
                     _motionAccEvent.Set();
-                }else if(message.Contains(" CMD Active ")) {
+                }
+                else if (message.Contains(" CMD Active "))
+                {
                     Debug.Log("Rebel active " + message);
                 }
             }
@@ -684,17 +722,17 @@ namespace CRI
             }
 
 
-           // if (status.combinedError != "NoError") {
-           //     if (swreset.ElapsedMilliseconds > 10000) {
-           //         swreset.Restart();
-           //         Debug.Log("Rebel reset " + ip);
-           //         SendCommand("Reset");
-           //         Thread.Sleep(100);
-           //         SendCommand("Enable");
-           //     }
-           //     
-           //    
-           // }
+            // if (status.combinedError != "NoError") {
+            //     if (swreset.ElapsedMilliseconds > 10000) {
+            //         swreset.Restart();
+            //         Debug.Log("Rebel reset " + ip);
+            //         SendCommand("Reset");
+            //         Thread.Sleep(100);
+            //         SendCommand("Enable");
+            //     }
+            //     
+            //    
+            // }
             //if (doreset) {
             //        Debug.Log("Rebel reset " + ip);
             //    if (status.combinedError != "NoError") {
@@ -751,7 +789,7 @@ namespace CRI
                 {
                     _stream.Write(data, 0, data.Length);
                 }
-                catch(Exception e)
+                catch (Exception e)
                 {
                     Debug.LogException(e);
                     _running = false;
@@ -886,7 +924,7 @@ namespace CRI
 
                     case "ERROR":
                         combinedError = tokens[++i];
-                        
+
                         for (int j = 0; j < 16; j++)
                         {
                             if (byte.TryParse(tokens[++i], out byte result))
@@ -1063,18 +1101,25 @@ namespace CRI
 
             // Determine type
             string typeStr = tokens[2].ToUpperInvariant();
-            if (typeStr == "MAIN") {
+            if (typeStr == "MAIN")
+            {
                 type = RunStateType.Main;
 
-            } else if (typeStr == "LOGIC") {
+            }
+            else if (typeStr == "LOGIC")
+            {
                 type = RunStateType.Logic;
 
-            } else if(typeStr == "MISSION") {
+            }
+            else if (typeStr == "MISSION")
+            {
 
-            } else {
-                        throw new ArgumentException("Invalid RUNSTATE type: " + typeStr);
+            }
+            else
+            {
+                throw new ArgumentException("Invalid RUNSTATE type: " + typeStr);
 
-                    }
+            }
 
             mainProgram = tokens[3];
             currentProgram = tokens[4];

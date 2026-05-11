@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace TruOS.TrubaseUI.Features.UI.Sliders
+namespace TruOS.Features.UI.Sliders
 {
     [ExecuteAlways]
     public class WC_Slider : MonoBehaviour

@@ -1,4 +1,4 @@
-namespace TruOS.TrubaseUI.Features.AppRouters
+namespace TruOS.Features.AppRouters
 {
     /// <summary>
     /// Context provided when a navigation is blocked by a guard.

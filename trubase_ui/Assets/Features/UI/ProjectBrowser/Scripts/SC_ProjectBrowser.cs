@@ -3,12 +3,12 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using TruOS.Shared.Utilities.Logging;
 using TruOS.Shared.Features.AppData;
-using TruOS.TrubaseUI.Features.AppRouters;
-using TruOS.TrubaseUI.Features.AppRouters.TruOS;
+using TruOS.Features.AppRouters;
+using TruOS.Features.AppRouters.TruOS;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace TruOS.TrubaseUI.Features.ProjectManagement.UI
+namespace TruOS.Features.ProjectManagement.UI
 {
     /// <summary>
     /// Project browser screen. Tests: no-payload route, basic enter/exit.

@@ -1,11 +1,11 @@
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using TruOS.TrubaseUI.Features.AppRouters;
-using TruOS.TrubaseUI.Features.AppRouters.TruOS;
+using TruOS.Features.AppRouters;
+using TruOS.Features.AppRouters.TruOS;
 using UnityEngine;
 
-namespace TruOS.TrubaseUI.Features.UI.Program
+namespace TruOS.Features.UI.Program
 {
     public class SC_Program : MonoBehaviour, IScreen
     {
