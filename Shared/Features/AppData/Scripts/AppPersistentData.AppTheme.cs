@@ -4,7 +4,7 @@ using TruOS.TrubaseUI.Features.AppTheme;
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace TruOS.Shared.Features.AppData
+namespace TruOS.Features.AppData
 {
     public class AppTheme : AppPersistentDataExtension<AppTheme>
     {

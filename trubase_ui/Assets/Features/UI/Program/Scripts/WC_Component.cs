@@ -1,5 +1,5 @@
 using TMPro;
-using TruOS.Shared.Features.AppData;
+using TruOS.Features.AppData;
 using TruOS.Utilities.UI.Listing;
 using UnityEngine;
 

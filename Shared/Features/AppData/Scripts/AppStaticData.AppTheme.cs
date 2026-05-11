@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using TruOS.TrubaseUI.Features.AppTheme;
 using UnityEngine;
 
-namespace TruOS.Shared.Features.AppData
+namespace TruOS.Features.AppData
 {
     public partial class AppStaticData
     {

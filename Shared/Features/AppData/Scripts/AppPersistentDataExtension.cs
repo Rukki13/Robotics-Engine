@@ -2,7 +2,7 @@ using Cysharp.Threading.Tasks;
 using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 
-namespace TruOS.Shared.Features.AppData
+namespace TruOS.Features.AppData
 {
     /// <summary>
     /// Base class for AppPersistentData extensions.

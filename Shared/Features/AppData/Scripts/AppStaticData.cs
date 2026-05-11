@@ -1,7 +1,7 @@
 using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 
-namespace TruOS.Shared.Features.AppData
+namespace TruOS.Features.AppData
 {
     /// <summary>
     /// ScriptableObject singleton that holds immutable application configuration.

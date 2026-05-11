@@ -1,6 +1,6 @@
 using System;
 
-namespace TruOS.Shared.Features.AppData
+namespace TruOS.Features.AppData
 {
     /// <summary>
     /// Marks a SaveData field as searchable in the Save Data Browser editor window.

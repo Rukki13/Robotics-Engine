@@ -1,6 +1,6 @@
 using System.Linq;
 using TMPro;
-using TruOS.Shared.Features.AppData;
+using TruOS.Features.AppData;
 using UnityEngine;
 
 namespace TruOS.Features.UI.Program

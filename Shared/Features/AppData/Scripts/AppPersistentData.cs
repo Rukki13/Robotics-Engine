@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 
-namespace TruOS.Shared.Features.AppData
+namespace TruOS.Features.AppData
 {
     /// <summary>
     /// Holds static references to app-level persistent data extensions.

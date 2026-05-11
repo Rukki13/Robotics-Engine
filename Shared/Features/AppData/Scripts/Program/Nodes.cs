@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using TruOS.Shared.Utilities.Logging;
 
-namespace TruOS.Shared.Features.AppData
+namespace TruOS.Features.AppData
 {
     [Serializable]
     public abstract class ProgramNode

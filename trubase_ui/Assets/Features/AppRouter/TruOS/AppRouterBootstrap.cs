@@ -15,8 +15,8 @@ namespace TruOS.Features.AppRouters.TruOS
 
         private void OnAppRouterReady()
         {
-            AppRouter.Push(AppRoutes.Map).Execute();
-            _logger.Log("Navigated to Map on startup.");
+            AppRouter.Push(AppRoutes.ProjectBrowser).Execute();
+            _logger.Log("Navigated to ProjectBrowser on startup.");
         }
     }
 }

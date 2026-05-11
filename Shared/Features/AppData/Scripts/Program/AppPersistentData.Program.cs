@@ -5,7 +5,7 @@ using R3;
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace TruOS.Shared.Features.AppData
+namespace TruOS.Features.AppData
 {
     public class Program : AppPersistentDataExtension<Program>
     {

@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using TruOS.Shared.Features.AppData;
+using TruOS.Features.AppData;
 using UnityEngine;
 
 namespace TruOS.Features.UI.Program

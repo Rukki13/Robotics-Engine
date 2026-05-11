@@ -1,17 +1,10 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
-using System.Threading;
-using Cysharp.Threading.Tasks;
-using Newtonsoft.Json;
-using R3;
 using TruOS.Shared.Utilities.Logging;
-using UnityEngine;
-using UnityEngine.Events;
 
-namespace TruOS.Shared.Features.AppData
+namespace TruOS.Features.AppData
 {
     public enum ProgramState
     {

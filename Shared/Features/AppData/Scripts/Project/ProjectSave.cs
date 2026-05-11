@@ -1,9 +1,8 @@
 using System;
 using System.IO;
 using Newtonsoft.Json;
-using TruOS.Shared.Features.AppData;
 
-namespace TruOS.Shared.Features.AppData
+namespace TruOS.Features.AppData
 {
     [Serializable]
     public class ProjectSave : SaveData

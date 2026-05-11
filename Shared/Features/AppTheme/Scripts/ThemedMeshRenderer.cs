@@ -1,4 +1,4 @@
-using TruOS.Shared.Features.AppData;
+using TruOS.Features.AppData;
 using UnityEngine;
 
 namespace TruOS.TrubaseUI.Features.AppTheme

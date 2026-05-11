@@ -2,9 +2,8 @@ using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using R3;
 using TMPro;
-using TruOS.Shared.Features.AppData;
+using TruOS.Features.AppData;
 using TruOS.Shared.Features.Utilities.R3;
-using TruOS.Shared.Utilities.Logging;
 using TruOS.Utilities.UI.Listing;
 using UnityEngine;
 
