@@ -75,6 +75,33 @@ namespace TruOS.Features.TransformationSpaces
             return localPoint;
         }
 
+        public Vector3 TransformDirection(Vector3 localDirection)
+        {
+            TryInit();
+            ApplyInversion(ref localDirection);
+            return _transform.TransformDirection(localDirection);
+        }
+
+        public Quaternion TransformRotation(Quaternion rotationInRobotBase)
+        {
+            TryInit();
+            return _transform.rotation * rotationInRobotBase;
+        }
+
+        public Quaternion InverseTransformRotation(Quaternion rotationInUnityWorld)
+        {
+            TryInit();
+            return Quaternion.Inverse(_transform.rotation) * rotationInUnityWorld;
+        }
+
+        public Vector3 InverseTransformDirection(Vector3 worldDirection)
+        {
+            TryInit();
+            Vector3 localDirection = _transform.InverseTransformDirection(worldDirection);
+            ApplyInversion(ref localDirection);
+            return localDirection;
+        }
+
         private void ApplyInversion(ref Vector3 point)
         {
             switch (_invertedAxis)

@@ -425,6 +425,7 @@ namespace URModule
 
         public bool SanityCheckJoints(double j1, double j2, double j3, double j4, double j5, double j6)
         {
+            Debug.Log($"Sanity checking joints: {j1}, {j2}, {j3}, {j4}, {j5}, {j6}");
             if (
                 j1 < -2 * Math.PI || j1 > 2 * Math.PI ||
                 j2 < -2 * Math.PI || j2 > 2 * Math.PI ||

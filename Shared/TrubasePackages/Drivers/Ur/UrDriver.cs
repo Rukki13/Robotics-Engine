@@ -3,10 +3,14 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Threading;
+using Cysharp.Threading.Tasks;
+using static Cysharp.Threading.Tasks.UniTask;
+
 using TruOS.Features.TransformationSpaces;
 using TruOS.Shared;
 using UnityEngine;
 using URModule;
+using System.Threading.Tasks;
 
 public class UrDriver : Driver, IArmDriver, IDIODriver
 {
@@ -58,12 +62,178 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
     }
 
     [SerializeField] private Transform _tcpHandleT;
-    [UnityEngine.ContextMenu("Move TCP To Handle GameObject")]
-    private void MoveTCPToHandleGameObject()
+    [UnityEngine.ContextMenu("Move To Handle (Ignore Handle Rot)")]
+    private void MoveTCPToHandleIgnoreRot()
     {
         Vector3 pos = _transformationSpace.InverseTransformPoint(_tcpHandleT.position);
+        // Vector3 rot = _transformationSpace.InverseTransformDirection(_tcpHandleT.rotation.eulerAngles);
         Vector3 rot = TCPRotation;
         _ur.MoveL_BaseSpace(pos.x, pos.y, pos.z, rot.x, rot.y, rot.z, 0.1f, 0.1f);
+    }
+
+    [UnityEngine.ContextMenu("Move To Handle")]
+    private void MoveTCPToHandle()
+    {
+        Vector3 pos = _transformationSpace.InverseTransformPoint(_tcpHandleT.position);
+        // Vector3 rot = _transformationSpace.InverseTransformDirection(_tcpHandleT.rotation.eulerAngles);
+        Quaternion handleRot = _tcpHandleT.rotation;
+        Quaternion handleRotRobot = _transformationSpace.InverseTransformRotation(handleRot);
+        Vector3 rot = QuaternionToURRotation(handleRotRobot);
+        _ur.MoveL_BaseSpace(pos.x, pos.y, pos.z, rot.x, rot.y, rot.z, 0.1f, 0.1f);
+    }
+
+    // public async void MoveL_BaseSpace(Vector3 positionUnitySpace, float eulerAngleZ)
+    // {
+    //     Vector3 localPos = _transformationSpace.InverseTransformPoint(position);
+    //     float rzRad = eulerAngleZ * Mathf.Deg2Rad;
+    //     Debug.Log($"Current Rz: {TCPRotation.z} rad, Desired Rz: {eulerAngleZ} rad");
+    //     Vector3 localRot = new(TCPRotation.x, TCPRotation.y, rzRad);
+    //     _ur.MoveL_BaseSpace(localPos.x, localPos.y, localPos.z, localRot.x, localRot.y, localRot.z, 0.1f, 0.1f);
+    // }
+
+    /// <param name="position">In Unity space</param>
+    /// <param name="eulerAngleZ">In Unity Space, in degrees</param>
+    public async void MoveL_BaseSpace(Vector3 position, float eulerAngleZ)
+    {
+        // Position conversion
+        Vector3 robotPos = _transformationSpace.InverseTransformPoint(position);
+
+        // Desired world yaw as a rotation around world up
+        Quaternion worldYawRot = Quaternion.AngleAxis(eulerAngleZ, Vector3.up);
+
+        // Current TCP orientation in Unity world
+        Quaternion currentWorldRot = _tcpTransform.rotation;
+
+        // Remove current yaw component to get a "base" orientation with zero yaw in world
+        // (this preserves roll/pitch relative to world)
+        Vector3 worldForward = currentWorldRot * Vector3.forward;
+        Vector3 worldRight = currentWorldRot * Vector3.right;
+        float currentWorldYaw = Mathf.Atan2(worldForward.x, worldForward.z) * Mathf.Rad2Deg;
+        Quaternion worldNoYaw = Quaternion.Inverse(Quaternion.AngleAxis(currentWorldYaw, Vector3.up)) * currentWorldRot;
+
+        // Apply desired yaw
+        Quaternion targetWorldRot = worldYawRot * worldNoYaw;
+
+        // Convert to robot frame
+        Quaternion targetRobotRot = _transformationSpace.InverseTransformRotation(targetWorldRot);
+
+        // Convert quaternion to UR rotation vector
+        Vector3 targetRotVec = QuaternionToURRotation(targetRobotRot);
+
+        _ur.MoveL_BaseSpace(robotPos.x, robotPos.y, robotPos.z,
+                            targetRotVec.x, targetRotVec.y, targetRotVec.z,
+                            0.1f, 0.1f);
+    }
+
+    public static Vector3 RotVecToEulerRad(float rx, float ry, float rz)
+    {
+        float theta = Mathf.Sqrt(rx * rx + ry * ry + rz * rz);
+
+        // Identity rotation
+        if (theta < 1e-6f)
+            return Vector3.zero;
+
+        float kx = rx / theta;
+        float ky = ry / theta;
+        float kz = rz / theta;
+
+        // Rodrigues formula to get rotation matrix
+        float sinTheta = Mathf.Sin(theta);
+        float cosTheta = Mathf.Cos(theta);
+        float oneMinusCos = 1f - cosTheta;
+
+        // Compute R = I + sinθ * K + (1-cosθ) * K²
+        float r11 = 1f + oneMinusCos * (kx * kx - 1f);
+        float r12 = -kz * sinTheta + oneMinusCos * kx * ky;
+        float r13 = ky * sinTheta + oneMinusCos * kx * kz;
+
+        float r21 = kz * sinTheta + oneMinusCos * kx * ky;
+        float r22 = 1f + oneMinusCos * (ky * ky - 1f);
+        float r23 = -kx * sinTheta + oneMinusCos * ky * kz;
+
+        float r31 = -ky * sinTheta + oneMinusCos * kx * kz;
+        float r32 = kx * sinTheta + oneMinusCos * ky * kz;
+        float r33 = 1f + oneMinusCos * (kz * kz - 1f);
+
+        // Extract ZYX Euler angles (roll, pitch, yaw)
+        float pitch = Mathf.Asin(-r31);                         // safe asin
+        float cosPitch = Mathf.Cos(pitch);
+
+        float roll, yaw;
+        if (Mathf.Abs(cosPitch) > 1e-6f)
+        {
+            roll = Mathf.Atan2(r21, r11);
+            yaw = Mathf.Atan2(r32, r33);
+        }
+        else
+        {
+            // Gimbal lock case (cosPitch ≈ 0). Choose roll = 0, yaw = atan2(r12, r22)
+            roll = 0f;
+            yaw = Mathf.Atan2(r12, r22);
+        }
+
+        return new Vector3(roll, pitch, yaw);   // x=roll, y=pitch, z=yaw
+    }
+
+    /// <summary>
+    /// Converts ZYX Euler angles (roll, pitch, yaw) in radians to UR rotation vector.
+    /// </summary>
+    public static Vector3 EulerToRotVec(float roll, float pitch, float yaw)
+    {
+        // Compute ZYX rotation matrix: Rz(yaw) * Ry(pitch) * Rx(roll)
+        float cY = Mathf.Cos(yaw);
+        float sY = Mathf.Sin(yaw);
+        float cP = Mathf.Cos(pitch);
+        float sP = Mathf.Sin(pitch);
+        float cR = Mathf.Cos(roll);
+        float sR = Mathf.Sin(roll);
+
+        float r11 = cY * cP;
+        float r12 = cY * sP * sR - sY * cR;
+        float r13 = cY * sP * cR + sY * sR;
+
+        float r21 = sY * cP;
+        float r22 = sY * sP * sR + cY * cR;
+        float r23 = sY * sP * cR - cY * sR;
+
+        float r31 = -sP;
+        float r32 = cP * sR;
+        float r33 = cP * cR;
+
+        // Convert matrix to rotation vector (axis * angle)
+        float trace = r11 + r22 + r33;
+        float theta = Mathf.Acos((trace - 1f) * 0.5f);
+
+        if (theta < 1e-6f)
+            return Vector3.zero;
+
+        float sinTheta = Mathf.Sin(theta);
+        float factor = theta / (2f * sinTheta);
+
+        float rx = (r32 - r23) * factor;
+        float ry = (r13 - r31) * factor;
+        float rz = (r21 - r12) * factor;
+
+        return new Vector3(rx, ry, rz);
+    }
+
+    /// <summary>
+    /// Given current UR rotation vector (rx, ry, rz) and a desired absolute yaw angle (radians),
+    /// returns a new rotation vector that keeps the same roll and pitch but rotates only about world Z.
+    /// </summary>
+    public static Vector3 KeepRollPitchSetYaw(float curRx, float curRy, float curRz, float desiredYaw)
+    {
+        // Step 1: current Euler angles from rotation vector
+        Vector3 euler = RotVecToEulerRad(curRx, curRy, curRz);
+        float roll = euler.x;
+        float pitch = euler.y;
+        // current yaw is ignored, we set desired one
+
+        // Step 2: new Euler angles
+        Vector3 newEuler = new(roll, pitch, desiredYaw);
+
+        // Step 3: convert back to rotation vector
+        return EulerToRotVec(newEuler.x, newEuler.y, newEuler.z);
     }
 
     public UrControl.Runtime_State RuntimeState;
@@ -91,7 +261,12 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
             var rot = URRotationToQuaternion(TCPRotation.x, TCPRotation.y, TCPRotation.z);
             TCPPosition = new Vector3(tcpArray[0], tcpArray[1], tcpArray[2]);
             if (_tcpTransform)
+            {
                 _tcpTransform.position = _transformationSpace.TransformPoint(TCPPosition);
+                Quaternion robotBaseRot = URRotationToQuaternion(TCPRotation.x, TCPRotation.y, TCPRotation.z);
+                Quaternion unityWorldRot = _transformationSpace.TransformRotation(robotBaseRot);
+                _tcpTransform.rotation = unityWorldRot;
+            }
 
             //Quaternion rotUnity = new Quaternion(rot.x, -rot.y, -rot.z, rot.w);
             Quaternion rotUnity = new(-rot.y, -rot.z, rot.x, rot.w);
@@ -168,7 +343,7 @@ public class UrDriver : Driver, IArmDriver, IDIODriver
                 if (_liveMoveTCP_Timer >= 1f)
                 {
                     _previousHandlePosition = _tcpHandleT.position;
-                    MoveTCPToHandleGameObject();
+                    MoveTCPToHandleIgnoreRot();
                     _liveMoveTCP_Timer = 0f;
                 }
             }
