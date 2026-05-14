@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using TruOS.Features.ComputerVision.Markers;
+using TruOS.Features.Hardware.UniversalRobots;
 using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,7 +9,7 @@ namespace TruOS.Projects.BMW.Gurney
 {
     public class Main : MonoBehaviour
     {
-        [SerializeField] private ArukoDetectionClient _arucoClient;
+        [SerializeField] private MarkerDetectionClient _arucoClient;
         [SerializeField] private RawImage _cameraFeedImage;
         private RectTransform _cameraFeedRect;
         [SerializeField] private Transform _arucoPrefab;
@@ -16,7 +18,7 @@ namespace TruOS.Projects.BMW.Gurney
 
         [Tooltip("Perspective correction scalar. 1 = linear (orthographic). Increase to push edge markers outward, decrease to pull them inward.")]
         [SerializeField] private float _perspectiveCorrection = 1f;
-        [SerializeField] private UrDriver _urDriver;
+        [SerializeField] private URDriver _urDriver;
         [SerializeField] private float _totalDistances;
 
         [Header("Lens Distortion Calibration")]

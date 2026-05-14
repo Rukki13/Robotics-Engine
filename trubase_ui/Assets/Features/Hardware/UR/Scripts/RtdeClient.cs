@@ -1,0 +1,577 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEngine;
+
+namespace TruOS.Features.Hardware.UniversalRobots
+{
+    public class RtdeClient
+    {
+        private RtdeRequestableData[] requestedData;
+        private RtdeDataType[] requestedDataTypes;
+
+        public bool[] BoolData => boolData;
+        public byte[] Uint8Data => uint8Data;
+        public uint[] Uint32Data => uint32Data;
+        public ulong[] Uint64Data => uint64Data;
+        public int[] Int32Data => int32Data;
+        public double[] DoubleData => doubleData;
+
+        private bool[] boolData;
+        private byte[] uint8Data;
+        private uint[] uint32Data;
+        private ulong[] uint64Data;
+        private int[] int32Data;
+        private double[] doubleData;
+
+        public readonly Dictionary<RtdeRequestableData, RtdeDataLocation> requestToTypeAndIndexMap = new();
+
+        private Task rtdeTask = null;
+        private CancellationTokenSource rtdeCancel = null;
+        private Task connectionTask = null;
+        private CancellationTokenSource connectionCancel = null;
+
+        private IPEndPoint rtdeEndpoint;
+        private Socket connection;
+
+        public bool connected = false;
+
+        public RtdeClient(IPAddress urIp, RtdeRequestableData[] requestedData, int rtdePort = 30004)
+        {
+            rtdeEndpoint = new IPEndPoint(urIp, rtdePort);
+            this.requestedData = requestedData;
+
+            //vectorData = new double[6 * this.requestedData.Length];
+        }
+
+        public void StartClient()
+        {
+            Debug.Log($"Starting RTDE ({rtdeEndpoint.Address}) client");
+            MakeConnection().Wait();
+            if (connectionTask.IsFaulted || connectionTask.IsCanceled)
+            {
+                return;
+            }
+
+            byte[] buffer = new byte[1024];
+            try
+            {
+                GetUrControlVersion rtdeMessage = new();
+                connection.Send(rtdeMessage.ToBytes());
+
+                connection.Receive(buffer);
+
+                GetUrControlVersionResponse controlVersion = new(buffer);
+                Debug.Log($"UR Version (RTDE {rtdeEndpoint.Address}): {controlVersion.major}.{controlVersion.minor}.{controlVersion.bugfix}.{controlVersion.build}");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Problem setting up RTDE ({rtdeEndpoint.Address}): {ex}");
+                return;
+            }
+
+            try
+            {
+                RequestProtocolVersion rtdeMessage = new(2);
+                connection.Send(rtdeMessage.ToBytes());
+
+                connection.Receive(buffer);
+
+                RequestProtocolVersionResponse protocolRequest = new(buffer);
+                Debug.Log($"UR Protocol set to 2 (RTDE {rtdeEndpoint.Address}): {protocolRequest.accepted == 1}");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Problem setting up RTDE ({rtdeEndpoint.Address}): {ex}");
+                return;
+            }
+
+            try
+            {
+                string setupMessageString = string.Join(",", requestedData);
+                Debug.Log($"Setting RTDE ({rtdeEndpoint.Address}) up for \"{setupMessageString}\"");
+
+                // The frequency of messages is set here in the first parameter (in Hz).
+                // Maximum: 500 Hz (e-Series) / 125 Hz (CB-series)
+                ControlPackageSetupOutputsV2 setupMessage = new(125, setupMessageString);
+
+                byte[] bts = setupMessage.ToBytes();
+                connection.Send(bts);
+
+                connection.Receive(buffer);
+
+                ControlPackageSetupOutputsResponseV2 setupResponse = new(buffer);
+                requestedDataTypes = RequestedDataTypesFromString(setupResponse.variableTypes, out RtdeRequestableData[] rejects);
+                Debug.Log($"RTDE ({rtdeEndpoint.Address}) responded with data types: {setupResponse.variableTypes}. There were {rejects.Length} rejects.");
+
+                if (rejects.Length > 0)
+                {
+                    // If the RTDE server rejects a data request, it will not start. 
+                    Debug.LogError($"RTDE server rejected the following data requests: {string.Join(", ", rejects.Select(x => x.ToString()))}");
+                    StopClient();
+                    return;
+                }
+
+                ControlPackageStart startMessage = new();
+                connection.Send(startMessage.ToBytes());
+
+                connection.Receive(buffer);
+                ControlPackageStartResponse startResponse = new(buffer);
+                if (startResponse.accepted == 1)
+                {
+                    Debug.Log($"RTDE ({rtdeEndpoint.Address}) started.");
+                }
+                else
+                {
+                    Debug.Log($"RTDE ({rtdeEndpoint.Address}) does not want to start.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"Problem setting up RTDE ({rtdeEndpoint.Address}): {ex}");
+                return;
+            }
+
+            StartRtdeTask();
+        }
+
+        public void StopClient()
+        {
+            StopRtdeTask();
+            StopConnecting();
+        }
+
+        private void StartRtdeTask()
+        {
+            rtdeCancel = new();
+            CancellationToken token = rtdeCancel.Token;
+
+            rtdeTask = Task.Run(() =>
+            {
+                Debug.Log($"Starting RTDE ({rtdeEndpoint.Address}) task");
+
+                RtdeDataPackage.Automatic rtdeData = new(requestedDataTypes);
+                boolData = rtdeData.boolData;
+                uint8Data = rtdeData.uint8Data;
+                uint32Data = rtdeData.uint32Data;
+                uint64Data = rtdeData.uint64Data;
+                int32Data = rtdeData.int32Data;
+                doubleData = rtdeData.doubleData;
+
+                byte[] buffer = new byte[65535];
+
+                if (!FindDataStorageLocations())
+                {
+                    return;
+                }
+
+                List<byte> byteBuffer = new();
+                int countNoConnection = 0;
+                while (!token.IsCancellationRequested)
+                {
+                    try
+                    {
+                        int received = connection.Receive(buffer);
+
+                        if (received > 0)
+                        {
+                            byte[] recv = new byte[received];
+                            Array.Copy(buffer, recv, received);
+                            byteBuffer.AddRange(recv);
+
+                            while (byteBuffer.Count >= rtdeData.contentSize + RtdeMessage.headerSize)
+                            {
+                                byte[] message = new byte[rtdeData.contentSize + RtdeMessage.headerSize];
+                                Array.Copy(byteBuffer.ToArray(), message, message.Length);
+                                byteBuffer.RemoveRange(0, message.Length);
+
+                                rtdeData.SetData(message);
+                                connected = true;
+                            }
+                        }
+                        else
+                        {
+                            connected = false;
+                            byteBuffer.Clear();
+                            Debug.Log($"RTDE ({rtdeEndpoint.Address}) disconnected");
+                            MakeConnection().Wait();
+                        }
+                        countNoConnection = 0;
+                    }
+                    catch (SocketException sockEx)
+                    {
+                        // The message "A blocking operation was interrupted by a call to WSACancelBlockingCall." when
+                        // disconnecting is normal.
+                        if (!(token.IsCancellationRequested
+                              && sockEx.Message.Contains("A blocking operation was interrupted by a call to WSACancelBlockingCall.")))
+                        {
+                            countNoConnection++;
+
+                            Debug.LogWarning($"RTDE ({rtdeEndpoint.Address}) problem: {sockEx}");
+                            MakeConnection().Wait();
+                            if (countNoConnection > 2)
+                            {
+                                Debug.LogError($"RTDE ({rtdeEndpoint.Address}) socket error: {sockEx}");
+                                connected = false;
+                            }
+                        }
+                    }
+                    catch (ArgumentException arg)
+                    {
+                        connected = false;
+                        Debug.LogError(arg.Message);
+                    }
+                }
+                connected = false;
+                Debug.Log($"Stopped RTDE ({rtdeEndpoint.Address}) task");
+            }, token);
+        }
+
+        private void StopRtdeTask()
+        {
+            rtdeCancel?.Cancel();
+
+            if (rtdeTask != null)
+            {
+                bool success = rtdeTask.Wait(TimeSpan.FromMilliseconds(1500));
+                if (!success)
+                {
+                    Debug.LogError($"RTDE ({rtdeEndpoint.Address}) task did not finish.");
+                }
+                rtdeTask = null;
+            }
+
+            rtdeCancel?.Dispose();
+            rtdeCancel = null;
+        }
+
+        private void StopConnecting()
+        {
+            connectionCancel?.Cancel();
+
+            if (connectionTask != null)
+            {
+                bool success = connectionTask.Wait(TimeSpan.FromMilliseconds(1000));
+                if (!success)
+                {
+                    Debug.LogError($"Connection task for RTDE ({rtdeEndpoint.Address}) did not finish.");
+                }
+                connectionTask = null;
+            }
+
+            try
+            {
+                connection?.Close();
+            }
+            catch
+            { }
+
+            connectionCancel?.Dispose();
+            connectionCancel = null;
+        }
+
+        private Task MakeConnection()
+        {
+            StopConnecting();
+
+            connectionCancel = new();
+            CancellationToken token = connectionCancel.Token;
+
+            connectionTask = Task.Run(() =>
+            {
+                Socket newConnection = new(rtdeEndpoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+                newConnection.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, 1);
+                newConnection.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.NoDelay, 1);
+                newConnection.SendTimeout = 3000;
+                newConnection.ReceiveTimeout = 3000;
+
+                Debug.Log($"RTDE ({rtdeEndpoint.Address}): Trying to connect to {rtdeEndpoint}");
+                Task connectTask = Task.Run(() => { newConnection.Connect(rtdeEndpoint); }, token);
+
+                while (!connectTask.IsCompleted)
+                {
+                    if (token.IsCancellationRequested)
+                    {
+                        try { newConnection.Close(); } catch { }
+                        return;
+                    }
+                    Task.Delay(TimeSpan.FromMilliseconds(100)).Wait();
+                }
+
+                if (connectTask.Exception != null)
+                {
+                    string exString = $"RTDE ({rtdeEndpoint.Address}): Connection Error: ";
+
+                    foreach (Exception ex in connectTask.Exception.Flatten().InnerExceptions)
+                    {
+                        exString += ex.Message + " --- ";
+                    }
+
+                    Debug.LogError(exString);
+                    try { newConnection.Close(); } catch { }
+                }
+                else
+                {
+                    connection = newConnection;
+                    Debug.Log($"RTDE ({rtdeEndpoint.Address}): Connected to {rtdeEndpoint}");
+                }
+            }, token);
+
+            return connectionTask;
+        }
+
+        private RtdeDataType[] RequestedDataTypesFromString(string rtdeSetupResponse, out RtdeRequestableData[] rejected)
+        {
+            List<RtdeDataType> result = new();
+            List<RtdeRequestableData> rejects = new();
+            string[] rtdeSetupResponseSplit = rtdeSetupResponse.Split(',');
+
+            for (int i = 0; i < rtdeSetupResponseSplit.Length; i++)
+            {
+                string current = rtdeSetupResponseSplit[i];
+                if (current == RtdeDataType.BOOL.ToString()) { result.Add(RtdeDataType.BOOL); }
+                else if (current == RtdeDataType.UINT8.ToString()) { result.Add(RtdeDataType.UINT8); }
+                else if (current == RtdeDataType.UINT32.ToString()) { result.Add(RtdeDataType.UINT32); }
+                else if (current == RtdeDataType.UINT64.ToString()) { result.Add(RtdeDataType.UINT64); }
+                else if (current == RtdeDataType.INT32.ToString()) { result.Add(RtdeDataType.INT32); }
+                else if (current == RtdeDataType.DOUBLE.ToString()) { result.Add(RtdeDataType.DOUBLE); }
+                else if (current == RtdeDataType.VECTOR3D.ToString()) { result.Add(RtdeDataType.VECTOR3D); }
+                else if (current == RtdeDataType.VECTOR6D.ToString()) { result.Add(RtdeDataType.VECTOR6D); }
+                else if (current == RtdeDataType.VECTOR6INT32.ToString()) { result.Add(RtdeDataType.VECTOR6INT32); }
+                else if (current == RtdeDataType.VECTOR6UINT32.ToString()) { result.Add(RtdeDataType.VECTOR6UINT32); }
+                else if (current == RtdeDataType.STRING.ToString()) { result.Add(RtdeDataType.STRING); }
+                else
+                {
+                    rejects.Add(requestedData[i]);
+                    Debug.LogError($"RTDE ({rtdeEndpoint.Address}) Server did not recognize data request {requestedData[i]}.");
+                }
+            }
+
+            rejected = rejects.ToArray();
+            return result.ToArray();
+        }
+
+        private bool FindDataStorageLocations()
+        {
+            if (requestedData.Length != requestedDataTypes.Length)
+            {
+                Debug.LogError($"Something went wrong with the RTDE ({rtdeEndpoint.Address}) request. Getting data from UR probably does not work.");
+                return false;
+            }
+
+            int boolIdx = 0;
+            int byteIdx = 0;
+            int uintIdx = 0;
+            int ulongIdx = 0;
+            int intIdx = 0;
+            int doubleIdx = 0;
+
+            for (int i = 0; i < requestedData.Length; i++)
+            {
+                RtdeRequestableData data = requestedData[i];
+                RtdeDataType type = requestedDataTypes[i];
+
+                switch (type)
+                {
+                    case RtdeDataType.BOOL:
+                        requestToTypeAndIndexMap.Add(data, new RtdeDataLocation(type, boolIdx));
+                        boolIdx++;
+                        break;
+                    case RtdeDataType.UINT8:
+                        requestToTypeAndIndexMap.Add(data, new RtdeDataLocation(type, byteIdx));
+                        byteIdx++;
+                        break;
+                    case RtdeDataType.UINT32:
+                        requestToTypeAndIndexMap.Add(data, new RtdeDataLocation(type, uintIdx));
+                        uintIdx++;
+                        break;
+                    case RtdeDataType.UINT64:
+                        requestToTypeAndIndexMap.Add(data, new RtdeDataLocation(type, ulongIdx));
+                        ulongIdx++;
+                        break;
+                    case RtdeDataType.INT32:
+                        requestToTypeAndIndexMap.Add(data, new RtdeDataLocation(type, intIdx));
+                        intIdx++;
+                        break;
+                    case RtdeDataType.DOUBLE:
+                        requestToTypeAndIndexMap.Add(data, new RtdeDataLocation(type, doubleIdx));
+                        doubleIdx++;
+                        break;
+                    case RtdeDataType.VECTOR3D:
+                        requestToTypeAndIndexMap.Add(data, new RtdeDataLocation(type, doubleIdx));
+                        doubleIdx += 3;
+                        break;
+                    case RtdeDataType.VECTOR6D:
+                        requestToTypeAndIndexMap.Add(data, new RtdeDataLocation(type, doubleIdx));
+                        doubleIdx += 6;
+                        break;
+                    case RtdeDataType.VECTOR6INT32:
+                        requestToTypeAndIndexMap.Add(data, new RtdeDataLocation(type, intIdx));
+                        intIdx += 6;
+                        break;
+                    case RtdeDataType.VECTOR6UINT32:
+                        requestToTypeAndIndexMap.Add(data, new RtdeDataLocation(type, uintIdx));
+                        uintIdx += 6;
+                        break;
+                    case RtdeDataType.STRING:
+                        throw new ArgumentException($"Bad RTDE ({rtdeEndpoint.Address}) data");
+                    default:
+                        throw new ArgumentException($"Bad RTDE ({rtdeEndpoint.Address}) data");
+                }
+            }
+
+            return true;
+        }
+
+        public readonly struct RtdeDataLocation
+        {
+            public readonly RtdeDataType type;
+            public readonly int index;
+
+            public RtdeDataLocation(RtdeDataType type, int index)
+            {
+                this.type = type;
+                this.index = index;
+            }
+        }
+
+        public enum RtdeRequestableData
+        {
+            // VECTOR6D
+            actual_q,
+            actual_qd,
+            actual_TCP_pose,
+            actual_TCP_speed,
+            actual_TCP_force,
+            // VECTOR3D
+            elbow_position,
+            elbow_velocity,
+            // INT32
+            robot_mode,
+            safety_mode,
+            safety_status,
+            // UINT32
+            runtime_state,
+            robot_status_bits,
+            safety_status_bits,
+            // DOUBLE
+            tcp_force_scalar,
+            // UINT64
+            actual_digital_input_bits,
+            actual_digital_output_bits
+        }
+    }
+    // Bits 0-3:  Is power on | Is program running | Is teach button pressed | Is power button pressed
+    public readonly struct RobotStatus
+    {
+        public readonly uint bits;
+        public readonly bool isPowerOn;
+        public readonly bool isProgramRunning;
+        public readonly bool isTeachButtonPressed;
+        public readonly bool isPowerButtonPressed;
+
+        public RobotStatus(uint bits)
+        {
+            this.bits = bits;
+            isPowerOn = (bits & 1) == 1;
+            isProgramRunning = (bits & 2) == 2;
+            isTeachButtonPressed = (bits & 4) == 4;
+            isPowerButtonPressed = (bits & 8) == 8;
+        }
+
+        public override string ToString()
+        {
+            return $"" +
+                $"isPowerOn: {isPowerOn}" + " -- " +
+                $"isProgramRunning: {isProgramRunning}" + " -- " +
+                $"isTeachButtonPressed: {isTeachButtonPressed}" + " -- " +
+                $"isPowerButtonPressed: {isPowerButtonPressed}" + " -- " +
+                $"bits: {bits}" +
+                $"";
+        }
+    }
+
+    // Bits 0 - 10: Is normal mode | Is reduced mode | Is protective stopped | Is recovery mode | Is safeguard stopped | Is system emergency stopped | Is robot emergency stopped | Is emergency stopped | Is violation | Is fault | Is stopped due to safety
+    public readonly struct SafetyStatus
+    {
+        public readonly uint bits;
+        public readonly bool isNormalMode;
+        public readonly bool isReducedMode;
+        public readonly bool isProtectiveStopped;
+        public readonly bool isRecoveryMode;
+        public readonly bool isSafeguardStopped;
+        public readonly bool isSystemEmergencyStopped;
+        public readonly bool isRobotEmergencyStopped;
+        public readonly bool isEmergencyStopped;
+        public readonly bool isViolation;
+        public readonly bool isFault;
+        public readonly bool isStoppedDueToSafety;
+
+        public SafetyStatus(uint bits)
+        {
+            this.bits = bits;
+            isNormalMode = (bits & 1) == 1;
+            isReducedMode = (bits & 2) == 2;
+            isProtectiveStopped = (bits & 4) == 4;
+            isRecoveryMode = (bits & 8) == 8;
+            isSafeguardStopped = (bits & 16) == 16;
+            isSystemEmergencyStopped = (bits & 32) == 32;
+            isRobotEmergencyStopped = (bits & 64) == 64;
+            isEmergencyStopped = (bits & 128) == 128;
+            isViolation = (bits & 256) == 256;
+            isFault = (bits & 512) == 512;
+            isStoppedDueToSafety = (bits & 1024) == 1024;
+        }
+
+        public override string ToString()
+        {
+            return $"" +
+                $"isNormalMode: {isNormalMode}" + " -- " +
+                $"isReducedMode: {isReducedMode}" + " -- " +
+                $"isProtectiveStopped: {isProtectiveStopped}" + " -- " +
+                $"isRecoveryMode: {isRecoveryMode}" + " -- " +
+                $"isSafeguardStopped: {isSafeguardStopped}" + " -- " +
+                $"isSystemEmergencyStopped: {isSystemEmergencyStopped}" + " -- " +
+                $"isRobotEmergencyStopped: {isRobotEmergencyStopped}" + " -- " +
+                $"isEmergencyStopped: {isEmergencyStopped}" + " -- " +
+                $"isViolation: {isViolation}" + " -- " +
+                $"isFault: {isFault}" + " -- " +
+                $"isStoppedDueToSafety: {isStoppedDueToSafety}" + " -- " +
+                $"bits: {bits}" +
+                $"";
+        }
+    }
+
+    namespace TruExtensions
+    {
+        public static class ArraySegmentExtension
+        {
+            public static double SegmentElement(this ArraySegment<double> arraySegment, int index)
+            {
+                if (index >= arraySegment.Count)
+                {
+                    throw new ArgumentOutOfRangeException($"Max index: {arraySegment.Count}; Got: {index}");
+                }
+
+                return arraySegment.Array[arraySegment.Offset + index];
+            }
+
+            // Duplicates the ArraySegment<T>.ToArray method that is available in some .NET versions
+            public static double[] GetAsArrayCopy(this ArraySegment<double> arraySegment)
+            {
+                double[] array = new double[arraySegment.Count];
+
+                for (int i = 0; i < arraySegment.Count; i++)
+                {
+                    array[i] = arraySegment.Array[arraySegment.Offset + i];
+                }
+
+                return array;
+            }
+        }
+    }
+}
