@@ -46,7 +46,7 @@ namespace TruOS.Projects.BMW.Gurney
         [Header("Logging")]
         [SerializeField] private MyLogger<Main> _logger;
 
-        private readonly Dictionary<int, ArukoMarker> _arucoMarkers = new();
+        private readonly Dictionary<int, Marker> _arucoMarkers = new();
         private int _currentFrame = 0;
 
         private void Awake()
@@ -79,12 +79,12 @@ namespace TruOS.Projects.BMW.Gurney
             // Process detected markers
             foreach (var data in markersData)
             {
-                if (!_arucoMarkers.TryGetValue(data.Id, out ArukoMarker marker))
+                if (!_arucoMarkers.TryGetValue(data.Id, out Marker marker))
                 {
                     Transform newTransform = Instantiate(_arucoPrefab, Vector3.zero, Quaternion.identity);
                     newTransform.localScale = new(_arucoEdgeLength, newTransform.localScale.y, _arucoEdgeLength);
                     newTransform.SetParent(transform, true);
-                    marker = new ArukoMarker
+                    marker = new Marker
                     {
                         Transform = newTransform,
                         Data = data
@@ -232,8 +232,16 @@ namespace TruOS.Projects.BMW.Gurney
         }
 
         [SerializeField] private float _rotationZOffset;
-        [SerializeField] private Transform _itemHandleT;
-        [SerializeField] private Transform _tcpResultT;
+        [SerializeField] private TCPConfig _items12Config;
+        [SerializeField] private TCPConfig _item3Config;
+        [SerializeField] private TCPConfig _item4Config;
+
+        [System.Serializable]
+        private struct TCPConfig
+        {
+            public Transform ItemHandle;
+            public Transform TCPPose;
+        }
 
         private Vector3 ClosestPointBetweenLines(Vector3 p1, Vector3 p2, Vector3 p3, Vector3 p4)
         {
@@ -267,26 +275,19 @@ namespace TruOS.Projects.BMW.Gurney
         private bool ComputeBoardCenter(out Vector3 center)
         {
             center = Vector3.zero;
-            if (!_arucoMarkers.TryGetValue(0, out var m0) ||
-                !_arucoMarkers.TryGetValue(1, out var m1) ||
-                !_arucoMarkers.TryGetValue(2, out var m2) ||
-                !_arucoMarkers.TryGetValue(3, out var m3) ||
-                !_arucoMarkers.TryGetValue(8, out var m8) ||
-                !_arucoMarkers.TryGetValue(7, out var m7) ||
-                !_arucoMarkers.TryGetValue(6, out var m6) ||
-                !_arucoMarkers.TryGetValue(5, out var m5))
+            if(!AreAllMarkersPresent())
             {
                 return false;
             }
 
-            Vector3 pos0 = m0.Transform.position;
-            Vector3 pos1 = m1.Transform.position;
-            Vector3 pos2 = m2.Transform.position;
-            Vector3 pos3 = m3.Transform.position;
-            Vector3 pos5 = m5.Transform.position;
-            Vector3 pos6 = m6.Transform.position;
-            Vector3 pos7 = m7.Transform.position;
-            Vector3 pos8 = m8.Transform.position;
+            Vector3 pos0 = _arucoMarkers[0].Transform.position;
+            Vector3 pos1 = _arucoMarkers[1].Transform.position;
+            Vector3 pos2 = _arucoMarkers[2].Transform.position;
+            Vector3 pos3 = _arucoMarkers[3].Transform.position;
+            Vector3 pos5 = _arucoMarkers[5].Transform.position;
+            Vector3 pos6 = _arucoMarkers[6].Transform.position;
+            Vector3 pos7 = _arucoMarkers[7].Transform.position;
+            Vector3 pos8 = _arucoMarkers[8].Transform.position;
 
             Vector3 outerIntersection = ClosestPointBetweenLines(pos0, pos2, pos1, pos3);
             Vector3 innerIntersection = ClosestPointBetweenLines(pos8, pos7, pos6, pos5);
@@ -295,26 +296,88 @@ namespace TruOS.Projects.BMW.Gurney
             return true;
         }
 
-        [UnityEngine.ContextMenu("Move to ArUcos' center")]
-        private void MoveToArucosCenter()
+        [UnityEngine.ContextMenu("Move to Items 1&2")]
+        private void MoveToItems12()
+        {
+            if (!ComputeBoardCenter(out Vector3 center))
+            {
+                return;
+            }
+
+            if (!AreAllMarkersPresent())
+            {
+                _logger.LogWarning("Cannot compute forward direction: not all markers are present.");
+                return;
+            }
+
+            _items12Config.ItemHandle.position = center;
+            Vector3 targetPosition = _items12Config.TCPPose.position;
+
+            Marker m1 = _arucoMarkers[1];
+            Marker m3 = _arucoMarkers[3];
+            Vector3 forward = (m3.Transform.position - m1.Transform.position).normalized;
+            float rz = (Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg) + _rotationZOffset;
+            _logger.Log($"Calculated RZ: {rz}° (offset {_rotationZOffset})");
+            _urDriver.MoveL_BaseSpace(targetPosition, rz);
+        }
+
+        [SerializeField] private float _item3RotX = -46.5f;
+        [UnityEngine.ContextMenu("Move to Item 3")]
+        private void MoveToItem3()
         {
             if (!ComputeBoardCenter(out Vector3 center))
                 return;
 
-            _itemHandleT.position = center;
-            Vector3 targetPosition = _tcpResultT.position;
+            _item3Config.ItemHandle.position = center;
+            Vector3 targetPosition = _item3Config.TCPPose.position;
 
-            if (_arucoMarkers.TryGetValue(1, out var m1) && _arucoMarkers.TryGetValue(3, out var m3))
+            if (!AreAllMarkersPresent())
             {
-                Vector3 forward = (m3.Transform.position - m1.Transform.position).normalized;
-                float rz = (Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg) + _rotationZOffset;
-                _logger.Log($"Calculated RZ: {rz}° (offset {_rotationZOffset})");
-                _urDriver.MoveL_BaseSpace(targetPosition, rz);
+                _logger.LogError("Cannot compute forward direction: not all markers are present.");
+                return;
             }
-            else
+
+            Marker m1 = _arucoMarkers[1];
+            Marker m3 = _arucoMarkers[3];
+            Vector3 forward = (m3.Transform.position - m1.Transform.position).normalized;
+            float rz = (Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg) + _rotationZOffset;
+            _logger.Log($"Calculated RZ: {rz}° (offset {_rotationZOffset})");
+            _urDriver.MoveL_BaseSpace(targetPosition, rz, _item3RotX);
+        }
+
+        [SerializeField] private float _item4RotX = -46.5f;
+        [UnityEngine.ContextMenu("Move to Item 4")]
+        private void MoveToItem4()
+        {
+            if (!ComputeBoardCenter(out Vector3 center))
+                return;
+
+            _item4Config.ItemHandle.position = center;
+            Vector3 targetPosition = _item4Config.TCPPose.position;
+
+            if (!AreAllMarkersPresent())
             {
-                _logger.LogWarning("Cannot compute forward direction: markers 1 and/or 3 missing.");
+                _logger.LogError("Cannot compute forward direction: not all markers are present.");
+                return;
             }
+
+            Marker m1 = _arucoMarkers[1];
+            Marker m3 = _arucoMarkers[3];
+            Vector3 forward = (m3.Transform.position - m1.Transform.position).normalized;
+            float rz = (Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg) + _rotationZOffset;
+            _logger.Log($"Calculated RZ: {rz}° (offset {_rotationZOffset})");
+            _urDriver.MoveL_BaseSpace(targetPosition, rz, _item4RotX);
+        }
+
+        private bool AreAllMarkersPresent()
+        {
+            for (int i = 0; i <= 8; i++)
+            {
+                if (i == 4) continue; // skip missing marker
+                if (!_arucoMarkers.ContainsKey(i))
+                    return false;
+            }
+            return true;
         }
 
         void OnDrawGizmos()
@@ -397,7 +460,7 @@ namespace TruOS.Projects.BMW.Gurney
             }
         }
 
-        private class ArukoMarker
+        private class Marker
         {
             public Transform Transform;
             public MarkerData Data;

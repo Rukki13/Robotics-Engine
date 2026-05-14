@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Net;
 using System.Threading;
+using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using TruOS.Features.TransformationSpaces;
 using TruOS.Shared;
@@ -116,6 +117,38 @@ namespace TruOS.Features.Hardware.UniversalRobots
             Quaternion targetRobotRot = _transformationSpace.InverseTransformRotation(targetWorldRot);
 
             // Convert quaternion to UR rotation vector
+            Vector3 targetRotVec = QuaternionToURRotation(targetRobotRot);
+
+            _ur.MoveL_BaseSpace(robotPos.x, robotPos.y, robotPos.z,
+                                targetRotVec.x, targetRotVec.y, targetRotVec.z,
+                                0.1f, 0.1f);
+        }
+
+        public async void MoveL_BaseSpace(Vector3 position, float eulerAngleZ, float eulerAngleX)
+        {
+            // Position conversion
+            Vector3 robotPos = _transformationSpace.InverseTransformPoint(position);
+
+            // Desired world yaw as a rotation around world up
+            Quaternion worldYawRot = Quaternion.AngleAxis(eulerAngleZ, Vector3.up);
+
+            // Current TCP orientation in Unity world
+            Quaternion currentWorldRot = _tcpTransform.rotation;
+
+            // Remove current yaw component to get a "base" orientation with zero yaw in world
+            // (preserves roll/pitch relative to world)
+            Vector3 worldForward = currentWorldRot * Vector3.forward;
+            Vector3 worldRight = currentWorldRot * Vector3.right;
+            float currentWorldYaw = Mathf.Atan2(worldForward.x, worldForward.z) * Mathf.Rad2Deg;
+            Quaternion worldNoYaw = Quaternion.Inverse(Quaternion.AngleAxis(currentWorldYaw, Vector3.up)) * currentWorldRot;
+
+            // Apply desired yaw, then an extra rotation around the TCP's local X axis (tool-relative roll)
+            Quaternion targetWorldRot = worldYawRot * worldNoYaw * Quaternion.AngleAxis(eulerAngleX, Vector3.right);
+
+            // Convert to robot frame
+            Quaternion targetRobotRot = _transformationSpace.InverseTransformRotation(targetWorldRot);
+
+            // Convert quaternion to UR rotation vector (no overwriting of any component)
             Vector3 targetRotVec = QuaternionToURRotation(targetRobotRot);
 
             _ur.MoveL_BaseSpace(robotPos.x, robotPos.y, robotPos.z,
