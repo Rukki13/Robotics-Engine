@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Concurrent;
 using TruOS.Features.TransformationSpaces;
+using TruOS.Features.Utilities.Connections;
 using TruOS.Shared;
-using TruOS.Shared.Features.Utilities.Connections;
 using UnityEngine;
 
 public class FanucCRXDriver : Driver, IArmDriver

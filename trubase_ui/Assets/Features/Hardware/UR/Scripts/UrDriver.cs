@@ -92,6 +92,18 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
         /// <param name="position">In Unity space</param>
         /// <param name="eulerAngleZ">In Unity Space, in degrees</param>
+        public async void MoveL_BaseSpace(Vector3 position)
+        {
+            // Position conversion
+            Vector3 robotPos = _transformationSpace.InverseTransformPoint(position);
+
+            _ur.MoveL_BaseSpace(robotPos.x, robotPos.y, robotPos.z,
+                                TCPRotation.x, TCPRotation.y, TCPRotation.z,
+                                0.1f, 0.1f);
+        }
+
+        /// <param name="position">In Unity space</param>
+        /// <param name="eulerAngleZ">In Unity Space, in degrees</param>
         public async void MoveL_BaseSpace(Vector3 position, float eulerAngleZ)
         {
             // Position conversion

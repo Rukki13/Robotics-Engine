@@ -1,11 +1,11 @@
 using TruOS.Shared.Utilities.Logging;
-using TruOS.Shared.Features.Utilities.Connections;
 using TruOS.Features.UI.FloatingPanels;
 using TruOS.Features.UI.Joints;
 using TruOS.Features.UI.WidgetStores;
 using UnityEngine;
 using TruOS.Features.UI.Jogging;
 using TruOS.Features.UI.Messages;
+using TruOS.Features.Utilities.Connections;
 
 namespace TruOS.Features.Hardware.Fairino.UI
 {

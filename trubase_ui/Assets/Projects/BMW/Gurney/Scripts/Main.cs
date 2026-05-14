@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using TruOS.Features.ComputerVision.Markers;
 using TruOS.Features.Hardware.UniversalRobots;
 using TruOS.Shared.Utilities.Logging;
@@ -16,10 +17,10 @@ namespace TruOS.Projects.BMW.Gurney
         [Tooltip("The real-world edge length of the Aruco marker in meters")]
         [SerializeField] private float _arucoEdgeLength = 0.45f;
 
-        [Tooltip("Perspective correction scalar. 1 = linear (orthographic). Increase to push edge markers outward, decrease to pull them inward.")]
-        [SerializeField] private float _perspectiveCorrection = 1f;
         [SerializeField] private URDriver _urDriver;
-        [SerializeField] private float _totalDistances;
+
+        [Header("Hover")]
+        [SerializeField] private Transform _pHover;
 
         [Header("Lens Distortion Calibration")]
         [Tooltip("Enable lens distortion correction using calibrated coefficients")]
@@ -109,27 +110,6 @@ namespace TruOS.Projects.BMW.Gurney
             {
                 if (marker.LastSeenFrame != _currentFrame && marker.Transform.gameObject.activeSelf)
                     marker.Transform.gameObject.SetActive(false);
-            }
-
-            // Calculate the total distances if all markers are present
-            if (_arucoMarkers.Count >= 8 &&
-                _arucoMarkers.TryGetValue(0, out var m0) &&
-                _arucoMarkers.TryGetValue(1, out var m1) &&
-                _arucoMarkers.TryGetValue(2, out var m2) &&
-                _arucoMarkers.TryGetValue(3, out var m3) &&
-                _arucoMarkers.TryGetValue(5, out var m5) &&
-                _arucoMarkers.TryGetValue(6, out var m6) &&
-                _arucoMarkers.TryGetValue(7, out var m7) &&
-                _arucoMarkers.TryGetValue(8, out var m8))
-            {
-                float d01 = Vector3.Distance(m0.Transform.position, m1.Transform.position);
-                float d12 = Vector3.Distance(m1.Transform.position, m2.Transform.position);
-                float d23 = Vector3.Distance(m2.Transform.position, m3.Transform.position);
-                float d35 = Vector3.Distance(m3.Transform.position, m5.Transform.position);
-                float d56 = Vector3.Distance(m5.Transform.position, m6.Transform.position);
-                float d67 = Vector3.Distance(m6.Transform.position, m7.Transform.position);
-                float d78 = Vector3.Distance(m7.Transform.position, m8.Transform.position);
-                _totalDistances = d01 + d12 + d23 + d35 + d56 + d67 + d78;
             }
         }
 
@@ -222,10 +202,6 @@ namespace TruOS.Projects.BMW.Gurney
             float u = pixelX / imageW;
             float v = pixelY / imageH;
 
-            // Optional perspective scaling (set to 1 when using lens correction)
-            u = 0.5f + (u - 0.5f) * _perspectiveCorrection;
-            v = 0.5f + (v - 0.5f) * _perspectiveCorrection;
-
             Vector3 left = Vector3.Lerp(corners[1], corners[0], v);
             Vector3 right = Vector3.Lerp(corners[2], corners[3], v);
             return Vector3.Lerp(left, right, u);
@@ -275,7 +251,7 @@ namespace TruOS.Projects.BMW.Gurney
         private bool ComputeBoardCenter(out Vector3 center)
         {
             center = Vector3.zero;
-            if(!AreAllMarkersPresent())
+            if (!AreAllMarkersPresent())
             {
                 return false;
             }
@@ -345,9 +321,29 @@ namespace TruOS.Projects.BMW.Gurney
             _urDriver.MoveL_BaseSpace(targetPosition, rz, _item3RotX);
         }
 
+        [UnityEngine.ContextMenu("Start Test1")]
+        private void StartTPTest1()
+        {
+            _urDriver.UrControl.RunUrProgram("bmw/test1", (success, error) =>
+            {
+                Debug.Log($"Start TP Program 'test1' callback: success={success}, error={error}");
+            });
+        }
+
+        [UnityEngine.ContextMenu("Start Test2")]
+        private void StartTPTest2()
+        {
+            string response = _urDriver.UrControl.DashboardClient.SendMessage("list programs");
+            Debug.Log($"Available programs:\n{response}");
+            _urDriver.UrControl.RunUrProgram("bmw/test2", (success, error) =>
+            {
+                Debug.Log($"Start TP Program 'test2' callback: success={success}, error={error}");
+            });
+        }
+
         [SerializeField] private float _item4RotX = -46.5f;
         [UnityEngine.ContextMenu("Move to Item 4")]
-        private void MoveToItem4()
+        private async Task MoveToItem4()
         {
             if (!ComputeBoardCenter(out Vector3 center))
                 return;
@@ -366,6 +362,14 @@ namespace TruOS.Projects.BMW.Gurney
             Vector3 forward = (m3.Transform.position - m1.Transform.position).normalized;
             float rz = (Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg) + _rotationZOffset;
             _logger.Log($"Calculated RZ: {rz}° (offset {_rotationZOffset})");
+
+            _urDriver.MoveL_BaseSpace(_pHover.position);
+            // Movement sequence
+            while (Vector3.Distance(_urDriver.TCPTransform.position, _pHover.position) > 0.005f)
+            {
+                await Task.Yield();
+            }
+            await Task.Delay(500);
             _urDriver.MoveL_BaseSpace(targetPosition, rz, _item4RotX);
         }
 

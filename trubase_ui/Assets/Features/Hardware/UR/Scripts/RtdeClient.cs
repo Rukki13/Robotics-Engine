@@ -35,14 +35,14 @@ namespace TruOS.Features.Hardware.UniversalRobots
         private Task connectionTask = null;
         private CancellationTokenSource connectionCancel = null;
 
-        private IPEndPoint rtdeEndpoint;
+        private readonly IPEndPoint _rtdeEndpoint;
         private Socket connection;
 
         public bool connected = false;
 
         public RtdeClient(IPAddress urIp, RtdeRequestableData[] requestedData, int rtdePort = 30004)
         {
-            rtdeEndpoint = new IPEndPoint(urIp, rtdePort);
+            _rtdeEndpoint = new IPEndPoint(urIp, rtdePort);
             this.requestedData = requestedData;
 
             //vectorData = new double[6 * this.requestedData.Length];
@@ -50,7 +50,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
         public void StartClient()
         {
-            Debug.Log($"Starting RTDE ({rtdeEndpoint.Address}) client");
+            Debug.Log($"Starting RTDE ({_rtdeEndpoint.Address}) client");
             MakeConnection().Wait();
             if (connectionTask.IsFaulted || connectionTask.IsCanceled)
             {
@@ -66,11 +66,11 @@ namespace TruOS.Features.Hardware.UniversalRobots
                 connection.Receive(buffer);
 
                 GetUrControlVersionResponse controlVersion = new(buffer);
-                Debug.Log($"UR Version (RTDE {rtdeEndpoint.Address}): {controlVersion.major}.{controlVersion.minor}.{controlVersion.bugfix}.{controlVersion.build}");
+                Debug.Log($"UR Version (RTDE {_rtdeEndpoint.Address}): {controlVersion.major}.{controlVersion.minor}.{controlVersion.bugfix}.{controlVersion.build}");
             }
             catch (Exception ex)
             {
-                Debug.LogError($"Problem setting up RTDE ({rtdeEndpoint.Address}): {ex}");
+                Debug.LogError($"Problem setting up RTDE ({_rtdeEndpoint.Address}): {ex}");
                 return;
             }
 
@@ -82,18 +82,18 @@ namespace TruOS.Features.Hardware.UniversalRobots
                 connection.Receive(buffer);
 
                 RequestProtocolVersionResponse protocolRequest = new(buffer);
-                Debug.Log($"UR Protocol set to 2 (RTDE {rtdeEndpoint.Address}): {protocolRequest.accepted == 1}");
+                Debug.Log($"UR Protocol set to 2 (RTDE {_rtdeEndpoint.Address}): {protocolRequest.accepted == 1}");
             }
             catch (Exception ex)
             {
-                Debug.LogError($"Problem setting up RTDE ({rtdeEndpoint.Address}): {ex}");
+                Debug.LogError($"Problem setting up RTDE ({_rtdeEndpoint.Address}): {ex}");
                 return;
             }
 
             try
             {
                 string setupMessageString = string.Join(",", requestedData);
-                Debug.Log($"Setting RTDE ({rtdeEndpoint.Address}) up for \"{setupMessageString}\"");
+                Debug.Log($"Setting RTDE ({_rtdeEndpoint.Address}) up for \"{setupMessageString}\"");
 
                 // The frequency of messages is set here in the first parameter (in Hz).
                 // Maximum: 500 Hz (e-Series) / 125 Hz (CB-series)
@@ -106,7 +106,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
                 ControlPackageSetupOutputsResponseV2 setupResponse = new(buffer);
                 requestedDataTypes = RequestedDataTypesFromString(setupResponse.variableTypes, out RtdeRequestableData[] rejects);
-                Debug.Log($"RTDE ({rtdeEndpoint.Address}) responded with data types: {setupResponse.variableTypes}. There were {rejects.Length} rejects.");
+                Debug.Log($"RTDE ({_rtdeEndpoint.Address}) responded with data types: {setupResponse.variableTypes}. There were {rejects.Length} rejects.");
 
                 if (rejects.Length > 0)
                 {
@@ -123,16 +123,16 @@ namespace TruOS.Features.Hardware.UniversalRobots
                 ControlPackageStartResponse startResponse = new(buffer);
                 if (startResponse.accepted == 1)
                 {
-                    Debug.Log($"RTDE ({rtdeEndpoint.Address}) started.");
+                    Debug.Log($"RTDE ({_rtdeEndpoint.Address}) started.");
                 }
                 else
                 {
-                    Debug.Log($"RTDE ({rtdeEndpoint.Address}) does not want to start.");
+                    Debug.Log($"RTDE ({_rtdeEndpoint.Address}) does not want to start.");
                 }
             }
             catch (Exception ex)
             {
-                Debug.LogError($"Problem setting up RTDE ({rtdeEndpoint.Address}): {ex}");
+                Debug.LogError($"Problem setting up RTDE ({_rtdeEndpoint.Address}): {ex}");
                 return;
             }
 
@@ -152,7 +152,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
             rtdeTask = Task.Run(() =>
             {
-                Debug.Log($"Starting RTDE ({rtdeEndpoint.Address}) task");
+                Debug.Log($"Starting RTDE ({_rtdeEndpoint.Address}) task");
 
                 RtdeDataPackage.Automatic rtdeData = new(requestedDataTypes);
                 boolData = rtdeData.boolData;
@@ -197,7 +197,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
                         {
                             connected = false;
                             byteBuffer.Clear();
-                            Debug.Log($"RTDE ({rtdeEndpoint.Address}) disconnected");
+                            Debug.Log($"RTDE ({_rtdeEndpoint.Address}) disconnected");
                             MakeConnection().Wait();
                         }
                         countNoConnection = 0;
@@ -211,11 +211,11 @@ namespace TruOS.Features.Hardware.UniversalRobots
                         {
                             countNoConnection++;
 
-                            Debug.LogWarning($"RTDE ({rtdeEndpoint.Address}) problem: {sockEx}");
+                            Debug.LogWarning($"RTDE ({_rtdeEndpoint.Address}) problem: {sockEx}");
                             MakeConnection().Wait();
                             if (countNoConnection > 2)
                             {
-                                Debug.LogError($"RTDE ({rtdeEndpoint.Address}) socket error: {sockEx}");
+                                Debug.LogError($"RTDE ({_rtdeEndpoint.Address}) socket error: {sockEx}");
                                 connected = false;
                             }
                         }
@@ -227,7 +227,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
                     }
                 }
                 connected = false;
-                Debug.Log($"Stopped RTDE ({rtdeEndpoint.Address}) task");
+                Debug.Log($"Stopped RTDE ({_rtdeEndpoint.Address}) task");
             }, token);
         }
 
@@ -240,7 +240,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
                 bool success = rtdeTask.Wait(TimeSpan.FromMilliseconds(1500));
                 if (!success)
                 {
-                    Debug.LogError($"RTDE ({rtdeEndpoint.Address}) task did not finish.");
+                    Debug.LogError($"RTDE ({_rtdeEndpoint.Address}) task did not finish.");
                 }
                 rtdeTask = null;
             }
@@ -258,7 +258,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
                 bool success = connectionTask.Wait(TimeSpan.FromMilliseconds(1000));
                 if (!success)
                 {
-                    Debug.LogError($"Connection task for RTDE ({rtdeEndpoint.Address}) did not finish.");
+                    Debug.LogError($"Connection task for RTDE ({_rtdeEndpoint.Address}) did not finish.");
                 }
                 connectionTask = null;
             }
@@ -283,14 +283,14 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
             connectionTask = Task.Run(() =>
             {
-                Socket newConnection = new(rtdeEndpoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+                Socket newConnection = new(_rtdeEndpoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
                 newConnection.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, 1);
                 newConnection.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.NoDelay, 1);
                 newConnection.SendTimeout = 3000;
                 newConnection.ReceiveTimeout = 3000;
 
-                Debug.Log($"RTDE ({rtdeEndpoint.Address}): Trying to connect to {rtdeEndpoint}");
-                Task connectTask = Task.Run(() => { newConnection.Connect(rtdeEndpoint); }, token);
+                Debug.Log($"RTDE ({_rtdeEndpoint.Address}): Trying to connect to {_rtdeEndpoint}");
+                Task connectTask = Task.Run(() => { newConnection.Connect(_rtdeEndpoint); }, token);
 
                 while (!connectTask.IsCompleted)
                 {
@@ -304,7 +304,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
                 if (connectTask.Exception != null)
                 {
-                    string exString = $"RTDE ({rtdeEndpoint.Address}): Connection Error: ";
+                    string exString = $"RTDE ({_rtdeEndpoint.Address}): Connection Error: ";
 
                     foreach (Exception ex in connectTask.Exception.Flatten().InnerExceptions)
                     {
@@ -317,7 +317,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
                 else
                 {
                     connection = newConnection;
-                    Debug.Log($"RTDE ({rtdeEndpoint.Address}): Connected to {rtdeEndpoint}");
+                    Debug.Log($"RTDE ({_rtdeEndpoint.Address}): Connected to {_rtdeEndpoint}");
                 }
             }, token);
 
@@ -347,7 +347,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
                 else
                 {
                     rejects.Add(requestedData[i]);
-                    Debug.LogError($"RTDE ({rtdeEndpoint.Address}) Server did not recognize data request {requestedData[i]}.");
+                    Debug.LogError($"RTDE ({_rtdeEndpoint.Address}) Server did not recognize data request {requestedData[i]}.");
                 }
             }
 
@@ -359,7 +359,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
         {
             if (requestedData.Length != requestedDataTypes.Length)
             {
-                Debug.LogError($"Something went wrong with the RTDE ({rtdeEndpoint.Address}) request. Getting data from UR probably does not work.");
+                Debug.LogError($"Something went wrong with the RTDE ({_rtdeEndpoint.Address}) request. Getting data from UR probably does not work.");
                 return false;
             }
 
@@ -418,9 +418,9 @@ namespace TruOS.Features.Hardware.UniversalRobots
                         uintIdx += 6;
                         break;
                     case RtdeDataType.STRING:
-                        throw new ArgumentException($"Bad RTDE ({rtdeEndpoint.Address}) data");
+                        throw new ArgumentException($"Bad RTDE ({_rtdeEndpoint.Address}) data");
                     default:
-                        throw new ArgumentException($"Bad RTDE ({rtdeEndpoint.Address}) data");
+                        throw new ArgumentException($"Bad RTDE ({_rtdeEndpoint.Address}) data");
                 }
             }
 

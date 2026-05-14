@@ -1,187 +1,220 @@
 using System;
+using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using TruOS.Features.Utilities.Connections;
 using UnityEngine;
-
 
 namespace TruOS.Features.Hardware.UniversalRobots
 {
-    public class DashboardClient
+    public class DashboardClient : IDisposable
     {
-        //private Task dashboardTask = null;
-        //private CancellationTokenSource dashboardCancel = null;
-        private Task connectionTask = null;
-        private CancellationTokenSource connectionCancel = null;
+        private readonly IPEndPoint _endpoint;
+        private readonly bool _verbose;
+        private readonly object _socketLock = new();
+        private Socket _socket;
+        private Thread _worker;
+        private CancellationTokenSource _cts;
+        private bool _disposed;
 
-        private IPEndPoint dashboardEndpoint;
-        private Socket connection;
+        private readonly ManagedConnection _managed;
+        private readonly ConcurrentQueue<CommandRequest> _outgoingQueue = new();
+        private readonly ConcurrentDictionary<int, TaskCompletionSource<string>> _pendingRequests = new();
+        private int _nextRequestId = 1;
 
-        private byte[] buffer = new byte[1024];
-        private const string dashboardGreeting = "Connected: Universal Robots Dashboard Server\n";
-        public const string unlockProtectiveStopGoodAnswer = "Protective stop releasing\n";
-        public const string unlockProtectiveStopBadAnswer = "Cannot unlock protective stop until 5s after occurrence. Always inspect cause of protective stop before unlocking\n";
+        private const string DashboardGreeting = "Connected: Universal Robots Dashboard Server\n";
 
-        private bool verbose;
-        private readonly object dashboardLock = new();
+        private class CommandRequest
+        {
+            public int Id { get; set; }
+            public string Message { get; set; }
+        }
 
         public DashboardClient(IPAddress urIp, int dashboardPort = 29999, bool verbose = false)
         {
-            dashboardEndpoint = new IPEndPoint(urIp, dashboardPort);
-            this.verbose = verbose;
+            _endpoint = new IPEndPoint(urIp, dashboardPort);
+            _verbose = verbose;
+            _managed = new ManagedConnection($"Dashboard {urIp}", new ManagedConnection.Policy
+            {
+                MaxRetries = 3,
+                RetryDelay = 2f,
+                BackoffMultiplier = 1.5f,
+                MaxRetryDelay = 10f,
+                HeartbeatTimeout = 10f
+            });
+            _managed.OnConnectRequested += RequestConnect;
+            _managed.OnDisconnectRequested += RequestDisconnect;
         }
 
         public void StartClient()
         {
-            OpenConnection();
+            if (_worker != null && _worker.IsAlive)
+                return;
+
+            _cts = new CancellationTokenSource();
+            _worker = new Thread(WorkerLoop) { Name = $"DashboardClient_{_endpoint.Address}", IsBackground = true };
+            _worker.Start();
+            _managed.RequestConnect();
         }
 
         public void StopClient()
         {
-            StopConnecting();
+            _managed.RequestDisconnect();
+            _cts?.Cancel();
+            _worker?.Join(2000); // Wait up to 2s for worker to exit
+            CleanupSocket();
         }
 
         public string SendMessage(string message)
         {
-            bool done = false;
-            string answer = string.Empty;
+            if (_disposed) throw new ObjectDisposedException(nameof(DashboardClient));
 
-            lock (dashboardLock)
+            var id = Interlocked.Increment(ref _nextRequestId);
+            var tcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _pendingRequests[id] = tcs;
+            _outgoingQueue.Enqueue(new CommandRequest { Id = id, Message = message });
+
+            // Wait for response or timeout
+            if (tcs.Task.Wait(5000))
+                return tcs.Task.Result;
+
+            _pendingRequests.TryRemove(id, out _);
+            throw new TimeoutException($"Dashboard command '{message}' timed out after 5 seconds.");
+        }
+
+        private void RequestConnect()
+        {
+            CleanupSocket();
+            var socket = new Socket(_endpoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+            socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, 1);
+            socket.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.NoDelay, 1);
+            socket.SendTimeout = 3000;
+            socket.ReceiveTimeout = 3000;
+
+            try
             {
-
-                while (!done && connectionCancel != null && !connectionCancel.IsCancellationRequested)
+                socket.Connect(_endpoint);
+                // Read the greeting
+                byte[] buffer = new byte[256];
+                int received = socket.Receive(buffer);
+                string greeting = Encoding.UTF8.GetString(buffer, 0, received);
+                if (greeting != DashboardGreeting)
                 {
-                    try
+                    socket.Close();
+                    _managed.NotifyFailure($"Unexpected greeting: {greeting}");
+                    return;
+                }
+
+                lock (_socketLock)
+                {
+                    _socket = socket;
+                }
+                _managed.NotifyConnected();
+            }
+            catch (Exception ex)
+            {
+                socket.Close();
+                _managed.NotifyFailure(ex.Message);
+            }
+        }
+
+        private void RequestDisconnect()
+        {
+            CleanupSocket();
+        }
+
+        private void CleanupSocket()
+        {
+            lock (_socketLock)
+            {
+                _socket?.Close();
+                _socket?.Dispose();
+                _socket = null;
+            }
+        }
+
+        private void WorkerLoop()
+        {
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            float lastUpdateTime = 0f;
+
+            while (!_cts.Token.IsCancellationRequested)
+            {
+                float deltaTime = (float)stopwatch.Elapsed.TotalSeconds - lastUpdateTime;
+                lastUpdateTime = (float)stopwatch.Elapsed.TotalSeconds;
+                _managed.Update(Mathf.Clamp(deltaTime, 0f, 0.1f));
+
+                if (_managed.CurrentState == ManagedConnection.State.Connected)
+                {
+                    // Send queued commands
+                    while (_outgoingQueue.TryDequeue(out var cmd))
                     {
-                        if (verbose)
+                        try
                         {
-                            Debug.Log($"({dashboardEndpoint.Address}) Message to dashboard: \"{message}\"");
+                            byte[] data = Encoding.UTF8.GetBytes(cmd.Message + "\n");
+                            lock (_socketLock)
+                            {
+                                _socket?.Send(data);
+                            }
                         }
-                        connection.Send(System.Text.Encoding.UTF8.GetBytes(message + "\n"));
-
-                        int received = connection.Receive(buffer);
-                        answer = System.Text.Encoding.UTF8.GetString(buffer, 0, received).Trim();
-                        if (verbose)
+                        catch (Exception ex)
                         {
-                            Debug.Log($"({dashboardEndpoint.Address}) Answer from dashboard: \"{answer}\"");
+                            _pendingRequests.TryRemove(cmd.Id, out var tcs);
+                            tcs?.TrySetException(ex);
+                            _managed.NotifyDisconnected();
+                            break;
+                        }
+                    }
+
+                    // Read responses
+                    if (_socket != null && _socket.Connected && _socket.Available > 0)
+                    {
+                        byte[] buffer = new byte[4096];
+                        int received;
+                        try
+                        {
+                            received = _socket.Receive(buffer);
+                        }
+                        catch (SocketException)
+                        {
+                            _managed.NotifyDisconnected();
+                            continue;
                         }
 
-                        connection.Send(System.Text.Encoding.UTF8.GetBytes("quit\n"));
-                        // Receive the answer to "quit"
-                        connection.Receive(buffer);
-                        connection.Close();
+                        if (received == 0)
+                        {
+                            _managed.NotifyDisconnected();
+                            continue;
+                        }
 
-                        done = true;
-                    }
-                    catch (SocketException sockEx)
-                    {
-                        Debug.LogError($"Dashboard ({dashboardEndpoint.Address}) socket problem: {sockEx.Message}");
-                        StopConnecting();
-                        OpenConnection();
-                    }
-                    catch (Exception ex)
-                    {
-                        Debug.LogError($"Dashboard ({dashboardEndpoint.Address}) unknown problem: {ex}");
-                        StopConnecting();
-                        OpenConnection();
+                        _managed.NotifyHeartbeat();
+
+                        string response = Encoding.UTF8.GetString(buffer, 0, received).Trim();
+                        if (_verbose)
+                            Debug.Log($"Dashboard ({_endpoint.Address}) <- {response}");
+
+                        // Simple heuristic: response belongs to the oldest pending request
+                        // (dashboard server returns responses in order)
+                        if (_pendingRequests.TryRemove(_nextRequestId - _pendingRequests.Count, out var tcs))
+                            tcs.TrySetResult(response);
                     }
                 }
-            }
 
-            return answer;
-        }
-
-        private void OpenConnection()
-        {
-            MakeConnection().Wait();
-
-            bool ok = false;
-            string answer = string.Empty;
-
-            int received = connection.Receive(buffer);
-            if (received > 0)
-            {
-                answer = System.Text.Encoding.UTF8.GetString(buffer, 0, received);
-                ok = answer == dashboardGreeting;
-            }
-
-            if (!ok)
-            {
-                Debug.LogError($"Dashboard ({dashboardEndpoint.Address}) server answered with unexpected message on connection: \"{answer}\"");
+                // Sleep a bit to avoid busy waiting
+                Thread.Sleep(20);
             }
         }
 
-        private void StopConnecting()
+        public void Dispose()
         {
-            connectionCancel?.Cancel();
-
-            if (connectionTask != null)
-            {
-                bool success = connectionTask.Wait(TimeSpan.FromMilliseconds(1000));
-                if (!success)
-                {
-                    Debug.LogError($"Dashboard ({dashboardEndpoint.Address}) connection task did not finish.");
-                }
-                connectionTask = null;
-            }
-
-            connectionCancel?.Dispose();
-            connectionCancel = null;
-        }
-
-        private Task MakeConnection()
-        {
-            connectionCancel = new CancellationTokenSource();
-            CancellationToken token = connectionCancel.Token;
-
-            connectionTask = Task.Run(() =>
-            {
-                Socket newConnection = new Socket(dashboardEndpoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
-                newConnection.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, 1);
-                newConnection.SetSocketOption(SocketOptionLevel.Tcp, SocketOptionName.NoDelay, 1);
-                newConnection.SendTimeout = 2500;
-                newConnection.ReceiveTimeout = 2500;
-
-                if (verbose)
-                {
-                    Debug.Log($"UR Dashboard: Trying to connect to {dashboardEndpoint}");
-                }
-                Task connectTask = Task.Run(() => { newConnection.Connect(dashboardEndpoint); }, token);
-
-                while (!connectTask.IsCompleted)
-                {
-                    if (token.IsCancellationRequested)
-                    {
-                        try { newConnection.Close(); } catch { }
-                        return;
-                    }
-                    Task.Delay(TimeSpan.FromMilliseconds(100)).Wait();
-                }
-
-                if (connectTask.Exception != null)
-                {
-                    string exString = $"UR Dashboard ({dashboardEndpoint.Address}): Connection Error: ";
-
-                    foreach (Exception ex in connectTask.Exception.Flatten().InnerExceptions)
-                    {
-                        exString += ex.Message + " --- ";
-                    }
-
-                    Debug.LogError(exString);
-                    try { newConnection.Close(); } catch { }
-                }
-                else
-                {
-                    connection = newConnection;
-                    if (verbose)
-                    {
-                        Debug.Log($"UR Dashboard: Connected to {dashboardEndpoint}");
-                    }
-                }
-            }, token);
-
-            return connectionTask;
+            if (_disposed) return;
+            _disposed = true;
+            StopClient();
+            _cts?.Dispose();
+            GC.SuppressFinalize(this);
         }
     }
 }

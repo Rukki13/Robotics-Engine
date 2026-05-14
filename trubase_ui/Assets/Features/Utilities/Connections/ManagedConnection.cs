@@ -1,6 +1,6 @@
 using System;
 
-namespace TruOS.Shared.Features.Utilities.Connections
+namespace TruOS.Features.Utilities.Connections
 {
     [Serializable]
     /// <summary>

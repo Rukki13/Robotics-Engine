@@ -10,6 +10,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using TruOS.Features.Hardware.UniversalRobots.TruExtensions;
+using TruOS.Shared.Utilities.Logging;
 using UnityEngine;
 
 namespace TruOS.Features.Hardware.UniversalRobots
@@ -22,6 +23,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
         private readonly RtdeClient rtdeClient;
         private readonly DashboardClient dashboardClient;
+        public DashboardClient DashboardClient => dashboardClient;
         private readonly UrVariableConnection urVariableConnection;
 
         private Task connectionTask = null;
@@ -87,23 +89,24 @@ namespace TruOS.Features.Hardware.UniversalRobots
             {
                 rtdeClient = new RtdeClient(ip,
                     new RtdeClient.RtdeRequestableData[] {
-                RtdeClient.RtdeRequestableData.actual_TCP_pose,
-                RtdeClient.RtdeRequestableData.actual_q,
-                RtdeClient.RtdeRequestableData.actual_TCP_speed,
-                RtdeClient.RtdeRequestableData.actual_qd,
-                RtdeClient.RtdeRequestableData.actual_TCP_force,
-                RtdeClient.RtdeRequestableData.robot_mode,
-                RtdeClient.RtdeRequestableData.safety_mode,
-                RtdeClient.RtdeRequestableData.safety_status,
-                RtdeClient.RtdeRequestableData.runtime_state,
-                RtdeClient.RtdeRequestableData.robot_status_bits,
-                RtdeClient.RtdeRequestableData.safety_status_bits,
-                RtdeClient.RtdeRequestableData.tcp_force_scalar,
-                RtdeClient.RtdeRequestableData.elbow_position,
-                RtdeClient.RtdeRequestableData.elbow_velocity,
-                RtdeClient.RtdeRequestableData.actual_digital_output_bits,
-                RtdeClient.RtdeRequestableData.actual_digital_input_bits
-                    });
+                        RtdeClient.RtdeRequestableData.actual_TCP_pose,
+                        RtdeClient.RtdeRequestableData.actual_q,
+                        RtdeClient.RtdeRequestableData.actual_TCP_speed,
+                        RtdeClient.RtdeRequestableData.actual_qd,
+                        RtdeClient.RtdeRequestableData.actual_TCP_force,
+                        RtdeClient.RtdeRequestableData.robot_mode,
+                        RtdeClient.RtdeRequestableData.safety_mode,
+                        RtdeClient.RtdeRequestableData.safety_status,
+                        RtdeClient.RtdeRequestableData.runtime_state,
+                        RtdeClient.RtdeRequestableData.robot_status_bits,
+                        RtdeClient.RtdeRequestableData.safety_status_bits,
+                        RtdeClient.RtdeRequestableData.tcp_force_scalar,
+                        RtdeClient.RtdeRequestableData.elbow_position,
+                        RtdeClient.RtdeRequestableData.elbow_velocity,
+                        RtdeClient.RtdeRequestableData.actual_digital_output_bits,
+                        RtdeClient.RtdeRequestableData.actual_digital_input_bits
+                    }
+                );
             }
 
             if (dashboard)
@@ -133,6 +136,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
                 if (rtde) { rtdeClient.StartClient(); }
                 if (dashboard) { dashboardClient.StartClient(); }
                 if (variables) { urVariableConnection.OpenConnection(); }
+
                 MakeConnection().Wait();
 
                 PopupMessageCheck();
@@ -142,9 +146,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
                 }
 
                 StartProtectiveTask();
-
-                programListCancel = new CancellationTokenSource();
-                // GetProgramList();
+                FetchProgramList();
             }, token);
         }
 
@@ -204,6 +206,8 @@ namespace TruOS.Features.Hardware.UniversalRobots
             try
             {
                 dashboardClient?.StopClient();
+                if (dashboardClient is IDisposable disposable)
+                    disposable.Dispose();
             }
             catch (Exception ex)
             {
@@ -227,7 +231,13 @@ namespace TruOS.Features.Hardware.UniversalRobots
             {
                 Debug.LogError($"Problem when stopping UrControl for {ip}: {ex}");
             }
+        }
 
+        public void Dispose()
+        {
+            Stop();
+            dashboardClient?.Dispose();
+            GC.SuppressFinalize(this);
         }
 
         public bool IsRtdeConnected()
@@ -539,12 +549,16 @@ namespace TruOS.Features.Hardware.UniversalRobots
         {
             string answer = dashboardClient.SendMessage("unlock protective stop");
 
-            if (answer == DashboardClient.unlockProtectiveStopGoodAnswer)
+            // Constants from old DashboardClient (now inline)
+            const string expectedGood = "Protective stop releasing";
+            const string expectedBad = "Cannot unlock protective stop until 5s after occurrence. Always inspect cause of protective stop before unlocking";
+
+            if (answer.Contains(expectedGood))
             {
                 Debug.Log($"UR Control ({ip}): Dashboard answer to unlock protective stop: \"{answer}\"");
                 return true;
             }
-            else if (answer == DashboardClient.unlockProtectiveStopBadAnswer)
+            else if (answer.Contains(expectedBad))
             {
                 Debug.LogWarning($"UR Control ({ip}): Dashboard answer to unlock protective stop: \"{answer}\"");
                 return false;
@@ -624,25 +638,31 @@ namespace TruOS.Features.Hardware.UniversalRobots
                 }
             });
         }
-        public void WaitForProgramDone() {
+        public void WaitForProgramDone()
+        {
             RuntimeState = Runtime_State.Undefined;
-            while (RuntimeState == Runtime_State.Undefined) {
+            while (RuntimeState == Runtime_State.Undefined)
+            {
                 Thread.Sleep(1);
             }
             RuntimeState = Runtime_State.Undefined;
-            while (RuntimeState == Runtime_State.Undefined) {
+            while (RuntimeState == Runtime_State.Undefined)
+            {
                 Thread.Sleep(1);
             }
             System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
-            while (sw.ElapsedMilliseconds < 100 && RuntimeState != Runtime_State.Playing) {
+            while (sw.ElapsedMilliseconds < 100 && RuntimeState != Runtime_State.Playing)
+            {
                 Thread.Sleep(1);
-                if (ProgramController.WaitPause(() => PauseURProgram())) {
+                if (ProgramController.WaitPause(() => PauseURProgram()))
+                {
                     throw new Exception("TODO continue movement");
                 }
             }
-            while (RuntimeState != Runtime_State.Stopped) {
+            while (RuntimeState != Runtime_State.Stopped)
+            {
                 Thread.Sleep(1);
-            } 
+            }
         }
 
         // returns false if goal was not reached after maxWait
@@ -776,10 +796,18 @@ namespace TruOS.Features.Hardware.UniversalRobots
             SendToUr(sb.ToString());
         }
 
+        public void FetchProgramList()
+        {
+            programListCancel = new CancellationTokenSource();
+            MyLogger<UrControl>.StaticLog($"UR Control ({ip}): Starting program list task");
+            GetProgramList();
+        }
+
         private void GetProgramList()
         {
             if (stopped)
             {
+                MyLogger<UrControl>.StaticLog($"UR Control ({ip}): Not starting program list task because UR Control is stopped.");
                 return;
             }
 
@@ -788,7 +816,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
             CancellationToken token = programListCancel.Token;
             Task poseTask = Task.Run(() =>
             {
-                Debug.Log($"UR Control ({ip}): Starting program list task");
+                MyLogger<UrControl>.StaticLog($"UR Control ({ip}): Starting program list task");
                 DirectoryInfo directory = null;
 
                 try
@@ -800,10 +828,12 @@ namespace TruOS.Features.Hardware.UniversalRobots
                         if (directory != null)
                         {
                             FileInfo[] files = directory.GetFiles("*.urp", SearchOption.AllDirectories);
+                            MyLogger<UrControl>.StaticLog($"UR Control ({ip}): Found {files.Length} programs on UR");
                             URPrograms.Clear();
                             foreach (FileInfo f in files)
                             {
                                 URPrograms.Add(f.Name);
+                                MyLogger<UrControl>.StaticLog($"UR Control ({ip}): Found program: {f.Name}");
                             }
 
                             try
@@ -822,17 +852,17 @@ namespace TruOS.Features.Hardware.UniversalRobots
                         {
                             if (inEx is not TaskCanceledException)
                             {
-                                Debug.LogError($"UR Control ({ip}): Program list task error: {ex}");
+                                MyLogger<UrControl>.StaticLogError($"UR Control ({ip}): Program list task error: {ex}");
                             }
                         }
                     }
                     else
                     {
-                        Debug.LogError($"UR Control ({ip}): Program list task error: {ex}");
+                        MyLogger<UrControl>.StaticLogError($"UR Control ({ip}): Program list task error: {ex}");
                     }
                 }
 
-                Debug.Log($"UR Control ({ip}): Stopped program list task");
+                MyLogger<UrControl>.StaticLog($"UR Control ({ip}): Stopped program list task");
             }, token);
         }
 
@@ -840,7 +870,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
         {
             string progName = Path.GetFileNameWithoutExtension(programName);
 
-            Debug.Log($"UR Control ({ip}): Getting program \"{progName}\" from {ip}");
+            MyLogger<UrControl>.StaticLog($"UR Control ({ip}): Getting program \"{progName}\" from {ip}");
 
             try
             {
@@ -870,7 +900,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
             }
             catch (Exception e)
             {
-                Debug.LogError($"UR Control ({ip}): Error GetProgram: " + e);
+                MyLogger<UrControl>.StaticLogError($"UR Control ({ip}): Error GetProgram: " + e);
             }
 
             return Array.Empty<string>();
@@ -914,17 +944,19 @@ namespace TruOS.Features.Hardware.UniversalRobots
                     //
                     // For the actual robot, this should just work without any of this.
 
+                    MyLogger<UrControl>.StaticLog($"UR Control ({ip}): Downloading programs from UR via SCP to {directory.FullName}");
                     ScpClient scpclient = new(ip.ToString(), "root", "easybot");
                     scpclient.Connect();
                     scpclient.Download("/programs/", directory);
                     scpclient.Disconnect();
+                    MyLogger<UrControl>.StaticLog($"UR Control ({ip}): Finished downloading programs from UR");
 
                     return directory;
                 }
             }
             catch (Exception e)
             {
-                Debug.LogError($"UR Control ({ip}): Error GetProgramList: " + e);
+                MyLogger<UrControl>.StaticLogError($"UR Control ({ip}): Error GetProgramList: " + e);
                 return null;
             }
         }
@@ -1114,7 +1146,6 @@ namespace TruOS.Features.Hardware.UniversalRobots
                 Debug.LogError($"UR Control ({ip}): Error in LoadingProgramInUR:" + e);
                 return false;
             }
-
         }
 
         public bool PlayLoadedProgram()
@@ -1441,7 +1472,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
         {
             UrWaypoint start = getProgramStartPosition(programName);
             double diff = 0;
-            for (int i =0; i< JointState.Count; i++)
+            for (int i = 0; i < JointState.Count; i++)
             {
                 diff += Math.Abs(JointState[i] - start.joints[i]);
             }
@@ -1863,7 +1894,8 @@ namespace TruOS.Features.Hardware.UniversalRobots
             }
         }
 
-        public enum Runtime_State : uint{
+        public enum Runtime_State : uint
+        {
             Undefined = 69,
             Stopping = 0,
             Stopped = 1,
@@ -1882,7 +1914,8 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
                 return (Runtime_State)rtdeClient.Uint32Data[index];
             }
-            set {
+            set
+            {
                 int index = rtdeClient.requestToTypeAndIndexMap[RtdeClient.RtdeRequestableData.runtime_state].index;
 
 

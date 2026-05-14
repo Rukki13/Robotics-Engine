@@ -5,7 +5,7 @@ using System.IO;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
-using TruOS.Shared.Features.Utilities.Connections;
+using TruOS.Features.Utilities.Connections;
 using UnityEngine;
 
 /// <summary>

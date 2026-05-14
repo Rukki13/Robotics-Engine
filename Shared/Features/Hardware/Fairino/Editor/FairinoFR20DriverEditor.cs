@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEditor;
-using TruOS.Shared.Features.Utilities.Connections;
+using TruOS.Features.Utilities.Connections;
 
 namespace TruOS.Shared.Drivers.Fairino
 {
