@@ -40,12 +40,18 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
         public bool connected = false;
 
-        public RtdeClient(IPAddress urIp, RtdeRequestableData[] requestedData, int rtdePort = 30004)
+        private readonly string inputVariables;
+        private byte inputRecipeId;
+        private bool inputReady;
+        private byte[] inputDataBuffer;
+        private int[] inputFieldOffsets;
+        private readonly object sendLock = new();
+
+        public RtdeClient(IPAddress urIp, RtdeRequestableData[] requestedData, string inputVariables = null, int rtdePort = 30004)
         {
             _rtdeEndpoint = new IPEndPoint(urIp, rtdePort);
             this.requestedData = requestedData;
-
-            //vectorData = new double[6 * this.requestedData.Length];
+            this.inputVariables = inputVariables;
         }
 
         public void StartClient()
@@ -110,11 +116,14 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
                 if (rejects.Length > 0)
                 {
-                    // If the RTDE server rejects a data request, it will not start. 
+                    // If the RTDE server rejects a data request, it will not start.
                     Debug.LogError($"RTDE server rejected the following data requests: {string.Join(", ", rejects.Select(x => x.ToString()))}");
                     StopClient();
                     return;
                 }
+
+                if (inputVariables != null)
+                    SetupInputRecipe(buffer);
 
                 ControlPackageStart startMessage = new();
                 connection.Send(startMessage.ToBytes());
@@ -143,6 +152,85 @@ namespace TruOS.Features.Hardware.UniversalRobots
         {
             StopRtdeTask();
             StopConnecting();
+        }
+
+        public void SetInputDouble(int fieldIndex, double value)
+        {
+            if (!inputReady || inputFieldOffsets == null || fieldIndex >= inputFieldOffsets.Length) return;
+            int off = inputFieldOffsets[fieldIndex];
+            long bits = BitConverter.DoubleToInt64Bits(value);
+            for (int i = 0; i < 8; i++)
+                inputDataBuffer[off + i] = (byte)(bits >> (56 - i * 8));
+        }
+
+        public void SetInputInt(int fieldIndex, int value)
+        {
+            if (!inputReady || inputFieldOffsets == null || fieldIndex >= inputFieldOffsets.Length) return;
+            int off = inputFieldOffsets[fieldIndex];
+            inputDataBuffer[off]     = (byte)(value >> 24);
+            inputDataBuffer[off + 1] = (byte)(value >> 16);
+            inputDataBuffer[off + 2] = (byte)(value >> 8);
+            inputDataBuffer[off + 3] = (byte)(value & 0xFF);
+        }
+
+        public void SendInputPacket()
+        {
+            if (!inputReady || connection == null || inputDataBuffer == null)
+            {
+                Debug.LogWarning($"RTDE ({_rtdeEndpoint.Address}): SendInputPacket skipped — inputReady={inputReady}");
+                return;
+            }
+            ushort totalSize = (ushort)(4 + inputDataBuffer.Length);
+            byte[] packet = new byte[totalSize];
+            packet[0] = (byte)(totalSize >> 8);
+            packet[1] = (byte)(totalSize & 0xFF);
+            packet[2] = (byte)RtdePackageType.RTDE_DATA_PACKAGE;
+            packet[3] = inputRecipeId;
+            Buffer.BlockCopy(inputDataBuffer, 0, packet, 4, inputDataBuffer.Length);
+            lock (sendLock)
+            {
+                try { connection.Send(packet); }
+                catch (Exception ex) { Debug.LogError($"RTDE ({_rtdeEndpoint.Address}): SendInputPacket failed: {ex.Message}"); }
+            }
+        }
+
+        private void SetupInputRecipe(byte[] buffer)
+        {
+            byte[] nameBytes = System.Text.Encoding.ASCII.GetBytes(inputVariables);
+            ushort size = (ushort)(3 + nameBytes.Length);
+            byte[] packet = new byte[size];
+            packet[0] = (byte)(size >> 8);
+            packet[1] = (byte)(size & 0xFF);
+            packet[2] = (byte)RtdePackageType.RTDE_CONTROL_PACKAGE_SETUP_INPUTS;
+            Buffer.BlockCopy(nameBytes, 0, packet, 3, nameBytes.Length);
+            connection.Send(packet);
+
+            connection.Receive(buffer);
+            ushort respSize = (ushort)((buffer[0] << 8) | buffer[1]);
+            inputRecipeId = buffer[3];
+            string types = respSize > 4 ? System.Text.Encoding.ASCII.GetString(buffer, 4, respSize - 4).Trim('\0') : string.Empty;
+
+            if (types.Contains("NOT_FOUND") || types.Contains("IN_USE"))
+            {
+                Debug.LogError($"RTDE ({_rtdeEndpoint.Address}): Input recipe rejected: {types}");
+                return;
+            }
+
+            string[] typeTokens = types.Split(',');
+            inputFieldOffsets = new int[typeTokens.Length];
+            int byteOffset = 0;
+            for (int i = 0; i < typeTokens.Length; i++)
+            {
+                inputFieldOffsets[i] = byteOffset;
+                string t = typeTokens[i].Trim();
+                if (t == "DOUBLE") byteOffset += 8;
+                else if (t == "INT32" || t == "UINT32") byteOffset += 4;
+                else if (t == "BOOL" || t == "UINT8") byteOffset += 1;
+                else byteOffset += 8;
+            }
+            inputDataBuffer = new byte[byteOffset];
+            inputReady = true;
+            Debug.Log($"RTDE ({_rtdeEndpoint.Address}): Input recipe ready — id={inputRecipeId}, types={types}, fields={typeTokens.Length}");
         }
 
         private void StartRtdeTask()
@@ -462,7 +550,9 @@ namespace TruOS.Features.Hardware.UniversalRobots
             tcp_force_scalar,
             // UINT64
             actual_digital_input_bits,
-            actual_digital_output_bits
+            actual_digital_output_bits,
+            // INT32 (output registers — written by TP, read by Unity)
+            output_int_register_0
         }
     }
     // Bits 0-3:  Is power on | Is program running | Is teach button pressed | Is power button pressed

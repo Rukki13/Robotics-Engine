@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Threading;
@@ -7,6 +8,7 @@ using Cysharp.Threading.Tasks;
 using TruOS.Features.TransformationSpaces;
 using TruOS.Shared;
 using UnityEngine;
+
 
 namespace TruOS.Features.Hardware.UniversalRobots
 {
@@ -40,6 +42,16 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
         [SerializeField] private TransformationSpace _transformationSpace;
         public TransformationSpace TransformationSpace => _transformationSpace;
+
+        [Header("RTDE Input Recipe")]
+        [UnityEngine.Tooltip("RTDE double register numbers to include (e.g. 0,1,2,3,4,5 for X/Y/Z/RX/RY/RZ). Doubles are placed first in the recipe.")]
+        [SerializeField] private int[] _inputDoubleRegisters;
+        [UnityEngine.Tooltip("RTDE integer register numbers to include (e.g. 7 for the command register, 6 for pump signal).")]
+        [SerializeField] private int[] _inputIntRegisters;
+
+        private Dictionary<int, int> _intRegisterToFieldIndex;
+        private Dictionary<int, int> _doubleRegisterToFieldIndex;
+
         [SerializeField] private Transform _tcpTransform;
         public Transform TCPTransform => _tcpTransform;
 
@@ -56,8 +68,58 @@ namespace TruOS.Features.Hardware.UniversalRobots
         public override void Initialize()
         {
             IPAddress ip = IPAddress.Parse(_urIp);
-            _ur = new(ip, true, true, false, false);
+            string recipe = BuildInputRecipe();
+            _ur = new(ip, true, true, false, false, recipe);
             _ur.Start();
+        }
+
+        private string BuildInputRecipe()
+        {
+            _doubleRegisterToFieldIndex = new();
+            _intRegisterToFieldIndex = new();
+
+            var parts = new List<string>();
+            int fieldIndex = 0;
+
+            if (_inputDoubleRegisters != null)
+            {
+                foreach (int reg in _inputDoubleRegisters)
+                {
+                    parts.Add($"input_double_register_{reg}");
+                    _doubleRegisterToFieldIndex[reg] = fieldIndex++;
+                }
+            }
+
+            if (_inputIntRegisters != null)
+            {
+                foreach (int reg in _inputIntRegisters)
+                {
+                    parts.Add($"input_int_register_{reg}");
+                    _intRegisterToFieldIndex[reg] = fieldIndex++;
+                }
+            }
+
+            return parts.Count > 0 ? string.Join(",", parts) : null;
+        }
+
+        public void WriteIntRegister(int registerNumber, int value)
+        {
+            if (_intRegisterToFieldIndex == null || !_intRegisterToFieldIndex.TryGetValue(registerNumber, out int fieldIndex))
+            {
+                Debug.LogWarning($"URDriver: input_int_register_{registerNumber} is not in the recipe. Add it to _inputIntRegisters.");
+                return;
+            }
+            _ur.WriteInputRegister(fieldIndex, value);
+        }
+
+        public void WriteDoubleRegister(int registerNumber, double value)
+        {
+            if (_doubleRegisterToFieldIndex == null || !_doubleRegisterToFieldIndex.TryGetValue(registerNumber, out int fieldIndex))
+            {
+                Debug.LogWarning($"URDriver: input_double_register_{registerNumber} is not in the recipe. Add it to _inputDoubleRegisters.");
+                return;
+            }
+            _ur.WriteInputDouble(fieldIndex, value);
         }
 
         [SerializeField] private Transform _tcpHandleT;
