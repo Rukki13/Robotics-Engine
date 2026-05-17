@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace TruOS.Features.UI.Program
 {
-    public abstract class WC_ProgramNode<ProgramNodeT> : MonoBehaviour where ProgramNodeT : ProgramNode
+    public abstract class WC_ProgramNode<TDescriptor> : MonoBehaviour, IWC_ProgramNode
     {
         protected static readonly Type TYPE_FLOAT = typeof(float);
         protected static readonly Type TYPE_INT = typeof(int);
@@ -16,20 +16,25 @@ namespace TruOS.Features.UI.Program
         [SerializeField] private RectTransform _contentParent;
 
         #region Public Properties
-        public ProgramNodeT Node { get; private set; }
+        public TDescriptor Descriptor { get; private set; }
+        public ProgramNode Node { get; private set; }
         public WidgetGrid Grid { get; private set; }
         #endregion
 
-        public void Initialize(ProgramNodeT programNode)
+        public void Initialize(TDescriptor descriptor)
         {
-            Node = programNode;
-            Grid = new WidgetGrid(_contentParent, ProgramNodeWidgetBuilder.Instance.NodeHeight);
+            Descriptor = descriptor;
+            Node = null;
+            Grid ??= new WidgetGrid(_contentParent);
+            Grid.Initialize(ProgramNodeWidgetBuilder.Instance.NodeHeight);
             BuildWidget();
         }
 
-        /// <summary>
-        /// Updates the size of the content parent based on the current widget-grid.
-        /// </summary>
+        public void Bind(ProgramNode node)
+        {
+            Node = node;
+        }
+
         protected void UpdateContentParent()
         {
             _contentParent.sizeDelta = new Vector2(Grid.Width, Grid.Height);
@@ -43,7 +48,7 @@ namespace TruOS.Features.UI.Program
             {
                 get
                 {
-                    if(_rows.Count == 0)
+                    if (_rows.Count == 0)
                         return 0f;
                     float maxWidth = _rows[0].Width;
                     for (int i = 1; i < _rows.Count; i++)
@@ -60,12 +65,27 @@ namespace TruOS.Features.UI.Program
             private readonly List<WidgetRow> _rows = new();
             public Transform ContentParent { get; }
 
-            public WidgetGrid(RectTransform contentParent, float rowHeight)
+            public WidgetGrid(Transform contentParent)
             {
                 ContentParent = contentParent;
+            }
+
+            public void Initialize(float rowHeight)
+            {
+                Clear();
                 RowHeight = rowHeight;
                 CursorY = 0;
                 AddNewLine();
+            }
+
+            public void Clear()
+            {
+                for (int i = 0; i < _rows.Count; i++)
+                {
+                    _rows[i].Clear();
+                }
+                _rows.Clear();
+                CursorY = 0;
             }
 
             public void Add(MonoBehaviour widget)
@@ -95,6 +115,17 @@ namespace TruOS.Features.UI.Program
                     _rowHeight = rowHeight;
                 }
 
+                public void Clear()
+                {
+                    for (int i = 0; i < _content.Count; i++)
+                    {
+                        if (_content[i])
+                            DestroyImmediate(_content[i].gameObject);
+                    }
+                    _content.Clear();
+                    Width = 0f;
+                }
+
                 public void Add(RectTransform widgetRT)
                 {
                     widgetRT.pivot = new(0f, 0.5f);
@@ -106,5 +137,11 @@ namespace TruOS.Features.UI.Program
                 }
             }
         }
+    }
+
+    public interface IWC_ProgramNode
+    {
+        ProgramNode Node { get; }
+        void Bind(ProgramNode node);
     }
 }

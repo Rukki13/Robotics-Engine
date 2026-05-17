@@ -43,14 +43,11 @@ namespace TruOS.Features.Hardware.UniversalRobots
         [SerializeField] private TransformationSpace _transformationSpace;
         public TransformationSpace TransformationSpace => _transformationSpace;
 
-        [Header("RTDE Input Recipe")]
-        [UnityEngine.Tooltip("RTDE double register numbers to include (e.g. 0,1,2,3,4,5 for X/Y/Z/RX/RY/RZ). Doubles are placed first in the recipe.")]
-        [SerializeField] private int[] _inputDoubleRegisters;
-        [UnityEngine.Tooltip("RTDE integer register numbers to include (e.g. 7 for the command register, 6 for pump signal).")]
-        [SerializeField] private int[] _inputIntRegisters;
-
-        private Dictionary<int, int> _intRegisterToFieldIndex;
-        private Dictionary<int, int> _doubleRegisterToFieldIndex;
+        [Header("RTDE Registers")]
+        [SerializeField] private RtdeClient.RtdeInputVariable[] _inputDoubleRegisters;
+        [SerializeField] private RtdeClient.RtdeInputVariable[] _inputIntRegisters;
+        [SerializeField] private RtdeClient.RtdeRequestableData[] _outputIntRegisters;
+        [SerializeField] private RtdeClient.RtdeRequestableData[] _outputDoubleRegisters;
 
         [SerializeField] private Transform _tcpTransform;
         public Transform TCPTransform => _tcpTransform;
@@ -65,61 +62,48 @@ namespace TruOS.Features.Hardware.UniversalRobots
             Initialize();
         }
 
+        [ExportFunction("Initialize")]
         public override void Initialize()
         {
             IPAddress ip = IPAddress.Parse(_urIp);
-            string recipe = BuildInputRecipe();
-            _ur = new(ip, true, true, false, false, recipe);
+            _ur = new(ip, true, true, false, false, BuildInputRecipe(), BuildOutputRegisters());
             _ur.Start();
         }
 
-        private string BuildInputRecipe()
+        private RtdeClient.RtdeInputVariable[] BuildInputRecipe()
         {
-            _doubleRegisterToFieldIndex = new();
-            _intRegisterToFieldIndex = new();
+            var vars = new List<RtdeClient.RtdeInputVariable>();
+            if (_inputDoubleRegisters != null) vars.AddRange(_inputDoubleRegisters);
+            if (_inputIntRegisters != null) vars.AddRange(_inputIntRegisters);
+            return vars.Count > 0 ? vars.ToArray() : null;
+        }
 
-            var parts = new List<string>();
-            int fieldIndex = 0;
-
-            if (_inputDoubleRegisters != null)
-            {
-                foreach (int reg in _inputDoubleRegisters)
-                {
-                    parts.Add($"input_double_register_{reg}");
-                    _doubleRegisterToFieldIndex[reg] = fieldIndex++;
-                }
-            }
-
-            if (_inputIntRegisters != null)
-            {
-                foreach (int reg in _inputIntRegisters)
-                {
-                    parts.Add($"input_int_register_{reg}");
-                    _intRegisterToFieldIndex[reg] = fieldIndex++;
-                }
-            }
-
-            return parts.Count > 0 ? string.Join(",", parts) : null;
+        private RtdeClient.RtdeRequestableData[] BuildOutputRegisters()
+        {
+            var regs = new List<RtdeClient.RtdeRequestableData>();
+            if (_outputIntRegisters != null) regs.AddRange(_outputIntRegisters);
+            if (_outputDoubleRegisters != null) regs.AddRange(_outputDoubleRegisters);
+            return regs.Count > 0 ? regs.ToArray() : null;
         }
 
         public void WriteIntRegister(int registerNumber, int value)
         {
-            if (_intRegisterToFieldIndex == null || !_intRegisterToFieldIndex.TryGetValue(registerNumber, out int fieldIndex))
+            if (!Enum.TryParse($"input_int_register_{registerNumber}", out RtdeClient.RtdeInputVariable variable))
             {
-                Debug.LogWarning($"URDriver: input_int_register_{registerNumber} is not in the recipe. Add it to _inputIntRegisters.");
+                Debug.LogWarning($"URDriver: input_int_register_{registerNumber} is not a valid input variable.");
                 return;
             }
-            _ur.WriteInputRegister(fieldIndex, value);
+            _ur.WriteInputRegister(variable, value);
         }
 
         public void WriteDoubleRegister(int registerNumber, double value)
         {
-            if (_doubleRegisterToFieldIndex == null || !_doubleRegisterToFieldIndex.TryGetValue(registerNumber, out int fieldIndex))
+            if (!Enum.TryParse($"input_double_register_{registerNumber}", out RtdeClient.RtdeInputVariable variable))
             {
-                Debug.LogWarning($"URDriver: input_double_register_{registerNumber} is not in the recipe. Add it to _inputDoubleRegisters.");
+                Debug.LogWarning($"URDriver: input_double_register_{registerNumber} is not a valid input variable.");
                 return;
             }
-            _ur.WriteInputDouble(fieldIndex, value);
+            _ur.WriteInputDouble(variable, value);
         }
 
         [SerializeField] private Transform _tcpHandleT;
@@ -165,6 +149,22 @@ namespace TruOS.Features.Hardware.UniversalRobots
         }
 
         /// <param name="position">In Unity space</param>
+        /// <param name="forward">In Unity space</param>
+        /// <param name="up">In Unity space</param>
+        public async void MoveL_BaseSpace(Vector3 position, Vector3 forward, Vector3 up)
+        {
+            // Position conversion
+            Vector3 robotPos = _transformationSpace.InverseTransformPoint(position);
+            Quaternion worldRot = Quaternion.LookRotation(forward, up);
+            Quaternion robotRot = _transformationSpace.InverseTransformRotationCorrected(worldRot);
+            Vector3 targetRotVec = QuaternionToURRotation(robotRot);
+
+            _ur.MoveL_BaseSpace(robotPos.x, robotPos.y, robotPos.z,
+                                targetRotVec.x, targetRotVec.y, targetRotVec.z,
+                                0.1f, 0.1f);
+        }
+
+        /// <param name="position">In Unity space</param>
         /// <param name="eulerAngleZ">In Unity Space, in degrees</param>
         public async void MoveL_BaseSpace(Vector3 position, float eulerAngleZ)
         {
@@ -180,7 +180,6 @@ namespace TruOS.Features.Hardware.UniversalRobots
             // Remove current yaw component to get a "base" orientation with zero yaw in world
             // (this preserves roll/pitch relative to world)
             Vector3 worldForward = currentWorldRot * Vector3.forward;
-            Vector3 worldRight = currentWorldRot * Vector3.right;
             float currentWorldYaw = Mathf.Atan2(worldForward.x, worldForward.z) * Mathf.Rad2Deg;
             Quaternion worldNoYaw = Quaternion.Inverse(Quaternion.AngleAxis(currentWorldYaw, Vector3.up)) * currentWorldRot;
 
@@ -456,35 +455,31 @@ namespace TruOS.Features.Hardware.UniversalRobots
         }
         private Vector3 _previousHandlePosition;
 
-        public Transform[] asdfasdfasdf;
-        public Vector3Int asdfasdf;
-
         private Quaternion URRotationToQuaternion(float rx, float ry, float rz)
         {
             var axis = new Vector3(rx, ry, rz);
             var angle = axis.magnitude;
             var axisNormal = axis.normalized;
-            Quaternion q = Quaternion.identity;
-            q.x = axisNormal.x * Mathf.Sin(angle / 2);
-            q.y = axisNormal.y * Mathf.Sin(angle / 2);
-            q.z = axisNormal.z * Mathf.Sin(angle / 2);
-            q.w = Mathf.Cos(angle / 2);
-
+            Quaternion q = new(
+                axisNormal.x * Mathf.Sin(angle / 2),
+                axisNormal.y * Mathf.Sin(angle / 2),
+                axisNormal.z * Mathf.Sin(angle / 2),
+                Mathf.Cos(angle * 0.5f)
+            );
             return q;
-
         }
 
-        private Vector3 QuaternionToURRotation(Quaternion q)
+        public Vector3 QuaternionToURRotation(Quaternion q)
         {
-            Vector3 axisNormal = new Vector3();
             float angle = Mathf.Acos(q.w) * 2;
-            axisNormal.x = q.x / Mathf.Sin(angle / 2);
-            axisNormal.y = q.y / Mathf.Sin(angle / 2);
-            axisNormal.z = q.z / Mathf.Sin(angle / 2);
+            Vector3 axisNormal = new(
+                q.x / Mathf.Sin(angle * 0.5f),
+                q.y / Mathf.Sin(angle * 0.5f),
+                q.z / Mathf.Sin(angle * 0.5f)
+            );
 
             Vector3 axis = axisNormal * angle;
             return axis;
-
         }
 
         protected override void OnApplicationQuit()

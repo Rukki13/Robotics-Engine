@@ -27,11 +27,20 @@ namespace TruOS.Features.UI.Program
         [SerializeField] private TMP_Dropdown _dropdownPrefab;
         [SerializeField] private TMP_InputField inputfieldPrefab;
 
+        [Header("Node Widget Prefabs")]
+        [SerializeField] private WC_ProgramNode_CallExportedMethod _callMethodNodePrefab;
+        [SerializeField] private WC_ProgramNode_AssignExportedField _assignFieldNodePrefab;
+
         #region Public Properties
         public float NodeHeight => _nodeHeight;
         public LabelTextPool Label { get; private set; }
         public DropdownPool Dropdown { get; private set; }
         public InputFieldPool Inputfield { get; private set; }
+        #endregion
+
+        #region Private Fields
+        private ObjectPool<WC_ProgramNode_CallExportedMethod> _callMethodNodePool;
+        private ObjectPool<WC_ProgramNode_AssignExportedField> _assignFieldNodePool;
         #endregion
 
         protected override void Initialize()
@@ -40,14 +49,55 @@ namespace TruOS.Features.UI.Program
             Dropdown = new DropdownPool(_dropdownPrefab);
             Inputfield = new InputFieldPool(inputfieldPrefab);
             _instance = this;
+
+            _callMethodNodePool = new ObjectPool<WC_ProgramNode_CallExportedMethod>(
+                createFunc: () => Instantiate(_callMethodNodePrefab),
+                actionOnGet: null,
+                actionOnRelease: w => { w.transform.localScale = Vector3.one; w.gameObject.SetActive(false); },
+                actionOnDestroy: w => Destroy(w.gameObject)
+            );
+            _assignFieldNodePool = new ObjectPool<WC_ProgramNode_AssignExportedField>(
+                createFunc: () => Instantiate(_assignFieldNodePrefab),
+                actionOnGet: null,
+                actionOnRelease: w => { w.transform.localScale = Vector3.one; w.gameObject.SetActive(false); },
+                actionOnDestroy: w => Destroy(w.gameObject)
+            );
         }
 
-        public WC_ProgramNode<ProgramNodeT> GetNodeWidget<ProgramNodeT>(RectTransform parent, Vector3 anchoredPosition) where ProgramNodeT : ProgramNode
+        public IWC_ProgramNode GetWidget(ProgramNode node)
         {
-            // var widget = Instantiate(_nodeWidgetPrefab, parent);
-            WC_ProgramNode<ProgramNodeT> widget = null;
-            widget.GetComponent<RectTransform>().anchoredPosition = anchoredPosition;
+            if (node is ProgramNode_CallMethod callMethod)
+                return GetWidget(callMethod.Method);
+            else if (node is ProgramNode_AssignField assignField)
+                return GetWidget(assignField.Field);
+            return null;
+        }
+
+        public WC_ProgramNode_CallExportedMethod GetWidget(ProgramExportedMethod method)
+        {
+            var widget = _callMethodNodePool.Get();
+            widget.Initialize(method);
+            widget.gameObject.SetActive(true);
             return widget;
+        }
+
+        public WC_ProgramNode_AssignExportedField GetWidget(IProgramField field)
+        {
+            var widget = _assignFieldNodePool.Get();
+            widget.Initialize(field);
+            widget.gameObject.SetActive(true);
+            return widget;
+        }
+
+        public void ReleaseWidget(WC_ProgramNode_CallExportedMethod widget) => _callMethodNodePool.Release(widget);
+        public void ReleaseWidget(WC_ProgramNode_AssignExportedField widget) => _assignFieldNodePool.Release(widget);
+
+        public void ReleaseWidget(IWC_ProgramNode widget)
+        {
+            if (widget is WC_ProgramNode_CallExportedMethod call)
+                ReleaseWidget(call);
+            else if (widget is WC_ProgramNode_AssignExportedField field)
+                ReleaseWidget(field);
         }
 
         public abstract class WidgetPool<T> where T : MonoBehaviour
@@ -101,7 +151,6 @@ namespace TruOS.Features.UI.Program
                 widget.text = text;
                 RectTransform widgetRT = widget.GetComponent<RectTransform>();
                 widgetRT.sizeDelta = new Vector2(widget.preferredWidth, widgetRT.sizeDelta.y);
-                Debug.Log($"LabelTextPool: Get '{text}' with preferred width {widget.preferredWidth}");
                 widget.gameObject.SetActive(true);
                 return widget;
             }

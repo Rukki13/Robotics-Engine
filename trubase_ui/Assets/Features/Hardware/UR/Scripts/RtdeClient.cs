@@ -11,22 +11,22 @@ namespace TruOS.Features.Hardware.UniversalRobots
 {
     public class RtdeClient
     {
-        private RtdeRequestableData[] requestedData;
-        private RtdeDataType[] requestedDataTypes;
+        private readonly RtdeRequestableData[] _requestedData;
+        private RtdeDataType[] _requestedDataTypes;
 
-        public bool[] BoolData => boolData;
-        public byte[] Uint8Data => uint8Data;
-        public uint[] Uint32Data => uint32Data;
-        public ulong[] Uint64Data => uint64Data;
-        public int[] Int32Data => int32Data;
-        public double[] DoubleData => doubleData;
+        public bool[] BoolData => _boolData;
+        public byte[] Uint8Data => _uint8Data;
+        public uint[] Uint32Data => _uint32Data;
+        public ulong[] Uint64Data => _uint64Data;
+        public int[] Int32Data => _int32Data;
+        public double[] DoubleData => _doubleData;
 
-        private bool[] boolData;
-        private byte[] uint8Data;
-        private uint[] uint32Data;
-        private ulong[] uint64Data;
-        private int[] int32Data;
-        private double[] doubleData;
+        private bool[] _boolData;
+        private byte[] _uint8Data;
+        private uint[] _uint32Data;
+        private ulong[] _uint64Data;
+        private int[] _int32Data;
+        private double[] _doubleData;
 
         public readonly Dictionary<RtdeRequestableData, RtdeDataLocation> requestToTypeAndIndexMap = new();
 
@@ -40,18 +40,18 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
         public bool connected = false;
 
-        private readonly string inputVariables;
+        private readonly RtdeInputVariable[] _inputVariables;
         private byte inputRecipeId;
         private bool inputReady;
         private byte[] inputDataBuffer;
-        private int[] inputFieldOffsets;
+        private Dictionary<RtdeInputVariable, int> _inputOffsets;
         private readonly object sendLock = new();
 
-        public RtdeClient(IPAddress urIp, RtdeRequestableData[] requestedData, string inputVariables = null, int rtdePort = 30004)
+        public RtdeClient(IPAddress urIp, RtdeRequestableData[] requestedData, RtdeInputVariable[] inputVariables = null, int rtdePort = 30004)
         {
             _rtdeEndpoint = new IPEndPoint(urIp, rtdePort);
-            this.requestedData = requestedData;
-            this.inputVariables = inputVariables;
+            this._requestedData = requestedData;
+            this._inputVariables = inputVariables;
         }
 
         public void StartClient()
@@ -98,7 +98,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
             try
             {
-                string setupMessageString = string.Join(",", requestedData);
+                string setupMessageString = string.Join(",", _requestedData);
                 Debug.Log($"Setting RTDE ({_rtdeEndpoint.Address}) up for \"{setupMessageString}\"");
 
                 // The frequency of messages is set here in the first parameter (in Hz).
@@ -111,7 +111,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
                 connection.Receive(buffer);
 
                 ControlPackageSetupOutputsResponseV2 setupResponse = new(buffer);
-                requestedDataTypes = RequestedDataTypesFromString(setupResponse.variableTypes, out RtdeRequestableData[] rejects);
+                _requestedDataTypes = RequestedDataTypesFromString(setupResponse.variableTypes, out RtdeRequestableData[] rejects);
                 Debug.Log($"RTDE ({_rtdeEndpoint.Address}) responded with data types: {setupResponse.variableTypes}. There were {rejects.Length} rejects.");
 
                 if (rejects.Length > 0)
@@ -122,7 +122,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
                     return;
                 }
 
-                if (inputVariables != null)
+                if (_inputVariables != null)
                     SetupInputRecipe(buffer);
 
                 ControlPackageStart startMessage = new();
@@ -154,19 +154,17 @@ namespace TruOS.Features.Hardware.UniversalRobots
             StopConnecting();
         }
 
-        public void SetInputDouble(int fieldIndex, double value)
+        public void SetInputDouble(RtdeInputVariable variable, double value)
         {
-            if (!inputReady || inputFieldOffsets == null || fieldIndex >= inputFieldOffsets.Length) return;
-            int off = inputFieldOffsets[fieldIndex];
+            if (!inputReady || _inputOffsets == null || !_inputOffsets.TryGetValue(variable, out int off)) return;
             long bits = BitConverter.DoubleToInt64Bits(value);
             for (int i = 0; i < 8; i++)
                 inputDataBuffer[off + i] = (byte)(bits >> (56 - i * 8));
         }
 
-        public void SetInputInt(int fieldIndex, int value)
+        public void SetInputInt(RtdeInputVariable variable, int value)
         {
-            if (!inputReady || inputFieldOffsets == null || fieldIndex >= inputFieldOffsets.Length) return;
-            int off = inputFieldOffsets[fieldIndex];
+            if (!inputReady || _inputOffsets == null || !_inputOffsets.TryGetValue(variable, out int off)) return;
             inputDataBuffer[off]     = (byte)(value >> 24);
             inputDataBuffer[off + 1] = (byte)(value >> 16);
             inputDataBuffer[off + 2] = (byte)(value >> 8);
@@ -196,7 +194,8 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
         private void SetupInputRecipe(byte[] buffer)
         {
-            byte[] nameBytes = System.Text.Encoding.ASCII.GetBytes(inputVariables);
+            string variableList = string.Join(",", _inputVariables.Select(v => v.ToString()));
+            byte[] nameBytes = System.Text.Encoding.ASCII.GetBytes(variableList);
             ushort size = (ushort)(3 + nameBytes.Length);
             byte[] packet = new byte[size];
             packet[0] = (byte)(size >> 8);
@@ -217,11 +216,11 @@ namespace TruOS.Features.Hardware.UniversalRobots
             }
 
             string[] typeTokens = types.Split(',');
-            inputFieldOffsets = new int[typeTokens.Length];
+            _inputOffsets = new();
             int byteOffset = 0;
             for (int i = 0; i < typeTokens.Length; i++)
             {
-                inputFieldOffsets[i] = byteOffset;
+                _inputOffsets[_inputVariables[i]] = byteOffset;
                 string t = typeTokens[i].Trim();
                 if (t == "DOUBLE") byteOffset += 8;
                 else if (t == "INT32" || t == "UINT32") byteOffset += 4;
@@ -242,13 +241,13 @@ namespace TruOS.Features.Hardware.UniversalRobots
             {
                 Debug.Log($"Starting RTDE ({_rtdeEndpoint.Address}) task");
 
-                RtdeDataPackage.Automatic rtdeData = new(requestedDataTypes);
-                boolData = rtdeData.boolData;
-                uint8Data = rtdeData.uint8Data;
-                uint32Data = rtdeData.uint32Data;
-                uint64Data = rtdeData.uint64Data;
-                int32Data = rtdeData.int32Data;
-                doubleData = rtdeData.doubleData;
+                RtdeDataPackage.Automatic rtdeData = new(_requestedDataTypes);
+                _boolData = rtdeData.boolData;
+                _uint8Data = rtdeData.uint8Data;
+                _uint32Data = rtdeData.uint32Data;
+                _uint64Data = rtdeData.uint64Data;
+                _int32Data = rtdeData.int32Data;
+                _doubleData = rtdeData.doubleData;
 
                 byte[] buffer = new byte[65535];
 
@@ -434,8 +433,8 @@ namespace TruOS.Features.Hardware.UniversalRobots
                 else if (current == RtdeDataType.STRING.ToString()) { result.Add(RtdeDataType.STRING); }
                 else
                 {
-                    rejects.Add(requestedData[i]);
-                    Debug.LogError($"RTDE ({_rtdeEndpoint.Address}) Server did not recognize data request {requestedData[i]}.");
+                    rejects.Add(_requestedData[i]);
+                    Debug.LogError($"RTDE ({_rtdeEndpoint.Address}) Server did not recognize data request {_requestedData[i]}.");
                 }
             }
 
@@ -445,7 +444,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
         private bool FindDataStorageLocations()
         {
-            if (requestedData.Length != requestedDataTypes.Length)
+            if (_requestedData.Length != _requestedDataTypes.Length)
             {
                 Debug.LogError($"Something went wrong with the RTDE ({_rtdeEndpoint.Address}) request. Getting data from UR probably does not work.");
                 return false;
@@ -458,10 +457,10 @@ namespace TruOS.Features.Hardware.UniversalRobots
             int intIdx = 0;
             int doubleIdx = 0;
 
-            for (int i = 0; i < requestedData.Length; i++)
+            for (int i = 0; i < _requestedData.Length; i++)
             {
-                RtdeRequestableData data = requestedData[i];
-                RtdeDataType type = requestedDataTypes[i];
+                RtdeRequestableData data = _requestedData[i];
+                RtdeDataType type = _requestedDataTypes[i];
 
                 switch (type)
                 {
@@ -551,8 +550,109 @@ namespace TruOS.Features.Hardware.UniversalRobots
             // UINT64
             actual_digital_input_bits,
             actual_digital_output_bits,
-            // INT32 (output registers — written by TP, read by Unity)
-            output_int_register_0
+            // INT32 — written by TP program, read by Unity
+            output_int_register_0,
+            output_int_register_1,
+            output_int_register_2,
+            output_int_register_3,
+            output_int_register_4,
+            output_int_register_5,
+            output_int_register_6,
+            output_int_register_7,
+            output_int_register_8,
+            output_int_register_9,
+            output_int_register_10,
+            output_int_register_11,
+            output_int_register_12,
+            output_int_register_13,
+            output_int_register_14,
+            output_int_register_15,
+            output_int_register_16,
+            output_int_register_17,
+            output_int_register_18,
+            output_int_register_19,
+            output_int_register_20,
+            output_int_register_21,
+            output_int_register_22,
+            output_int_register_23,
+            // DOUBLE — written by TP program, read by Unity
+            output_double_register_0,
+            output_double_register_1,
+            output_double_register_2,
+            output_double_register_3,
+            output_double_register_4,
+            output_double_register_5,
+            output_double_register_6,
+            output_double_register_7,
+            output_double_register_8,
+            output_double_register_9,
+            output_double_register_10,
+            output_double_register_11,
+            output_double_register_12,
+            output_double_register_13,
+            output_double_register_14,
+            output_double_register_15,
+            output_double_register_16,
+            output_double_register_17,
+            output_double_register_18,
+            output_double_register_19,
+            output_double_register_20,
+            output_double_register_21,
+            output_double_register_22,
+            output_double_register_23,
+        }
+
+        // Written by Unity, read by TP program
+        public enum RtdeInputVariable
+        {
+            input_int_register_0,
+            input_int_register_1,
+            input_int_register_2,
+            input_int_register_3,
+            input_int_register_4,
+            input_int_register_5,
+            input_int_register_6,
+            input_int_register_7,
+            input_int_register_8,
+            input_int_register_9,
+            input_int_register_10,
+            input_int_register_11,
+            input_int_register_12,
+            input_int_register_13,
+            input_int_register_14,
+            input_int_register_15,
+            input_int_register_16,
+            input_int_register_17,
+            input_int_register_18,
+            input_int_register_19,
+            input_int_register_20,
+            input_int_register_21,
+            input_int_register_22,
+            input_int_register_23,
+            input_double_register_0,
+            input_double_register_1,
+            input_double_register_2,
+            input_double_register_3,
+            input_double_register_4,
+            input_double_register_5,
+            input_double_register_6,
+            input_double_register_7,
+            input_double_register_8,
+            input_double_register_9,
+            input_double_register_10,
+            input_double_register_11,
+            input_double_register_12,
+            input_double_register_13,
+            input_double_register_14,
+            input_double_register_15,
+            input_double_register_16,
+            input_double_register_17,
+            input_double_register_18,
+            input_double_register_19,
+            input_double_register_20,
+            input_double_register_21,
+            input_double_register_22,
+            input_double_register_23,
         }
     }
     // Bits 0-3:  Is power on | Is program running | Is teach button pressed | Is power button pressed

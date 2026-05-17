@@ -2,6 +2,7 @@ using Renci.SshNet;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -75,7 +76,9 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
         private const string LOADED_PROGRAM_PREFIX = "Loaded program: /programs/";
 
-        public UrControl(IPAddress urIp, bool rtde, bool dashboard, bool variables, bool protective, string rtdeInputVariable = null)
+        public UrControl(IPAddress urIp, bool rtde, bool dashboard, bool variables, bool protective,
+            RtdeClient.RtdeInputVariable[] rtdeInputVariables = null,
+            RtdeClient.RtdeRequestableData[] outputRegisters = null)
         {
             this.rtde = rtde;
             this.dashboard = dashboard;
@@ -87,28 +90,31 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
             if (rtde)
             {
-                rtdeClient = new RtdeClient(ip,
-                    new[] {
-                        RtdeClient.RtdeRequestableData.actual_TCP_pose,
-                        RtdeClient.RtdeRequestableData.actual_q,
-                        RtdeClient.RtdeRequestableData.actual_TCP_speed,
-                        RtdeClient.RtdeRequestableData.actual_qd,
-                        RtdeClient.RtdeRequestableData.actual_TCP_force,
-                        RtdeClient.RtdeRequestableData.robot_mode,
-                        RtdeClient.RtdeRequestableData.safety_mode,
-                        RtdeClient.RtdeRequestableData.safety_status,
-                        RtdeClient.RtdeRequestableData.runtime_state,
-                        RtdeClient.RtdeRequestableData.robot_status_bits,
-                        RtdeClient.RtdeRequestableData.safety_status_bits,
-                        RtdeClient.RtdeRequestableData.tcp_force_scalar,
-                        RtdeClient.RtdeRequestableData.elbow_position,
-                        RtdeClient.RtdeRequestableData.elbow_velocity,
-                        RtdeClient.RtdeRequestableData.actual_digital_output_bits,
-                        RtdeClient.RtdeRequestableData.actual_digital_input_bits,
-                        RtdeClient.RtdeRequestableData.output_int_register_0,
-                    },
-                    rtdeInputVariable
-                );
+                RtdeClient.RtdeRequestableData[] standardOutputs = new[]
+                {
+                    RtdeClient.RtdeRequestableData.actual_TCP_pose,
+                    RtdeClient.RtdeRequestableData.actual_q,
+                    RtdeClient.RtdeRequestableData.actual_TCP_speed,
+                    RtdeClient.RtdeRequestableData.actual_qd,
+                    RtdeClient.RtdeRequestableData.actual_TCP_force,
+                    RtdeClient.RtdeRequestableData.robot_mode,
+                    RtdeClient.RtdeRequestableData.safety_mode,
+                    RtdeClient.RtdeRequestableData.safety_status,
+                    RtdeClient.RtdeRequestableData.runtime_state,
+                    RtdeClient.RtdeRequestableData.robot_status_bits,
+                    RtdeClient.RtdeRequestableData.safety_status_bits,
+                    RtdeClient.RtdeRequestableData.tcp_force_scalar,
+                    RtdeClient.RtdeRequestableData.elbow_position,
+                    RtdeClient.RtdeRequestableData.elbow_velocity,
+                    RtdeClient.RtdeRequestableData.actual_digital_output_bits,
+                    RtdeClient.RtdeRequestableData.actual_digital_input_bits,
+                };
+
+                RtdeClient.RtdeRequestableData[] allOutputs = outputRegisters != null
+                    ? standardOutputs.Concat(outputRegisters).ToArray()
+                    : standardOutputs;
+
+                rtdeClient = new RtdeClient(ip, allOutputs, rtdeInputVariables);
             }
 
             if (dashboard)
@@ -247,31 +253,28 @@ namespace TruOS.Features.Hardware.UniversalRobots
             return rtdeClient.connected;
         }
 
-        // fieldIndex is the position in the RTDE input recipe (0-based).
-        // URDriver.WriteIntRegister / WriteDoubleRegister resolve register numbers to field indices.
-        public void WriteInputRegister(int fieldIndex, int value)
+        public void WriteInputRegister(RtdeClient.RtdeInputVariable variable, int value)
         {
-            rtdeClient?.SetInputInt(fieldIndex, value);
+            rtdeClient?.SetInputInt(variable, value);
             rtdeClient?.SendInputPacket();
         }
 
-        public void WriteInputDouble(int fieldIndex, double value)
+        public void WriteInputDouble(RtdeClient.RtdeInputVariable variable, double value)
         {
-            rtdeClient?.SetInputDouble(fieldIndex, value);
+            rtdeClient?.SetInputDouble(variable, value);
             rtdeClient?.SendInputPacket();
         }
 
         public void SendPositionWithCommand(double x, double y, double z, double rx, double ry, double rz, int command)
         {
             if (rtdeClient == null) return;
-            // Field indices assume doubles-first recipe ordering (fields 0-5 = position doubles, field 6 = command int).
-            rtdeClient.SetInputDouble(0, x);
-            rtdeClient.SetInputDouble(1, y);
-            rtdeClient.SetInputDouble(2, z);
-            rtdeClient.SetInputDouble(3, rx);
-            rtdeClient.SetInputDouble(4, ry);
-            rtdeClient.SetInputDouble(5, rz);
-            rtdeClient.SetInputInt(6, command);
+            rtdeClient.SetInputDouble(RtdeClient.RtdeInputVariable.input_double_register_0, x);
+            rtdeClient.SetInputDouble(RtdeClient.RtdeInputVariable.input_double_register_1, y);
+            rtdeClient.SetInputDouble(RtdeClient.RtdeInputVariable.input_double_register_2, z);
+            rtdeClient.SetInputDouble(RtdeClient.RtdeInputVariable.input_double_register_3, rx);
+            rtdeClient.SetInputDouble(RtdeClient.RtdeInputVariable.input_double_register_4, ry);
+            rtdeClient.SetInputDouble(RtdeClient.RtdeInputVariable.input_double_register_5, rz);
+            rtdeClient.SetInputInt(RtdeClient.RtdeInputVariable.input_int_register_0, command);
             rtdeClient.SendInputPacket();
             Debug.Log($"UrControl ({ip}): SendPositionWithCommand pos=({x:F4},{y:F4},{z:F4}) rot=({rx:F4},{ry:F4},{rz:F4}) cmd={command}");
         }

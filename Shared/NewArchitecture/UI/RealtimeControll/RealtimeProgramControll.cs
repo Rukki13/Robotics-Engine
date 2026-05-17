@@ -1,77 +1,80 @@
 using UnityEngine.UI;
 
-public class RealtimeProgramControll : UICompnentRealtimeControllField<ProgramControll>
+namespace TruOS.Shared
 {
-    //public CustomToggle toggle;
-    public Button PlayPauseButton;
-
-    public Image playImage;
-    public Image pauseImage;
-    public TMPro.TMP_Text activeProgramName;
-    public ContextMenu AddMissionToQueue;
-    IProgramControll programControll;
-
-    public override void Initialize(RobotBehaviour component, VarInfo field)
+    public class RealtimeProgramControll : UICompnentRealtimeControllField<ProgramControll>
     {
-        base.Initialize(component, field);
-        programControll = component as IProgramControll;
-    }
+        //public CustomToggle toggle;
+        public Button PlayPauseButton;
 
+        public Image playImage;
+        public Image pauseImage;
+        public TMPro.TMP_Text activeProgramName;
+        public ContextMenu AddMissionToQueue;
+        IProgramControll programControll;
 
-    public void Update()
-    {
-        if (programControll.IsPlaying())
+        public override void Initialize(RobotBehaviour component, VarInfo field)
         {
-            playImage.gameObject.SetActive(false);
-            pauseImage.gameObject.SetActive(true);
-        }
-        else
-        {
-            playImage.gameObject.SetActive(true);
-            pauseImage.gameObject.SetActive(false);
+            base.Initialize(component, field);
+            programControll = component as IProgramControll;
         }
 
-        activeProgramName.text = programControll.ActiveProgram();
-    }
 
-    public void OnClickPlayPause()
-    {
-        if (programControll.IsPlaying())
+        public void Update()
         {
-            programControll.Pause();
+            if (programControll.IsPlaying())
+            {
+                playImage.gameObject.SetActive(false);
+                pauseImage.gameObject.SetActive(true);
+            }
+            else
+            {
+                playImage.gameObject.SetActive(true);
+                pauseImage.gameObject.SetActive(false);
+            }
+
+            activeProgramName.text = programControll.ActiveProgram();
         }
-        else
+
+        public void OnClickPlayPause()
         {
-            programControll.Play();
+            if (programControll.IsPlaying())
+            {
+                programControll.Pause();
+            }
+            else
+            {
+                programControll.Play();
+            }
         }
-    }
 
 
-    public void OnClickStop()
-    {
-        programControll.Stop();
-    }
+        public void OnClickStop()
+        {
+            programControll.Stop();
+        }
 
-    public void OnToggleSendCommand()
-    {
-        //bool value = toggle.isOn;
-        //if (realtimeAttribute.ask != null) {
-        //    PopupManager.main.GetDefaultPopup().Show(title.text, realtimeAttribute.ask[Mathf.Clamp(value ? 1 : 0, 0, realtimeAttribute.ask.Length)], new List<DefaultPopup.PopupOption>{
-        //        new DefaultPopup.PopupOption("Cancel",
-        //        delegate () {
-        //            return true;
-        //        }),
-        //        new DefaultPopup.PopupOption("Ok",
-        //        delegate () {
-        //            StartCoroutine(SendCommand(value));
-        //            return true;
-        //        })
-        //    });
-        //
+        public void OnToggleSendCommand()
+        {
+            //bool value = toggle.isOn;
+            //if (realtimeAttribute.ask != null) {
+            //    PopupManager.main.GetDefaultPopup().Show(title.text, realtimeAttribute.ask[Mathf.Clamp(value ? 1 : 0, 0, realtimeAttribute.ask.Length)], new List<DefaultPopup.PopupOption>{
+            //        new DefaultPopup.PopupOption("Cancel",
+            //        delegate () {
+            //            return true;
+            //        }),
+            //        new DefaultPopup.PopupOption("Ok",
+            //        delegate () {
+            //            StartCoroutine(SendCommand(value));
+            //            return true;
+            //        })
+            //    });
+            //
+            //}
+        }
+
+        //public IEnumerator SendCommand(bool isOn) {
+        //   // yield return AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(component.id, fielName, isOn));
         //}
     }
-
-    //public IEnumerator SendCommand(bool isOn) {
-    //   // yield return AgvClient.main.RealtimeCommand(new RealtimeControllCommand<bool>(component.id, fielName, isOn));
-    //}
 }

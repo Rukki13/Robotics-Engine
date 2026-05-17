@@ -41,6 +41,9 @@ namespace TruOS.Features.DraggableWidgets
         [HideInInspector] public UnityEvent<PointerEventData> OnDragBegin = new();
         [HideInInspector] public UnityEvent<PointerEventData> OnDragUpdate = new();
         [HideInInspector] public UnityEvent<PointerEventData> OnDragEnd = new();
+        [HideInInspector] public UnityEvent<WC_DragSubject, PointerEventData> OnEnteredArea = new();
+        [HideInInspector] public UnityEvent<WC_DragSubject, PointerEventData> OnExitedArea = new();
+        [HideInInspector] public UnityEvent<WC_DragSubject, PointerEventData> OnDroppedOnArea = new();
 
         public DragSubjectMode Mode => mode;
         public IReadOnlyList<string> Tags => tags;
@@ -49,6 +52,22 @@ namespace TruOS.Features.DraggableWidgets
 
         public bool IsArea => mode == DragSubjectMode.Area || mode == DragSubjectMode.Both;
         public bool IsDraggable => mode == DragSubjectMode.Draggable || mode == DragSubjectMode.Both;
+        public bool IsInCompatibleArea { get; private set; }
+
+        internal void NotifyEnteredArea(WC_DragSubject area, PointerEventData eventData)
+        {
+            IsInCompatibleArea = true;
+            OnEnteredArea?.Invoke(area, eventData);
+        }
+        internal void NotifyExitedArea(WC_DragSubject area, PointerEventData eventData)
+        {
+            IsInCompatibleArea = false;
+            OnExitedArea?.Invoke(area, eventData);
+        }
+        internal void NotifyDroppedOnArea(WC_DragSubject area, PointerEventData eventData)
+        {
+            OnDroppedOnArea?.Invoke(area, eventData);
+        }
 
         private DraggableWidgetManager _manager;
         private RectTransform _selfRT;
@@ -227,6 +246,7 @@ namespace TruOS.Features.DraggableWidgets
             {
                 _pointerInside = true;
                 OnPointerEnter?.Invoke(source, eventData);
+                source.NotifyEnteredArea(this, eventData);
             }
         }
 
@@ -238,8 +258,16 @@ namespace TruOS.Features.DraggableWidgets
             if (inside == _pointerInside) return;
 
             _pointerInside = inside;
-            if (inside) OnPointerEnter?.Invoke(source, eventData);
-            else        OnPointerExit?.Invoke(source, eventData);
+            if (inside)
+            {
+                OnPointerEnter?.Invoke(source, eventData);
+                source.NotifyEnteredArea(this, eventData);
+            }
+            else
+            {
+                OnPointerExit?.Invoke(source, eventData);
+                source.NotifyExitedArea(this, eventData);
+            }
         }
 
         private void HandleAreaDragEnded(WC_DragSubject source, PointerEventData eventData)
@@ -254,13 +282,20 @@ namespace TruOS.Features.DraggableWidgets
             bool inside = ContainsPointer(eventData);
             if (inside)
             {
-                if (!_pointerInside) OnPointerEnter?.Invoke(source, eventData);
+                if (!_pointerInside)
+                {
+                    OnPointerEnter?.Invoke(source, eventData);
+                    source.NotifyEnteredArea(this, eventData);
+                }
                 OnDrop?.Invoke(source, eventData);
+                source.NotifyDroppedOnArea(this, eventData);
                 OnPointerExit?.Invoke(source, eventData);
+                source.NotifyExitedArea(this, eventData);
             }
             else if (_pointerInside)
             {
                 OnPointerExit?.Invoke(source, eventData);
+                source.NotifyExitedArea(this, eventData);
             }
 
             _engagedInDrag = false;

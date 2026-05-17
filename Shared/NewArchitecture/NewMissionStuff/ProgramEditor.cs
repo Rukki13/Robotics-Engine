@@ -372,7 +372,6 @@ public class ProgramEditor : MonoBehaviour
         componentMenus.Clear();
 
         RobotBehaviour[] components = configuration.GetComponentsInChildren<RobotBehaviour>();
-        ExportablesReader.Instance.OnComponentsAvailable(components);
 
         this.components = ConfigurationUtillity.SerializeConfigurationV2(configuration.GetComponent<RobotTransform>(), typeof(Configurable)).ToList();
 
@@ -406,12 +405,6 @@ public class ProgramEditor : MonoBehaviour
                 componentMenus.Add(componentMenu);
             }
         }
-    }
-
-    private void OnDestroy()
-    {
-        if(ExportablesReader.Instance)
-            ExportablesReader.Instance.ClearComponents();
     }
 
     public void LoadProgram(string serializedProgram)

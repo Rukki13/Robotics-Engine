@@ -4,52 +4,54 @@ using System.Reflection;
 using TruOS.Shared;
 using UnityEngine;
 
-public class UIEnvironmentObjectCreateMenu : MonoBehaviour
+namespace TruOS.Shared
 {
-    private static UIEnvironmentObjectCreateMenu _main;
-
-    public static UIEnvironmentObjectCreateMenu main
+    public class UIEnvironmentObjectCreateMenu : MonoBehaviour
     {
-        get
+        private static UIEnvironmentObjectCreateMenu _main;
+
+        public static UIEnvironmentObjectCreateMenu main
         {
-            if (_main == null)
+            get
             {
-                _main = FindObjectOfType<UIEnvironmentObjectCreateMenu>(true);
+                if (_main == null)
+                {
+                    _main = FindObjectOfType<UIEnvironmentObjectCreateMenu>(true);
+                }
+                return _main;
             }
-            return _main;
         }
-    }
-    public ContextMenu contextMenuPrefab;
-    public RectTransform container;
-    public RectTransform menu;
-    public void ToggleMenu()
-    {
-        menu.gameObject.SetActive(!menu.gameObject.activeSelf);
-    }
-
-    public void Awake()
-    {
-        Dictionary<string, ContextMenu> contextMenus = new Dictionary<string, ContextMenu>();
-        List<System.Type> envObjectTypes = typeof(EnvironmentObject).Assembly.GetTypes().Where(val => typeof(EnvironmentObject).IsAssignableFrom(val)).Where(val => val.GetCustomAttribute<EnvironmentObjectCreateMenuAttr>() != null).ToList();
-        for (int i = 0; i < envObjectTypes.Count; i++)
+        public ContextMenu contextMenuPrefab;
+        public RectTransform container;
+        public RectTransform menu;
+        public void ToggleMenu()
         {
-            System.Type type = envObjectTypes[i];
-            EnvironmentObjectCreateMenuAttr attr = type.GetCustomAttribute<EnvironmentObjectCreateMenuAttr>();
-            string[] path = attr.menuPath.Split('/');
-            if (!contextMenus.TryGetValue(path[0], out ContextMenu contextMenu))
+            menu.gameObject.SetActive(!menu.gameObject.activeSelf);
+        }
+
+        public void Awake()
+        {
+            Dictionary<string, ContextMenu> contextMenus = new Dictionary<string, ContextMenu>();
+            List<System.Type> envObjectTypes = typeof(EnvironmentObject).Assembly.GetTypes().Where(val => typeof(EnvironmentObject).IsAssignableFrom(val)).Where(val => val.GetCustomAttribute<EnvironmentObjectCreateMenuAttr>() != null).ToList();
+            for (int i = 0; i < envObjectTypes.Count; i++)
             {
-                contextMenu = Instantiate(contextMenuPrefab, container);
-                contextMenu.Initialize(path[0]);
-                contextMenus.Add(path[0], contextMenu);
-            }
-            UnityEngine.Events.UnityEvent unityEvent = new UnityEngine.Events.UnityEvent();
-            unityEvent.AddListener(delegate ()
-            {
-                System.Type createType = type;
-                DefaultPopup popup = PopupManager.main.GetDefaultPopup();
-                UIFieldConfiguration configNameField = Instantiate(UIPrefabs.main.configField, popup.container);
-                configNameField.Initialize(VarInfo.Create(typeof(RobotObject).GetField(nameof(RobotObject.name))));
-                popup.Show("Create new " + path[1], "", new List<DefaultPopup.PopupOption>{
+                System.Type type = envObjectTypes[i];
+                EnvironmentObjectCreateMenuAttr attr = type.GetCustomAttribute<EnvironmentObjectCreateMenuAttr>();
+                string[] path = attr.menuPath.Split('/');
+                if (!contextMenus.TryGetValue(path[0], out ContextMenu contextMenu))
+                {
+                    contextMenu = Instantiate(contextMenuPrefab, container);
+                    contextMenu.Initialize(path[0]);
+                    contextMenus.Add(path[0], contextMenu);
+                }
+                UnityEngine.Events.UnityEvent unityEvent = new UnityEngine.Events.UnityEvent();
+                unityEvent.AddListener(delegate ()
+                {
+                    System.Type createType = type;
+                    DefaultPopup popup = PopupManager.main.GetDefaultPopup();
+                    UIFieldConfiguration configNameField = Instantiate(UIPrefabs.main.configField, popup.container);
+                    configNameField.Initialize(VarInfo.Create(typeof(RobotObject).GetField(nameof(RobotObject.name))));
+                    popup.Show("Create new " + path[1], "", new List<DefaultPopup.PopupOption>{
                     new DefaultPopup.PopupOption("Cancel",
                     delegate () {
                         return true;
@@ -70,7 +72,7 @@ public class UIEnvironmentObjectCreateMenu : MonoBehaviour
                                 map = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>();
                             }
                            EnvironmentObject result = EnvironmentManager.main.activeEnvironment.CreateEnvironmentObject(
-                               type, configNameField.input.GetValue() as string, map,  
+                               type, configNameField.input.GetValue() as string, map,
                                EnvironmentView.main.mapCamera.transform.position, Quaternion.identity,
                                delegate(RobotEnvironment.EnvironmentCommit commit, bool success) {
                                        Debug.Log("Commit was " + (success ? "success" : "fail"));
@@ -80,14 +82,15 @@ public class UIEnvironmentObjectCreateMenu : MonoBehaviour
 
                         return true;
                     }, OptionPopupType.Accept)
+                    });
                 });
-            });
-            contextMenu.AddOption(new ContextMenuData()
-            {
-                text = path[1],
-                action = unityEvent
-            });
+                contextMenu.AddOption(new ContextMenuData()
+                {
+                    text = path[1],
+                    action = unityEvent
+                });
+            }
         }
-    }
 
+    }
 }

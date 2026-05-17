@@ -1,28 +1,16 @@
 using TruOS.Features.AppData;
-using TruOS.Shared.Utilities.Logging;
-using UnityEngine;
 
 namespace TruOS.Features.UI.Program
 {
-    public class WC_ProgramNode_AssignExportedField : WC_ProgramNode<ProgramNode_AssignField>
+    public class WC_ProgramNode_AssignExportedField : WC_ProgramNode<IProgramField>
     {
         protected override void BuildWidget()
         {
-            var label = ProgramNodeWidgetBuilder.Instance.Label.Get($"{Node.Field.Name} = ");
+            var label = ProgramNodeWidgetBuilder.Instance.Label.Get($"{Descriptor.Name} = ");
             Grid.Add(label);
-            if (Node.Field.Type == TYPE_FLOAT)
-            {
-                Grid.Add(
-                    ProgramNodeWidgetBuilder.Instance.Inputfield.Get()
-                );
-            }
-            else if (Node.Field.Type == TYPE_STRING)
-            {
-                Grid.Add(
-                    ProgramNodeWidgetBuilder.Instance.Inputfield.Get()
-                );
-            }
-            else if (Node.Field.Type == TYPE_INT)
+            if (Descriptor.Type == TYPE_FLOAT
+                || Descriptor.Type == TYPE_STRING
+                || Descriptor.Type == TYPE_INT)
             {
                 Grid.Add(
                     ProgramNodeWidgetBuilder.Instance.Inputfield.Get()

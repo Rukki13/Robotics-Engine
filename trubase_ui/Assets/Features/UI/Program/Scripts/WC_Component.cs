@@ -10,6 +10,7 @@ namespace TruOS.Features.UI.Program
         #region Serialized Fields
         [SerializeField] private TMP_Text _titleText;
         [SerializeField] private WC_Lister<WC_ComponentItem> _lister;
+        [SerializeField] private WC_Lister<WC_ComponentItem> _fieldLister;
         #endregion
 
         #region Public Methods

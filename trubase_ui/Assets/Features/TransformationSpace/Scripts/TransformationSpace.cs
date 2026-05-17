@@ -75,6 +75,38 @@ namespace TruOS.Features.TransformationSpaces
             return localPoint;
         }
 
+        public Quaternion InverseTransformRotationCorrected(Quaternion rotationInUnityWorld)
+        {
+            TryInit();
+            Quaternion local = Quaternion.Inverse(_transform.rotation) * rotationInUnityWorld;
+
+            if (_invertedAxis == Axis.None)
+                return local;
+
+            // Convert handedness by negating the flipped axis component of the rotation axis.
+            // Extract axis-angle from the quaternion.
+            float angle = 2f * Mathf.Acos(Mathf.Clamp(local.w, -1f, 1f));
+            float sinHalf = Mathf.Sin(angle * 0.5f);
+
+            if (sinHalf < 1e-6f)
+                return Quaternion.identity;
+
+            float ax = local.x / sinHalf;
+            float ay = local.y / sinHalf;
+            float az = local.z / sinHalf;
+
+            // Negate the component along the inverted axis to flip handedness
+            switch (_invertedAxis)
+            {
+                case Axis.X: ax = -ax; break;
+                case Axis.Y: ay = -ay; break;
+                case Axis.Z: az = -az; break;
+            }
+
+            float s = Mathf.Sin(angle * 0.5f);
+            return new Quaternion(ax * s, ay * s, az * s, Mathf.Cos(angle * 0.5f));
+        }
+
         public Vector3 TransformDirection(Vector3 localDirection)
         {
             TryInit();

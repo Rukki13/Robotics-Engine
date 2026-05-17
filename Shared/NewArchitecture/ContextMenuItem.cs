@@ -3,19 +3,24 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ContextMenuItem : MonoBehaviour
+namespace TruOS.Shared
 {
-    public Image image;
-    public TMPro.TMP_Text label;
-    public ContextMenuData data;
-    public void Initialize(ContextMenuData data) {
-        this.data = data;
-        image.sprite = data.sprite;
-        label.text = data.text;
-    }
-    public void OnClick() {
-        ContextMenuPopup.main.Hide();
-        data.action?.Invoke();
-    }
+    public class ContextMenuItem : MonoBehaviour
+    {
+        public Image image;
+        public TMPro.TMP_Text label;
+        public ContextMenuData data;
+        public void Initialize(ContextMenuData data)
+        {
+            this.data = data;
+            image.sprite = data.sprite;
+            label.text = data.text;
+        }
+        public void OnClick()
+        {
+            ContextMenuPopup.main.Hide();
+            data.action?.Invoke();
+        }
 
+    }
 }

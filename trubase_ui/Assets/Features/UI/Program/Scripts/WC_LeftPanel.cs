@@ -18,14 +18,22 @@ namespace TruOS.Features.UI.Program
         protected override void Initialize()
         {
             Subscribe(AppPersistentData.Project.CurrentProject, OnOpenProjectChanged);
-            Subscribe(AppPersistentData.Program.Components, OnProgramComponentsChanged);
+            AppPersistentData.Program.OnComponentListChanged += OnProgramComponentsChanged;
+            OnProgramComponentsChanged(AppPersistentData.Program.Components);
+        }
+
+        protected override void OnDestroy()
+        {
+            if (!Application.isPlaying || !AppPersistentData.Program) return;
+            AppPersistentData.Program.OnComponentListChanged -= OnProgramComponentsChanged;
         }
         #endregion
 
         #region Event Handlers
         private void OnProgramComponentsChanged(IReadOnlyList<ProgramExportedComponent> components)
         {
-            _componentLister.Set(components.Count, (item, index) => {
+            _componentLister.Set(components.Count, (item, index) =>
+            {
                 item.Initialize(components[index]);
             });
         }
