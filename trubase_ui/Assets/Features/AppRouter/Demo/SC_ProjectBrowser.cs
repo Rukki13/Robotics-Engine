@@ -39,7 +39,7 @@ namespace TruOS.Features.AppRouters.Demo
         public UniTask OnScreenExit(CancellationToken ct, bool isInitialHide = false)
         {
             if (!isInitialHide)
-                _logger.Log("OnScreenExit");
+            _logger.Log("OnScreenExit");
             _screen.SetActive(false);
             return UniTask.CompletedTask;
         }

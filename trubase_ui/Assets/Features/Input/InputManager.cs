@@ -61,7 +61,6 @@ namespace TruOS.Features.Input
         private void OnApplicationFocus(bool hasFocus)
         {
             if (hasFocus) return;
-            _listenerStack.Clear();
             _pressedKeys.Clear();
             _pressedMouseButtons.Clear();
         }
@@ -119,6 +118,7 @@ namespace TruOS.Features.Input
 
         private void OnInputEvent(InputEventPtr eventPtr, InputDevice device)
         {
+            if (eventPtr.type != StateEvent.Type && eventPtr.type != DeltaStateEvent.Type) return;
             if (device is Keyboard) HandleKeyboardEvent(eventPtr);
             else if (device is Mouse mouse) HandleMouseEvent(eventPtr, mouse);
         }
