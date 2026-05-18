@@ -28,6 +28,10 @@ namespace TruOS.Features.UI.Program
         // Set before calling factory methods so OnNodeAdded reuses it instead of creating a new widget.
         private IWC_ProgramNode _pendingWidget;
 
+        private int _dragFromIndex = -1;
+        private int _dragInsertIndex = -1;
+        private float _draggedNodeHeight;
+
         #region Unity Lifecycle
         private void Start()
         {
@@ -38,6 +42,11 @@ namespace TruOS.Features.UI.Program
             program.OnNodeRemoved += OnNodeRemoved;
             program.OnNodesReordered += OnNodesReordered;
             program.OnNodesCleared += OnNodesCleared;
+
+            var manager = DraggableWidgetManager.Instance;
+            manager.OnDragStarted += OnNodeDragStarted;
+            manager.OnDragUpdated += OnNodeDragUpdated;
+            manager.OnDragEnded += OnNodeDragEnded;
 
             SyncToGraph();
         }
@@ -83,6 +92,14 @@ namespace TruOS.Features.UI.Program
                 AppPersistentData.Program.OnNodeRemoved -= OnNodeRemoved;
                 AppPersistentData.Program.OnNodesReordered -= OnNodesReordered;
                 AppPersistentData.Program.OnNodesCleared -= OnNodesCleared;
+            }
+
+            var manager = DraggableWidgetManager.Instance;
+            if (manager != null)
+            {
+                manager.OnDragStarted -= OnNodeDragStarted;
+                manager.OnDragUpdated -= OnNodeDragUpdated;
+                manager.OnDragEnded -= OnNodeDragEnded;
             }
         }
         #endregion
@@ -253,6 +270,165 @@ namespace TruOS.Features.UI.Program
             if (_nodes.Count == 0) return 0f;
             NodeEntry last = _nodes[^1];
             return last.TargetY - last.RT.rect.height - _spacing;
+        }
+        #endregion
+
+        #region Node Reorder
+        private void OnNodeDragStarted(WC_DragSubject subject, PointerEventData eventData)
+        {
+            int idx = FindNodeIndexBySubject(subject);
+            if (idx < 0) return;
+
+            _dragFromIndex = idx;
+            _dragInsertIndex = idx;
+            _draggedNodeHeight = _nodes[idx].RT.rect.height;
+            HideDragPlaceholder();
+            RecalculateTargetsWithGap();
+        }
+
+        private void OnNodeDragUpdated(WC_DragSubject subject, PointerEventData eventData)
+        {
+            if (_dragFromIndex < 0) return;
+
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                _contentArea, eventData.position, eventData.pressEventCamera, out var localPoint))
+                return;
+
+            int insertIndex = CalculateInsertIndex(localPoint.y);
+            if (insertIndex != _dragInsertIndex)
+            {
+                _dragInsertIndex = insertIndex;
+                RecalculateTargetsWithGap();
+            }
+        }
+
+        private void OnNodeDragEnded(WC_DragSubject subject, PointerEventData eventData)
+        {
+            if (_dragFromIndex < 0) return;
+
+            int from = _dragFromIndex;
+            int to = _dragInsertIndex;
+            NodeEntry entry = _nodes[from];
+
+            float insertY = CalculateSlotY(to);
+            entry.RT.SetParent(_contentArea, false);
+            entry.RT.anchoredPosition = new Vector2(0f, insertY);
+
+            _dragFromIndex = -1;
+            _dragInsertIndex = -1;
+
+            if (from != to)
+                AppPersistentData.Program.MoveNode(from, to);
+            else
+                RecalculateTargetsFrom(0);
+        }
+
+        private int FindNodeIndexBySubject(WC_DragSubject subject)
+        {
+            var subjectTransform = subject.transform;
+            for (int i = 0; i < _nodes.Count; i++)
+            {
+                if (_nodes[i].RT && subjectTransform.IsChildOf(_nodes[i].RT))
+                    return i;
+            }
+            return -1;
+        }
+
+        private int CalculateInsertIndex(float localY)
+        {
+            float y = 0f;
+            int slot = 0;
+
+            for (int i = 0; i < _nodes.Count; i++)
+            {
+                if (i == _dragFromIndex) continue;
+
+                float nodeHeight = _nodes[i].RT.rect.height;
+                float nodeMidY = y - nodeHeight * 0.5f;
+
+                if (localY > nodeMidY)
+                    return slot;
+
+                y -= nodeHeight + _spacing;
+                slot++;
+            }
+
+            return slot;
+        }
+
+        private float CalculateSlotY(int insertIndex)
+        {
+            float y = 0f;
+            int slot = 0;
+
+            for (int i = 0; i < _nodes.Count; i++)
+            {
+                if (i == _dragFromIndex) continue;
+                if (slot == insertIndex) return y;
+                y -= _nodes[i].RT.rect.height + _spacing;
+                slot++;
+            }
+
+            return y;
+        }
+
+        private void RecalculateTargetsWithGap()
+        {
+            float y = 0f;
+            int slot = 0;
+
+            for (int i = 0; i < _nodes.Count; i++)
+            {
+                if (i == _dragFromIndex)
+                {
+                    NodeEntry dragEntry = _nodes[i];
+                    dragEntry.Animating = false;
+                    _nodes[i] = dragEntry;
+                    continue;
+                }
+
+                if (slot == _dragInsertIndex)
+                    y -= _draggedNodeHeight + _spacing;
+
+                NodeEntry entry = _nodes[i];
+                if (entry.TargetY != y)
+                {
+                    entry.TargetY = y;
+                    if (!entry.Animating)
+                    {
+                        entry.Animating = true;
+                        _animatingCount++;
+                    }
+                    _nodes[i] = entry;
+                }
+                y -= entry.RT.rect.height + _spacing;
+                slot++;
+            }
+        }
+
+        private void HideDragPlaceholder()
+        {
+            for (int i = 0; i < _contentArea.childCount; i++)
+            {
+                var child = _contentArea.GetChild(i);
+                if (!child.gameObject.activeSelf) continue;
+
+                bool isNode = false;
+                for (int j = 0; j < _nodes.Count; j++)
+                {
+                    if ((Transform)_nodes[j].RT == child)
+                    {
+                        isNode = true;
+                        break;
+                    }
+                }
+
+                if (!isNode)
+                {
+                    child.gameObject.SetActive(false);
+                    break;
+                }
+            }
         }
         #endregion
     }
