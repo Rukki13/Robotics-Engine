@@ -113,14 +113,6 @@ public class EnvironmentManager : MonoBehaviour
 
 #endif
         ConfigurationManager.main?.Unload();
-#if UI
-        while (Cluster.middleman == null || !Cluster.middleman.Valid)
-        {
-            // Debug.LogError("Middleman not initialized.. waiting");
-            yield return new WaitForSeconds(1);
-        }
-        EnvironmentInfo activeEnvironmentInfo = Cluster.middleman.envInfo;
-#endif
 
         SerializedTransform serializedEnvironment = null;
         if (activeEnvironmentInfo.owner == OwnerShipManager.OwnershipId)

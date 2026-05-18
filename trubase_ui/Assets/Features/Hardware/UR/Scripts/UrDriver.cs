@@ -106,6 +106,35 @@ namespace TruOS.Features.Hardware.UniversalRobots
             _ur.WriteInputDouble(variable, value);
         }
 
+        public int ReadOutputIntRegister(int registerNumber)
+        {
+            if (!Enum.TryParse($"output_int_register_{registerNumber}", out RtdeClient.RtdeRequestableData key))
+            {
+                Debug.LogWarning($"URDriver: output_int_register_{registerNumber} is not valid.");
+                return int.MinValue;
+            }
+            return _ur.ReadOutputInt(key);
+        }
+
+        public async UniTask WaitForTCPAtTarget(Vector3 targetPosition, Quaternion targetRotation,
+            float positionTolerance = 0.003f, float rotationToleranceDeg = 0.5f,
+            CancellationToken ct = default)
+        {
+            while (true)
+            {
+                ct.ThrowIfCancellationRequested();
+
+                float posDist = Vector3.Distance(_tcpTransform.position, targetPosition);
+                float rotDist = Quaternion.Angle(_tcpTransform.rotation, targetRotation);
+
+                if (posDist <= positionTolerance && rotDist <= rotationToleranceDeg)
+                    return;
+                Debug.Log($"Waiting for TCP to reach target. Position error: {posDist:F4} m, Rotation error: {rotDist:F2} deg");
+
+                await Task.Delay(250, ct);
+            }
+        }
+
         [SerializeField] private Transform _tcpHandleT;
         [UnityEngine.ContextMenu("Move To Handle (Ignore Handle Rot)")]
         private void MoveTCPToHandleIgnoreRot()

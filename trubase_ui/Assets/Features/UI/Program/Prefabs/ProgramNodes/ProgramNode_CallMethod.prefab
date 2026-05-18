@@ -89,13 +89,15 @@ GameObject:
   - component: {fileID: 7480416644675684218}
   - component: {fileID: 4586480655414765720}
   - component: {fileID: -2334719761255567275}
+  - component: {fileID: 1192586112070729990}
+  - component: {fileID: 8818376610621794611}
   m_Layer: 5
   m_Name: ProgramNode_CallMethod
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &4304780203766151444
 RectTransform:
   m_ObjectHideFlags: 0
@@ -188,6 +190,62 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TruOS.Features.UI.Program.WC_ProgramNode_CallExportedMethod
   _contentParent: {fileID: 2018478282296736707}
+--- !u!114 &1192586112070729990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3312812111965744971}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ff8470348e737c42a77c46b40d9bd0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TruOS.Features.DraggableWidgets.WC_DragSubject
+  mode: 1
+  tags:
+  - Program_Component_Any
+  areaGraphic: {fileID: 0}
+  dragSource: {fileID: 8818376610621794611}
+  OnPointerEnter:
+    m_PersistentCalls:
+      m_Calls: []
+  OnPointerExit:
+    m_PersistentCalls:
+      m_Calls: []
+  OnDrop:
+    m_PersistentCalls:
+      m_Calls: []
+  OnDragBegin:
+    m_PersistentCalls:
+      m_Calls: []
+  OnDragUpdate:
+    m_PersistentCalls:
+      m_Calls: []
+  OnDragEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  OnEnteredArea:
+    m_PersistentCalls:
+      m_Calls: []
+  OnExitedArea:
+    m_PersistentCalls:
+      m_Calls: []
+  OnDroppedOnArea:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &8818376610621794611
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3312812111965744971}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8bda310fa1de8944a97cb018d7611a82, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TruOS.Features.UI.PointerDragEvent
 --- !u!1 &6274848039540645181
 GameObject:
   m_ObjectHideFlags: 0
