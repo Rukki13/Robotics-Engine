@@ -50,8 +50,7 @@ public class AppStartup : MonoBehaviour
 
         }
 #if ROBOT
-
-        yield return Cluster.main.node.StartAPIServer();
+        // yield return Cluster.main.node.StartAPIServer();
 #endif
 
 

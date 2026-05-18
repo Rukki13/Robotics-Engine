@@ -9,24 +9,26 @@ using System.Threading.Tasks;
 using TruOS.Shared;
 using UnityEngine;
 
-public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver
+namespace TruOS.Features.Hardware.TruIO
 {
-    public void UpdateLight(int address, int offset, int count, Color[] colors) => throw new NotImplementedException();
+    public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver
+    {
+        public void UpdateLight(int address, int offset, int count, Color[] colors) => throw new NotImplementedException();
 
-    [Configurable]
-    public string ip;
+        [Configurable]
+        public string ip;
 
-    [Configurable]
-    public int port;
+        [Configurable]
+        public int port;
 
-    private TcpClient client;
-    private NetworkStream stream;
-    private readonly List<byte> intermediateBuffer = new List<byte>();
-    [LogParameter]
-    public Thread connectionThread;
+        private TcpClient client;
+        private NetworkStream stream;
+        private readonly List<byte> intermediateBuffer = new List<byte>();
+        [LogParameter]
+        public Thread connectionThread;
 
-    private Task connectionTask;
-    private CancellationTokenSource cancel;
+        private Task connectionTask;
+        private CancellationTokenSource cancel;
 #if ROBOT
 
     protected override void OnDestroy()
@@ -281,45 +283,46 @@ public class TruIODriver : Driver, IDIODriver, ICanDriver, ILightDriver
 
 
 #endif
-    //Can
-    public ICanDriver.BaudRate baudRate { get { return _baudRate; } set { _baudRate = value; /*todo set baud in device*/ } }
+        //Can
+        public ICanDriver.BaudRate baudRate { get { return _baudRate; } set { _baudRate = value; /*todo set baud in device*/ } }
 
 
-    bool[] IDIODriver.inputs { get { return inputs; } }
+        bool[] IDIODriver.inputs { get { return inputs; } }
 
-    bool[] IDIODriver.outputs { get { return outputs; } }
+        bool[] IDIODriver.outputs { get { return outputs; } }
 
-    [Configurable]
-    public bool[] inputs;
-    [Configurable]
-    public bool[] outputs;
+        [Configurable]
+        public bool[] inputs;
+        [Configurable]
+        public bool[] outputs;
 
 
-    public ICanDriver.BaudRate _baudRate;
-    private Action<CanMessage> canMessageEvent;
-    void ICanDriver.SetReceiveEvent(Action<CanMessage> onMessage)
-    {
-        canMessageEvent = onMessage;
-    }
+        public ICanDriver.BaudRate _baudRate;
+        private Action<CanMessage> canMessageEvent;
+        void ICanDriver.SetReceiveEvent(Action<CanMessage> onMessage)
+        {
+            canMessageEvent = onMessage;
+        }
 
-    void ICanDriver.Send(CanSdoRequest request)
-    {
+        void ICanDriver.Send(CanSdoRequest request)
+        {
 #if ROBOT
 
         Write("wc", request.ToBytes());
 #endif
-    }
-    void ICanDriver.Send(CanMessage message)
-    {
+        }
+        void ICanDriver.Send(CanMessage message)
+        {
 #if ROBOT
         Write("wc", message.ToBytes());
 #endif
-    }
+        }
 
-    void IDIODriver.SetOutput(int index, bool value)
-    {
+        void IDIODriver.SetOutput(int index, bool value)
+        {
 #if ROBOT
         Write("wpo", new byte[] { (byte)index, (byte)(value ? 1 : 0) });
 #endif
+        }
     }
 }

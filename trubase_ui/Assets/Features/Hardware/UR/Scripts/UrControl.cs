@@ -294,6 +294,14 @@ namespace TruOS.Features.Hardware.UniversalRobots
             }
         }
 
+        public int ReadOutputInt(RtdeClient.RtdeRequestableData register)
+        {
+            if (rtdeClient?.Int32Data == null) return int.MinValue;
+            if (!rtdeClient.requestToTypeAndIndexMap.TryGetValue(register, out var loc))
+                return int.MinValue;
+            return rtdeClient.Int32Data[loc.index];
+        }
+
         public void PrintData()
         {
             Debug.Log($"" +
@@ -650,7 +658,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
             return speedSq >= zeroThreshold;
         }
 
-        public Task<bool> WaitForJointSpeedZero(TimeSpan maxWait)
+        public Task<bool> WaitForJointSpeedZero(TimeSpan maxWait, CancellationToken cancellationToken)
         {
             return Task.Run(async () =>
             {
@@ -665,7 +673,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
                 DateTime start = DateTime.Now;
                 while ((speedSq > zeroThreshold) && (DateTime.Now - start) < maxWait)
                 {
-                    await Task.Delay(zeroWait);
+                    await Task.Delay(zeroWait, cancellationToken);
                     speedSq =
                     Math.Abs(JointSpeed.SegmentElement(0)) +
                     Math.Abs(JointSpeed.SegmentElement(1)) +

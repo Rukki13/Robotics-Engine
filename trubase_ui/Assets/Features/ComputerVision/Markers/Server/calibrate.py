@@ -14,7 +14,7 @@ CHECKERBOARD_SIZE = (10, 7)   # <-- VERIFY THIS CAREFULLY
 SQUARE_SIZE_M = 0.0215
 
 # Camera index (0 for built-in, 1 for USB, etc.)
-CAMERA_INDEX = 1
+CAMERA_INDEX = 0
 
 # Desired resolution (width, height) – set None for default
 DESIRED_RESOLUTION = (1920, 1080)
