@@ -23,7 +23,7 @@ public class EmergencyStopDevice : RobotDevice
     {
         base.Initialize();
         needsReset = true;
-        operationState = OperationState.Ready;
+        OperationState = OperationState.Ready;
     }
     protected override void Update()
     {

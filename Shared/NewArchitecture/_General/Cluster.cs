@@ -102,9 +102,9 @@ public class Cluster : MonoBehaviour
             {
                 discoveredNodes[discoveredNodeInfo.nodeId] = discoveredNodeInfo;
             }
-            if (EnvironmentManager.main != null && EnvironmentManager.main.activeEnvironment != null && !string.IsNullOrWhiteSpace(EnvironmentManager.main.activeEnvironment.id))
+            if (EnvironmentManager.main != null && EnvironmentManager.main.activeEnvironment != null && !string.IsNullOrWhiteSpace(EnvironmentManager.main.activeEnvironment.Id))
             {
-                discoveredNodes.TryGetValue(EnvironmentManager.main.activeEnvironment.ownerId, out leaderNodeInfo);
+                discoveredNodes.TryGetValue(EnvironmentManager.main.activeEnvironment.OwnerId, out leaderNodeInfo);
             }
         }
     }

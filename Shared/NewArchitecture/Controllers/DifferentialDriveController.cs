@@ -40,7 +40,7 @@ public class DifferentialDriveControler : DriveController
     protected override void Update()
     {
         base.Update();
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             VelocitiesTOLinAng(rightWheel.actualVelocity, leftWheel.actualVelocity, out float actualLinear, out float actualAngular);
             actualLinearVelocity = new Vector2(actualLinear, 0);

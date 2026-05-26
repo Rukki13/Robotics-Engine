@@ -24,7 +24,7 @@ public class HecktorSlamDriver : Driver, ILocalizationDriver
     public override void Initialize()
     {
         base.Initialize();
-        if (ownership != Ownership.Local) { return; }
+        if (Ownership != Ownership.Local) { return; }
         //((ILocalizationDriver)this).StartMapping(null);
         localizationThread = new Thread(LocalizationJob);
         localizationThread.Start();
@@ -77,7 +77,7 @@ public class HecktorSlamDriver : Driver, ILocalizationDriver
 
     void ILocalizationDriver.StartMapping(EnvironmentMap map)
     {
-        if (ownership != Ownership.Local) { return; }
+        if (Ownership != Ownership.Local) { return; }
         debugMap = new Texture2D(debugSIze, debugSIze, UnityEngine.Experimental.Rendering.DefaultFormat.LDR, UnityEngine.Experimental.Rendering.TextureCreationFlags.None);
         if (mappingThread == null)
         {

@@ -26,7 +26,7 @@ public abstract class EnvironmentObject2D : EnvironmentObject
     public override void Initialize()
     {
         base.Initialize();
-        lastChange = DateTime.Now.Ticks;
+        LastChange = DateTime.Now.Ticks;
     }
 
     protected override void OnSetDirty()
@@ -47,8 +47,8 @@ public abstract class EnvironmentObject3D : EnvironmentObject
     public override void Initialize()
     {
         base.Initialize();
-        lastChange = DateTime.Now.Ticks;
-        transform.name = id;
+        LastChange = DateTime.Now.Ticks;
+        transform.name = Id;
         transform.localPosition = position;
         transform.localRotation = Quaternion.Euler(rotation);
     }

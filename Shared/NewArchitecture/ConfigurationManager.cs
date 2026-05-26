@@ -106,8 +106,8 @@ public class ConfigurationManager : MonoBehaviour
                 instanceV2.transform.parent = EnvironmentManager.main.activeEnvironment.GetComponentInChildren<EnvironmentMap>().transform;
             }
             var existingRoots = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>();
-            var existingRoot = existingRoots.FirstOrDefault(val => val.ownerId == OwnerShipManager.OwnershipId);
-            DeleteNonexistent(instanceV2.GetComponentsInChildren<RobotObject>().Select(val => val.id).ToList(), existingRoot);
+            var existingRoot = existingRoots.FirstOrDefault(val => val.OwnerId == OwnerShipManager.OwnershipId);
+            DeleteNonexistent(instanceV2.GetComponentsInChildren<RobotObject>().Select(val => val.Id).ToList(), existingRoot);
         }
         else
         {
@@ -121,16 +121,16 @@ public class ConfigurationManager : MonoBehaviour
 
             bool import = lastWrite > lastLoad;
 
-            import |= EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>().Where(val => val.ownership == Ownership.Local).Count() == 0;
+            import |= EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>().Where(val => val.Ownership == Ownership.Local).Count() == 0;
 
             if (import)
             {
                 Debug.Log("Load Configuration");
                 deserializedv2 = ConfigurationUtillity.DeserializeConfigurationV2(File.ReadAllText(Application.dataPath + "/testConfig.json"));
                 var roots = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotConrigurationRoot>();
-                var configRoot = roots.FirstOrDefault(val => val.ownerId == OwnerShipManager.OwnershipId);
+                var configRoot = roots.FirstOrDefault(val => val.OwnerId == OwnerShipManager.OwnershipId);
                 DeleteNonexistent(deserializedv2.Select(val => val.id).ToList(), configRoot);
-                Dictionary<string, RobotObject> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotObject>().ToDictionary(key => key.id, val => val);
+                Dictionary<string, RobotObject> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotObject>().ToDictionary(key => key.Id, val => val);
 
                 instanceV2 = ConfigurationUtillity.InstantiateConfigurationV2(deserializedv2, referenceLookup);
 
@@ -145,7 +145,7 @@ public class ConfigurationManager : MonoBehaviour
                 var components = instanceV2.GetComponentsInChildren<RobotObject>();
                 for (int i = 0; i < components.Length; i++)
                 {
-                    components[i].ownerId = OwnerShipManager.OwnershipId;
+                    components[i].OwnerId = OwnerShipManager.OwnershipId;
                     components[i].SetDirty();
                 }
                 File.WriteAllText(Application.dataPath + "/lastLoad.json", lastWrite.Ticks.ToString());
@@ -188,7 +188,7 @@ public class ConfigurationManager : MonoBehaviour
             for (int i = 0; i < componentsInWorld.Count; i++)
             {
                 var component = componentsInWorld[i];
-                if (!configIds.Contains(component.id))
+                if (!configIds.Contains(component.Id))
                 {
                     if (!deleted.Contains(component))
                     {
@@ -212,8 +212,8 @@ public class ConfigurationManager : MonoBehaviour
         }
         if (deleted.Count > 0)
         {
-            Debug.Log("Destroy ConfigObjects: \n" + string.Join(",\n", deleted.Select(val => val.name + " " + val.GetType().Name + " " + val.id)));
-            List<string> deletedIds = deleted.Select(val => val.id).ToList();
+            Debug.Log("Destroy ConfigObjects: \n" + string.Join(",\n", deleted.Select(val => val.Name + " " + val.GetType().Name + " " + val.Id)));
+            List<string> deletedIds = deleted.Select(val => val.Id).ToList();
             for (int i = 0; i < deleted.Count; i++)
             {
                 if (deleted[i] != null)

@@ -46,7 +46,7 @@ namespace TruOS.Features.Hardware.TruIO
     {
         try
         {
-            operationState = OperationState.Connecting;
+            OperationState = OperationState.Connecting;
             base.Initialize();
             AddListener("rc", delegate (byte[] payload)
             {
@@ -59,7 +59,7 @@ namespace TruOS.Features.Hardware.TruIO
         }
         catch (Exception e)
         {
-            operationState = OperationState.Fault;
+            OperationState = OperationState.Fault;
             Debug.LogException(e);
         }
     }
@@ -105,7 +105,7 @@ namespace TruOS.Features.Hardware.TruIO
                 client.SendTimeout = 1500;
                 stream = client.GetStream();
                 clientConnected = true;
-                operationState = OperationState.Ready;
+                OperationState = OperationState.Ready;
                 //Write("led", Enumerable.Repeat(Color.green, 60).Reverse().Select(val => ((Color32)val)).Select(val => (byte)((val.r & 0b11100000) + ((val.g & 0b11100000) >> 3) + ((val.b & 0b11000000) >> 6))).ToArray());
 
                 while (!token.IsCancellationRequested)
@@ -133,7 +133,7 @@ namespace TruOS.Features.Hardware.TruIO
             }
             catch (Exception e)
             {
-                operationState = OperationState.Fault;
+                OperationState = OperationState.Fault;
                 Debug.LogException(e);
             }
             finally

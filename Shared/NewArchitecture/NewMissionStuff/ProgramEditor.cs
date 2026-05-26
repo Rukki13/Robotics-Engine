@@ -378,10 +378,10 @@ public class ProgramEditor : MonoBehaviour
         for (int i = 0; i < components.Length; i++)
         {
             RobotBehaviour component = components[i];
-            if (component.controllable)
+            if (component.Controllable)
             {
                 UIComponentMenu componentMenu = Instantiate(componentMenuPrefab, componentMenusContainer);
-                componentMenu.Initialize(component.GetType(), component.name);
+                componentMenu.Initialize(component.GetType(), component.Name);
 
                 // Component
                 Type componentType = component.GetType();
@@ -392,7 +392,7 @@ public class ProgramEditor : MonoBehaviour
                 List<ProgramVariableReference> currentVars = new();
                 for (int j = 0; j < fields.Count; j++)
                 {
-                    currentVars.Add(new ProgramVariableReference(componentType, component.name, fields[j]) { variableType = ProgramVariableReference.VariableType.componentField });
+                    currentVars.Add(new ProgramVariableReference(componentType, component.Name, fields[j]) { variableType = ProgramVariableReference.VariableType.componentField });
                 }
                 List<ProgramVariableReference> orderedVars = currentVars.OrderBy(val => val.order).ToList();
                 variables.AddRange(orderedVars);

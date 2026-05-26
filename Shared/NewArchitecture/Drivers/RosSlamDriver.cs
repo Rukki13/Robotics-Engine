@@ -37,7 +37,7 @@ public class RosSlamDriver : Driver, ILocalizationDriver
     TruPublisher<RosSharp.RosBridgeClient.MessageTypes.Geometry.Pose2D> seedPublish;
     public override void Initialize() {
         base.Initialize();
-        if (ownership != Ownership.Local) { return; }
+        if (Ownership != Ownership.Local) { return; }
 
 
         ros.Subscribe<RosSharp.RosBridgeClient.MessageTypes.Geometry.Pose2D>("/robot_pose_2d", OnPose);
@@ -45,7 +45,7 @@ public class RosSlamDriver : Driver, ILocalizationDriver
         seedPublish = ros.GetPublisher<RosSharp.RosBridgeClient.MessageTypes.Geometry.Pose2D>("/initialpose_2d");
         ros.Subscribe<RosSharp.RosBridgeClient.MessageTypes.Nav.OccupancyGrid>("/map", OnReceiveMap);
         mapversion = robotTransform.FindComponentInParents<EnvironmentMap>().lastRecordingTime;
-        mapversionChange = robotTransform.FindComponentInParents<EnvironmentMap>().lastChange;
+        mapversionChange = robotTransform.FindComponentInParents<EnvironmentMap>().LastChange;
         //ros.CallService<RosSharp.RosBridgeClient.MessageTypes.RunnerRosMessages.SwitchMode, RosSharp.RosBridgeClient.MessageTypes.Std.Bool>
         //   ("/switch_mode", new RosSharp.RosBridgeClient.MessageTypes.RunnerRosMessages.SwitchMode(RosSharp.RosBridgeClient.MessageTypes.RunnerRosMessages.SwitchMode.LOCALIZATION, "trulab/floor_0"),
         //   delegate (RosSharp.RosBridgeClient.MessageTypes.Std.Bool success) {
@@ -107,11 +107,11 @@ public class RosSlamDriver : Driver, ILocalizationDriver
         base.Update();
 #if ROBOT
         var pmap = robotTransform.FindComponentInParents<EnvironmentMap>();
-        if(mapversion != pmap.lastRecordingTime || mapversionChange != pmap.lastChange) {
+        if(mapversion != pmap.lastRecordingTime || mapversionChange != pmap.LastChange) {
             Debug.Log("Map save  " + pmap.lastRecordingTime);
 
             mapversion = pmap.lastRecordingTime;
-            mapversionChange = pmap.lastChange;
+            mapversionChange = pmap.LastChange;
             DateTimeOffset now = DateTimeOffset.UtcNow;
             int unixSeconds = (int)now.ToUnixTimeSeconds();
             uint nanoseconds = (uint)((now.Millisecond * 1_000_000) + ((now.Ticks % TimeSpan.TicksPerMillisecond) * 100));
@@ -140,7 +140,7 @@ public class RosSlamDriver : Driver, ILocalizationDriver
     Thread localizationThread;
 
     void ILocalizationDriver.StartMapping(EnvironmentMap map) {
-        if (ownership != Ownership.Local) { return; }
+        if (Ownership != Ownership.Local) { return; }
         debugMap = new Texture2D(debugSIze, debugSIze, UnityEngine.Experimental.Rendering.DefaultFormat.LDR, UnityEngine.Experimental.Rendering.TextureCreationFlags.None);
         if (mappingThread == null) {
             mappingThread = new Thread(() => MappingJob(map));

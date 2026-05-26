@@ -48,9 +48,9 @@ public class RosDevice : RobotDevice
     public override void Initialize()
     {
         base.Initialize();
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
-            operationState = OperationState.Initializing;
+            OperationState = OperationState.Initializing;
 
             _connector = new(RosBridgeServerUrl, TimeSpan.FromSeconds(SecondsTimeout), Serializer, protocol, selectedRosVersion);
 
@@ -61,11 +61,11 @@ public class RosDevice : RobotDevice
 
             if (_connector.ConnectionState == TruRosConnector.ConnState.Failed)
             {
-                operationState = OperationState.Fault;
+                OperationState = OperationState.Fault;
             }
             else
             {
-                operationState = OperationState.Ready;
+                OperationState = OperationState.Ready;
             }
         }
 

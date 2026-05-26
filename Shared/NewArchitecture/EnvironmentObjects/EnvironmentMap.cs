@@ -49,7 +49,7 @@ public class EnvironmentMap : EnvironmentObject3D
         meshFilter.mesh = mesh;
         meshCollider.sharedMesh = mesh;
 
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             mapMesh = GenerateMapMesh();
         }

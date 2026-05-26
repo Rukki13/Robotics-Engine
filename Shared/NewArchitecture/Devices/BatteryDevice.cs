@@ -23,13 +23,13 @@ public class BatteryDevice : RobotDevice {
 
     public override void Initialize() {
         base.Initialize();
-        operationState = OperationState.Ready;
+        OperationState = OperationState.Ready;
     }
     protected override void Update() {
 
-        if(operationState != OperationState.Ready) { return; }
+        if(OperationState != OperationState.Ready) { return; }
         if (driver == null) { return; }
-        if(driver.operationState != OperationState.Ready) { return; }
+        if(driver.OperationState != OperationState.Ready) { return; }
         base.Update();
         batteryCharge = batteryDriver.GetBatteryChargeInfo();
     }

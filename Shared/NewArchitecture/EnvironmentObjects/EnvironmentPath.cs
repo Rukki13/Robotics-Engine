@@ -95,7 +95,7 @@ public class EnvironmentPath : EnvironmentObject2D
             if (pathNodes.Count == 0 || pathNodes.Last() != node)
             {
                 pathNodes.Add(node);
-                Debug.Log($"Added {node.name} to path {name}");
+                Debug.Log($"Added {node.Name} to path {Name}");
             }
         }
         UpdatePosition();
@@ -107,7 +107,7 @@ public class EnvironmentPath : EnvironmentObject2D
         lock (_pathLock)
         {
             pathNodes.Remove(node);
-            Debug.Log($"Removed {node.name} from path {name}");
+            Debug.Log($"Removed {node.Name} from path {Name}");
         }
         UpdatePosition();
         SetDirty();
@@ -158,15 +158,15 @@ public class EnvironmentPath : EnvironmentObject2D
     {
         StringBuilder sb = new();
 
-        sb.Append($"Environment Path {name}: ");
+        sb.Append($"Environment Path {Name}: ");
         EnvironmentObject2D envObj2d;
         for (int i = 0; i < pathNodes.Count - 1; i++)
         {
             envObj2d = pathNodes[i];
-            sb.Append($"{envObj2d.name} -> ");
+            sb.Append($"{envObj2d.Name} -> ");
         }
         envObj2d = pathNodes[^1];
-        sb.Append($"{envObj2d.name}");
+        sb.Append($"{envObj2d.Name}");
 
         return sb.ToString();
     }

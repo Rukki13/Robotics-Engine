@@ -30,14 +30,14 @@ public class DeltaCharger : Driver {
 
     void UpdateValues() {
         try {
-            while (canBus.operationState != OperationState.Ready) {
-                operationState = OperationState.Connecting;
+            while (canBus.OperationState != OperationState.Ready) {
+                OperationState = OperationState.Connecting;
                 Thread.Sleep(10);
             }
             temp = (int)canBus.ReadSdo((ushort)nodeID, TemperatureMeasurementsT);
            
         } catch (Exception e) {
-            operationState = OperationState.Fault;
+            OperationState = OperationState.Fault;
             Debug.LogException(e);
         }
     }

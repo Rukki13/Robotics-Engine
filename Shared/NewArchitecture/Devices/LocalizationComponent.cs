@@ -54,7 +54,7 @@ public class LocalizationComponent : RobotDevice
             Debug.LogError("No Localization Driver :(");
             return;
         }
-        operationState = OperationState.Ready;
+        OperationState = OperationState.Ready;
         if(!savedPosition.IsZero())
         {
             localizationDriver.SetSeedPosition(savedPosition);
@@ -65,7 +65,7 @@ public class LocalizationComponent : RobotDevice
 
     protected override void Update()
     {
-        if (operationState != OperationState.Ready) { return; }
+        if (OperationState != OperationState.Ready) { return; }
         if (useBlend)
         {
             blendPosition1 = Vector3.Lerp(blendPosition1, blendPosition, Time.deltaTime * 10);
@@ -146,7 +146,7 @@ public class LocalizationComponent : RobotDevice
     public void OnTransformHandleChange(RobotTransformHandle handle)
     {
 
-        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(id, nameof(seedTransformation), new Transformation(handle.transformHandleModel.transform.position, handle.transformHandleModel.transform.rotation.eulerAngles))));
+        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(Id, nameof(seedTransformation), new Transformation(handle.transformHandleModel.transform.position, handle.transformHandleModel.transform.rotation.eulerAngles))));
     }
 
 }

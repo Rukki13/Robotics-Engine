@@ -48,7 +48,7 @@ public class CanMasterDevice : RobotDevice
     public override void Initialize()
     {
         base.Initialize();
-        operationState = OperationState.Initializing;
+        OperationState = OperationState.Initializing;
         canDriver.SetReceiveEvent(ProcessMessage);
         if (isSyncProducer)
         {
@@ -224,22 +224,22 @@ public class CanMasterDevice : RobotDevice
     protected override void Update()
     {
 
-        switch (driver.operationState)
+        switch (driver.OperationState)
         {
             case OperationState.Off:
-                operationState = OperationState.Initializing;
+                OperationState = OperationState.Initializing;
                 break;
             case OperationState.Connecting:
-                operationState = OperationState.Initializing;
+                OperationState = OperationState.Initializing;
                 break;
             case OperationState.Initializing:
-                operationState = OperationState.Initializing;
+                OperationState = OperationState.Initializing;
                 break;
             case OperationState.Ready:
-                operationState = OperationState.Ready;
+                OperationState = OperationState.Ready;
                 break;
             case OperationState.Fault:
-                operationState = OperationState.Fault;
+                OperationState = OperationState.Fault;
                 break;
             default:
                 break;

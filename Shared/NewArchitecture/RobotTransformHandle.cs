@@ -3,25 +3,25 @@ using TruOS.Shared;
 
 public class RobotTransformHandle : RobotBehaviour
 {
-    [Configurable(Configurable.PermissionLevel.Developer)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Developer)]
     public TransfromSpace transfromSpace;
-    [Configurable(Configurable.PermissionLevel.Developer)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Developer)]
     public RobotTransform relativeSpaceReference;
 
-    [Configurable(Configurable.PermissionLevel.Developer)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Developer)]
     public Vector3Bool translationConstraints = Vector3Bool.Enabled;
-    [Configurable(Configurable.PermissionLevel.Developer)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Developer)]
     public Vector3Bool rotationConstraints = Vector3Bool.Enabled;
 
-    [Configurable(Configurable.PermissionLevel.Developer)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Developer)]
     public bool delayed;
-    [Configurable(Configurable.PermissionLevel.Developer)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Developer)]
     public bool ghost;
-    [Configurable(Configurable.PermissionLevel.Developer)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Developer)]
     public bool floored;
-    [Configurable(Configurable.PermissionLevel.Developer)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Developer)]
     public bool constantSize;
-    [Configurable(Configurable.PermissionLevel.Developer)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Developer)]
     public float size = 1;
     public RobotTransfromHandleModel transformHandleModel;
 
@@ -49,7 +49,7 @@ public class RobotTransformHandle : RobotBehaviour
 
     }
 
-    [Configurable(Configurable.PermissionLevel.Developer)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Developer)]
     public RobotEvent<RobotTransformHandle> onChangeEvent;
     public void OnChange()
     {

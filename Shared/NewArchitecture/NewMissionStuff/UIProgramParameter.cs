@@ -108,7 +108,7 @@ public class UIProgramParameter : MonoBehaviour {
 
 
                     if (!string.IsNullOrEmpty(attr.realtimeParameterName)) {
-                        var component = ProgramEditor.main.connectedRobot?.GetComponentsInChildren<RobotBehaviour>().FirstOrDefault(val => val.name == componentName);
+                        var component = ProgramEditor.main.connectedRobot?.GetComponentsInChildren<RobotBehaviour>().FirstOrDefault(val => val.Name == componentName);
                         if (component != null) {
                             var varinfo = VarInfo.Create(component.GetType(), attr.realtimeParameterName, BindingFlags.Public | BindingFlags.Instance);
                             defaultValue = varinfo.GetValue(component);

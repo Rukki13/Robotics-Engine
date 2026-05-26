@@ -25,7 +25,7 @@ public class UICartManual : MonoBehaviour
         trans.translation = new Vector3(xyLin.input.y, zLin.Value, xyLin.input.x) * 0.2f;
         trans.rotation = new Vector3(xyRot.input.x, zRot.Value, xyRot.input.y) * 100;
         if (arm == null) {
-            arm = FindObjectsOfType<ArmDevice>().FirstOrDefault(val => val.name.ToLower().Contains(armName));
+            arm = FindObjectsOfType<ArmDevice>().FirstOrDefault(val => val.Name.ToLower().Contains(armName));
             return;
         }
         
@@ -43,10 +43,10 @@ public class UICartManual : MonoBehaviour
 
     public IEnumerator SendCartCommand() {
         while (trans.translation != Vector3.zero || trans.rotation != Vector3.zero) {
-            yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(arm.id, nameof(ArmDevice.tcpVelocity), trans));
+            yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(arm.Id, nameof(ArmDevice.tcpVelocity), trans));
             yield return new WaitForSeconds(0.01f);
         }
-        yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(arm.id, nameof(ArmDevice.tcpVelocity), new Transformation()));
+        yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(arm.Id, nameof(ArmDevice.tcpVelocity), new Transformation()));
     }
 
 }

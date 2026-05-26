@@ -180,7 +180,7 @@ public class UIProgramBlock : MonoBehaviour
         {
             try
             {
-                if (ProgramEditor.main.components[i].fields.FirstOrDefault(val => val.name == nameof(RobotBehaviour.name)).serializedValue == programFunction.componentName)
+                if (ProgramEditor.main.components[i].fields.FirstOrDefault(val => val.name == nameof(RobotBehaviour.Name)).serializedValue == programFunction.componentName)
                 {
                     component = ProgramEditor.main.components[i];
                     break;
@@ -303,7 +303,7 @@ public class ProgramFunction : ProgramInstruction
         if (targetComponent == null)
         {
             RobotBehaviour[] components = context.configuration.robotTransform.FindComponentsInChildren<RobotBehaviour>();
-            targetComponent = components.FirstOrDefault(val => val.name == componentName);
+            targetComponent = components.FirstOrDefault(val => val.Name == componentName);
 
             if (targetComponent == null)
             {

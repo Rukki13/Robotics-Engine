@@ -32,7 +32,7 @@ public class UIComponentRealtimeControllManager : MonoBehaviour
     public IEnumerator Initialize()
     {
         RobotConrigurationRoot configurationRoot = FindAnyObjectByType<RobotConrigurationRoot>();
-        RobotBehaviour[] components = configurationRoot.GetComponentsInChildren<RobotBehaviour>().Where(val => val.controllable == true).ToArray();
+        RobotBehaviour[] components = configurationRoot.GetComponentsInChildren<RobotBehaviour>().Where(val => val.Controllable == true).ToArray();
         for (int i = 0; i < components.Length; i++)
         {
             RobotBehaviour component = components[i];

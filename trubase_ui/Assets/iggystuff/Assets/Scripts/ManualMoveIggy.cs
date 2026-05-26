@@ -39,11 +39,11 @@ public class ManualMoveIggy : MonoBehaviour
             runnerCoroutine = null;
         }
         if (rightArm == null) {
-            rightArm = FindObjectsOfType<ArmDevice>().FirstOrDefault(val => val.name.ToLower().Contains("right"));
+            rightArm = FindObjectsOfType<ArmDevice>().FirstOrDefault(val => val.Name.ToLower().Contains("right"));
             return;
         }
         if (leftArm == null) {
-            leftArm = FindObjectsOfType<ArmDevice>().FirstOrDefault(val => val.name.ToLower().Contains("left"));
+            leftArm = FindObjectsOfType<ArmDevice>().FirstOrDefault(val => val.Name.ToLower().Contains("left"));
             return;
         }
         bool asdf = false;
@@ -106,10 +106,10 @@ public class ManualMoveIggy : MonoBehaviour
     public IEnumerator SendRunnerCommand(Vector2 input) {
         while (input != Vector2.zero) {
 
-            yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Vector2>(diffController.id, nameof(DifferentialDriveControler.manualMove), new Vector2(input.y, input.x)));
+            yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Vector2>(diffController.Id, nameof(DifferentialDriveControler.manualMove), new Vector2(input.y, input.x)));
             yield return new WaitForSeconds(0.1f);
         }
-        yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Vector2>(diffController.id, nameof(DifferentialDriveControler.manualMove), Vector2.zero));
+        yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Vector2>(diffController.Id, nameof(DifferentialDriveControler.manualMove), Vector2.zero));
     }
 
 
@@ -126,14 +126,14 @@ public class ManualMoveIggy : MonoBehaviour
                 }
             }
             if (asdf) {
-                yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<JointAngles>(arm.id, nameof(ArmDevice.jointVelocities), jointAngles));
+                yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<JointAngles>(arm.Id, nameof(ArmDevice.jointVelocities), jointAngles));
 
             } else {
                 break;
             }
             yield return new WaitForSeconds(0.01f);
         }
-        yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<JointAngles>(arm.id, nameof(ArmDevice.jointVelocities), new JointAngles()));
+        yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<JointAngles>(arm.Id, nameof(ArmDevice.jointVelocities), new JointAngles()));
     }
 
 }

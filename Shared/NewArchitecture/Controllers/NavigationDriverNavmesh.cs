@@ -64,7 +64,7 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver
     {
         base.Initialize();
 #if ROBOT
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             CheckForChanges();
         }
@@ -78,11 +78,11 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver
     {
         EnvironmentMap foundMap = robotTransform.FindComponentInParents<EnvironmentMap>();
 #if ROBOT
-        if (activeMap != foundMap || (foundMap != null && lastAppliedMapChange != activeMap.lastChange) || navigationMapAgentRadius != navigationDevice.bounds.bounds.width * 0.5f)
+        if (activeMap != foundMap || (foundMap != null && lastAppliedMapChange != activeMap.LastChange) || navigationMapAgentRadius != navigationDevice.bounds.bounds.width * 0.5f)
         {
             Debug.Log("MapChanges");
             activeMap = foundMap;
-            lastAppliedMapChange = activeMap.lastChange;
+            lastAppliedMapChange = activeMap.LastChange;
             navigationMapAgentRadius = navigationDevice.bounds.bounds.width * 0.5f;
             PlayerLoopActionManager.PlayerLoopAction handle = PlayerLoopActionManager.main.AddPlayerLoopAction(GenerateNavigationMap);
             handle.WaitOne(10_000);
@@ -464,7 +464,7 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver
                 {
                     if (i >= 29)
                     {
-                        throw new Exception($"Could not detect marker {marker.name}!");
+                        throw new Exception($"Could not detect marker {marker.Name}!");
                     }
 
                     drive.velocity = new Velocity2D(0, 0.2f);
@@ -769,7 +769,7 @@ public class NavigationDriverNavmesh : Driver, INavigationDriver
 
     private List<NavMeshBuildSource> areaSources = new List<NavMeshBuildSource>();
     private List<Mesh> areaMeshes = new List<Mesh>();
-    [Configurable(Configurable.PermissionLevel.Developer)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Developer)]
     public NavmeshSettings navMeshSettings;
     [Serializable]
     public class NavmeshSettings

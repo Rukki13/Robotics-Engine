@@ -12,6 +12,6 @@ public class SimHookDriver : Driver, IHookDriver
     }
     public override void Initialize() {
         base.Initialize();
-        operationState = OperationState.Ready;
+        OperationState = OperationState.Ready;
     }
 }

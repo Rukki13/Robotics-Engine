@@ -50,7 +50,7 @@ namespace TruOS.Shared
                     System.Type createType = type;
                     DefaultPopup popup = PopupManager.main.GetDefaultPopup();
                     UIFieldConfiguration configNameField = Instantiate(UIPrefabs.main.configField, popup.container);
-                    configNameField.Initialize(VarInfo.Create(typeof(RobotObject).GetField(nameof(RobotObject.name))));
+                    configNameField.Initialize(VarInfo.Create(typeof(RobotObject).GetField(nameof(RobotObject.Name))));
                     popup.Show("Create new " + path[1], "", new List<DefaultPopup.PopupOption>{
                     new DefaultPopup.PopupOption("Cancel",
                     delegate () {

@@ -8,7 +8,7 @@ public class IOLightDriver : Driver, ILightDriver {
     public List<OutputPinAddress> pins = new List<OutputPinAddress>();
     public override void Initialize() {
         base.Initialize();
-        operationState = OperationState.Ready;
+        OperationState = OperationState.Ready;
     }
     protected override void Update() {
         base.Update();

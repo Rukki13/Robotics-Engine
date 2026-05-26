@@ -65,13 +65,13 @@ public class RealtimeControllManager : MonoBehaviour
 
     public void HandleRealtimeCommand(RealtimeControllCommand cmd)
     {
-        var behavior = (RobotBehaviour)EnvironmentManager.main.activeEnvironment.robotTransform.FindComponentsInChildren<RobotBehaviour>().FirstOrDefault(val => ((RobotBehaviour)val).id == cmd.componentId);
+        var behavior = (RobotBehaviour)EnvironmentManager.main.activeEnvironment.robotTransform.FindComponentsInChildren<RobotBehaviour>().FirstOrDefault(val => ((RobotBehaviour)val).Id == cmd.componentId);
         if (behavior == null)
         {
             Debug.LogError("Could not find component with id " + cmd.componentId);
             return;
         }
-        if (!behavior.controllable)
+        if (!behavior.Controllable)
         {
             Debug.LogError("Component with id " + cmd.componentId + " is disabled for realtimecontroll");
             return;

@@ -69,7 +69,7 @@ public class LinearAxisDevice : RobotDevice
     public Range2D limits;
 
     [RealtimeControll("Jog", ValueDisplayType.Default, delayCutoff = 0.3f)]
-    public JogControll jog { get { return new JogControll(position, limits); } set { if (ownership == Ownership.Local) { linearAxisDriver.velocityJog = new JogCommand(value.target, 1); jogStopwatch.Restart(); } } }
+    public JogControll jog { get { return new JogControll(position, limits); } set { if (Ownership == Ownership.Local) { linearAxisDriver.velocityJog = new JogCommand(value.target, 1); jogStopwatch.Restart(); } } }
 
     System.Diagnostics.Stopwatch jogStopwatch = new();
 

@@ -19,7 +19,7 @@ public class HierarchyUIItem : MonoBehaviour
 
     public void Initialize(RobotTransform item) {
         this.item = item;
-        name.text = item.name;
+        name.text = item.Name;
     }
 
 
@@ -80,8 +80,8 @@ public class HierarchyUIItem : MonoBehaviour
         } else {
             selfImage.color = Color.clear;
         }
-        if(item.name != name.text) {
-            name.text = item.name;
+        if(item.Name != name.text) {
+            name.text = item.Name;
         }
 
 

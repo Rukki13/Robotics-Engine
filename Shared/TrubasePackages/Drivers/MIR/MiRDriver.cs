@@ -46,7 +46,7 @@ public class MiRDriver : Driver, ILocalizationDriver, IBatteryDriver {
 
     public override void Initialize() {
         base.Initialize();
-        if(ownership == Ownership.Local) {
+        if(Ownership == Ownership.Local) {
             InitMIR();
         }
     }
@@ -347,7 +347,7 @@ public class MiRDriver : Driver, ILocalizationDriver, IBatteryDriver {
                 Thread.Sleep(100);
             }
 
-            Debug.Log("Import Map " + map.name);
+            Debug.Log("Import Map " + map.Name);
             
             var mapData = api.GetMapData(url, MIRmapID);
             var t_imgdata = mapData.base_map;

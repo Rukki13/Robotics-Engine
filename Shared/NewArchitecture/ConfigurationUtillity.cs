@@ -161,7 +161,7 @@ public class SerializedField
             serializeType = SerializeType.reference;
 
             var reference = value as RobotObject;
-            serializedValue = reference != null ? reference.id : null;
+            serializedValue = reference != null ? reference.Id : null;
 
         }
         else if (typeInfo.parseMethod != null)
@@ -421,10 +421,10 @@ public class SerializedComponent
     public void Instantiate(Transform parent, Dictionary<string, RobotObject> referenceLookup)
     {
         instance = parent.gameObject.AddComponent(type) as RobotObject;
-        instance.id = id;
-        instance.ownerId = ownerId;
-        instance.controllable = controllable;
-        instance.configurable = configurable;
+        instance.Id = id;
+        instance.OwnerId = ownerId;
+        instance.Controllable = controllable;
+        instance.Configurable = configurable;
         referenceLookup.Add(id, instance);
     }
 
@@ -450,10 +450,10 @@ public class SerializedComponent
             }
             if (!onlyOverrideFields)
             {
-                instance.id = id;
-                instance.ownerId = ownerId;
-                instance.controllable = controllable;
-                instance.configurable = configurable;
+                instance.Id = id;
+                instance.OwnerId = ownerId;
+                instance.Controllable = controllable;
+                instance.Configurable = configurable;
             }
         }
         catch (Exception e)
@@ -538,7 +538,7 @@ public class SerializedComponent
 
         if (type == typeof(RobotTransform))
         {
-            instance.gameObject.name = instance.name;
+            instance.gameObject.name = instance.Name;
         }
 
     }
@@ -566,11 +566,11 @@ public class SerializedComponent
     }
     public SerializedComponent(RobotObject component, Type filter)
     {
-        id = component.id;
+        id = component.Id;
         type = component.GetType();
-        controllable = component.controllable;
-        ownerId = component.ownerId;
-        configurable = component.configurable;
+        controllable = component.Controllable;
+        ownerId = component.OwnerId;
+        configurable = component.Configurable;
         instance = component;
 
 
@@ -858,7 +858,7 @@ public class SerializedTransform
         var components = original.GetComponentsInChildren<RobotObject>();
         for (int i = 0; i < components.Length; i++)
         {
-            referenceLookup.Add(components[i].id, components[i]);
+            referenceLookup.Add(components[i].Id, components[i]);
         }
         UnpackFields(referenceLookup);
         return instance;
@@ -992,7 +992,7 @@ public static class ConfigurationUtillity
     public static void InitializeComponents(Transform root)
     {
         var objects = root.GetComponentsInChildren<RobotObject>();
-        objects = objects.OrderBy(val => val.initializationOrder).ToArray();// .OrderBy(val => val.GetType().GetMethod(nameof(RobotComponent.Initialize)).GetCustomAttribute<InitializationOrder>()?.order).ToArray();
+        objects = objects.OrderBy(val => val.InitializationOrder).ToArray();// .OrderBy(val => val.GetType().GetMethod(nameof(RobotComponent.Initialize)).GetCustomAttribute<InitializationOrder>()?.order).ToArray();
         var components = objects.Select(val => (val as RobotBehaviour)).Where(val => val != null).ToArray();
 
         for (int i = 0; i < components.Length; i++)
@@ -1166,7 +1166,7 @@ public static class ConfigurationUtillity
         if (component.GetType() == typeof(RobotTransform))
         {
             var robotTransform = component as RobotTransform;
-            result.parentId = robotTransform.parent?.id;
+            result.parentId = robotTransform.parent?.Id;
         }
         else
         {
@@ -1175,14 +1175,14 @@ public static class ConfigurationUtillity
             {
                 throw new Exception($"Component needs a {nameof(RobotTransform)} attached to it!");
             }
-            result.parentId = component.GetComponent<RobotTransform>().id;
+            result.parentId = component.GetComponent<RobotTransform>().Id;
         }
 
-        result.id = component.id;
+        result.id = component.Id;
         result.type = component.GetType();
-        result.controllable = component.controllable;
-        result.ownerId = component.ownerId;
-        result.configurable = component.configurable;
+        result.controllable = component.Controllable;
+        result.ownerId = component.OwnerId;
+        result.configurable = component.Configurable;
         result.instance = component;
 
 
@@ -1237,7 +1237,7 @@ public static class ConfigurationUtillity
         if (component.GetType() == typeof(RobotTransform))
         {
             var robotTransform = component as RobotTransform;
-            result.parentId = robotTransform.parent?.id;
+            result.parentId = robotTransform.parent?.Id;
         }
         else
         {
@@ -1246,14 +1246,14 @@ public static class ConfigurationUtillity
             {
                 throw new Exception($"Component needs a {nameof(RobotTransform)} attached to it!");
             }
-            result.parentId = component.GetComponent<RobotTransform>().id;
+            result.parentId = component.GetComponent<RobotTransform>().Id;
         }
 
-        result.id = component.id;
+        result.id = component.Id;
         result.type = component.GetType();
-        result.controllable = component.controllable;
-        result.ownerId = component.ownerId;
-        result.configurable = component.configurable;
+        result.controllable = component.Controllable;
+        result.ownerId = component.OwnerId;
+        result.configurable = component.Configurable;
         result.instance = component;
 
 

@@ -267,7 +267,7 @@ public class FairinoFR20Driver : Driver
             HandleConnectResult();
 
             // Diagnostic: if connection "failed" but _robot is non-null, something is very wrong
-            if (operationState == OperationState.Fault && _robot != null)
+            if (OperationState == OperationState.Fault && _robot != null)
                 _logger.LogWarning($"BUG: operationState is Fault but _robot is non-null (IsFullyConnected={_robot.IsFullyConnected()})");
         }
 
@@ -335,7 +335,7 @@ public class FairinoFR20Driver : Driver
 
         _stateUpdateInterval = 1f / _stateUpdateRate;
         IsConnecting = true;
-        operationState = OperationState.Connecting;
+        OperationState = OperationState.Connecting;
 
         Task.Run(() =>
         {
@@ -390,7 +390,7 @@ public class FairinoFR20Driver : Driver
         _connectSuccess = false;
         _connectError = 0;
         _connectException = null;
-        operationState = OperationState.Off;
+        OperationState = OperationState.Off;
     }
 
     /// <summary>
@@ -691,7 +691,7 @@ public class FairinoFR20Driver : Driver
         if (_connectException != null)
         {
             _logger.LogError($"Connection threw: {_connectException.Message}");
-            operationState = OperationState.Fault;
+            OperationState = OperationState.Fault;
             _connectException = null;
             return;
         }
@@ -699,7 +699,7 @@ public class FairinoFR20Driver : Driver
         if (_connectSuccess)
         {
             _connectSuccess = false;
-            operationState = OperationState.Ready;
+            OperationState = OperationState.Ready;
 
             // Subscribe to per-channel state changes for logging and event forwarding
             SubscribeToConnectionEvents(_robot.StateConnection);
@@ -715,7 +715,7 @@ public class FairinoFR20Driver : Driver
         {
             _logger.LogError($"Connection failed (error {_connectError}): {RobotErrorHelper.Describe(_connectError)}");
             _logger.LogError($"  _robot assigned: {_robot != null}, _connectSuccess: {_connectSuccess}, _connectError: {_connectError}");
-            operationState = OperationState.Fault;
+            OperationState = OperationState.Fault;
         }
     }
 
@@ -731,11 +731,11 @@ public class FairinoFR20Driver : Driver
 
             // Update driver operation state based on aggregate connection health
             if (newState == ManagedConnection.State.Failed)
-                operationState = OperationState.Fault;
+                OperationState = OperationState.Fault;
             else if (newState == ManagedConnection.State.Reconnecting)
-                operationState = OperationState.Connecting;
+                OperationState = OperationState.Connecting;
             else if (_robot.IsFullyConnected())
-                operationState = OperationState.Ready;
+                OperationState = OperationState.Ready;
         };
     }
 

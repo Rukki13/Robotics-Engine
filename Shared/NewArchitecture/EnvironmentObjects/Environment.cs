@@ -40,7 +40,7 @@ public class RobotEnvironment : EnvironmentObject
                 for (int i = 0; i < dirtyObjects.Count; i++)
                 {
                     RobotObject dirtyComponent = dirtyObjects[i];
-                    dirtyComponent.isDirty = false;
+                    dirtyComponent.IsDirty = false;
                 }
                 dirtyCommit = new EnvironmentCommit(dirtyObjects, dirtyDeletedComponents, OwnerShipManager.OwnershipId);
 
@@ -103,12 +103,12 @@ public class RobotEnvironment : EnvironmentObject
     public static RobotEnvironment CreateDefault(EnvironmentInfo environmentInfo)
     {
         RobotTransform robotTransform = new GameObject().AddComponent<RobotTransform>();
-        robotTransform.name = environmentInfo.name;
-        robotTransform.ownerId = environmentInfo.owner;
+        robotTransform.Name = environmentInfo.name;
+        robotTransform.OwnerId = environmentInfo.owner;
         RobotEnvironment environment = robotTransform.gameObject.AddComponent<RobotEnvironment>();
-        environment.id = environmentInfo.id;
-        environment.ownerId = environmentInfo.owner;
-        environment.name = environmentInfo.name;
+        environment.Id = environmentInfo.id;
+        environment.OwnerId = environmentInfo.owner;
+        environment.Name = environmentInfo.name;
 
         EnvironmentObject defaultMap = environment.CreateEnvironmentObject(typeof(EnvironmentMap), "DefaultMap", environment, Vector3.zero, Quaternion.identity, null);
         defaultMap.GetComponent<RobotTransform>().parent = robotTransform;
@@ -119,17 +119,17 @@ public class RobotEnvironment : EnvironmentObject
 
     public RobotObject FindComponentById(string id)
     {
-        return GetComponentsInChildren<RobotObject>().FirstOrDefault(val => val.id == id);
+        return GetComponentsInChildren<RobotObject>().FirstOrDefault(val => val.Id == id);
     }
 
     public EnvironmentObject FindEnvironmentObjectById(string id)
     {
-        return GetComponentsInChildren<EnvironmentObject>().FirstOrDefault(val => val.id == id);
+        return GetComponentsInChildren<EnvironmentObject>().FirstOrDefault(val => val.Id == id);
     }
 
     public void ApplyCommitChangesToLoadedEnvironment(EnvironmentCommit commit)
     {
-        Dictionary<string, RobotObject> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotObject>().ToDictionary(key => key.id, val => val);//todo make constant tracked dictionary
+        Dictionary<string, RobotObject> referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotObject>().ToDictionary(key => key.Id, val => val);//todo make constant tracked dictionary
 
         ConfigurationUtillity.InstantiateConfigurationV2(commit.changes, referenceLookup);
 
@@ -156,7 +156,7 @@ public class RobotEnvironment : EnvironmentObject
                 }
             }
         }
-        RobotObject[] changesInitOrder = commit.changes.Select(val => val.instance).OrderBy(val => val.initializationOrder).ToArray();
+        RobotObject[] changesInitOrder = commit.changes.Select(val => val.instance).OrderBy(val => val.InitializationOrder).ToArray();
         for (int i = 0; i < changesInitOrder.Length; i++)
         {
             try
@@ -172,7 +172,7 @@ public class RobotEnvironment : EnvironmentObject
 
     public void Commit(EnvironmentCommit commit, Action<EnvironmentCommit, bool> commitCallback)
     {//TODO AddToCurrentCommit and Push function maybe merge | general cleanup
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             bool success = false;
             try
@@ -212,12 +212,12 @@ public class RobotEnvironment : EnvironmentObject
         localPosition.y = 0;
         //Quaternion localRotation = Quaternion.Inverse(parent.transform.rotation) * rotation;
         RobotTransform robotTransform = result.GetComponent<RobotTransform>();
-        robotTransform.ownerId = OwnerShipManager.OwnershipId;
-        robotTransform.name = name;
+        robotTransform.OwnerId = OwnerShipManager.OwnershipId;
+        robotTransform.Name = name;
         robotTransform.localPosition = localPosition;
         robotTransform.localRotation = localRotation;
-        result.name = name;
-        List<RobotObject> components = result.GetComponentsInChildren<RobotObject>().OrderBy(val => val.initializationOrder).ToList();
+        result.Name = name;
+        List<RobotObject> components = result.GetComponentsInChildren<RobotObject>().OrderBy(val => val.InitializationOrder).ToList();
         //result.GetComponentsInChildren<RobotComponent>().OrderBy(val => val.GetType().GetMethod(nameof(RobotComponent.Initialize)).GetCustomAttribute<InitializationOrder>()?.order).ToArray();
 
         RobotTransform[] transforms = components.Where(val => val.GetType() == typeof(RobotTransform)).Cast<RobotTransform>().ToArray();
@@ -238,13 +238,13 @@ public class RobotEnvironment : EnvironmentObject
         for (int i = 0; i < components.Count; i++)
         {
             RobotObject component = components[i];
-            component.ownerId = OwnerShipManager.OwnershipId;
+            component.OwnerId = OwnerShipManager.OwnershipId;
         }
 
         for (int i = 0; i < components.Count; i++)
         {
             RobotObject component = components[i];
-            component.id = component.GetType().Name + Guid.NewGuid();
+            component.Id = component.GetType().Name + Guid.NewGuid();
             component.Initialize();
         }
 
@@ -257,7 +257,7 @@ public class RobotEnvironment : EnvironmentObject
     public void DeleteEnvironmentObject(EnvironmentObject environmentObject)
     {
         RobotObject[] recursive = environmentObject.GetComponentsInChildren<RobotObject>();
-        Commit(new EnvironmentCommit(new List<RobotObject>(), environmentObject.GetComponentsInChildren<RobotObject>().Select(val => val.id).ToList(), OwnerShipManager.OwnershipId), null);
+        Commit(new EnvironmentCommit(new List<RobotObject>(), environmentObject.GetComponentsInChildren<RobotObject>().Select(val => val.Id).ToList(), OwnerShipManager.OwnershipId), null);
     }
 
 
@@ -296,7 +296,7 @@ public class RobotEnvironment : EnvironmentObject
     //}
     public IEnumerator DestroyEnvironmentObject(EnvironmentObject environmentObject, Action<bool> callback)
     {
-        switch (environmentObject.ownership)
+        switch (environmentObject.Ownership)
         {
             case Ownership.Local:
                 Destroy(environmentObject);
@@ -315,7 +315,7 @@ public class RobotEnvironment : EnvironmentObject
     }
 
 
-    string basePath { get { return EnvironmentManager.environmentPath + "/" + id + "/"; } }
+    string basePath { get { return EnvironmentManager.environmentPath + "/" + Id + "/"; } }
     string sourcePath { get { return basePath + "Source/"; } }
     string commitPath { get { return basePath + "Commits/"; } }
 
@@ -341,7 +341,7 @@ public class RobotEnvironment : EnvironmentObject
 
     public void WriteCommit(EnvironmentCommit commit)
     {
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             commit.stateTime = DateTime.Now.Ticks; //TODO use cluster time 
         }
@@ -708,7 +708,7 @@ public class RobotEnvironment : EnvironmentObject
             Dictionary<string, RobotObject> referenceLookup = new Dictionary<string, RobotObject>();
             for (int i = 0; i < environmentObjects.Length; i++)
             {
-                referenceLookup.Add(environmentObjects[i].id, environmentObjects[i]);
+                referenceLookup.Add(environmentObjects[i].Id, environmentObjects[i]);
             }
             for (int i = 0; i < changes.Count; i++)
             {

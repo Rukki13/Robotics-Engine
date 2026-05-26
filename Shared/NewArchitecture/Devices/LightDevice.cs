@@ -21,7 +21,7 @@ public class LightDevice : RobotDevice {
     object lightLock = new object();
     public override void Initialize() {
         base.Initialize();
-        operationState = OperationState.Ready;
+        OperationState = OperationState.Ready;
     }
     protected override void OnEnable() {
         base.OnEnable();
@@ -30,7 +30,7 @@ public class LightDevice : RobotDevice {
         base.Update();
 
 
-        if(operationState != OperationState.Ready) { return; }
+        if(OperationState != OperationState.Ready) { return; }
 
         var mesh = GetComponent<RobotModel>()?.mesh;
         if (mesh != null) {

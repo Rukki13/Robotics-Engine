@@ -38,13 +38,13 @@ public class PblUI : MonoBehaviour
             if(selectedStorage.payload == null) {
 
                 if (storage.storageState == PickByLightStorageController.StorageState.Free) {
-                    Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<PickByLightStorageController.StorageState>(storage.id, nameof(storage.storageState), PickByLightStorageController.StorageState.Interact)));
+                    Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<PickByLightStorageController.StorageState>(storage.Id, nameof(storage.storageState), PickByLightStorageController.StorageState.Interact)));
                 } else if (storage.storageState == PickByLightStorageController.StorageState.Interact) {
                     var payload = EnvironmentManager.main.activeEnvironment.CreateEnvironmentObject(typeof(Payload), testname, selectedStorage, new Vector3(), Quaternion.identity, null) as Payload;
                     payload.destination = testDestination;
                     payload.size = RobotBounds.FromSizeOffset(testSize, new Vector3(0, testSize.y / 2, 0));
                     payload.SetDirty();
-                    Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<PickByLightStorageController.StorageState>(storage.id, nameof(storage.storageState), PickByLightStorageController.StorageState.Occupied)));
+                    Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<PickByLightStorageController.StorageState>(storage.Id, nameof(storage.storageState), PickByLightStorageController.StorageState.Occupied)));
                 }
             } else {
                 EnvironmentManager.main.activeEnvironment.DeleteEnvironmentObject(storage.payload);
@@ -54,7 +54,7 @@ public class PblUI : MonoBehaviour
     }
 
     public void GoNext() {
-        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(adsf.id, nameof(ProgramController.pause), false)));
+        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(adsf.Id, nameof(ProgramController.pause), false)));
 
     }
 }

@@ -59,7 +59,7 @@ public class EpsonDriver : Driver, IArmDriver
     protected override void Update()
     {
         base.Update();
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             armDevice._tcpTransformation = tcpPosition;
         }
@@ -67,7 +67,7 @@ public class EpsonDriver : Driver, IArmDriver
 
     protected override void OnApplicationQuit()
     {
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             CloseConnection();
         }
@@ -76,7 +76,7 @@ public class EpsonDriver : Driver, IArmDriver
     public override void Initialize()
     {
         base.Initialize();
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             operationThread = new Thread(OpenConnection);
             operationThread.Start();

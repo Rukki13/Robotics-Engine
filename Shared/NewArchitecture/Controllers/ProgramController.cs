@@ -96,7 +96,7 @@ public class ProgramController : RobotController, IProgramControll
     {
         get
         {
-            if (ownership == Ownership.Local)
+            if (Ownership == Ownership.Local)
             {
                 lock (contextLock)
                 {
@@ -111,7 +111,7 @@ public class ProgramController : RobotController, IProgramControll
         }
         set
         {
-            if (ownership != Ownership.Local)
+            if (Ownership != Ownership.Local)
             {
                 _callStacks = value;
             }
@@ -239,14 +239,14 @@ public class ProgramController : RobotController, IProgramControll
 
     public void Play()
     {
-        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(play), true)));
+        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(Id, nameof(play), true)));
     }
 
     public void Pause()
     {
-        if (ownership == Ownership.Remote)
+        if (Ownership == Ownership.Remote)
         {
-            Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(pause), !isPaused)));
+            Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(Id, nameof(pause), !isPaused)));
         }
     }
 
@@ -257,9 +257,9 @@ public class ProgramController : RobotController, IProgramControll
 
     public void AddProgramToQueueByName(string programName)
     {
-        if (ownership == Ownership.Remote)
+        if (Ownership == Ownership.Remote)
         {
-            Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<string>(id, nameof(addProgramToQueueByName), programName)));
+            Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<string>(Id, nameof(addProgramToQueueByName), programName)));
         }
     }
     List<string> IProgramControll.AvailablePrograms()
@@ -288,7 +288,7 @@ public class ProgramController : RobotController, IProgramControll
 
     void IProgramControll.Stop()
     {
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             StopExecution();
             var root = robotTransform.FindComponentInParents<RobotConrigurationRoot>();
@@ -297,7 +297,7 @@ public class ProgramController : RobotController, IProgramControll
             {
                 try
                 {
-                    Debug.Log("stop" + item.name);
+                    Debug.Log("stop" + item.Name);
                     item.StopExecution();
                 }
                 catch (Exception e)
@@ -306,9 +306,9 @@ public class ProgramController : RobotController, IProgramControll
                 }
             }
         }
-        else if (ownership == Ownership.Remote)
+        else if (Ownership == Ownership.Remote)
         {
-            Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(stop), true)));
+            Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(Id, nameof(stop), true)));
         }
     }
     public override void StopExecution()
@@ -335,7 +335,7 @@ public class ProgramController : RobotController, IProgramControll
 
     protected override void Update()
     {
-        if (ownership == Ownership.Local && initialized)
+        if (Ownership == Ownership.Local && initialized)
         { //todo add watch to program folder
             if (activeProgram == null)
             {

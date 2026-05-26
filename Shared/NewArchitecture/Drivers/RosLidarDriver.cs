@@ -17,7 +17,7 @@ public class RosLidarDriver : Driver, ILidarDriver {
 
     public override void Initialize() {
         base.Initialize();
-        if (ownership == Ownership.Local) {
+        if (Ownership == Ownership.Local) {
             Debug.Log("Subscribe " + topicName);
             //rosDevice.Subscribe<RosSharp.RosBridgeClient.MessageTypes.Sensor.LaserScan>(topicName, OnScan);
             //rosDevice.Subscribe<RosSharp.RosBridgeClient.MessageTypes.Sensor.LaserScan>(topicName, OnScan, System.TimeSpan.FromMilliseconds(0), 1, int.MaxValue, SubscriberCompression.Cbor, false);

@@ -8,7 +8,7 @@ public class OpcuaDevice : RobotDevice
     public override void Initialize()
     {
         base.Initialize();
-        operationState = OperationState.Initializing;
+        OperationState = OperationState.Initializing;
 
         // Device init code
     }
@@ -17,8 +17,8 @@ public class OpcuaDevice : RobotDevice
     {
         base.Update();
 
-        if (driver.operationState != OperationState.Ready) { return; }
-        operationState = OperationState.Ready;
+        if (driver.OperationState != OperationState.Ready) { return; }
+        OperationState = OperationState.Ready;
 
         // Device update code
     }

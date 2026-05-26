@@ -36,6 +36,6 @@ public class RealtimeToggleSlider : UICompnentRealtimeControllField<bool> {
     }
 
     public IEnumerator SendCommand(bool isOn) {
-        yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(component.id, fielName, isOn));
+        yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(component.Id, fielName, isOn));
     }
 }

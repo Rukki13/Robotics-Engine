@@ -41,7 +41,7 @@ public class RobotConrigurationRoot : RobotBehaviour
 
     public RobotConrigurationRoot()
     {
-        initializationOrder = 1000;
+        InitializationOrder = 1000;
     }
     public override void Initialize()
     {
@@ -49,10 +49,10 @@ public class RobotConrigurationRoot : RobotBehaviour
             speedMultiplier = 1;
         }
         base.Initialize();
-        if (ownership != Ownership.Local)
+        if (Ownership != Ownership.Local)
         {
             StopAllCoroutines();
-            referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotObject>().ToDictionary(key => key.id, val => val);//todo make constant tracked dictionary in evnironment
+            referenceLookup = EnvironmentManager.main.activeEnvironment.GetComponentsInChildren<RobotObject>().ToDictionary(key => key.Id, val => val);//todo make constant tracked dictionary in evnironment
             StartCoroutine(UpdateRealtimeInfo());
         }
 
@@ -68,7 +68,7 @@ public class RobotConrigurationRoot : RobotBehaviour
             {
 
 
-                yield return Cluster.main.GetRealtime(new EnvironmentInfo(EnvironmentManager.main.activeEnvironment), id, delegate (bool success, string serializedRealtime)
+                yield return Cluster.main.GetRealtime(new EnvironmentInfo(EnvironmentManager.main.activeEnvironment), Id, delegate (bool success, string serializedRealtime)
                 {
                     if (success)
                     {

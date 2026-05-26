@@ -28,12 +28,12 @@ public class OwnerShipManager : MonoBehaviour
     public static readonly string emptyGuid = Guid.Empty.ToString();
 
     public static Ownership GetOwnership(RobotObject component) {
-        if (string.IsNullOrWhiteSpace(component.ownerId)) {
+        if (string.IsNullOrWhiteSpace(component.OwnerId)) {
             return Ownership.Undefined;
-        } else if (component.ownerId == emptyGuid) {
+        } else if (component.OwnerId == emptyGuid) {
             return Ownership.Untracked;
         } else {
-            return component.ownerId == _ownershipId ? Ownership.Local : Ownership.Remote;
+            return component.OwnerId == _ownershipId ? Ownership.Local : Ownership.Remote;
         }
     }
 

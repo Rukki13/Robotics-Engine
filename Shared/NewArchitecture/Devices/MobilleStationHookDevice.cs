@@ -15,7 +15,7 @@ public class MobilleStationHookDevice : HookDevice {
     
     public override void Initialize() {
         base.Initialize();
-        operationState = OperationState.Ready;
+        OperationState = OperationState.Ready;
 
 
         //Just for safety 
@@ -34,8 +34,8 @@ public class MobilleStationHookDevice : HookDevice {
     bool _extended;
     protected override void Update() {
         base.Update();
-        if (operationState != OperationState.Ready) { return; }
-        if (driver.operationState != OperationState.Ready) { return; }
+        if (OperationState != OperationState.Ready) { return; }
+        if (driver.OperationState != OperationState.Ready) { return; }
 
 
         if (navigation == null) {
@@ -148,7 +148,7 @@ public class HookDevice : RobotDevice {
 
     public override void Initialize() {
         base.Initialize();
-        operationState = OperationState.Ready;
+        OperationState = OperationState.Ready;
     }
 
 
@@ -156,9 +156,9 @@ public class HookDevice : RobotDevice {
 
     protected override void Update() {
         base.Update();
-        if (operationState != OperationState.Ready) { return; }
-        if (driver.operationState != OperationState.Ready) { return; }
-        if (ownership == Ownership.Local) {
+        if (OperationState != OperationState.Ready) { return; }
+        if (driver.OperationState != OperationState.Ready) { return; }
+        if (Ownership == Ownership.Local) {
             extended = hookDriver.GetExtended();
         }
     }

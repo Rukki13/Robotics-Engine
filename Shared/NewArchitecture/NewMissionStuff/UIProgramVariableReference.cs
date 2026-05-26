@@ -94,18 +94,18 @@ public class ProgramVariableReference : ProgramInstruction
     {
         type = environmentObject.GetType();
         typeName = type.FullName;
-        name = environmentObject.name;
+        name = environmentObject.Name;
         Access = new Access(true, false);
-        referenceId = environmentObject.id;
+        referenceId = environmentObject.Id;
         variableType = VariableType.environmentObject;
     }
     public ProgramVariableReference(RobotTransform robTrans)
     {
         type = robTrans.GetType();
         typeName = type.FullName;
-        name = robTrans.name;
+        name = robTrans.Name;
         Access = new Access(true, false);
-        referenceId = robTrans.id;
+        referenceId = robTrans.Id;
         variableType = VariableType.environmentObject;
     }
 
@@ -148,13 +148,13 @@ public class ProgramVariableReference : ProgramInstruction
                     RobotTransform result = null;
                     PlayerLoopActionManager.main.AddPlayerLoopAction(delegate ()
                     {
-                        result = EnvironmentManager.main.activeEnvironment.gameObject.GetComponentsInChildren<RobotTransform>().FirstOrDefault(val => val.id == referenceId);
+                        result = EnvironmentManager.main.activeEnvironment.gameObject.GetComponentsInChildren<RobotTransform>().FirstOrDefault(val => val.Id == referenceId);
                     }).WaitOne(1000000);
                     return result;
                 }
                 else
                 {
-                    return EnvironmentManager.main.activeEnvironment.robotTransform.FindComponentsInChildren(type).FirstOrDefault(val => val.id == referenceId);
+                    return EnvironmentManager.main.activeEnvironment.robotTransform.FindComponentsInChildren(type).FirstOrDefault(val => val.Id == referenceId);
                 }
             default:
                 break;

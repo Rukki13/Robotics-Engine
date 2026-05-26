@@ -27,9 +27,9 @@ public class EnvironmentInfo
     }
     public EnvironmentInfo(RobotEnvironment robotEnvironment)
     {
-        name = robotEnvironment.name;
-        id = robotEnvironment.id;
-        owner = robotEnvironment.ownerId;
+        name = robotEnvironment.Name;
+        id = robotEnvironment.Id;
+        owner = robotEnvironment.OwnerId;
     }
 
 
@@ -220,9 +220,9 @@ public class EnvironmentManager : MonoBehaviour
 
     void Save(RobotEnvironment environment)
     {
-        string path = environmentPath + environment.id + ".json";
+        string path = environmentPath + environment.Id + ".json";
         File.WriteAllText(path, ConfigurationUtillity.SerializeConfiguration(environment.transform, typeof(Configurable), out _, true));
-        File.WriteAllText(environmentPath + environment.id + "EnvironmentInfo.json", JsonUtility.ToJson(new EnvironmentInfo(environment)));
+        File.WriteAllText(environmentPath + environment.Id + "EnvironmentInfo.json", JsonUtility.ToJson(new EnvironmentInfo(environment)));
     }
 
 
@@ -246,9 +246,9 @@ public class EnvironmentManager : MonoBehaviour
             {
                 var environmentObject = environmentObjects[i];
 
-                if (environmentObject.lastChange > lastStateTime)
+                if (environmentObject.LastChange > lastStateTime)
                 {
-                    Debug.Log("Environment Changes " + environmentObject.id);
+                    Debug.Log("Environment Changes " + environmentObject.Id);
                     resullt.changes.Add(new SerializedComponent(environmentObject, typeof(Configurable)));
                 }
             }
@@ -327,7 +327,7 @@ public class EnvironmentManager : MonoBehaviour
             Dictionary<string, RobotObject> referenceLookup = new Dictionary<string, RobotObject>();
             for (int i = 0; i < environmentObjects.Length; i++)
             {
-                referenceLookup.Add(environmentObjects[i].id, environmentObjects[i]);
+                referenceLookup.Add(environmentObjects[i].Id, environmentObjects[i]);
             }
             for (int i = 0; i < changes.Count; i++)
             {

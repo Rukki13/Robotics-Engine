@@ -42,7 +42,7 @@ public class OpcuaDriver : Driver, IOpcuaDriver
     public override void Initialize()
     {
         base.Initialize();
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             _opcua = opcuaAuthentication switch
             {
@@ -69,7 +69,7 @@ public class OpcuaDriver : Driver, IOpcuaDriver
     protected override void Update()
     {
         base.Update();
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
 
         }
@@ -78,7 +78,7 @@ public class OpcuaDriver : Driver, IOpcuaDriver
     protected override void OnApplicationQuit()
     {
         base.OnApplicationQuit();
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             _cancel.Cancel();
             _opcua.CloseSession();

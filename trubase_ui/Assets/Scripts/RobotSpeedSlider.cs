@@ -26,6 +26,6 @@ public class RobotSpeedSlider : MonoBehaviour
 
     public void OnSliderChange() {
 
-        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<float>(selectedRobot.id, nameof(RobotConrigurationRoot.speedMultiplier), slider.value)));
+        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<float>(selectedRobot.Id, nameof(RobotConrigurationRoot.speedMultiplier), slider.value)));
     }
 }

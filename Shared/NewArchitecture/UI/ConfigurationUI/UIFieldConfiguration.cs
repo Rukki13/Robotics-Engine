@@ -95,7 +95,7 @@ public class UIFieldConfiguration : MonoBehaviour, IUIFieldLabel {
         if (realtimeControll) {
             var realtimeType = typeof(RealtimeControllCommand<>).MakeGenericType(new Type[]{ rootField.varInfo.varType });
             
-            var realtimecmd = (RealtimeControllCommand)Activator.CreateInstance(realtimeType, componentUI.robotObject.id, rootField.varInfo.varName, rootField.GetValue());//string componentId, string fieldName, T value
+            var realtimecmd = (RealtimeControllCommand)Activator.CreateInstance(realtimeType, componentUI.robotObject.Id, rootField.varInfo.varName, rootField.GetValue());//string componentId, string fieldName, T value
             Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(realtimecmd));
         }
 

@@ -42,7 +42,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6565722080396482212}
-  - component: {fileID: 753866017691943967}
+  - component: {fileID: 8574313992800391989}
   m_Layer: 0
   m_Name: SC_SimpleScreen
   m_TagString: Untagged
@@ -65,7 +65,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 3042390735009177837}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &753866017691943967
+--- !u!114 &8574313992800391989
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -74,11 +74,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 2036251751033594095}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6508598837ddc66459219062edd3b79a, type: 3}
+  m_Script: {fileID: 11500000, guid: 43529ff6342baec45adf6a9f25e55238, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TruOS.TrubaseUI.Features.AppRouters.SC_SimpleScreen
-  _routeRef:
-    _path: /home/map
+  m_EditorClassIdentifier: Assembly-CSharp::TruOS.Features.UI.Map.SC_Map
+  PopUpPrefab: {fileID: 0}
+  _logger:
+    level: 0
+    logColor: {r: 1, g: 1, b: 1, a: 1}
   _screen: {fileID: 707150898087488042}
 --- !u!1001 &5714259299240944613
 PrefabInstance:
@@ -88,6 +90,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 3042390735009177837}
     m_Modifications:
+    - target: {fileID: 2864745959971054886, guid: 400411fa5b25e6649a082a43957bc71b, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2864745959971054886, guid: 400411fa5b25e6649a082a43957bc71b, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2864745959971054886, guid: 400411fa5b25e6649a082a43957bc71b, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3191147605494386600, guid: 400411fa5b25e6649a082a43957bc71b, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -166,6 +180,22 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3191147605494386600, guid: 400411fa5b25e6649a082a43957bc71b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4821455446219071885, guid: 400411fa5b25e6649a082a43957bc71b, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4821455446219071885, guid: 400411fa5b25e6649a082a43957bc71b, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4821455446219071885, guid: 400411fa5b25e6649a082a43957bc71b, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4821455446219071885, guid: 400411fa5b25e6649a082a43957bc71b, type: 3}
+      propertyPath: m_SizeDelta.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5088343483524106703, guid: 400411fa5b25e6649a082a43957bc71b, type: 3}

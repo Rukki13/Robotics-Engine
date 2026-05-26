@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1115683558516704510
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1135803172319037315}
+  - component: {fileID: -8984764662193822566}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1135803172319037315
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1115683558516704510}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 143.60094, y: 76.84147, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &-8984764662193822566
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1115683558516704510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d7a2b4a8abc31748b05d96b1f43429f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TruOS.Features.Audio.AudioManager
+  _buttonMechanical:
+    clips:
+    - {fileID: 8300000, guid: 51f2a3450f0605d439334de64999b004, type: 3}
+    - {fileID: 8300000, guid: d76fe7901f976e249aaada8403e9d911, type: 3}
+    - {fileID: 8300000, guid: dfedbf2206080d34bb540dc88103dd40, type: 3}
+    - {fileID: 8300000, guid: 79eb48a9a24d88d4d8190c5736a41a26, type: 3}
+  _buttonGlass:
+    clips: []
+  _buttonWooden:
+    clips:
+    - {fileID: 8300000, guid: 10afc197398567744a8d1d87180041c6, type: 3}
+    - {fileID: 8300000, guid: 02f5e88c05703b8419f897ef37f5a6d0, type: 3}
+    - {fileID: 8300000, guid: 5178cd83bcb582f4685155d7a049e2dc, type: 3}
+    - {fileID: 8300000, guid: bf4950668859ea040b6fed4a52150b5c, type: 3}
+    - {fileID: 8300000, guid: b5077a43b877d2f4bb5a549e5217ba8e, type: 3}
+  _scifi:
+    clips:
+    - {fileID: 8300000, guid: bf7216661bc702349a71141b30822bd5, type: 3}
+    - {fileID: 8300000, guid: 40cd4901880e5f34dbf8def4acf51ec3, type: 3}
+  _info:
+    clips: []
+  _error:
+    clips: []
+  _success:
+    clips: []

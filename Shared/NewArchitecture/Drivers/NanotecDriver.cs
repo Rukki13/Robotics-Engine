@@ -60,9 +60,9 @@ public class NanotecDriver : Driver, ILinearAxisDriver, IDIODriver
     {
         base.Initialize();
 
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
-            operationState = OperationState.Connecting;
+            OperationState = OperationState.Connecting;
             StartControlTask();
         }
     }
@@ -78,7 +78,7 @@ public class NanotecDriver : Driver, ILinearAxisDriver, IDIODriver
 
             WaitForMotor(token);
             InitMotor();
-            operationState = OperationState.Ready;
+            OperationState = OperationState.Ready;
 
             while (!token.IsCancellationRequested)
             {

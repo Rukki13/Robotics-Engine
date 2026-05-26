@@ -76,7 +76,7 @@ namespace Dryve
         protected override void Update()
         {
 
-            if (ownership == Ownership.Local)
+            if (Ownership == Ownership.Local)
             {
                 if (settings.autoConnect && (workerThread == null || !workerThread.IsAlive))
                 {
@@ -162,7 +162,7 @@ namespace Dryve
 
         public void Run(string ip = null, int port = -1)
         {
-            operationState = OperationState.Initializing;
+            OperationState = OperationState.Initializing;
             if (ip != null) { settings.ip = ip; }
             if (port != -1) { settings.port = port; }
 
@@ -343,7 +343,7 @@ namespace Dryve
 
             Debug.Log("Initializing Dryve Done.");
             initialized = true;
-            operationState = OperationState.Ready;
+            OperationState = OperationState.Ready;
         }
 
         public void Homing(bool forceHoming = false)

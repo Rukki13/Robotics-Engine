@@ -49,7 +49,7 @@ public abstract class Driver : RobotBehaviour, IDriver {
 
 public interface IDriver 
 {
-    public OperationState state { get { return (this as RobotObject).operationState; } }
+    public OperationState state { get { return (this as RobotObject).OperationState; } }
 
 
 }

@@ -486,7 +486,7 @@ public class EnvironmentView : MonoBehaviour
                 }
             }
 
-            selectionPath.text = string.Join(" > ", parents.Select(val => typeof(EnvironmentObject).IsAssignableFrom(val.GetType()) ? ((EnvironmentObject)val).name : val.id).Reverse());
+            selectionPath.text = string.Join(" > ", parents.Select(val => typeof(EnvironmentObject).IsAssignableFrom(val.GetType()) ? ((EnvironmentObject)val).Name : val.Id).Reverse());
             selectionPath.transform.parent.gameObject.SetActive(true);
 
             EnvironmentEditorButtonSideMenu.main.RegisterEditors(editors.Where(val => val.IsValidFor(selectedComponent)).ToList());

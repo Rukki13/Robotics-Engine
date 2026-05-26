@@ -62,7 +62,7 @@ public class FanucCRXDriver : Driver, IArmDriver
         //base.Initialize();
         // if (ownership != Ownership.Local) return;
 
-        operationState = OperationState.Connecting;
+        OperationState = OperationState.Connecting;
 
         _regServer = new RegServerClient(FanucIp, RegServerPort, _mainThreadQueue);
         _regServer.Connection.OnStateChanged += OnConnectionStateChanged;
@@ -97,17 +97,17 @@ public class FanucCRXDriver : Driver, IArmDriver
 
         if (regConnected && stateConnected)
         {
-            operationState = OperationState.Ready;
+            OperationState = OperationState.Ready;
             Debug.Log("[FanucCRX] Both connections established.");
         }
         else if (newState == ManagedConnection.State.Failed)
         {
-            operationState = OperationState.Fault;
+            OperationState = OperationState.Fault;
         }
-        else if (operationState == OperationState.Ready &&
+        else if (OperationState == OperationState.Ready &&
                  (newState == ManagedConnection.State.Reconnecting || newState == ManagedConnection.State.Disconnected))
         {
-            operationState = OperationState.Connecting;
+            OperationState = OperationState.Connecting;
         }
     }
 
@@ -149,9 +149,9 @@ public class FanucCRXDriver : Driver, IArmDriver
         }
 
         if (state.FaultCode != 0 || state.EStopActive)
-            operationState = OperationState.Fault;
-        else if (operationState != OperationState.Ready)
-            operationState = OperationState.Ready;
+            OperationState = OperationState.Fault;
+        else if (OperationState != OperationState.Ready)
+            OperationState = OperationState.Ready;
     }
 
     #endregion

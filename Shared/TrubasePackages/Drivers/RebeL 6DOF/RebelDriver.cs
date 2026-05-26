@@ -31,7 +31,7 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
     // Update is called once per frame
     protected override void Update()
     {
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             cri.velocityScale = Mathf.RoundToInt(Mathf.Clamp(configurationRoot.speedMultiplier * 100, 1, 100));
 
@@ -152,7 +152,7 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
     public override void Initialize()
     {
         base.Initialize();
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             cri = new CRIClient();
             cri.startupDelay = startupDelay;
@@ -170,7 +170,7 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
         base.OnDestroy();
         if (initialized)
         {
-            if (ownership == Ownership.Local)
+            if (Ownership == Ownership.Local)
             {
                 cri.Disconnect();
             }

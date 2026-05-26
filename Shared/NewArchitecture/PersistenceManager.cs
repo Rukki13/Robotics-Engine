@@ -110,7 +110,7 @@ public class PersistenceManager : MonoBehaviour
             public PersistentField(RobotBehaviour behavior, FieldInfo field) {
                 this.behavior = behavior;
                 this.field = field;
-                path = PersistenceManager.main.persistentPath + behavior.id + "/" + field.Name + ".json";
+                path = PersistenceManager.main.persistentPath + behavior.Id + "/" + field.Name + ".json";
 
             }
         }
@@ -121,7 +121,7 @@ public class PersistenceManager : MonoBehaviour
             this.behavior = behavior;
             this.persitentFields = new PersistentField[persistentFields.Length];
 
-            string dir = PersistenceManager.main.persistentPath + behavior.id ;
+            string dir = PersistenceManager.main.persistentPath + behavior.Id ;
             if (!Directory.Exists(dir)) {
                 Directory.CreateDirectory(dir);
             }

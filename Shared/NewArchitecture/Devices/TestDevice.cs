@@ -32,7 +32,7 @@ public class TestDevice : RobotDevice
     public override void Initialize()
     {
         base.Initialize();
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             StartCoroutine(MakeTestData());
         }
@@ -40,8 +40,8 @@ public class TestDevice : RobotDevice
         {
             StartCoroutine(PrintTestData());
         }
-        Debug.Log($"TestDevice {ownership}!");
-        operationState = OperationState.Ready;
+        Debug.Log($"TestDevice {Ownership}!");
+        OperationState = OperationState.Ready;
     }
 
     protected override void Update()

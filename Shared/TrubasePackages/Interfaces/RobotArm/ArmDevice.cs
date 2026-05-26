@@ -70,36 +70,36 @@ public class ArmDevice : RobotDevice
 
     public IArmDriver armDriver { get { return driver as IArmDriver; } }
 
-    [Configurable(Configurable.PermissionLevel.Admin)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Admin)]
     public float jogLinearVelocity = 0.1f;
-    [Configurable(Configurable.PermissionLevel.Admin)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Admin)]
     public float jogLinearAcceleration = 0.1f;
-    [Configurable(Configurable.PermissionLevel.Admin)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Admin)]
     public float jogAngularVelocity = 0.1f;
-    [Configurable(Configurable.PermissionLevel.Admin)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Admin)]
     public float jogAngularAcceleration = 0.1f;
 
 
     [RealtimeControll("Joint Jog Target", ValueDisplayType.None, delayCutoff = 0.3f)]
-    public JointAngles jointAngles { get { return _jointAngles; } set { if (ownership == Ownership.Local) { jogType = JogType.JointTarget; jogStopwatch.Restart(); jogTargetJoints = value.ToArray(); } else { _jointAngles = value; } } }
+    public JointAngles jointAngles { get { return _jointAngles; } set { if (Ownership == Ownership.Local) { jogType = JogType.JointTarget; jogStopwatch.Restart(); jogTargetJoints = value.ToArray(); } else { _jointAngles = value; } } }
     [Realtime(Realtime.RealtimeLevel.Always)]
     public JointAngles _jointAngles;
 
 
     [RealtimeControll("Joint Jog Velocity", ValueDisplayType.None, delayCutoff = 0.3f)]
-    public JointAngles jointVelocities { get { return _jointVelocities; } set { if (ownership == Ownership.Local) { jogType = JogType.JointVel; jogStopwatch.Restart(); armDriver.JogJoints(value.ToArray(), jogAngularAcceleration); } else { _jointVelocities = value; } } }
+    public JointAngles jointVelocities { get { return _jointVelocities; } set { if (Ownership == Ownership.Local) { jogType = JogType.JointVel; jogStopwatch.Restart(); armDriver.JogJoints(value.ToArray(), jogAngularAcceleration); } else { _jointVelocities = value; } } }
     [Realtime(Realtime.RealtimeLevel.Always)]
     public JointAngles _jointVelocities;
 
 
     [RealtimeControll("Linear Jog Target", ValueDisplayType.None, delayCutoff = 0.3f)]
-    public Transformation tcpTransformation { get { return _tcpTransformation; } set { if (ownership == Ownership.Local) { jogType = JogType.CartTarget; jogStopwatch.Restart(); targetTransformation = value; } else { _tcpTransformation = value; } } }
+    public Transformation tcpTransformation { get { return _tcpTransformation; } set { if (Ownership == Ownership.Local) { jogType = JogType.CartTarget; jogStopwatch.Restart(); targetTransformation = value; } else { _tcpTransformation = value; } } }
     [Realtime(Realtime.RealtimeLevel.Always)]
     public Transformation _tcpTransformation;
 
 
     [RealtimeControll("Linear Jog Velocity", ValueDisplayType.None, delayCutoff = 0.3f)]
-    public Transformation tcpVelocity { get { return _tcpVelocity; } set { if (ownership == Ownership.Local) { jogType = JogType.CartVel; jogStopwatch.Restart(); armDriver.JogCartesian(value.translation, value.rotation, jogLinearAcceleration, jogAngularAcceleration); } else { _tcpVelocity = value; } } }
+    public Transformation tcpVelocity { get { return _tcpVelocity; } set { if (Ownership == Ownership.Local) { jogType = JogType.CartVel; jogStopwatch.Restart(); armDriver.JogCartesian(value.translation, value.rotation, jogLinearAcceleration, jogAngularAcceleration); } else { _tcpVelocity = value; } } }
     [Realtime(Realtime.RealtimeLevel.Always)]
     public Transformation _tcpVelocity;
 
@@ -113,7 +113,7 @@ public class ArmDevice : RobotDevice
     public float[] jogTargetJoints;
     public Transformation targetTransformation;
 
-    [Configurable(permissionLevel = Configurable.PermissionLevel.Admin)]
+    [Configurable(permissionLevel = TruOS.Shared.Configurable.PermissionLevel.Admin)]
     public List<ArmJointDevice> joints;
 
     [Realtime(Realtime.RealtimeLevel.Always)]
@@ -226,7 +226,7 @@ public class ArmDevice : RobotDevice
         }
         //relRotasdf = axis *angle;
 
-        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(id, nameof(tcpVelocity),
+        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<Transformation>(Id, nameof(tcpVelocity),
             //new Transformation(transform.InverseTransformDirection( handle.transformHandleModel.transform.position - handle.transform.position),
             //new Transformation(handle.transform.InverseTransformPoint(handle.transformHandleModel.transform.position),
             new Transformation(transform.InverseTransformPoint(handle.transformHandleModel.transform.position) - startDragPosLocal,

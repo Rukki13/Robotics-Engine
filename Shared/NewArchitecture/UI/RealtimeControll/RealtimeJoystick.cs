@@ -24,10 +24,10 @@ public class RealtimeJoystick : UICompnentRealtimeControllField<Vector2>
     {
         while (joystick.dragging)
         {
-            yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Vector2>(component.id, fielName, new Vector2(joystick.inputValue.y, joystick.inputValue.x)));
+            yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Vector2>(component.Id, fielName, new Vector2(joystick.inputValue.y, joystick.inputValue.x)));
             yield return new WaitForSeconds(0.1f);
         }
-        yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Vector2>(component.id, fielName, Vector2.zero));
+        yield return Cluster.main.RealtimeCommand(new RealtimeControllCommand<Vector2>(component.Id, fielName, Vector2.zero));
         controllCoroutine = null;
     }
 }

@@ -174,7 +174,7 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver
             StopReadingMapVisualization();
             Thread.Sleep(1000);
             long recordingStart = DateTime.Now.Ticks;
-            string boschMapName = map.name + recordingStart;
+            string boschMapName = map.Name + recordingStart;
             Debug.Log("boschMapName " + boschMapName);
             bool success = SaveMapFromRecording(currentNameRecording, boschMapName);
             Debug.Log("MAPPING _ 7");
@@ -291,7 +291,7 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver
     Thread operationThread;
     public void StartLocalization()
     {
-        operationState = OperationState.Initializing;
+        OperationState = OperationState.Initializing;
         // boschIp = ROSConfig.main.MasterIP;  // assumes that ROS master runs on on same machine as localization docker containers
         //boschIp = localizationIP;  // assumes that ROS master runs on on same machine as localization docker containers
         Debug.Log("start localization");
@@ -322,13 +322,13 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver
             {
                 StartLocalization();
                 EnvironmentMap map = robotTransform.FindComponentInParents<EnvironmentMap>();
-                ChangeActiveMap(map.name + map.lastRecordingTime);
+                ChangeActiveMap(map.Name + map.lastRecordingTime);
                 while (true)
                 {
                     try
                     {
                         MapNameOnBosch = GetNameActiveMap();
-                        operationState = OperationState.Ready;
+                        OperationState = OperationState.Ready;
                     }
 
                     catch (Exception e)
@@ -344,13 +344,13 @@ public class BoschRockitDriver : Driver, ILocalizationDriver, ILidarDriver
             catch (ThreadAbortException e)
             {
                 EndLocalization();
-                operationState = OperationState.Off;
+                OperationState = OperationState.Off;
                 return;
             }
 
             catch (Exception e)
             {
-                operationState = OperationState.Fault;
+                OperationState = OperationState.Fault;
                 Debug.LogException(e);
             }
 

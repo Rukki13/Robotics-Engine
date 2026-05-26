@@ -5,13 +5,13 @@ using UnityEngine;
 
 public class ArmJointDevice : RobotDevice
 {
-    [Configurable(Configurable.PermissionLevel.Admin)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Admin)]
     public Vector3 axis;
-    [Configurable(Configurable.PermissionLevel.Admin)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Admin)]
     public float minAngle;
-    [Configurable(Configurable.PermissionLevel.Admin)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Admin)]
     public float maxAngle;
-    [Configurable(Configurable.PermissionLevel.Admin)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Admin)]
     public float angleOffset;
 
     [RealtimeControll("Angle", ValueDisplayType.None, delayCutoff = 0.3f)]
@@ -93,6 +93,6 @@ public class ArmJointDevice : RobotDevice
             }
         }
 
-        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<float>(id, nameof(ArmJointDevice.Angle), targetAngle)));
+        Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<float>(Id, nameof(ArmJointDevice.Angle), targetAngle)));
     }
 }

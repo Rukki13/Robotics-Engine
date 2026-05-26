@@ -111,7 +111,7 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver
                             ClearError();
                             UpdateErrorRegister();
                             Debug.LogError("miControlRight" + error);
-                            operationState = OperationState.Fault;
+                            OperationState = OperationState.Fault;
                         }
                         else
                         {
@@ -152,11 +152,11 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver
                         }
                         iocounter++;
 
-                        operationState = OperationState.Ready;
+                        OperationState = OperationState.Ready;
                     }
                     catch (Exception e)
                     {
-                        operationState = OperationState.Fault;
+                        OperationState = OperationState.Fault;
                         Debug.LogException(e);
                     }
 
@@ -205,12 +205,12 @@ public class MiControllDriver : Driver, IMotorDriver, IDIODriver
     }
     public void InitializeMotor()
     {
-        operationState = OperationState.Connecting;
-        while (canBus.operationState != OperationState.Ready)
+        OperationState = OperationState.Connecting;
+        while (canBus.OperationState != OperationState.Ready)
         {
             System.Threading.Thread.Sleep(100);
         }
-        operationState = OperationState.Initializing;
+        OperationState = OperationState.Initializing;
         while (true)
         {
             try

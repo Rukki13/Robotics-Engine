@@ -42,6 +42,6 @@ public class EnvironmentPosition : EnvironmentObject2D
 
     public override string ToString()
     {
-        return $"Environment Position {name}: {position.x:F3}, {position.y:F3} {rotation}�";
+        return $"Environment Position {Name}: {position.x:F3}, {position.y:F3} {rotation}�";
     }
 }

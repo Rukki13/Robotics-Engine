@@ -172,8 +172,8 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
 
      void UpdateValues() {
         try {
-            while(canBus.operationState != OperationState.Ready) {
-                operationState = OperationState.Connecting;
+            while(canBus.OperationState != OperationState.Ready) {
+                OperationState = OperationState.Connecting;
                 Thread.Sleep(10);
             }
 
@@ -291,9 +291,9 @@ public class VartaEasybladeDriver : Driver, IBatteryDriver
             if (shutdown) {
                 canBus.WriteSdo(nodeId, setDeepSleeDevice, DeepSleepDeviceCommand.Shutdown);
             }
-            operationState = OperationState.Ready;
+            OperationState = OperationState.Ready;
         }catch(Exception e) {
-            operationState = OperationState.Fault;
+            OperationState = OperationState.Fault;
             Debug.LogException(e);
         }
     }

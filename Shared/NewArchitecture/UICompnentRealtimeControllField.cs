@@ -30,7 +30,7 @@ public abstract class UICompnentRealtimeControllField<T> : UICompnentRealtimeCon
         base.Initialize(component, field);
         if (fieldType != typeof(T))
         {
-            Debug.LogError($"Wrong type for realtime controll {component.id} {component.GetType().FullName} expected type {nameof(T)} got {fieldType}");
+            Debug.LogError($"Wrong type for realtime controll {component.Id} {component.GetType().FullName} expected type {nameof(T)} got {fieldType}");
             gameObject.SetActive(false);
         }
     }

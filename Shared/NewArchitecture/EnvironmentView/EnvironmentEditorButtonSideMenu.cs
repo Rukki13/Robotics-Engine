@@ -50,7 +50,7 @@ public class EnvironmentEditorButtonSideMenu : MonoBehaviour
         DefaultPopup popup = PopupManager.main.GetDefaultPopup();
         UIComponentConfiguration configUI = Instantiate(componentConfigurationPrefab, popup.container);
         configUI.Initalize(EnvironmentView.main.selectedComponent);
-        popup.Show(EnvironmentView.main.selectedComponent.name, "", new List<DefaultPopup.PopupOption>() {
+        popup.Show(EnvironmentView.main.selectedComponent.Name, "", new List<DefaultPopup.PopupOption>() {
             new DefaultPopup.PopupOption("Discard", delegate () {
 
                 return true;
@@ -73,7 +73,7 @@ public class EnvironmentEditorButtonSideMenu : MonoBehaviour
         if (target.GetType() == typeof(EnvironmentMap)) {
             return;
         }
-        PopupManager.main.GetDefaultPopup().Show("Delete " + target.GetType() + " " + target.name, "Do you want to permanetly delete " + target.GetType() + " " + target.name + "?", new List<DefaultPopup.PopupOption> {
+        PopupManager.main.GetDefaultPopup().Show("Delete " + target.GetType() + " " + target.Name, "Do you want to permanetly delete " + target.GetType() + " " + target.Name + "?", new List<DefaultPopup.PopupOption> {
                 new DefaultPopup.PopupOption("Cancel",
                 delegate () {
                     return true;

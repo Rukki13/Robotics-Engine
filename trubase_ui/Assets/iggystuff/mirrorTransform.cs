@@ -16,7 +16,7 @@ public class mirrorTransform : MonoBehaviour {
     // Update is called once per frame
     void Update() {
         if (target == null) {
-            target = FindObjectsByType<RobotTransform>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID).FirstOrDefault(val => val.name == name)?.transform;
+            target = FindObjectsByType<RobotTransform>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID).FirstOrDefault(val => val.Name == name)?.transform;
             return;
         }
         if (global) {

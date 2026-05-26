@@ -13,7 +13,7 @@ public class UIRealtimeControllMenu : MonoBehaviour
     public virtual void Initialize(RobotBehaviour component)
     {
         this.component = component;
-        componentName.text = component.name;
+        componentName.text = component.Name;
 
         VarInfo[] fields = component.GetType()
             .GetFields()
@@ -38,7 +38,7 @@ public class UIRealtimeControllMenu : MonoBehaviour
                 if (prefab == null)
                 {
                     Debug.LogError($"Could not find prefab for realtime controll for {attr.name}/{attr.displayType} " +
-                        $"(RobotBehaviour: {component.name}/{component.gameObject.name}");
+                        $"(RobotBehaviour: {component.Name}/{component.gameObject.name}");
                     continue;
                 }
                 fieldsCount++;

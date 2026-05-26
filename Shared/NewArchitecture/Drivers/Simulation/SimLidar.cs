@@ -28,11 +28,11 @@ public class SimLidar : Driver, ILidarDriver
     public Vector2 debugPoint;
     public override void Initialize() {
         base.Initialize();
-        if (ownership == Ownership.Local) {
+        if (Ownership == Ownership.Local) {
 
 
             simulatedLidarTransform = GameObject.Find(lidarTransformId).transform;
-            operationState = OperationState.Ready;
+            OperationState = OperationState.Ready;
         }
     }
 
@@ -41,7 +41,7 @@ public class SimLidar : Driver, ILidarDriver
     // Update is called once per frame
     protected override void Update()
     {
-        if (operationState != OperationState.Ready) { return; }
+        if (OperationState != OperationState.Ready) { return; }
 
         base.Update();
 #if ROBOT

@@ -18,15 +18,15 @@ public class IODevice : RobotDevice
     public override void Initialize()
     {
         base.Initialize();
-        operationState = OperationState.Initializing;
+        OperationState = OperationState.Initializing;
     }
 
     protected override void Update()
     {
         base.Update();
 
-        if (driver.operationState != OperationState.Ready) { return; }
-        operationState = OperationState.Ready;
+        if (driver.OperationState != OperationState.Ready) { return; }
+        OperationState = OperationState.Ready;
         for (int i = 0; i < dIn.Length; i++)
         {
             dIn[i] = ioDriver.inputs[i + inputOffset];

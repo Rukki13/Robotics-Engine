@@ -33,7 +33,7 @@ public class SimArm : Driver, IArmDriver
     public override void Initialize()
     {
         base.Initialize();
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
 
             simJoints = FindObjectsOfType<SimJointController>().FirstOrDefault(val => val.gameObject.name == ikSolverId);
@@ -210,7 +210,7 @@ public class SimArm : Driver, IArmDriver
 
     void Update()
     {
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             if (!running)
             {
@@ -254,7 +254,7 @@ public class SimArm : Driver, IArmDriver
                     Debug.Log("Asgd3");
                 }
             }
-            if (ownership == Ownership.Local)
+            if (Ownership == Ownership.Local)
             {
                 for (int i = 0; i < 6; i++)
                 {

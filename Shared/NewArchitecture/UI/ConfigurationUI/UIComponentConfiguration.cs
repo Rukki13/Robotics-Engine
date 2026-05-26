@@ -32,7 +32,7 @@ public class UIComponentConfiguration : MonoBehaviour, IUIFieldLabel {
             typeInput.text = "(" + robotObject.GetType().Name + ")";
         }
         if (nameInput != null) { 
-            var nameInfo = varInfos.FirstOrDefault(val => val.varName == nameof(RobotObject.name));
+            var nameInfo = varInfos.FirstOrDefault(val => val.varName == nameof(RobotObject.Name));
             if (nameInfo != null) {
                 varInfos.Remove(nameInfo);
                 nameInput.Initialize(nameInfo);
@@ -83,7 +83,7 @@ public class UIComponentConfiguration : MonoBehaviour, IUIFieldLabel {
             typeInput.text = "(" + robotObject.GetType().Name + ")";
         }
         if (nameInput != null) {
-            var nameInfo = varInfos.FirstOrDefault(val => val.varName == nameof(RobotObject.name));
+            var nameInfo = varInfos.FirstOrDefault(val => val.varName == nameof(RobotObject.Name));
             if (nameInfo != null) {
                 varInfos.Remove(nameInfo);
                 nameInput.Initialize(nameInfo);

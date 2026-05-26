@@ -23,7 +23,7 @@ public class CustomPositionEditor : CustomRobotEditor<EnvironmentPosition>
             RobotBehaviour rb = EnvironmentView.main.OnClick();
             if (rb != null && rb is EnvironmentPosition ep)
             {
-                Debug.Log($"CLICKED {ep.name}");
+                Debug.Log($"CLICKED {ep.Name}");
 
                 if (_path == null)
                 {
@@ -34,17 +34,17 @@ public class CustomPositionEditor : CustomRobotEditor<EnvironmentPosition>
                     }
 
                     EnvironmentObject result = EnvironmentManager.main.activeEnvironment.CreateEnvironmentObject(
-                    typeof(EnvironmentPath), $"Path {target.name}", parentObject,
+                    typeof(EnvironmentPath), $"Path {target.Name}", parentObject,
                     Vector3.zero, Quaternion.identity,
                     delegate (RobotEnvironment.EnvironmentCommit commit, bool success)
                     {
                         if (success)
                         {
-                            Debug.Log($"Created new path from {target.name}");
+                            Debug.Log($"Created new path from {target.Name}");
                         }
                         else
                         {
-                            Debug.Log($"Could not creat new path from {target.name}");
+                            Debug.Log($"Could not creat new path from {target.Name}");
                         }
                     });
 

@@ -17,7 +17,7 @@ namespace TruOS.Shared.Features.Program
             for (int i = 0; i < components.Length; i++)
             {
                 RobotBehaviour component = components[i];
-                if (!component || !component.controllable) continue;
+                if (!component || !component.Controllable) continue;
 
                 // Component
                 Type componentType = component.GetType();
@@ -50,7 +50,7 @@ namespace TruOS.Shared.Features.Program
                 }
 
                 if (fieldEntries != null || methodEntries != null)
-                    componentEntries.Add(new ProgramExportedComponent(component.name, componentType, fieldEntries, methodEntries));
+                    componentEntries.Add(new ProgramExportedComponent(component.Name, componentType, fieldEntries, methodEntries));
             }
 
             AppPersistentData.Program.AddToComponentList(componentEntries);

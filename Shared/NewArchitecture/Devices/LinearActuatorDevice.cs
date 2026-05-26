@@ -20,7 +20,7 @@ public class LinearActuatorDevice : RobotDevice
     {
         base.Initialize();
 
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             _mighty = new MightyZAPClient(pythonPath, serialPort, deviceId);
         }

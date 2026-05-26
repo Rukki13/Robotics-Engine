@@ -43,7 +43,7 @@ public class SickCola2Driver : Driver, ILidarDriver {
     public override void Initialize() {
         base.Initialize();
 
-        if(ownership != Ownership.Local) { return; }
+        if(Ownership != Ownership.Local) { return; }
 
         // 3) UDP listen -------------------------------------------------------
         receiveThread = new Thread(ListenUdp);

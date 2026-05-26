@@ -66,7 +66,7 @@ public class RobotBoundsController : RobotController, IBoundsSupplier {
 
     [Realtime(Realtime.RealtimeLevel.Always)]
     public RobotBounds bounds;
-    [Configurable(Configurable.PermissionLevel.Admin)]
+    [Configurable(TruOS.Shared.Configurable.PermissionLevel.Admin)]
     [Persistent]
     public RobotBounds selfBounds;
 
@@ -113,7 +113,7 @@ public class RobotBoundsController : RobotController, IBoundsSupplier {
             diplayedBouds = bounds;
             meshFilter.mesh.vertices = GetCubeVerts(bounds.min, bounds.max);
         }
-        if (ownership == Ownership.Local) {
+        if (Ownership == Ownership.Local) {
             var boundsSuppliers = GetComponentsInChildren<IBoundsSupplier>();
             RobotBounds temp = selfBounds;
             for (int i = 0; i < boundsSuppliers.Length; i++) {

@@ -70,9 +70,9 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
         if (_exportPositions)
         {
             _exportPositions = false;
-            if (ownership == Ownership.Remote)
+            if (Ownership == Ownership.Remote)
             {
-                Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(StartExportPositions), true)));
+                Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(Id, nameof(StartExportPositions), true)));
             }
             else
             {
@@ -89,9 +89,9 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
         if (_importMap)
         {
             _importMap = false;
-            if (ownership == Ownership.Remote)
+            if (Ownership == Ownership.Remote)
             {
-                Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(id, nameof(StartImport), true)));
+                Cluster.main.StartCoroutine(Cluster.main.RealtimeCommand(new RealtimeControllCommand<bool>(Id, nameof(StartImport), true)));
             }
             else
             {
@@ -110,7 +110,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
     public override void Initialize()
     {
         base.Initialize();
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             importMap = () => { _importMap = true; };
 
@@ -330,7 +330,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
 
     private void ImportMap(EnvironmentMap map, long recordingStart = 0)
     {
-        Debug.Log("Import Map " + map.name);
+        Debug.Log("Import Map " + map.Name);
 
 #if !MAP_TESTING
         AgvInformation seerInfo = _api.GetAgvInformation();
@@ -541,7 +541,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
         }
         else
         {
-            throw new Exception($"Position {environmentPosition.name} not known to Seer.");
+            throw new Exception($"Position {environmentPosition.Name} not known to Seer.");
         }
 
         if (checkExistence)
@@ -551,7 +551,7 @@ public class SeerDriver : Driver, ILocalizationDriver, IBatteryDriver
 
             if (!map.AdvancedPointList.Select(val => val.InstanceName).Contains(remoteName))
             {
-                throw new Exception($"Position {environmentPosition.name} not known to Seer.");
+                throw new Exception($"Position {environmentPosition.Name} not known to Seer.");
             }
         }
 

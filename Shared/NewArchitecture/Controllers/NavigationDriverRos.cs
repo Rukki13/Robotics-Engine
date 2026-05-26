@@ -42,7 +42,7 @@ public class NavigationDriverRos : Driver, INavigationDriver
     {
         base.Initialize();
 #if ROBOT
-        if (ownership == Ownership.Local)
+        if (Ownership == Ownership.Local)
         {
             rosDevice.Subscribe<RosMsg.Sensor.LaserScan>("/scan/merged", HandleScanMerged);
             rosDevice.Subscribe<RosMsg.Geometry.PoseWithCovarianceStamped>("/robot_pose", HandleRobotPose);

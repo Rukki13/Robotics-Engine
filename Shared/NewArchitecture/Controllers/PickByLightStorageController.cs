@@ -19,7 +19,7 @@ public class PickByLightStorageController : RobotController {
 
     protected override void Update() {
         base.Update();
-        if(ownership == Ownership.Local) {
+        if(Ownership == Ownership.Local) {
 
 
             if(storageState != StorageState.Interact) {

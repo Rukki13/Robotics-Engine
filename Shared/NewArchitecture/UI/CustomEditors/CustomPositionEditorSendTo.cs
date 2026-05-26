@@ -38,7 +38,7 @@ public class CustomPositionEditorSendTo : CustomRobotEditor<EnvironmentPosition>
                             new ProgramFunction() {
                                 guid = Guid.NewGuid().ToString(),
                                 name = "Goto",
-                                componentName = navigation.name,
+                                componentName = navigation.Name,
                                 methodName = nameof(NavigationDevice.MoveTo),
                                 method = typeof(NavigationDevice).GetMethod(nameof(NavigationDevice.MoveTo), BindingFlags.Public | BindingFlags.Instance),
                                 parameters = new List<ProgramParameter>() {

@@ -33,7 +33,7 @@ namespace TruOS.Shared
                     SetValue(option);
                     OnChange();
                 });
-                contextMenu.options.Add(new ContextMenuData() { text = option.name, action = action });
+                contextMenu.options.Add(new ContextMenuData() { text = option.Name, action = action });
             }
         }
 
@@ -42,7 +42,7 @@ namespace TruOS.Shared
             this.value = value;
             if (value != null)
             {
-                selectionName.text = value.name;
+                selectionName.text = value.Name;
             }
         }
 
@@ -60,7 +60,7 @@ namespace TruOS.Shared
             }
             else
             {
-                selectionName.text = this.value.name;
+                selectionName.text = this.value.Name;
             }
         }
 
