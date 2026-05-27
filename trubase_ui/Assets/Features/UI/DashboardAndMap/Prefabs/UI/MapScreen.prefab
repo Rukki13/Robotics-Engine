@@ -77,10 +77,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 43529ff6342baec45adf6a9f25e55238, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TruOS.Features.UI.Map.SC_Map
-  PopUpPrefab: {fileID: 0}
+  _popUpPrefab: {fileID: 8275982647735764223}
   _logger:
     level: 0
-    logColor: {r: 1, g: 1, b: 1, a: 1}
+    logColor: {r: 0.88140154, g: 0.5879969, b: 0.7621273, a: 1}
   _screen: {fileID: 707150898087488042}
 --- !u!1001 &5714259299240944613
 PrefabInstance:
@@ -215,5 +215,10 @@ GameObject:
 --- !u!224 &7134857776025463885 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3191147605494386600, guid: 400411fa5b25e6649a082a43957bc71b, type: 3}
+  m_PrefabInstance: {fileID: 5714259299240944613}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &8275982647735764223 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4438036642765006618, guid: 400411fa5b25e6649a082a43957bc71b, type: 3}
   m_PrefabInstance: {fileID: 5714259299240944613}
   m_PrefabAsset: {fileID: 0}

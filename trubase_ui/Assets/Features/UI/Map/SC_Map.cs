@@ -11,11 +11,9 @@ using UnityEngine.InputSystem;
 namespace TruOS.Features.UI.Map
 {
     public class SC_Map : MonoBehaviour, IScreen
-    {  
+    {
         #region Serialized Fields
-        [SerializeField] private GameObject PopUpPrefab; 
-
-
+        [SerializeField] private GameObject _popUpPrefab;
         [Header("Logging")]
         [SerializeField] private MyLogger<SC_Map> _logger;
 
@@ -23,17 +21,19 @@ namespace TruOS.Features.UI.Map
 
         [SerializeField] private GameObject _screen;
         #endregion
-       
+
         #region Private Fields
         private readonly InputListener _listener = new();
         private IDisposable _screenRegistration;
-        private static readonly AppInput _ShiftA = new("Shift+A", new KeyChord(Key.A, shift: true));
+        private static readonly AppInput _shiftA = new("Shift+A", new KeyChord(Key.Q, shift: true));
+       
+
         #endregion
 
         #region Unity Lifecycle
         private void Awake()
         {
-            _listener.Subscribe(_ShiftA, OnShiftA);
+            _listener.Subscribe(_shiftA, OnShiftA);
         }
 
         private void Start()
@@ -48,10 +48,13 @@ namespace TruOS.Features.UI.Map
         #endregion
 
         #region Input Handlers
-        private void OnShiftA() {
+        private void OnShiftA()
+        {
+            _logger.Log("Pressed Shift A");
+            _popUpPrefab.SetActive(true);
 
-            _logger.Log("Shift+A was pressed on the Map screen!");
         }
+        
         #endregion
 
         #region IScreen 
@@ -59,7 +62,8 @@ namespace TruOS.Features.UI.Map
         {
             _logger.Log("Entering Map Screen!");
             _screen.SetActive(true);
-            InputManager.Instance?.SetInputListener(_listener);
+            if (InputManager.Instance)
+                InputManager.Instance.SetInputListener(_listener);
             return UniTask.CompletedTask;
         }
 
@@ -68,7 +72,8 @@ namespace TruOS.Features.UI.Map
             _logger.Log("Exited Map Screen!");
             _screen.SetActive(false);
             if (!isInitialHide)
-                InputManager.Instance?.ClearInputListener(_listener);
+                if (InputManager.Instance)
+                    InputManager.Instance.ClearInputListener(_listener);
             return UniTask.CompletedTask;
         }
         #endregion

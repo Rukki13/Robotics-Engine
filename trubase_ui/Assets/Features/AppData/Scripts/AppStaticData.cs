@@ -22,6 +22,9 @@ namespace TruOS.Features.AppData
             }
         }
 
+        [SerializeField] private Brand _brand;
+        public Brand brand => _brand;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Initialize()
         {
