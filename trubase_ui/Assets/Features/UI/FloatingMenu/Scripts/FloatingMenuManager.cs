@@ -19,8 +19,7 @@ namespace TruOS.Features.UI.FloatingMenu
         }
 
         [SerializeField] private RectTransform _canvasRT;
-        [SerializeField] private WC_FloatingMenu _wc_floatingPanel;
-        [SerializeField] private WC_FloatingMenu _floatingPanelPrefab;
+        [SerializeField] private WC_FloatingMenu _floatingMenuPrefab;
 
         private ObjectPool<WC_FloatingMenu> _floatingPanelPool;
 
@@ -36,7 +35,7 @@ namespace TruOS.Features.UI.FloatingMenu
             _floatingPanelPool = new(
                 createFunc: () =>
                 {
-                    var panel = Instantiate(_floatingPanelPrefab, _canvasRT);
+                    var panel = Instantiate(_floatingMenuPrefab, _canvasRT);
                     panel.gameObject.SetActive(false);
                     return panel;
                 },
@@ -57,23 +56,26 @@ namespace TruOS.Features.UI.FloatingMenu
         }
 
 
-        public void RequestFloatingMenu(WC_FloatingMenu.ItemData[] items, Vector2 screenPosition = default)
+        public WC_FloatingMenu RequestFloatingMenu(Vector2 screenPosition = default)
         {
+            WC_FloatingMenu floatingMenu = _floatingPanelPool.Get();
             if (screenPosition != default)
             {
+                // Calculate position
                 var canvas = _canvasRT.GetComponentInParent<Canvas>();
                 var cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRT, screenPosition, cam, out Vector2 localPoint);
-                ((RectTransform)_wc_floatingPanel.transform).anchoredPosition = localPoint;
+
+                ((RectTransform)floatingMenu.transform).anchoredPosition = localPoint;
             }
-            _wc_floatingPanel.Initialize(items);
-            _wc_floatingPanel.gameObject.SetActive(true);
+            floatingMenu.gameObject.SetActive(true);
+            return floatingMenu;
         }
 
         public void ReleaseFloatingMenu()
         {
-            _wc_floatingPanel.Reset();
-            _wc_floatingPanel.gameObject.SetActive(false);
+            _floatingMenuPrefab.Reset();
+            _floatingMenuPrefab.gameObject.SetActive(false);
         }
     }
 }
