@@ -130,14 +130,13 @@ namespace TruOS.Shared
     [AttributeUsage(AttributeTargets.Method)]
     public class ExportFunction : Attribute
     {
-        public string name;
-        public int order;
-
-        public Type customDisplay;
-        public string tooltip;
+        public string Name;
+        public int Order;
+        public Type CustomDisplay;
+        public string Tooltip;
         public ExportFunction(string name, Type returnType = null)
         {
-            this.name = name;
+            Name = name;
         }
     }
 

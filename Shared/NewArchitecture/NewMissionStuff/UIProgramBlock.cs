@@ -75,8 +75,8 @@ public class UIProgramBlock : MonoBehaviour
         ExportFunction function = method.GetCustomAttribute<ExportFunction>();
 
         returnType = method.ReturnType;
-        title.text = componentId + "." + function.name;//(returnType != null ? $"({returnType.FullName}) " : "") +
-        tooltip = function.tooltip;
+        title.text = componentId + "." + function.Name;//(returnType != null ? $"({returnType.FullName}) " : "") +
+        tooltip = function.Tooltip;
         ParameterInfo[] parameters = method.GetParameters();
 
         Depreceated depreceatedAttr = method.GetCustomAttribute<Depreceated>();

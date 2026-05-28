@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.Threading;
 using Cysharp.Threading.Tasks;
 
 namespace TruOS.Features.AppData
@@ -9,153 +7,119 @@ namespace TruOS.Features.AppData
     {
         private readonly List<ProgramNode> _nodes = new();
         private readonly Dictionary<int, ProgramNode> _nodeMap = new();
-        private int _nextIndex;
+        private int _nextId;
 
         public IReadOnlyList<ProgramNode> Nodes => _nodes;
         public State CurrentState { get; private set; } = State.Idle;
         public ProgramNode.ExecutionResult LatestExecutionResult { get; private set; }
 
-        private int _currentNodeIndex = -1;
-        private CancellationTokenSource _cts;
+        private ProgramExecutionContext _context;
 
         public bool TryAddNode(ProgramNode node)
         {
             if (node == null) return false;
 
-            node.Index = _nextIndex;
+            node.Id = _nextId;
             _nodes.Add(node);
-            _nodeMap[node.Index] = node;
-            _nextIndex++;
+            _nodeMap[node.Id] = node;
+            _nextId++;
             return true;
         }
 
         public bool TryRemoveNode(ProgramNode node)
         {
-            if (node == null || !_nodeMap.Remove(node.Index))
+            if (node == null || !_nodeMap.Remove(node.Id))
                 return false;
             _nodes.Remove(node);
             return true;
         }
 
-        public bool TryMoveNode(int fromIndex, int toIndex)
+        public bool TryMoveNode(int fromPosition, int toPosition)
         {
-            if (fromIndex < 0 || fromIndex >= _nodes.Count) return false;
-            if (toIndex < 0 || toIndex >= _nodes.Count) return false;
-            if (fromIndex == toIndex) return false;
+            if (fromPosition < 0 || fromPosition >= _nodes.Count) return false;
+            if (toPosition < 0 || toPosition >= _nodes.Count) return false;
+            if (fromPosition == toPosition) return false;
 
-            var node = _nodes[fromIndex];
-            _nodes.RemoveAt(fromIndex);
-            _nodes.Insert(toIndex, node);
+            var node = _nodes[fromPosition];
+            _nodes.RemoveAt(fromPosition);
+            _nodes.Insert(toPosition, node);
             return true;
+        }
+
+        public ProgramNode GetNodeById(int id)
+        {
+            return _nodeMap.TryGetValue(id, out var node) ? node : null;
         }
 
         public void ClearNodes()
         {
             _nodes.Clear();
             _nodeMap.Clear();
-            _nextIndex = 0;
+            _nextId = 0;
         }
 
-        public UniTask StartExecutionAt(int startNodeIndex)
+        public UniTask StartExecution(ProgramExecutionContext context, int startPosition = 0)
         {
-            if (CurrentState != State.Idle && CurrentState != State.Completed && CurrentState != State.Failed)
+            if (CurrentState == State.Running)
                 return UniTask.CompletedTask;
 
-            return SetState_Running(startNodeIndex);
+            _context = context;
+            return RunExecution(startPosition);
         }
 
-        public void PauseExecution()
+        private async UniTask RunExecution(int startPosition)
         {
-            if (CurrentState != State.Running)
-                return;
-
-            SetState(State.Paused);
-        }
-
-        public void ResumeExecution()
-        {
-            if (CurrentState != State.Paused)
-                return;
-
+            _context.IncrementActiveGraphs();
             SetState(State.Running);
-        }
-
-        public void StopExecution()
-        {
-            if (CurrentState == State.Idle)
-                return;
-
-            _cts?.Cancel();
-
-            if (_currentNodeIndex >= 0 && _nodeMap.TryGetValue(_currentNodeIndex, out var currentNode))
-                currentNode.Interrupt();
-
-            _currentNodeIndex = -1;
-            SetState(State.Idle);
-        }
-
-        private async UniTask SetState_Running(int startNodeIndex)
-        {
-            _cts?.Cancel();
-            _cts = new CancellationTokenSource();
-            SetState(State.Running);
-
             try
             {
-                await ExecuteNodes(startNodeIndex, _cts.Token);
+                await ExecuteNodes(startPosition);
             }
-            catch (OperationCanceledException)
+            catch (System.OperationCanceledException)
             {
+                SetState(State.Idle);
                 return;
+            }
+            finally
+            {
+                _context.DecrementActiveGraphs();
             }
 
             if (CurrentState == State.Running)
-                SetState_Completed();
+                SetState(State.Completed);
         }
 
-        private async UniTask ExecuteNodes(int startNodeIndex, CancellationToken cancellationToken)
+        private async UniTask ExecuteNodes(int startPosition)
         {
-            _currentNodeIndex = startNodeIndex;
+            var ct = _context.CancellationToken;
+            int position = startPosition;
 
-            while (_nodeMap.TryGetValue(_currentNodeIndex, out var node))
+            while (position >= 0 && position < _nodes.Count)
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                ct.ThrowIfCancellationRequested();
+                await _context.WaitWhilePaused();
+                ct.ThrowIfCancellationRequested();
 
-                while (CurrentState == State.Paused)
-                {
-                    await UniTask.Yield();
-                    cancellationToken.ThrowIfCancellationRequested();
-                }
-
-                cancellationToken.ThrowIfCancellationRequested();
-
-                if (CurrentState != State.Running)
-                    return;
-
-                LatestExecutionResult = await node.Execute();
+                var node = _nodes[position];
+                LatestExecutionResult = await node.Execute(_context);
 
                 if (!LatestExecutionResult.Success)
                 {
-                    SetState_Failed(LatestExecutionResult);
+                    SetState(State.Failed);
                     return;
                 }
 
-                _currentNodeIndex = LatestExecutionResult.NextNode == null
-                    ? _currentNodeIndex + 1
-                    : LatestExecutionResult.NextNode.Index;
+                if (LatestExecutionResult.NextNode != null)
+                {
+                    // Jump by node ID — find its current list position
+                    int jumpPos = _nodes.IndexOf(LatestExecutionResult.NextNode);
+                    position = jumpPos >= 0 ? jumpPos : -1;
+                }
+                else
+                {
+                    position++;
+                }
             }
-        }
-
-        private void SetState_Failed(ProgramNode.ExecutionResult result)
-        {
-            LatestExecutionResult = result;
-            SetState(State.Failed);
-        }
-
-        private void SetState_Completed()
-        {
-            _currentNodeIndex = -1;
-            SetState(State.Completed);
         }
 
         private void SetState(State state)
@@ -168,7 +132,6 @@ namespace TruOS.Features.AppData
             Idle,
             Running,
             Completed,
-            Paused,
             Failed
         }
     }

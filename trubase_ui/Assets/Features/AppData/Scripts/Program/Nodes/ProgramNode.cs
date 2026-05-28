@@ -7,19 +7,29 @@ namespace TruOS.Features.AppData
     [Serializable]
     public abstract class ProgramNode
     {
-        public int Index { get; internal set; } = -1;
+        public int Id { get; internal set; } = -1;
         public State CurrentState { get; protected set; } = State.NeverRan;
 
         protected CancellationTokenSource _cts;
         protected CancellationToken CancellationToken => _cts?.Token ?? CancellationToken.None;
 
-        public abstract UniTask<ExecutionResult> Execute();
-
-        public virtual void Interrupt()
+        public async UniTask<ExecutionResult> Execute(ProgramExecutionContext context)
         {
-            _cts?.Cancel();
-            CurrentState = State.Interrupted;
+            _cts?.Dispose();
+            _cts = CancellationTokenSource.CreateLinkedTokenSource(context.CancellationToken);
+            CurrentState = State.NeverRan;
+            try
+            {
+                return await OnExecute(context);
+            }
+            catch (OperationCanceledException)
+            {
+                CurrentState = State.Interrupted;
+                throw;
+            }
         }
+
+        protected abstract UniTask<ExecutionResult> OnExecute(ProgramExecutionContext context);
 
         public struct ExecutionResult
         {

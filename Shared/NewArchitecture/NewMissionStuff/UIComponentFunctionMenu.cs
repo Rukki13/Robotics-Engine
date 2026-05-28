@@ -15,8 +15,8 @@ public class UIComponentFunctionMenu : MonoBehaviour
         this.method = method;
         this.componentId = componentId;
         var attr = method.GetCustomAttribute<ExportFunction>();
-        functionName.text = attr.name;
-        order = attr.order;
+        functionName.text = attr.Name;
+        order = attr.Order;
     }
 
     public void Create() {

@@ -7,12 +7,10 @@ namespace TruOS.Features.AppData
 {
     public class ProgramNode_CallMethod : ProgramNode
     {
-        public object Target { get; set; }
         public ProgramExportedMethod Method { get; set; }
-        public object[] Parameters { get; set; }
         public ProgramNode NextNode { get; set; }
 
-        public override async UniTask<ExecutionResult> Execute()
+        protected override async UniTask<ExecutionResult> OnExecute(ProgramExecutionContext context)
         {
             if (Method == null)
             {
@@ -23,21 +21,40 @@ namespace TruOS.Features.AppData
             CurrentState = State.Running;
             try
             {
-                var returnObj = Method.MethodInfo.Invoke(Target, Parameters);
+                var args = BuildDefaultArgs();
+                var returnObj = Method.MethodInfo.Invoke(Method.Target, args);
                 await AwaitIfAsync(Method.MethodInfo.ReturnType, returnObj);
+                CancellationToken.ThrowIfCancellationRequested();
                 CurrentState = State.Completed;
                 return new ExecutionResult(true, NextNode);
+            }
+            catch (TargetInvocationException ex) when (ex.InnerException is OperationCanceledException oce)
+            {
+                throw oce;
             }
             catch (TargetInvocationException ex)
             {
                 CurrentState = State.Failed;
                 return new ExecutionResult(false, null, ex.InnerException?.Message ?? ex.Message);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 CurrentState = State.Failed;
                 return new ExecutionResult(false, null, ex.Message);
             }
+        }
+
+        private object[] BuildDefaultArgs()
+        {
+            var parameters = Method.Parameters;
+            if (parameters.Length == 0) return Array.Empty<object>();
+            var args = new object[parameters.Length];
+            for (int i = 0; i < parameters.Length; i++)
+            {
+                var pType = parameters[i].ParameterType;
+                args[i] = pType.IsValueType ? Activator.CreateInstance(pType) : null;
+            }
+            return args;
         }
 
         private static UniTask AwaitIfAsync(Type returnType, object returnObj)

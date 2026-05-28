@@ -10,7 +10,6 @@ namespace TruOS.Features.AppRouters
     public class Route
     {
         #region Public Properties
-
         /// <summary>The local segment name (e.g. "detail").</summary>
         public string Segment { get; }
 
@@ -25,17 +24,13 @@ namespace TruOS.Features.AppRouters
 
         /// <summary>The payload System.Type, or null for no-payload routes.</summary>
         public virtual Type PayloadType => null;
-
         #endregion
 
         #region Private Fields
-
         private readonly Dictionary<string, object> _metadata = new();
-
         #endregion
 
         #region Public Methods
-
         public Route(string segment, Route parent = null)
         {
             if (string.IsNullOrWhiteSpace(segment))
@@ -78,8 +73,22 @@ namespace TruOS.Features.AppRouters
             return chain;
         }
 
-        public override string ToString() => FullPath;
+        /// <summary>
+        /// Returns true if 'target' is this route or any ancestor
+        /// </summary>
+        /// <returns>Returns True if 'target' is this route or any ancestor</returns>
+        public bool IsChildOf(Route target)
+        {
+            var current = this;
+            while (current != null)
+            {
+                if (current == target) return true;
+                current = current.Parent;
+            }
+            return false;
+        }
 
+        public override string ToString() => FullPath;
         #endregion
     }
 

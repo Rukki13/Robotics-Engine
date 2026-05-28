@@ -6,6 +6,7 @@ namespace TruOS.Features.AppRouters.TruOS
     public class AppRouterBootstrap : MonoBehaviour
     {
         [Header("Logging")]
+        [SerializeField] private RouteRef _startRoute;
         [SerializeField] private MyLogger<AppRouterBootstrap> _logger;
 
         private void Start()
@@ -15,7 +16,11 @@ namespace TruOS.Features.AppRouters.TruOS
 
         private void OnAppRouterReady()
         {
-            AppRouter.Push(AppRoutes.ProjectBrowser).Execute();
+            Route route = AppRoutes.Map;
+#if UNITY_EDITOR
+            route = _startRoute.Resolve();
+#endif
+            AppRouter.Push(route).Execute();
             _logger.Log("Navigated to ProjectBrowser on startup.");
         }
     }

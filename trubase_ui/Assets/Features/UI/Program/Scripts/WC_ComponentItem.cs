@@ -2,6 +2,7 @@ using System.Linq;
 using DG.Tweening;
 using TMPro;
 using TruOS.Features.AppData;
+using TruOS.Features.Audio;
 using TruOS.Features.DraggableWidgets;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -79,6 +80,7 @@ namespace TruOS.Features.UI.Program
 
         private void SpawnPreviewNode()
         {
+            AudioManager.PlayButton(AudioManager.ButtonAudioType.Scifi);
             var builder = ProgramNodeWidgetBuilder.Instance;
             if (builder == null) return;
 

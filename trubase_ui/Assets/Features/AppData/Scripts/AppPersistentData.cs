@@ -94,7 +94,13 @@ namespace TruOS.Features.AppData
         #endregion
 
         public string FilePath { get; private set; }
+        public bool IsDirty { get; set; }
 
+        /// <summary>
+        /// Base class for all saveable data<br/>
+        /// The argument 'path' is relative to the project's path
+        /// </summary>
+        /// <param name="path">Relative to the project's path</param>
         public SaveData(string path)
         {
             FilePath = path;
@@ -134,6 +140,7 @@ namespace TruOS.Features.AppData
             {
                 var json = SerializeJson();
                 File.WriteAllText(FilePath, json);
+                IsDirty = false;
             }
             catch (Exception ex)
             {

@@ -31,7 +31,7 @@ public class ProgramEditor : MonoBehaviour
         public ComponentFunction(MethodInfo methodInfo)
         {
             ExportFunction attr = methodInfo.GetCustomAttribute<ExportFunction>();
-            name = attr.name;
+            name = attr.Name;
             parameters = methodInfo.GetParameters();
         }
     }
@@ -399,7 +399,7 @@ public class ProgramEditor : MonoBehaviour
 
                 List<MethodInfo> orderedMethods = componentType.GetMethods(BindingFlags.Public | BindingFlags.Instance)
                     .Where(m => m.GetCustomAttribute<ExportFunction>() != null)
-                    .OrderBy(m => m.GetCustomAttribute<ExportFunction>().order)
+                    .OrderBy(m => m.GetCustomAttribute<ExportFunction>().Order)
                     .ToList();
 
                 componentMenus.Add(componentMenu);
@@ -466,12 +466,12 @@ public class ProgramEditor : MonoBehaviour
         ExportFunction attr = method.GetCustomAttribute<ExportFunction>();
 
         UIProgramBlock newBlock;
-        if (attr.customDisplay != null)
+        if (attr.CustomDisplay != null)
         {
-            UIProgramBlock customBlock = customBlocks.FirstOrDefault(val => val.GetComponent<UIProgramBlock>().GetType() == attr.customDisplay);
+            UIProgramBlock customBlock = customBlocks.FirstOrDefault(val => val.GetComponent<UIProgramBlock>().GetType() == attr.CustomDisplay);
             if (customBlock == null)
             {
-                Debug.LogError("Could not find custom block of type " + attr.customDisplay);
+                Debug.LogError("Could not find custom block of type " + attr.CustomDisplay);
                 customBlock = blockPrefab;
             }
             newBlock = Instantiate(customBlock, parent == null ? programContainer.GetComponentInChildren<UIRobotSubProgram>().functions.transform : parent);

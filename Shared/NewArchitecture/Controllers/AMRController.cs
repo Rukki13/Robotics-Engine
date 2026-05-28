@@ -33,7 +33,7 @@ public class AMRController : RobotController
 
 
     
-    [ExportFunction("Charging", order = 1)]
+    [ExportFunction("Charging", Order = 1)]
     [RobotTooltip("Speed Multiplier", "Set the max speed of the AMR")]
     public void Charging(EnvironmentChargingStation chargingStation, [ExportParameter("Stop Charging at Battery Percentage", ExportParameter.DisplayType.Range, defaultValue = 80.0f)]float min, [ExportParameter("timeout", defaultValue = 1000.0f)]float timeout) {
 

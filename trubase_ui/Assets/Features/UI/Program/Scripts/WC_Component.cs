@@ -16,7 +16,7 @@ namespace TruOS.Features.UI.Program
         #region Public Methods
         public void Initialize(ProgramExportedComponent componentEntry)
         {
-            _titleText.text = componentEntry.Name;
+            _titleText.text = $"{componentEntry.Name}.{componentEntry.Type.Name}";
             _lister.Set(componentEntry.Methods.Count, (item, index) =>
             {
                 item.Initialize(componentEntry.Methods[index]);

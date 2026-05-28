@@ -27,10 +27,13 @@ namespace TruOS.Features.AppData
 
         private ParameterInfo[] _parameters = null;
 
-        public ProgramExportedMethod(MethodInfo methodInfo, Access access)
+        public object Target { get; private set; }
+
+        public ProgramExportedMethod(MethodInfo methodInfo, Access access, object target = null)
         {
             MethodInfo = methodInfo;
             Access = access;
+            Target = target;
             _parameters = null;
         }
     }

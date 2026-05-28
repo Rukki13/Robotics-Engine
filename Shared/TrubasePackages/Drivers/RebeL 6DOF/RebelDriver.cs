@@ -33,7 +33,7 @@ public class RebelDriver : Driver, IArmDriver, IDIODriver
     {
         if (Ownership == Ownership.Local)
         {
-            cri.velocityScale = Mathf.RoundToInt(Mathf.Clamp(configurationRoot.speedMultiplier * 100, 1, 100));
+            cri.velocityScale = Mathf.RoundToInt(Mathf.Clamp(ConfigurationRoot.speedMultiplier * 100, 1, 100));
 
             if (setMotionMode)
             {

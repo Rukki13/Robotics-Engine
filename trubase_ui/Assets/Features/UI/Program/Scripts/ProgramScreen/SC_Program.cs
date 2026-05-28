@@ -35,14 +35,12 @@ namespace TruOS.Features.UI.Program
         #region IScreen
         public UniTask OnScreenEnter(CancellationToken ct)
         {
-            _logger.Log("Entering Program screen.");
             _screen.SetActive(true);
             return UniTask.CompletedTask;
         }
 
         public UniTask OnScreenExit(CancellationToken ct, bool isInitialHide = false)
         {
-            _logger.Log("Exiting Program screen.");
             _screen.SetActive(false);
             return UniTask.CompletedTask;
         }

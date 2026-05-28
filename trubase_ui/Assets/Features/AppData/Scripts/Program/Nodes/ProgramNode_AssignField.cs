@@ -9,7 +9,7 @@ namespace TruOS.Features.AppData
         public object Value { get; set; }
         public ProgramNode NextNode { get; set; }
 
-        public override UniTask<ExecutionResult> Execute()
+        protected override UniTask<ExecutionResult> OnExecute(ProgramExecutionContext context)
         {
             if (Field == null)
             {

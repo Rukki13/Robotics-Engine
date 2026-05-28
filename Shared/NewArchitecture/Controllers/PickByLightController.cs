@@ -41,7 +41,7 @@ public class PickByLightController : RobotController
             var dest = nextBox.destination;
             var positions = EnvironmentManager.main.activeEnvironment.robotTransform.FindComponentsInChildren<EnvironmentPosition>();
             var destPos = positions.FirstOrDefault(val => val.Name == nextBox.destination);
-            var nav = configurationRoot.robotTransform.FindComponentInChildren<NavigationDevice>();
+            var nav = ConfigurationRoot.robotTransform.FindComponentInChildren<NavigationDevice>();
             Debug.Log("PBL Move " + destPos);
             nav.MoveTo(destPos, 1000000);
             currentStation = dest;

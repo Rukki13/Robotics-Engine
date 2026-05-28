@@ -151,7 +151,7 @@ public class LogicController : RobotController
         Debug.Log("Logic Wait End");
     }
 
-    [ExportFunction("Set", customDisplay = typeof(UIProgramSetVariable))]
+    [ExportFunction("Set", CustomDisplay = typeof(UIProgramSetVariable))]
     public void SetVariable([ExportParameter("variable", variableType = typeof(object))] ProgramVariableReference target, [ExportParameter("value")] object value)
     {
         target.SetValue(value);

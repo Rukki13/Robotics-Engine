@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace TruOS.Features.UI.Utilities.Buttons.PlayButton
@@ -34,12 +35,12 @@ namespace TruOS.Features.UI.Utilities.Buttons.PlayButton
             }
         }
 
-        public void SubscribeOnClick(UnityAction callback)
+        public void SubscribeOnClick(UnityAction<PointerEventData> callback)
         {
             _pressEvent.SubscribeOnPointerDown(callback);
         }
 
-        public void UnsubscribeOnClick(UnityAction callback)
+        public void UnsubscribeOnClick(UnityAction<PointerEventData> callback)
         {
             _pressEvent.UnsubscribeOnPointerDown(callback);
         }
@@ -56,10 +57,6 @@ namespace TruOS.Features.UI.Utilities.Buttons.PlayButton
                     config.Graphic.gameObject.SetActive(config.isEnabled);
                 }
             }
-        }
-
-        private void UI_OnClick()
-        {
         }
         #endregion
 

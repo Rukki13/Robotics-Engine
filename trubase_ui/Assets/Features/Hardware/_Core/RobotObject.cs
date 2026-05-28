@@ -30,8 +30,17 @@ public abstract class RobotObject : MonoBehaviour
     #endregion
 
     #region Public Fields
-    [Configurable] public string Name;
-    public string Id = Guid.NewGuid().ToString();
+    [Configurable]
+    public string Name
+    {
+        get { return gameObject.name; }
+        set
+        {
+            gameObject.name = value;
+            SetDirty();
+        }
+    }
+    public string Id = null;
     [Configurable(permissionLevel = TruOS.Shared.Configurable.PermissionLevel.Developer)]
     public string OwnerId;
     public bool Controllable = true;
@@ -62,15 +71,17 @@ public abstract class RobotObject : MonoBehaviour
     protected virtual void OnApplicationQuit()
     { }
     #endregion
-    
+
     public RobotObject()
     {
-        Id = GetType().FullName + Guid.NewGuid().ToString();
-        Name = GetType().Name;
+
     }
 
     public virtual void Initialize()
     {
+        Id ??= GetType().FullName + Guid.NewGuid().ToString();
+        Name ??= GetType().Name;
+
         _robotTransform = GetComponent<RobotTransform>();
         if (_robotTransform == null)
         {
@@ -129,7 +140,7 @@ public class RobotError
         this.message = message;
         this.details = details;
         this.onClear = onClear;
-        behaviour.configurationRoot.errors.Add(this);
+        behaviour.ConfigurationRoot.errors.Add(this);
     }
     bool _cleared;
     public void Clear()
@@ -137,19 +148,15 @@ public class RobotError
         if (!_cleared)
         {
             _cleared = true;
-            behaviour.configurationRoot.errors.Remove(this);
+            behaviour.ConfigurationRoot.errors.Remove(this);
             onClear?.Invoke();
         }
     }
 }
 public abstract class RobotBehaviour : RobotObject
 {
-
-
-
-
     private RobotConrigurationRoot _conrigurationRoot;
-    public RobotConrigurationRoot configurationRoot { get { return _conrigurationRoot; } }
+    public RobotConrigurationRoot ConfigurationRoot { get { return _conrigurationRoot; } }
 
     protected override void OnDestroy()
     {

@@ -38,7 +38,7 @@ public class UIComponentMenu : MonoBehaviour
     public void Initialize(Type type, string componentName) {
         this.componentName.text = componentName;
         var methods = type.GetMethods(BindingFlags.Public | BindingFlags.Instance).Where(val => val.GetCustomAttribute(typeof(ExportFunction)) != null).ToList();
-        methods = methods.OrderBy(val => val.GetCustomAttribute<ExportFunction>().order).ToList();
+        methods = methods.OrderBy(val => val.GetCustomAttribute<ExportFunction>().Order).ToList();
 
         if (methods.Count > 0) {
             for (int i = 0; i < methods.Count; i++) {

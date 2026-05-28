@@ -10,7 +10,7 @@ public class AudioController : RobotController
 
 
 
-    [ExportFunction("Play", order = 100)]
+    [ExportFunction("Play", Order = 100)]
     public void Play([ExportParameter("name")] string name)
     {
         playing = true;
@@ -43,7 +43,7 @@ public class AudioController : RobotController
         //  }
     }
 
-    [ExportFunction("PlayByIndex", order = 100)]
+    [ExportFunction("PlayByIndex", Order = 100)]
     public void PlayByIndex([ExportParameter("index")] int name)
     {
         playing = true;

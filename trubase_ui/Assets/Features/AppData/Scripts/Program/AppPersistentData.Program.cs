@@ -1,195 +1,319 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Cysharp.Threading.Tasks;
 using R3;
 using UnityEngine;
-using UnityEngine.Events;
 
 namespace TruOS.Features.AppData
 {
     public class Program : AppPersistentDataExtension<Program>
     {
-        private static readonly IReadOnlyList<ProgramExportedComponent> EmptyComponents = Array.Empty<ProgramExportedComponent>();
+        private const string PROGRAMS_FOLDER = "programs";
 
         #region Private Fields
         private readonly ReactiveProperty<ProgramState> _state = new(ProgramState.Stopped);
         private readonly List<ProgramExportedComponent> _components = new();
-        private ProgramGraph _graph;
+        private readonly List<ProgramSave> _programs = new();
+        private readonly List<IDisposable> _programSubscriptions = new();
+        private ProgramExecutionContext _executionContext;
         #endregion
 
         #region Public Properties
         public ReadOnlyReactiveProperty<ProgramState> State => _state;
         public IReadOnlyList<ProgramExportedComponent> Components => _components;
-        public ProgramGraph Graph => _graph;
+        public IReadOnlyList<ProgramSave> Programs => _programs;
+        public ProgramSave SelectedProgram { get; private set; }
+        public ProgramExecutionContext ExecutionContext => _executionContext;
         #endregion
 
         #region Public Events
-        public UnityAction<ProgramState> OnProgramStateRequested;
-        public UnityAction<ProgramNode> OnNodeAdded;
-        public UnityAction<ProgramNode> OnNodeRemoved;
-        public UnityAction OnNodesReordered;
-        public UnityAction OnNodesCleared;
-        public UnityAction<IReadOnlyList<ProgramExportedComponent>> OnComponentListChanged;
+        public readonly Subject<IReadOnlyList<ProgramSave>> OnProgramListChanged = new();
+        public readonly Subject<(ProgramSave program, ProgramState state)> OnProgramStateRequested = new();
+        public readonly Subject<IReadOnlyList<ProgramExportedComponent>> OnComponentListChanged = new();
+        public readonly Subject<(ProgramSave program, ProgramNode node)> OnNodeAdded = new();
+        public readonly Subject<(ProgramSave program, ProgramNode node)> OnNodeRemoved = new();
+        public readonly Subject<ProgramSave> OnNodesReordered = new();
+        public readonly Subject<ProgramSave> OnNodesCleared = new();
+        public readonly Subject<ProgramSave> OnSelectedProgramChanged = new();
         #endregion
 
         #region Extension
         protected override UniTask OnInitializeAsync()
         {
             _state.Value = ProgramState.Stopped;
-            _graph = new ProgramGraph();
             return UniTask.CompletedTask;
         }
 
         protected override void OnCleanup()
         {
-            _graph?.StopExecution();
-            _graph = null;
+            DisposeExecutionContext();
+            UnsubscribeAllPrograms();
+            foreach (var program in _programs)
+                program.Free();
+            _programs.Clear();
             _components.Clear();
             _state.Dispose();
-            OnProgramStateRequested = null;
-            OnNodeAdded = null;
-            OnNodeRemoved = null;
-            OnNodesReordered = null;
-            OnNodesCleared = null;
-            OnComponentListChanged = null;
+            OnProgramListChanged.Dispose();
+            OnProgramStateRequested.Dispose();
+            OnComponentListChanged.Dispose();
+            OnNodeAdded.Dispose();
+            OnNodeRemoved.Dispose();
+            OnNodesReordered.Dispose();
+            OnNodesCleared.Dispose();
+            OnSelectedProgramChanged.Dispose();
         }
         #endregion
-
 
         #region Exported Components
         public void AddToComponentList(IReadOnlyList<ProgramExportedComponent> components)
         {
             AssertInitialized();
-            if (components == null)
-                return;
-            Debug.Log($"Adding {components?.Count ?? 0} components to program component list.");
+            if (components == null) return;
             _components.AddRange(components);
-            OnComponentListChanged?.Invoke(_components);
+            OnComponentListChanged.OnNext(_components);
         }
 
         public void SetComponentList(IReadOnlyList<ProgramExportedComponent> components)
         {
             AssertInitialized();
             _components.Clear();
-            if (components == null)
-                return;
-            _components.AddRange(components);
-            OnComponentListChanged?.Invoke(_components);
+            if (components != null)
+                _components.AddRange(components);
+            OnComponentListChanged.OnNext(_components);
         }
 
         public void RemoveFromComponentList(IReadOnlyList<ProgramExportedComponent> components)
         {
             AssertInitialized();
-            if (components == null)
-                return;
+            if (components == null) return;
             foreach (var component in components)
                 _components.Remove(component);
-            OnComponentListChanged?.Invoke(_components);
+            OnComponentListChanged.OnNext(_components);
         }
 
         public void ClearComponentList()
         {
             AssertInitialized();
             _components.Clear();
-            OnComponentListChanged?.Invoke(_components);
+            OnComponentListChanged.OnNext(_components);
         }
         #endregion
 
-        #region Node Management
-        public ProgramNode_CallMethod AddCallMethodNode(ProgramExportedMethod method)
+        #region Program Execution
+        public void Play(ProgramSave program, int startPosition = 0)
         {
             AssertInitialized();
-            var node = new ProgramNode_CallMethod { Method = method };
-            if (!_graph.TryAddNode(node))
-                return null;
-            OnNodeAdded?.Invoke(node);
-            return node;
+            if (_executionContext == null || _executionContext.IsCancelled)
+            {
+                DisposeExecutionContext();
+                _executionContext = new ProgramExecutionContext();
+            }
+            _state.Value = ProgramState.Playing;
+            RunProgramAsync(program, startPosition).Forget();
         }
 
-        public ProgramNode_AssignField AddAssignFieldNode(IProgramField field)
+        private async UniTask RunProgramAsync(ProgramSave program, int startPosition)
         {
-            AssertInitialized();
-            var node = new ProgramNode_AssignField { Field = field };
-            if (!_graph.TryAddNode(node))
-                return null;
-            OnNodeAdded?.Invoke(node);
-            return node;
-        }
-
-        public bool RemoveNode(ProgramNode node)
-        {
-            AssertInitialized();
-            if (!_graph.TryRemoveNode(node))
-                return false;
-            OnNodeRemoved?.Invoke(node);
-            return true;
-        }
-        #endregion
-
-        public bool MoveNode(int fromIndex, int toIndex)
-        {
-            AssertInitialized();
-            if (!_graph.TryMoveNode(fromIndex, toIndex))
-                return false;
-            OnNodesReordered?.Invoke();
-            return true;
-        }
-
-        public void ClearNodes()
-        {
-            AssertInitialized();
-            _graph.ClearNodes();
-            OnNodesCleared?.Invoke();
-        }
-
-        /// <summary>
-        /// Starts graph execution from the node with the given index. Returns when execution completes or fails.
-        /// </summary>
-        public UniTask Play(int startNodeIndex = 0)
-        {
-            AssertInitialized();
-            SetState(ProgramState.Playing);
-            return _graph.StartExecutionAt(startNodeIndex);
+            await program.ProgramGraph.StartExecution(_executionContext, startPosition);
+            UpdateAggregateState();
         }
 
         public void Pause()
         {
             AssertInitialized();
-            _graph.PauseExecution();
-            SetState(ProgramState.Paused);
+            _executionContext?.Pause();
+            UpdateAggregateState();
         }
 
         public void Resume()
         {
             AssertInitialized();
-            _graph.ResumeExecution();
-            SetState(ProgramState.Playing);
+            _executionContext?.Resume();
+            UpdateAggregateState();
         }
 
         public void Stop()
         {
             AssertInitialized();
-            _graph.StopExecution();
-            SetState(ProgramState.Stopped);
+            if (_executionContext == null) return;
+            _executionContext.Cancel();
+            DisposeExecutionContext();
+            UpdateAggregateState();
         }
 
-        /// <summary>
-        /// Fires <see cref="OnProgramStateRequested"/> so external listeners can decide whether to act on the transition.
-        /// </summary>
-        public void RequestState(ProgramState newState)
+        public void RequestProgramState(ProgramSave program, ProgramState newState)
         {
             AssertInitialized();
-            OnProgramStateRequested?.Invoke(newState);
+            OnProgramStateRequested.OnNext((program, newState));
         }
 
-        public void SetState(ProgramState newState)
+        public void UpdateAggregateState()
+        {
+            if (_executionContext == null || _executionContext.IsCancelled)
+            {
+                _state.Value = ProgramState.Stopped;
+                return;
+            }
+
+            if (_executionContext.IsPaused.CurrentValue)
+            {
+                _state.Value = ProgramState.Paused;
+                return;
+            }
+
+            _state.Value = _executionContext.ActiveGraphCount > 0
+                ? ProgramState.Playing
+                : ProgramState.Stopped;
+        }
+        #endregion
+
+        #region Program Management
+        public void SelectProgram(ProgramSave program)
         {
             AssertInitialized();
-            _state.Value = newState;
+            if (!_programs.Contains(program)) return;
+            SelectedProgram = program;
+            OnSelectedProgramChanged.OnNext(program);
         }
+
+        public ProgramSave CreateNewProgram(string name)
+        {
+            AssertInitialized();
+            var projectDir = GetCurrentProjectDirectoryOrThrow();
+
+            var id = Guid.NewGuid().ToString();
+            var programDir = Path.Combine(projectDir, PROGRAMS_FOLDER, id);
+            Directory.CreateDirectory(programDir);
+
+            var now = DateTime.UtcNow;
+            var program = new ProgramSave(programDir)
+            {
+                Id = id,
+                Name = name,
+                CreatedAt = now,
+                LastModifiedAt = now
+            };
+            program.Initialize(new ProgramGraph(), true);
+            program.Save();
+
+            SubscribeToProgramEvents(program);
+            _programs.Add(program);
+            OnProgramListChanged.OnNext(_programs);
+            return program;
+        }
+
+        public bool DeleteProgram(ProgramSave program)
+        {
+            AssertInitialized();
+            int index = _programs.IndexOf(program);
+            if (index < 0) return false;
+
+            UnsubscribeProgramEvents(index);
+            _programs.RemoveAt(index);
+            program.Free();
+
+            if (SelectedProgram == program)
+            {
+                SelectedProgram = _programs.Count > 0 ? _programs[0] : null;
+                OnSelectedProgramChanged.OnNext(SelectedProgram);
+            }
+
+            OnProgramListChanged.OnNext(_programs);
+            return true;
+        }
+
+        public void LoadPrograms()
+        {
+            AssertInitialized();
+            ClearAllPrograms();
+
+            var projectDir = GetCurrentProjectDirectoryOrThrow();
+            var programsRoot = Path.Combine(projectDir, PROGRAMS_FOLDER);
+            if (!Directory.Exists(programsRoot)) return;
+
+            foreach (var dir in Directory.GetDirectories(programsRoot))
+            {
+                var program = new ProgramSave(dir);
+                if (!program.Load()) continue;
+
+                program.Initialize(new ProgramGraph(), false);
+                SubscribeToProgramEvents(program);
+                _programs.Add(program);
+            }
+
+            OnProgramListChanged.OnNext(_programs);
+        }
+
+        public void SaveAllPrograms()
+        {
+            AssertInitialized();
+            foreach (ProgramSave program in _programs)
+            {
+                if (program.IsDirty)
+                {
+                    Debug.Log($"Saving program: {program.Name}");
+                    program.Save();
+                    program.MarkClean();
+                }
+            }
+        }
+
+        public void ClearAllPrograms()
+        {
+            UnsubscribeAllPrograms();
+            foreach (var program in _programs)
+                program.Free();
+            _programs.Clear();
+            SelectedProgram = null;
+        }
+        #endregion
+
+        #region Private Methods
+        private void SubscribeToProgramEvents(ProgramSave program)
+        {
+            var disposable = new CompositeDisposable
+            {
+                program.OnNodeAdded.Subscribe(node => OnNodeAdded.OnNext((program, node))),
+                program.OnNodeRemoved.Subscribe(node => OnNodeRemoved.OnNext((program, node))),
+                program.OnNodesReordered.Subscribe(_ => OnNodesReordered.OnNext(program)),
+                program.OnNodesCleared.Subscribe(_ => OnNodesCleared.OnNext(program))
+            };
+            _programSubscriptions.Add(disposable);
+        }
+
+        private void UnsubscribeProgramEvents(int index)
+        {
+            if (index < _programSubscriptions.Count)
+            {
+                _programSubscriptions[index].Dispose();
+                _programSubscriptions.RemoveAt(index);
+            }
+        }
+
+        private void UnsubscribeAllPrograms()
+        {
+            foreach (var sub in _programSubscriptions)
+                sub.Dispose();
+            _programSubscriptions.Clear();
+        }
+
+        private void DisposeExecutionContext()
+        {
+            _executionContext?.Dispose();
+            _executionContext = null;
+        }
+
+        private string GetCurrentProjectDirectoryOrThrow()
+        {
+            var project = AppPersistentData.Project.CurrentProject.CurrentValue;
+            if (project == null)
+                throw new InvalidOperationException("No project is currently open.");
+            return project.DirectoryPath;
+        }
+        #endregion
     }
 
-    // Static reference on AppPersistentData
     public partial class AppPersistentData : MonoBehaviour
     {
         [SerializeField] private Program _program;

@@ -16,11 +16,11 @@ namespace TruOS.Shared.Features.Program
             List<ProgramExportedComponent> componentEntries = new();
             for (int i = 0; i < components.Length; i++)
             {
-                RobotBehaviour component = components[i];
-                if (!component || !component.Controllable) continue;
+                RobotBehaviour robotBehaviour = components[i];
+                if (!robotBehaviour || !robotBehaviour.Controllable) continue;
 
                 // Component
-                Type componentType = component.GetType();
+                Type componentType = robotBehaviour.GetType();
 
                 // Fields
                 FieldInfo[] fieldInfos = componentType
@@ -39,18 +39,18 @@ namespace TruOS.Shared.Features.Program
                 // Methods
                 MethodInfo[] methodInfos = componentType.GetMethods(BindingFlags.Public | BindingFlags.Instance)
                     .Where(val => val.GetCustomAttribute<ExportFunction>() != null)
-                    .OrderBy(val => val.GetCustomAttribute<ExportFunction>().order)
+                    .OrderBy(val => val.GetCustomAttribute<ExportFunction>().Order)
                     .ToArray();
                 ProgramExportedMethod[] methodEntries = null;
                 if (methodInfos.Length != 0)
                 {
                     methodEntries = new ProgramExportedMethod[methodInfos.Length];
                     for (int j = 0; j < methodEntries.Length; j++)
-                        methodEntries[j] = new ProgramExportedMethod(methodInfos[j], new(true, true));
+                        methodEntries[j] = new ProgramExportedMethod(methodInfos[j], new(true, true), robotBehaviour);
                 }
 
                 if (fieldEntries != null || methodEntries != null)
-                    componentEntries.Add(new ProgramExportedComponent(component.Name, componentType, fieldEntries, methodEntries));
+                    componentEntries.Add(new ProgramExportedComponent(robotBehaviour, componentType, fieldEntries, methodEntries));
             }
 
             AppPersistentData.Program.AddToComponentList(componentEntries);

@@ -9,6 +9,7 @@ namespace TruOS.Utilities.UI.Listing
     [System.Serializable]
     public class WC_Lister<T> where T : Component
     {
+        #region Serialized Fields
         [Header("Lister")]
         [SerializeField] private ItemParentType _itemParentType;
         [SerializeField] private ScrollRect _scrollRect;
@@ -17,11 +18,17 @@ namespace TruOS.Utilities.UI.Listing
 
         [Header("Cache")]
         private readonly List<T> _items = new();
+        #endregion
 
+        #region Public Properties
+        public int ItemCount { get; private set; } = 0;
+        #endregion
+
+        #region Private Fields
         private bool _isInitialized;
-        private int _lastItemCount;
         private UnityAction<T, int> _lastSetupCallback;
         private Func<T, bool> _filter;
+        #endregion
 
         #region Public API
         /// <summary>
@@ -36,11 +43,11 @@ namespace TruOS.Utilities.UI.Listing
                 _isInitialized = true;
             }
 
-            int startIndex = _lastItemCount;
-            _lastItemCount += itemCount;
+            int startIndex = ItemCount;
+            ItemCount += itemCount;
             _lastSetupCallback = SetupItem;
 
-            for (int i = startIndex; i < _lastItemCount; i++)
+            for (int i = startIndex; i < ItemCount; i++)
             {
                 T item;
                 if (i < _items.Count)
@@ -71,7 +78,7 @@ namespace TruOS.Utilities.UI.Listing
                 _isInitialized = true;
             }
 
-            _lastItemCount = itemCount;
+            ItemCount = itemCount;
             _lastSetupCallback = SetupItem;
 
             for (int i = 0; i < itemCount; i++)
@@ -121,7 +128,7 @@ namespace TruOS.Utilities.UI.Listing
             if (_lastSetupCallback == null) return;
 
             // Re-apply visibility based on filter
-            for (int i = 0; i < _lastItemCount && i < _items.Count; i++)
+            for (int i = 0; i < ItemCount && i < _items.Count; i++)
             {
                 bool isVisible = _filter == null || _filter(_items[i]);
                 SetItemActive(_items[i], isVisible);
@@ -161,6 +168,14 @@ namespace TruOS.Utilities.UI.Listing
             }
             item = null;
             return false;
+        }
+
+        public void ForEach(Action<T, int> action)
+        {
+            for (int i = 0; i < ItemCount && i < _items.Count; i++)
+            {
+                action?.Invoke(_items[i], i);
+            }
         }
         #endregion
 

@@ -1,23 +1,28 @@
+using System.Linq;
 using TMPro;
 using TruOS.Shared.Features.Utilities.R3;
-using TruOS.Features.Input;
 using TruOS.Features.UI.Utilities.Buttons.PlayButton;
 using UnityEngine;
-using UnityEngine.Events;
-using UnityEngine.UI;
 using TruOS.Features.AppData;
+using TruOS.Features.UI.Program;
+using UnityEngine.EventSystems;
+using TruOS.Features.AppRouters;
+using TruOS.Features.AppRouters.TruOS;
 
 namespace TruOS.Features.AppLayout
 {
     public class WC_AppLayout : MonoBehaviourR3
     {
+        [Header("Widget")]
+        [SerializeField] private GameObject _widget;
+
+        [Header("Program Controls")]
         [SerializeField] private WC_PlayButton _playButton;
         [SerializeField] private WC_PlayButton _stopButton;
+        [SerializeField] private WC_ProgramSaveLister _programLister;
+        [SerializeField] private TMP_Text _programNameText;
 
         [Header("Bottom Bar")]
-        /// <summary>
-        /// Text element in the bottom bar for displaying the currently pressed inputs (like keyboard or mouse buttons)
-        /// </summary>
         [SerializeField] private TMP_Text _inputText;
 
         #region Unity Lifecycle
@@ -25,7 +30,10 @@ namespace TruOS.Features.AppLayout
         {
             _playButton.SubscribeOnClick(UI_OnPlayButtonClick);
             _stopButton.SubscribeOnClick(UI_OnStopButtonClick);
+            _programLister.OnProgramSheetSelected += OnProgramSheetSelected;
             Subscribe(AppPersistentData.Program.State, OnProgramStateChanged);
+            Subscribe(AppPersistentData.Program.OnSelectedProgramChanged, OnSelectedProgramChanged);
+            AppRouter.OnRouteChanged += AppRouter_OnRouteChanged;
         }
 
         protected override void OnDestroy()
@@ -36,20 +44,81 @@ namespace TruOS.Features.AppLayout
         }
         #endregion
 
-        #region Private Methods
-        private void UI_OnPlayButtonClick()
+        #region Event Handlers
+        private void AppRouter_OnRouteChanged(RouteContext routeContext)
         {
-            ProgramState newState =
-                AppPersistentData.Program.State.CurrentValue == ProgramState.Playing ?
-                ProgramState.Paused :
-                ProgramState.Playing;
-            AppPersistentData.Program.RequestState(newState);
-            // TODO: Create and use WC_LoadingWidget
+            if (!routeContext.CurrentRoute.IsChildOf(AppRoutes.Home)) // Hide applayout
+            {
+                _widget.SetActive(false);
+            }
+            else if (!_widget.activeSelf)
+            {
+                _widget.SetActive(true);
+            }
         }
 
-        private void UI_OnStopButtonClick()
+        private void OnProgramSheetSelected(ProgramSave program)
         {
-            AppPersistentData.Program.RequestState(ProgramState.Stopped);
+            if (program == null) return;
+            AppPersistentData.Program.SelectProgram(program);
+            _programNameText.text = program.Name;
+        }
+
+        private void OnSelectedProgramChanged(ProgramSave program)
+        {
+            _programNameText.text = program?.Name ?? "No Program Selected";
+        }
+
+        private void UI_OnPlayButtonClick(PointerEventData pointerEventData)
+        {
+            if (pointerEventData.button == PointerEventData.InputButton.Right)
+            {
+                _programLister.Initialize(AppPersistentData.Program.Programs);
+                _programLister.gameObject.SetActive(!_programLister.gameObject.activeSelf);
+                return;
+            }
+
+            _programLister.gameObject.SetActive(false);
+
+            var currentState = AppPersistentData.Program.State.CurrentValue;
+            ProgramState newState = currentState == ProgramState.Playing
+                ? ProgramState.Paused
+                : ProgramState.Playing;
+
+            var selected = AppPersistentData.Program.SelectedProgram;
+            ValidateSelectedProgram(ref selected);
+
+            switch (newState)
+            {
+                case ProgramState.Playing:
+                    if (selected == null)
+                    {
+                        _programLister.Initialize(AppPersistentData.Program.Programs);
+                        _programLister.gameObject.SetActive(true);
+                    }
+                    else
+                    {
+                        AppPersistentData.Program.RequestProgramState(selected, newState);
+                    }
+                    break;
+                case ProgramState.Paused:
+                case ProgramState.Stopped:
+                    AppPersistentData.Program.RequestProgramState(selected, newState);
+                    break;
+            }
+        }
+
+        private void ValidateSelectedProgram(ref ProgramSave selected)
+        {
+            var programs = AppPersistentData.Program.Programs;
+            if (selected == null || !programs.Contains(selected))
+                selected = null;
+
+            if (selected == null && programs.Count == 1)
+            {
+                selected = programs[0];
+                AppPersistentData.Program.SelectProgram(selected);
+            }
         }
         #endregion
 
@@ -71,6 +140,11 @@ namespace TruOS.Features.AppLayout
                     _stopButton.SetState(WC_PlayButton.State.Stopped);
                     break;
             }
+        }
+
+        private void UI_OnStopButtonClick(PointerEventData pointerEventData)
+        {
+            AppPersistentData.Program.RequestProgramState(null, ProgramState.Stopped);
         }
         #endregion
     }

@@ -25,32 +25,34 @@ namespace TruOS.Features.UI.Program
         [Header("Widget Prefabs")]
         [SerializeField] private TMP_Text _labelPrefab;
         [SerializeField] private TMP_Dropdown _dropdownPrefab;
-        [SerializeField] private TMP_InputField inputfieldPrefab;
+        [SerializeField] private WC_InputSource_Inputfield inputfieldPrefab;
 
         [Header("Node Widget Prefabs")]
-        [SerializeField] private WC_ProgramNode_CallExportedMethod _callMethodNodePrefab;
+        [SerializeField] private WC_ProgramNode_CallMethod _callMethodNodePrefab;
         [SerializeField] private WC_ProgramNode_AssignExportedField _assignFieldNodePrefab;
+        [SerializeField] private WC_ProgramNode_If _ifNodePrefab;
 
         #region Public Properties
         public float NodeHeight => _nodeHeight;
         public LabelTextPool Label { get; private set; }
         public DropdownPool Dropdown { get; private set; }
-        public InputFieldPool Inputfield { get; private set; }
+        public WidgetPool<WC_InputSource_Inputfield> Inputfield { get; private set; }
         #endregion
 
         #region Private Fields
-        private ObjectPool<WC_ProgramNode_CallExportedMethod> _callMethodNodePool;
+        private ObjectPool<WC_ProgramNode_CallMethod> _callMethodNodePool;
         private ObjectPool<WC_ProgramNode_AssignExportedField> _assignFieldNodePool;
+        private ObjectPool<WC_ProgramNode_If> _ifNodePool;
         #endregion
 
         protected override void Initialize()
         {
             Label = new LabelTextPool(_labelPrefab);
             Dropdown = new DropdownPool(_dropdownPrefab);
-            Inputfield = new InputFieldPool(inputfieldPrefab);
+            Inputfield = new WidgetPool<WC_InputSource_Inputfield>(inputfieldPrefab);
             _instance = this;
 
-            _callMethodNodePool = new ObjectPool<WC_ProgramNode_CallExportedMethod>(
+            _callMethodNodePool = new ObjectPool<WC_ProgramNode_CallMethod>(
                 createFunc: () => Instantiate(_callMethodNodePrefab),
                 actionOnGet: null,
                 actionOnRelease: w => { w.transform.localScale = Vector3.one; w.gameObject.SetActive(false); },
@@ -62,18 +64,26 @@ namespace TruOS.Features.UI.Program
                 actionOnRelease: w => { w.transform.localScale = Vector3.one; w.gameObject.SetActive(false); },
                 actionOnDestroy: w => Destroy(w.gameObject)
             );
+            _ifNodePool = new ObjectPool<WC_ProgramNode_If>(
+                createFunc: () => Instantiate(_ifNodePrefab),
+                actionOnGet: null,
+                actionOnRelease: w => { w.transform.localScale = Vector3.one; w.gameObject.SetActive(false); },
+                actionOnDestroy: w => Destroy(w.gameObject)
+            );
         }
 
         public IWC_ProgramNode GetWidget(ProgramNode node)
         {
             if (node is ProgramNode_CallMethod callMethod)
                 return GetWidget(callMethod.Method);
+            else if (node is ProgramNode_If)
+                return GetIfWidget();
             else if (node is ProgramNode_AssignField assignField)
                 return GetWidget(assignField.Field);
             return null;
         }
 
-        public WC_ProgramNode_CallExportedMethod GetWidget(ProgramExportedMethod method)
+        public WC_ProgramNode_CallMethod GetWidget(ProgramExportedMethod method)
         {
             var widget = _callMethodNodePool.Get();
             widget.Initialize(method);
@@ -89,18 +99,29 @@ namespace TruOS.Features.UI.Program
             return widget;
         }
 
-        public void ReleaseWidget(WC_ProgramNode_CallExportedMethod widget) => _callMethodNodePool.Release(widget);
+        public WC_ProgramNode_If GetIfWidget()
+        {
+            var widget = _ifNodePool.Get();
+            widget.Initialize();
+            widget.gameObject.SetActive(true);
+            return widget;
+        }
+
+        public void ReleaseWidget(WC_ProgramNode_CallMethod widget) => _callMethodNodePool.Release(widget);
         public void ReleaseWidget(WC_ProgramNode_AssignExportedField widget) => _assignFieldNodePool.Release(widget);
+        public void ReleaseWidget(WC_ProgramNode_If widget) => _ifNodePool.Release(widget);
 
         public void ReleaseWidget(IWC_ProgramNode widget)
         {
-            if (widget is WC_ProgramNode_CallExportedMethod call)
+            if (widget is WC_ProgramNode_CallMethod call)
                 ReleaseWidget(call);
+            else if (widget is WC_ProgramNode_If ifWidget)
+                ReleaseWidget(ifWidget);
             else if (widget is WC_ProgramNode_AssignExportedField field)
                 ReleaseWidget(field);
         }
 
-        public abstract class WidgetPool<T> where T : MonoBehaviour
+        public class WidgetPool<T> where T : MonoBehaviour
         {
             private readonly ObjectPool<T> _pool;
             private readonly T _prefab;
@@ -125,7 +146,14 @@ namespace TruOS.Features.UI.Program
 
             public void Release(T widget) => _pool.Release(widget);
 
-            protected abstract void Reset(T widget);
+            protected virtual void Reset(T widget)
+            {
+                if(widget is WC_InputSource)
+                {
+                    (widget as WC_InputSource).Reset();
+                }
+                widget.gameObject.SetActive(false);
+            }
 
             private T Instantiate()
             {
@@ -171,18 +199,6 @@ namespace TruOS.Features.UI.Program
                 widget.onValueChanged.RemoveAllListeners();
                 widget.SetValueWithoutNotify(0);
                 widget.options.Clear();
-                widget.gameObject.SetActive(false);
-            }
-        }
-
-        public class InputFieldPool : WidgetPool<TMP_InputField>
-        {
-            public InputFieldPool(TMP_InputField prefab) : base(prefab) { }
-
-            protected override void Reset(TMP_InputField widget)
-            {
-                widget.onValueChanged.RemoveAllListeners();
-                widget.SetTextWithoutNotify(string.Empty);
                 widget.gameObject.SetActive(false);
             }
         }

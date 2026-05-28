@@ -18,7 +18,7 @@ namespace TruOS.Features.UI.Program
         #region Public Properties
         public TDescriptor Descriptor { get; private set; }
         public ProgramNode Node { get; private set; }
-        public WidgetGrid Grid { get; private set; }
+        protected WidgetGrid Grid { get; private set; }
         #endregion
 
         public void Initialize(TDescriptor descriptor)

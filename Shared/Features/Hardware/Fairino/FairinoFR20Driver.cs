@@ -535,7 +535,7 @@ public class FairinoFR20Driver : Driver
 
     #region Exported Program Functions
 
-    [ExportFunction("Jog Axis", order = 10)]
+    [ExportFunction("Jog Axis", Order = 10)]
     public void ExportJog(
         [ExportParameter("Frame")] JogRefFrame refFrame,
         [ExportParameter("Axis")] JogAxis axis,
@@ -553,7 +553,7 @@ public class FairinoFR20Driver : Driver
             _logger.LogError($"Jog failed: {RobotErrorHelper.Describe(err)}");
     }
 
-    [ExportFunction("Move TCP Offset", order = 20)]
+    [ExportFunction("Move TCP Offset", Order = 20)]
     public void ExportMoveTCPOffset(
         [ExportParameter("X (mm)")] float dx,
         [ExportParameter("Y (mm)")] float dy,
@@ -571,14 +571,14 @@ public class FairinoFR20Driver : Driver
             _logger.LogError($"MoveTCPOffset failed: {RobotErrorHelper.Describe(err)}");
     }
 
-    [ExportFunction("Stop Motion", order = 30)]
+    [ExportFunction("Stop Motion", Order = 30)]
     public void ExportStopMotion()
     {
         StopMotion();
         StopJOG();
     }
 
-    [ExportFunction("Reset Errors", order = 40)]
+    [ExportFunction("Reset Errors", Order = 40)]
     public void ExportResetErrors()
     {
         int err = ResetErrors();
@@ -586,7 +586,7 @@ public class FairinoFR20Driver : Driver
             _logger.LogError($"ResetErrors failed: {RobotErrorHelper.Describe(err)}");
     }
 
-    [ExportFunction("Enable Robot", order = 50)]
+    [ExportFunction("Enable Robot", Order = 50)]
     public void ExportEnable()
     {
         int err = PrepareForMotion();
@@ -594,7 +594,7 @@ public class FairinoFR20Driver : Driver
             _logger.LogError($"Enable failed: {RobotErrorHelper.Describe(err)}");
     }
 
-    [ExportFunction("Disable Robot", order = 60)]
+    [ExportFunction("Disable Robot", Order = 60)]
     public void ExportDisable()
     {
         if (!EnsureConnected()) return;
@@ -603,7 +603,7 @@ public class FairinoFR20Driver : Driver
             _logger.LogError($"Disable failed: {RobotErrorHelper.Describe(err)}");
     }
 
-    [ExportFunction("Set Mode", order = 70)]
+    [ExportFunction("Set Mode", Order = 70)]
     public void ExportSetMode(
         [ExportParameter("Mode")] RobotOperatingMode mode)
     {
@@ -612,7 +612,7 @@ public class FairinoFR20Driver : Driver
             _logger.LogError($"SetMode failed: {RobotErrorHelper.Describe(err)}");
     }
 
-    [ExportFunction("Program Run", order = 80)]
+    [ExportFunction("Program Run", Order = 80)]
     public void ExportProgramRun()
     {
         int err = ProgramRun();
@@ -620,7 +620,7 @@ public class FairinoFR20Driver : Driver
             _logger.LogError($"ProgramRun failed: {RobotErrorHelper.Describe(err)}");
     }
 
-    [ExportFunction("Program Pause", order = 90)]
+    [ExportFunction("Program Pause", Order = 90)]
     public void ExportProgramPause()
     {
         int err = ProgramPause();
@@ -628,7 +628,7 @@ public class FairinoFR20Driver : Driver
             _logger.LogError($"ProgramPause failed: {RobotErrorHelper.Describe(err)}");
     }
 
-    [ExportFunction("Program Stop", order = 100)]
+    [ExportFunction("Program Stop", Order = 100)]
     public void ExportProgramStop()
     {
         int err = ProgramStop();

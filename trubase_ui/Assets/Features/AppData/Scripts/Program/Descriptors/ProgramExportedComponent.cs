@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace TruOS.Features.AppData
 {
@@ -8,18 +9,19 @@ namespace TruOS.Features.AppData
         private static readonly IReadOnlyList<ProgramExportedField> EmptyFields = Array.Empty<ProgramExportedField>();
         private static readonly IReadOnlyList<ProgramExportedMethod> EmptyMethods = Array.Empty<ProgramExportedMethod>();
 
-        public string Name { get; }
+        public RobotBehaviour RobotBehaviour;
+        public string Name => RobotBehaviour.Name;
         public Type Type { get; }
         public IReadOnlyList<ProgramExportedField> Fields { get; }
         public IReadOnlyList<ProgramExportedMethod> Methods { get; }
 
         public ProgramExportedComponent(
-            string name,
+            RobotBehaviour robotBehaviour,
             Type type,
             IReadOnlyList<ProgramExportedField> fields,
             IReadOnlyList<ProgramExportedMethod> methods)
         {
-            Name = name;
+            RobotBehaviour = robotBehaviour;
             Type = type;
             Fields = fields ?? EmptyFields;
             Methods = methods ?? EmptyMethods;

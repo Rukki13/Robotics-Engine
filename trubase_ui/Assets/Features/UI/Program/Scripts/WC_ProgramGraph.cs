@@ -1,54 +1,46 @@
 using System.Collections.Generic;
 using TruOS.Features.AppData;
 using TruOS.Features.DraggableWidgets;
+using TruOS.Shared.Features.Utilities.R3;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
 namespace TruOS.Features.UI.Program
 {
-    public class WC_ProgramGraph : MonoBehaviour
+    public class WC_ProgramGraph : MonoBehaviourR3
     {
         [SerializeField] private WC_DragSubject _dragArea;
         [SerializeField] private RectTransform _contentArea;
+        [SerializeField] private Button _saveButton;
         [SerializeField] private float _spacing = 8f;
         [SerializeField] private float _lerpSpeed = 12f;
 
-        private struct NodeEntry
-        {
-            public IWC_ProgramNode Widget;
-            public RectTransform RT;
-            public float TargetY;
-            public bool Animating;
-        }
-
+        #region Private Fields
+        private ProgramSave _programSheet;
         private readonly List<NodeEntry> _nodes = new();
         private readonly Dictionary<ProgramNode, int> _indexByNode = new();
         private int _animatingCount;
-
-        // Set before calling factory methods so OnNodeAdded reuses it instead of creating a new widget.
         private IWC_ProgramNode _pendingWidget;
-
         private int _dragFromIndex = -1;
         private int _dragInsertIndex = -1;
         private float _draggedNodeHeight;
+        #endregion
 
         #region Unity Lifecycle
-        private void Start()
+        protected override void Initialize()
         {
             _dragArea.OnDrop.AddListener(OnDragAreaDrop);
+            _saveButton.onClick.AddListener(UI_SaveAllPrograms);
 
-            var program = AppPersistentData.Program;
-            program.OnNodeAdded += OnNodeAdded;
-            program.OnNodeRemoved += OnNodeRemoved;
-            program.OnNodesReordered += OnNodesReordered;
-            program.OnNodesCleared += OnNodesCleared;
+            Subscribe(AppPersistentData.Program.OnNodeAdded, e => OnNodeAdded(e.program, e.node));
+            Subscribe(AppPersistentData.Program.OnNodeRemoved, e => OnNodeRemoved(e.program, e.node));
+            Subscribe(AppPersistentData.Program.OnNodesReordered, OnNodesReordered);
+            Subscribe(AppPersistentData.Program.OnNodesCleared, OnNodesCleared);
 
-            var manager = DraggableWidgetManager.Instance;
-            manager.OnDragStarted += OnNodeDragStarted;
-            manager.OnDragUpdated += OnNodeDragUpdated;
-            manager.OnDragEnded += OnNodeDragEnded;
-
-            SyncToGraph();
+            DraggableWidgetManager.Instance.OnDragStarted += OnNodeDragStarted;
+            DraggableWidgetManager.Instance.OnDragUpdated += OnNodeDragUpdated;
+            DraggableWidgetManager.Instance.OnDragEnded += OnNodeDragEnded;
         }
 
         private void Update()
@@ -84,29 +76,32 @@ namespace TruOS.Features.UI.Program
             }
         }
 
-        private void OnDestroy()
+        protected override void OnDestroy()
         {
-            if (AppPersistentData.Program)
+            base.OnDestroy();
+            _programSheet = null;
+            if (DraggableWidgetManager.Instance != null)
             {
-                AppPersistentData.Program.OnNodeAdded -= OnNodeAdded;
-                AppPersistentData.Program.OnNodeRemoved -= OnNodeRemoved;
-                AppPersistentData.Program.OnNodesReordered -= OnNodesReordered;
-                AppPersistentData.Program.OnNodesCleared -= OnNodesCleared;
-            }
-
-            var manager = DraggableWidgetManager.Instance;
-            if (manager != null)
-            {
-                manager.OnDragStarted -= OnNodeDragStarted;
-                manager.OnDragUpdated -= OnNodeDragUpdated;
-                manager.OnDragEnded -= OnNodeDragEnded;
+                DraggableWidgetManager.Instance.OnDragStarted -= OnNodeDragStarted;
+                DraggableWidgetManager.Instance.OnDragUpdated -= OnNodeDragUpdated;
+                DraggableWidgetManager.Instance.OnDragEnded -= OnNodeDragEnded;
             }
         }
         #endregion
 
-        #region Data Events
-        private void OnNodeAdded(ProgramNode node)
+        #region Public Methods
+        public void Initialize(ProgramSave programSheet)
         {
+            _programSheet = programSheet;
+            ResetGraphWidget();
+            SyncToGraph();
+        }
+        #endregion
+
+        #region Data Events
+        private void OnNodeAdded(ProgramSave programSheet, ProgramNode node)
+        {
+            if (programSheet != _programSheet) return;
             if (node == null || _indexByNode.ContainsKey(node)) return;
 
             IWC_ProgramNode widget;
@@ -124,8 +119,9 @@ namespace TruOS.Features.UI.Program
             AdoptWidget(widget, animate: true);
         }
 
-        private void OnNodeRemoved(ProgramNode node)
+        private void OnNodeRemoved(ProgramSave programSheet, ProgramNode node)
         {
+            if (programSheet != _programSheet) return;
             if (!_indexByNode.TryGetValue(node, out int idx)) return;
 
             ProgramNodeWidgetBuilder.Instance.ReleaseWidget(_nodes[idx].Widget);
@@ -136,25 +132,23 @@ namespace TruOS.Features.UI.Program
             RecalculateTargetsFrom(idx);
         }
 
-        private void OnNodesReordered()
+        private void OnNodesReordered(ProgramSave programSheet)
         {
+            if (programSheet != _programSheet) return;
             ReorderToMatchGraph();
         }
 
-        private void OnNodesCleared()
+        private void OnNodesCleared(ProgramSave programSheet)
         {
-            for (int i = _nodes.Count - 1; i >= 0; i--)
-                ProgramNodeWidgetBuilder.Instance.ReleaseWidget(_nodes[i].Widget);
-
-            _nodes.Clear();
-            _indexByNode.Clear();
-            _animatingCount = 0;
+            if (programSheet != _programSheet) return;
+            ResetGraphWidget();
         }
         #endregion
 
         #region Drop Handling
         private void OnDragAreaDrop(WC_DragSubject subject, PointerEventData eventData)
         {
+            if(_programSheet == null) return;
             if (!subject.TryGetComponent(out WC_ComponentItem componentItem)) return;
 
             var widget = componentItem.StealWidgetReference();
@@ -162,11 +156,10 @@ namespace TruOS.Features.UI.Program
 
             ProgramNode node;
             if (componentItem.Type == WC_ComponentItem.ComponentType.Method)
-                node = AppPersistentData.Program.AddCallMethodNode(componentItem.Method);
+                node = _programSheet.AddCallMethodNode(componentItem.Method);
             else
-                node = AppPersistentData.Program.AddAssignFieldNode(componentItem.Field);
+                node = _programSheet.AddAssignFieldNode(componentItem.Field);
 
-            // If the factory failed, OnNodeAdded never fired, so _pendingWidget wasn't consumed.
             if (node == null && _pendingWidget != null)
             {
                 ProgramNodeWidgetBuilder.Instance.ReleaseWidget(_pendingWidget);
@@ -175,10 +168,25 @@ namespace TruOS.Features.UI.Program
         }
         #endregion
 
-        #region Internal
+        #region Private Methods
+        private void UI_SaveAllPrograms()
+        {
+            AppPersistentData.Program.SaveAllPrograms();
+        }
+
+        private void ResetGraphWidget()
+        {
+            for (int i = _nodes.Count - 1; i >= 0; i--)
+                ProgramNodeWidgetBuilder.Instance.ReleaseWidget(_nodes[i].Widget);
+
+            _nodes.Clear();
+            _indexByNode.Clear();
+            _animatingCount = 0;
+        }
+
         private void SyncToGraph()
         {
-            var graphNodes = AppPersistentData.Program.Graph.Nodes;
+            var graphNodes = _programSheet.ProgramGraph.Nodes;
             for (int i = 0; i < graphNodes.Count; i++)
             {
                 if (_indexByNode.ContainsKey(graphNodes[i])) continue;
@@ -220,7 +228,7 @@ namespace TruOS.Features.UI.Program
 
         private void ReorderToMatchGraph()
         {
-            var graphNodes = AppPersistentData.Program.Graph.Nodes;
+            var graphNodes = _programSheet.ProgramGraph.Nodes;
 
             for (int i = 0; i < graphNodes.Count; i++)
             {
@@ -318,7 +326,7 @@ namespace TruOS.Features.UI.Program
             _dragInsertIndex = -1;
 
             if (from != to)
-                AppPersistentData.Program.MoveNode(from, to);
+                _programSheet.MoveNode(from, to);
             else
                 RecalculateTargetsFrom(0);
         }
@@ -429,6 +437,16 @@ namespace TruOS.Features.UI.Program
                     break;
                 }
             }
+        }
+        #endregion
+
+        #region Types
+        private struct NodeEntry
+        {
+            public IWC_ProgramNode Widget;
+            public RectTransform RT;
+            public float TargetY;
+            public bool Animating;
         }
         #endregion
     }
