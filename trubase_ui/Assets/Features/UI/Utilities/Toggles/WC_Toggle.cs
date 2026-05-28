@@ -1,11 +1,11 @@
-using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
+
 namespace TruOS.Features.UI
 {
-    public class ToggleController : MonoBehaviour
+    public class WC_Toggle : MonoBehaviour
     {
-
         [SerializeField] private Vector3 _onPosition;
         [SerializeField] private RectTransform _toggleRT;
 
@@ -16,31 +16,33 @@ namespace TruOS.Features.UI
         [SerializeField] private RectTransform _onTextPose;
         [SerializeField] private Transform _onText;
         [SerializeField] private Button _onButton;
+
+        public UnityAction<bool> OnValueChanged;
         private bool _isOn;
 
         void Start()
         {
-            _onButton.onClick.AddListener(IsOn);
-            _offButton.onClick.AddListener(IsOff);
+            _onButton.onClick.AddListener(() => SetValue(true));
+            _offButton.onClick.AddListener(() => SetValue(false));
         }
+
         void Update()
         {
             _offText.transform.position = _offTextPose.position;
             _onText.transform.position = _onTextPose.position;
-            if (_isOn)
-                _toggleRT.anchoredPosition = Vector3.Lerp(_toggleRT.anchoredPosition, -_onPosition, 0.1f);
-            else
-                _toggleRT.anchoredPosition = Vector3.Lerp(_toggleRT.anchoredPosition, _onPosition, 0.1f);
-
-        }
-        private void IsOn()
-        {
-            _isOn = true;
-        }
-        private void IsOff()
-        {
-            _isOn = false;
+            _toggleRT.anchoredPosition = Vector3.Lerp(
+                _toggleRT.anchoredPosition,
+                _isOn ? -_onPosition : _onPosition,
+                0.3f);
         }
 
+        public void SetValue(bool isOn, bool notify = true, bool snap = true)
+        {
+            _isOn = isOn;
+            if (snap)
+                _toggleRT.anchoredPosition = _isOn ? -_onPosition : _onPosition;
+            if (notify)
+                OnValueChanged?.Invoke(_isOn);
+        }
     }
 }

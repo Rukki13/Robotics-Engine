@@ -4,9 +4,9 @@
 
 # MAP
 ## Feedback
-- Great work <3 make sure:  - variables follow naming conventions
-                            - prefabs you work on are applied before you push
+-  [X] Great work <3 make sure:  - variables follow naming conventions(Two Variables Not following Naming conventions)
+                                 - prefabs you work on are applied before you push
 ## Tasks
-- (Zeineb) [ALT] + [A] pops up the entity selection UI (see figma)
+- [X] (Zeineb) [Shift] + [A] pops up the entity selection UI (see figma)
 - (Ahmed) Entities can be selected
 - Add Hierarchy & Inspector panels 

@@ -497,6 +497,10 @@ PrefabInstance:
       propertyPath: colorKey
       value: Boundary
       objectReference: {fileID: 0}
+    - target: {fileID: 3124556426470708586, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
+      propertyPath: m_RaycastTarget
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3211229530144203790, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -579,7 +583,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4833427967396143694, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
       propertyPath: m_Color.a
-      value: 0.47843137
+      value: 0.5529412
       objectReference: {fileID: 0}
     - target: {fileID: 4833427967396143694, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
       propertyPath: m_Color.b
@@ -592,6 +596,22 @@ PrefabInstance:
     - target: {fileID: 4833427967396143694, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
       propertyPath: m_Color.r
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4913172387900786665, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
+      propertyPath: _theme1
+      value: 
+      objectReference: {fileID: 11400000, guid: 20a53677fc624f5419ca8fbef6d89ac2, type: 2}
+    - target: {fileID: 4913172387900786665, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
+      propertyPath: _theme2
+      value: 
+      objectReference: {fileID: 11400000, guid: b597a78b68844d84a88a7a2124eb3452, type: 2}
+    - target: {fileID: 4913172387900786665, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
+      propertyPath: _themeToggle
+      value: 
+      objectReference: {fileID: 7304379076829915488}
+    - target: {fileID: 6747941012343213522, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7777843201470686815, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
       propertyPath: m_Name
@@ -673,3 +693,14 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3211229530144203790, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
   m_PrefabInstance: {fileID: 8339724587005924697}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7304379076829915488 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1649154477819329593, guid: 01343f6391fff204784bd004b6d4d096, type: 3}
+  m_PrefabInstance: {fileID: 8339724587005924697}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6c204d818f51b44dac76c58fccc4752, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ToggleController
