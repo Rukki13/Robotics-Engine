@@ -29,7 +29,7 @@ namespace TruOS.Features.UI.Program
 
         [Header("Node Widget Prefabs")]
         [SerializeField] private WC_ProgramNode_CallMethod _callMethodNodePrefab;
-        [SerializeField] private WC_ProgramNode_AssignExportedField _assignFieldNodePrefab;
+        [SerializeField] private WC_ProgramNode_AssignField _assignFieldNodePrefab;
         [SerializeField] private WC_ProgramNode_If _ifNodePrefab;
 
         #region Public Properties
@@ -41,7 +41,7 @@ namespace TruOS.Features.UI.Program
 
         #region Private Fields
         private ObjectPool<WC_ProgramNode_CallMethod> _callMethodNodePool;
-        private ObjectPool<WC_ProgramNode_AssignExportedField> _assignFieldNodePool;
+        private ObjectPool<WC_ProgramNode_AssignField> _assignFieldNodePool;
         private ObjectPool<WC_ProgramNode_If> _ifNodePool;
         #endregion
 
@@ -58,7 +58,7 @@ namespace TruOS.Features.UI.Program
                 actionOnRelease: w => { w.transform.localScale = Vector3.one; w.gameObject.SetActive(false); },
                 actionOnDestroy: w => Destroy(w.gameObject)
             );
-            _assignFieldNodePool = new ObjectPool<WC_ProgramNode_AssignExportedField>(
+            _assignFieldNodePool = new ObjectPool<WC_ProgramNode_AssignField>(
                 createFunc: () => Instantiate(_assignFieldNodePrefab),
                 actionOnGet: null,
                 actionOnRelease: w => { w.transform.localScale = Vector3.one; w.gameObject.SetActive(false); },
@@ -72,52 +72,51 @@ namespace TruOS.Features.UI.Program
             );
         }
 
-        public IWC_ProgramNode GetWidget(ProgramNode node)
+        public WC_ProgramNode GetWidget(ProgramNode node)
         {
-            if (node is ProgramNode_CallMethod callMethod)
-                return GetWidget(callMethod.Method);
-            else if (node is ProgramNode_If)
-                return GetIfWidget();
-            else if (node is ProgramNode_AssignField assignField)
-                return GetWidget(assignField.Field);
+            if (node is ProgramNode_CallMethod callMethodNode)
+                return GetWidget(callMethodNode.ExportedMethod);
+            else if (node is ProgramNode_If ifNode)
+                return GetWidget(ifNode);
+            else if (node is ProgramNode_AssignField assignFieldNode)
+                return GetWidget(assignFieldNode.Field);
             return null;
         }
 
-        public WC_ProgramNode_CallMethod GetWidget(ProgramExportedMethod method)
+        public WC_ProgramNode_CallMethod GetWidget(ProgramExportedMethod exportedMethod)
         {
-            var widget = _callMethodNodePool.Get();
-            widget.Initialize(method);
+            WC_ProgramNode_CallMethod widget = _callMethodNodePool.Get();
+            widget.BindVisualsOnly(exportedMethod);
             widget.gameObject.SetActive(true);
             return widget;
         }
 
-        public WC_ProgramNode_AssignExportedField GetWidget(IProgramField field)
+        public WC_ProgramNode_AssignField GetWidget(IProgramField field)
         {
-            var widget = _assignFieldNodePool.Get();
-            widget.Initialize(field);
+            WC_ProgramNode_AssignField widget = _assignFieldNodePool.Get();
+            widget.BindVisualsOnly(field);
             widget.gameObject.SetActive(true);
             return widget;
         }
 
-        public WC_ProgramNode_If GetIfWidget()
+        public WC_ProgramNode_If GetWidget(ProgramNode_If ifNode)
         {
             var widget = _ifNodePool.Get();
-            widget.Initialize();
+            widget.Bind(ifNode);
             widget.gameObject.SetActive(true);
             return widget;
         }
 
         public void ReleaseWidget(WC_ProgramNode_CallMethod widget) => _callMethodNodePool.Release(widget);
-        public void ReleaseWidget(WC_ProgramNode_AssignExportedField widget) => _assignFieldNodePool.Release(widget);
+        public void ReleaseWidget(WC_ProgramNode_AssignField widget) => _assignFieldNodePool.Release(widget);
         public void ReleaseWidget(WC_ProgramNode_If widget) => _ifNodePool.Release(widget);
-
-        public void ReleaseWidget(IWC_ProgramNode widget)
+        public void ReleaseWidget(WC_ProgramNode widget)
         {
             if (widget is WC_ProgramNode_CallMethod call)
                 ReleaseWidget(call);
             else if (widget is WC_ProgramNode_If ifWidget)
                 ReleaseWidget(ifWidget);
-            else if (widget is WC_ProgramNode_AssignExportedField field)
+            else if (widget is WC_ProgramNode_AssignField field)
                 ReleaseWidget(field);
         }
 
@@ -148,7 +147,7 @@ namespace TruOS.Features.UI.Program
 
             protected virtual void Reset(T widget)
             {
-                if(widget is WC_InputSource)
+                if (widget is WC_InputSource)
                 {
                     (widget as WC_InputSource).Reset();
                 }

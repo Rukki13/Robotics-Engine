@@ -7,7 +7,7 @@ using UnityEngine.EventSystems;
 
 namespace TruOS.Features.UI.Program
 {
-    public class WC_ProgramNode_If : MonoBehaviour, IWC_ProgramNode
+    public class WC_ProgramNode_If : WC_ProgramNode
     {
         private static readonly List<TMP_Dropdown.OptionData> OperatorOptions = new()
         {
@@ -28,38 +28,36 @@ namespace TruOS.Features.UI.Program
         [Header("Operator")]
         [SerializeField] private TMP_Dropdown _operatorDropdown;
 
-        public ProgramNode Node { get; private set; }
         private ProgramNode_If IfNode => Node as ProgramNode_If;
 
-        public void Initialize()
+        protected override void Setup()
         {
-            Node = null;
+            // UI
             _leftLabel.text = "...";
             _rightLabel.text = "...";
             _operatorDropdown.ClearOptions();
             _operatorDropdown.AddOptions(OperatorOptions);
             _operatorDropdown.SetValueWithoutNotify(0);
-        }
-
-        public void Bind(ProgramNode node)
-        {
-            Node = node;
-        }
-
-        void OnEnable()
-        {
+            // Events
             _leftSlot.OnDrop.AddListener(UI_OnLeftSlotDrop);
             _rightSlot.OnDrop.AddListener(UI_OnRightSlotDrop);
             _operatorDropdown.onValueChanged.AddListener(UI_OnOperatorChanged);
         }
 
-        void OnDisable()
+        protected override void BuildWidgetInternal()
         {
+            throw new System.NotImplementedException();
+        }
+
+        void OnDestroy()
+        {
+            // Unsubscribe from events
             _leftSlot.OnDrop.RemoveListener(UI_OnLeftSlotDrop);
             _rightSlot.OnDrop.RemoveListener(UI_OnRightSlotDrop);
             _operatorDropdown.onValueChanged.RemoveListener(UI_OnOperatorChanged);
         }
 
+        #region Event Handlers
         private void UI_OnOperatorChanged(int index)
         {
             if (IfNode != null)
@@ -83,6 +81,7 @@ namespace TruOS.Features.UI.Program
                 IfNode.Right = source;
             _rightLabel.text = source.DisplayName;
         }
+        #endregion
 
         private static IProgramValueSource TryCreateValueSource(WC_DragSubject dragged)
         {

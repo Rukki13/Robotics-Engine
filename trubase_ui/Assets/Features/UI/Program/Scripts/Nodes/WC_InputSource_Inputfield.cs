@@ -19,6 +19,8 @@ namespace TruOS.Features.UI.Program
         protected override void Initialize()
         {
             _inputField = GetComponent<TMP_InputField>();
+            _inputField.onValueChanged.RemoveAllListeners();
+            _inputField.onValueChanged.AddListener(value => { OnValueChanged?.Invoke(value); });
         }
 
         protected override object GetValueInternal()

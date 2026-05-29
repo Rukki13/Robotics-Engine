@@ -56,9 +56,9 @@ namespace TruOS.Features.AppData
             OnNodesCleared.Dispose();
         }
 
-        public ProgramNode_CallMethod AddCallMethodNode(ProgramExportedMethod method)
+        public ProgramNode_CallMethod AddCallMethodNode(ProgramExportedMethod exportedMethod)
         {
-            var node = new ProgramNode_CallMethod { Method = method };
+            var node = new ProgramNode_CallMethod(exportedMethod);
             if (!ProgramGraph.TryAddNode(node))
                 return null;
             MarkDirty();

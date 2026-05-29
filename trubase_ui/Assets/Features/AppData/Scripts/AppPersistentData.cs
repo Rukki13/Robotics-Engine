@@ -93,8 +93,8 @@ namespace TruOS.Features.AppData
 #endif
         #endregion
 
-        public string FilePath { get; private set; }
-        public bool IsDirty { get; set; }
+        [JsonIgnore] public string FilePath { get; private set; }
+        [JsonIgnore] public bool IsDirty { get; set; }
 
         /// <summary>
         /// Base class for all saveable data<br/>

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
+using TruOS.Shared.Utilities.Logging;
 
 namespace TruOS.Features.AppData
 {
@@ -63,6 +64,7 @@ namespace TruOS.Features.AppData
             if (CurrentState == State.Running)
                 return UniTask.CompletedTask;
 
+            MyLogger<ProgramGraph>.StaticLog($"Starting execution of program graph.");
             _context = context;
             return RunExecution(startPosition);
         }

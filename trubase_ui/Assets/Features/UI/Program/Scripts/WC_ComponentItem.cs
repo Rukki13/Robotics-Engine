@@ -20,7 +20,7 @@ namespace TruOS.Features.UI.Program
         public IProgramField Field { get; private set; }
         public ComponentType Type { get; private set; }
 
-        private MonoBehaviour _programNodeWidget;
+        private WC_ProgramNode _programNodeWidget;
         private RectTransform _previewNodeRT;
         private bool _isDragging;
 
@@ -107,15 +107,15 @@ namespace TruOS.Features.UI.Program
 
             if (!_dragSubject.IsInCompatibleArea && ProgramNodeWidgetBuilder.Instance)
             {
-                ProgramNodeWidgetBuilder.Instance.ReleaseWidget(_programNodeWidget as IWC_ProgramNode);
+                ProgramNodeWidgetBuilder.Instance.ReleaseWidget(_programNodeWidget);
                 _programNodeWidget = null;
                 _previewNodeRT = null;
             }
         }
 
-        public IWC_ProgramNode StealWidgetReference()
+        public WC_ProgramNode StealWidgetReference()
         {
-            IWC_ProgramNode widget = _programNodeWidget as IWC_ProgramNode;
+            WC_ProgramNode widget = _programNodeWidget as WC_ProgramNode;
             _programNodeWidget = null;
             _previewNodeRT = null;
             return widget;

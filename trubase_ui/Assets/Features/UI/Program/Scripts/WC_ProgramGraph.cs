@@ -21,7 +21,7 @@ namespace TruOS.Features.UI.Program
         private readonly List<NodeEntry> _nodes = new();
         private readonly Dictionary<ProgramNode, int> _indexByNode = new();
         private int _animatingCount;
-        private IWC_ProgramNode _pendingWidget;
+        private WC_ProgramNode _pendingWidget;
         private int _dragFromIndex = -1;
         private int _dragInsertIndex = -1;
         private float _draggedNodeHeight;
@@ -104,7 +104,7 @@ namespace TruOS.Features.UI.Program
             if (programSheet != _programSheet) return;
             if (node == null || _indexByNode.ContainsKey(node)) return;
 
-            IWC_ProgramNode widget;
+            WC_ProgramNode widget;
             if (_pendingWidget != null)
             {
                 widget = _pendingWidget;
@@ -196,9 +196,9 @@ namespace TruOS.Features.UI.Program
             }
         }
 
-        private void AdoptWidget(IWC_ProgramNode widget, bool animate)
+        private void AdoptWidget(WC_ProgramNode widget, bool animate)
         {
-            var rt = ((MonoBehaviour)widget).GetComponent<RectTransform>();
+            var rt = widget.GetComponent<RectTransform>();
             rt.SetParent(_contentArea, false);
             rt.anchorMin = new Vector2(0f, 1f);
             rt.anchorMax = new Vector2(0f, 1f);
@@ -443,7 +443,7 @@ namespace TruOS.Features.UI.Program
         #region Types
         private struct NodeEntry
         {
-            public IWC_ProgramNode Widget;
+            public WC_ProgramNode Widget;
             public RectTransform RT;
             public float TargetY;
             public bool Animating;
