@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-2847882572610721375
+MonoBehaviour:
+  m_ObjectHideFlags: 11
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Editor::UnityEditor.Rendering.Universal.AssetVersion
+  version: 10
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: PointCloud
+  m_Shader: {fileID: 4800000, guid: 7828e22de1a724544b172ca3f032686d, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses:
+  - MOTIONVECTORS
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Brightness: 3.42
+    - _ColorRange: 2.84
+    - _FadeDistance: 1000
+    - _PointSize: 0.011
+    - _ScanBoost: 0.52
+    - _ScanFrequency: 0.35
+    - _ScanSpeed: 1.2
+    - _ScanWidth: 0.12
+    - _SoftEdge: 0.01
+    - _TwinkleAmount: 0
+    - _TwinkleSpeed: 3.09
+    m_Colors:
+    - _FarColor: {r: 0.09803922, g: 0.25326958, b: 0.8509804, a: 1}
+    - _NearColor: {r: 0, g: 0.44313717, b: 1, a: 1}
+    - _ScanColor: {r: 0.8509804, g: 0.88873464, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
