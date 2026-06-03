@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using TruOS.Shared.Utilities.Logging;
+using TruOS.Features.Utilities.Logging;
 using UnityEngine;
 
 namespace TruOS.Features.UI.WidgetStores

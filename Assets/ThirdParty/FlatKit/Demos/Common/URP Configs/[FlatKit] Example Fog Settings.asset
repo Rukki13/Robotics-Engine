@@ -84,7 +84,7 @@ MonoBehaviour:
   distanceHeightBlend: 0.5
   renderEvent: 550
   applyInSceneView: 1
-  effectMaterial: {fileID: 3809722197779856838}
+  effectMaterial: {fileID: 0}
 --- !u!21 &3809722197779856838
 Material:
   serializedVersion: 8
@@ -97,8 +97,7 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
-  - USE_DISTANCE_FOG
-  - USE_HEIGHT_FOG
+  - FOG_CAMERA_RELATIVE
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
@@ -132,13 +131,13 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _DistanceFogIntensity: 0.5
-    - _DistanceHeightBlend: 0.5
-    - _Far: 150
-    - _HeightFogIntensity: 0.5
+    - _DistanceFogIntensity: 0.055
+    - _DistanceHeightBlend: 0.251
+    - _Far: 44.9
+    - _HeightFogIntensity: 0.631
     - _HighWorldY: 35
-    - _LowWorldY: 5
-    - _Near: 30
+    - _LowWorldY: 0
+    - _Near: 1
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1

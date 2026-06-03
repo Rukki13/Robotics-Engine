@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Cysharp.Threading.Tasks;
-using TruOS.Shared.Utilities.Logging;
+using TruOS.Features.Utilities.Logging;
 using R3;
 using UnityEngine;
 using WebSocketSharp;

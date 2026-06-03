@@ -1,4 +1,4 @@
-using TruOS.Shared.Utilities.Logging;
+using TruOS.Features.Utilities.Logging;
 using UnityEngine;
 
 namespace TruOS.Features.AppData

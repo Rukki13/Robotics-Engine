@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
-using TruOS.Shared.Utilities.Logging;
+using TruOS.Features.Utilities.Logging;
 using UnityEngine;
 
 namespace TruOS.Features.AppRouters

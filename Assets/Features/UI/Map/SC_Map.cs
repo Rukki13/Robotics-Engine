@@ -3,7 +3,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using TruOS.Features.AppRouters;
 using TruOS.Features.AppRouters.TruOS;
-using TruOS.Shared.Utilities.Logging;
+using TruOS.Features.Utilities.Logging;
 using TruOS.Features.Input;
 using UnityEngine;
 using UnityEngine.InputSystem;

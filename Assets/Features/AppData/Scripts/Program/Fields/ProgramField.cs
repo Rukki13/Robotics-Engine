@@ -1,5 +1,5 @@
 using System;
-using TruOS.Shared.Utilities.Logging;
+using TruOS.Features.Utilities.Logging;
 
 namespace TruOS.Features.AppData
 {

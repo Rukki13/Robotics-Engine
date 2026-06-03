@@ -2,7 +2,7 @@ using System;
 using System.Reflection;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
-using TruOS.Shared.Utilities.Logging;
+using TruOS.Features.Utilities.Logging;
 
 namespace TruOS.Features.AppData
 {

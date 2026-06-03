@@ -5,7 +5,7 @@ using System.Reflection;
 using TruOS.Features.AppData;
 using UnityEngine;
 
-namespace TruOS.Shared.Features.Program
+namespace TruOS.Features.Features.Program
 {
     public class ProgramComponentReader : MonoBehaviour
     {

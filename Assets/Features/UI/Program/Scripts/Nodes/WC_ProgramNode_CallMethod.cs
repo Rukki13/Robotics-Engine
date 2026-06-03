@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using TruOS.Features.AppData;
-using TruOS.Shared.Utilities.Logging;
+using TruOS.Features.Utilities.Logging;
 
 namespace TruOS.Features.UI.Program
 {

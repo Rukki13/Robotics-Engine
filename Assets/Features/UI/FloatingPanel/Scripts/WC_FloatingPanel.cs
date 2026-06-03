@@ -1,4 +1,4 @@
-using TruOS.Shared.Utilities.Logging;
+using TruOS.Features.Utilities.Logging;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;

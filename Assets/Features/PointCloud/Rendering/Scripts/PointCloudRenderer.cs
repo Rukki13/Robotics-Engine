@@ -27,9 +27,6 @@ public class PointCloudRenderer : MonoBehaviour
              "shader if left empty.")]
     [SerializeField] private Material _pointMaterial;
 
-    [Tooltip("Draws debug lines between consecutive points in the live cloud.")]
-    public bool DEBUG_Draw;
-
     // --- Point storage (local space) ---------------------------------------------------
     // Double-buffered so the producer thread can fill while the main thread renders.
     // _readyBuffer/_readyCount hold the latest committed cloud; _backBuffer is scratch the
@@ -179,17 +176,6 @@ public class PointCloudRenderer : MonoBehaviour
 
             // 6 vertices per point (two triangles); the shader builds each quad from SV_VertexID.
             Graphics.RenderPrimitives(rp, MeshTopology.Triangles, _renderCount * 6);
-        }
-
-        if (DEBUG_Draw)
-        {
-            List<Vector3> p = WorldPoints;
-            for (int i = 0; i < p.Count - 1; i++)
-            {
-                float denom = (p[i] + p[i + 1]).magnitude;
-                bool close = denom > 0f && (p[i] - p[i + 1]).magnitude / denom < 0.01f;
-                Debug.DrawLine(p[i], p[i + 1], close ? Color.white : Color.gray);
-            }
         }
     }
 

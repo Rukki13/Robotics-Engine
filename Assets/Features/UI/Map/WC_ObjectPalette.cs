@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
-using TruOS.Shared.Utilities.Logging;
+using TruOS.Features.Utilities.Logging;
 using TruOS.Features.Input;
 using UnityEngine.InputSystem;
 using TruOS.Features.AppData;

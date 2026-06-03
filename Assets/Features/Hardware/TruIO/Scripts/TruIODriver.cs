@@ -6,7 +6,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using TruOS.Shared;
+using TruOS.Features;
 using UnityEngine;
 
 namespace TruOS.Features.Hardware.TruIO
@@ -287,9 +287,9 @@ namespace TruOS.Features.Hardware.TruIO
         public ICanDriver.BaudRate baudRate { get { return _baudRate; } set { _baudRate = value; /*todo set baud in device*/ } }
 
 
-        bool[] IDIODriver.inputs { get { return inputs; } }
+        bool[] IDIODriver.Inputs { get { return inputs; } }
 
-        bool[] IDIODriver.outputs { get { return outputs; } }
+        bool[] IDIODriver.Outputs { get { return outputs; } }
 
         [Configurable]
         public bool[] inputs;

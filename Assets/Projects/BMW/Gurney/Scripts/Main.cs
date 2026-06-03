@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using TruOS.Features.Hardware.UniversalRobots;
-using TruOS.Shared.Utilities.Logging;
+using TruOS.Features.Utilities.Logging;
 using UnityEngine;
 
 namespace TruOS.Projects.BMW.Gurney

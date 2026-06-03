@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using TruOS.Shared.Utilities.Logging;
+using TruOS.Features.Utilities.Logging;
 
 namespace TruOS.Features.AppRouters
 {
