@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Net;
 using System.Threading.Tasks;
+using TruOS.Features.Hardware.Executables;
 using UnityEngine;
 
 namespace TruOS.Features.Hardware.UniversalRobots
@@ -24,7 +25,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
             _ur.Stop();
         }
 
-        public List<string> GetPrograms()
+        public List<RobotProgram> GetPrograms()
         {
             return _ur.URPrograms;
         }

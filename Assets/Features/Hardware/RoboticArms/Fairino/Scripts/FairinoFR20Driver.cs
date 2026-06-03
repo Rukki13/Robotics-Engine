@@ -6,6 +6,7 @@ using UnityEngine;
 using TruOS.Features;
 using TruOS.Features.Utilities.Connections;
 using TruOS.Features.Hardware.RoboticArms;
+using TruOS.Shared;
 
 /// <summary>
 /// Robot operating mode.
@@ -140,7 +141,7 @@ public class FairinoFR20Driver : Driver, IArmDriver
     public bool IsRpcConnected => _robot?.RpcConnection?.IsConnected ?? false;
 
     /// <summary>Current joint positions in degrees (6 joints).</summary>
-    public double[] JointsDeg { get; private set; } = new double[6];
+    public float[] Angles { get; private set; } = new float[6];
 
     /// <summary>Current joint torques (6 joints).</summary>
     public double[] JointTorques { get; private set; } = new double[6];
@@ -186,7 +187,7 @@ public class FairinoFR20Driver : Driver, IArmDriver
     #region Events
 
     /// <summary>Fired every state update with current joint positions (deg) and TCP pose.</summary>
-    public event Action<double[], Vector3, Vector3> OnStateUpdated;
+    public event Action<float[], Vector3, Vector3> OnStateUpdated;
 
     /// <summary>Fired when an error occurs (main_code, sub_code). Not fired for code 0.</summary>
     public event Action<int, int> OnError;
@@ -219,6 +220,7 @@ public class FairinoFR20Driver : Driver, IArmDriver
     private Robot _robot;
     private float _stateUpdateInterval;
     private float _timeSinceLastUpdate;
+    private float _noConnectionLogTimer;
 
     private int _prevMainErrorCode;
     private int _prevSubErrorCode;
@@ -266,7 +268,15 @@ public class FairinoFR20Driver : Driver, IArmDriver
                 _logger.LogWarning($"BUG: operationState is Fault but _robot is non-null (IsFullyConnected={_robot.IsFullyConnected()})");
         }
 
-        if (_robot == null) return;
+        if (_robot == null)
+        {
+            _noConnectionLogTimer += Time.unscaledDeltaTime;
+            if (_noConnectionLogTimer >= 2f)
+            {
+                _noConnectionLogTimer = 0f;
+            }
+            return;
+        }
 
         _timeSinceLastUpdate += Time.unscaledDeltaTime;
         if (_timeSinceLastUpdate < _stateUpdateInterval) return;
@@ -296,7 +306,7 @@ public class FairinoFR20Driver : Driver, IArmDriver
 
     public Vector3 TcpPosition { get; private set; }
 
-    public Vector3 TcpRotation { get; private set; }
+    public Vector3 TcpEuler { get; private set; }
 
     /// <summary>
     /// Start connecting to the robot controller at the configured IP.
@@ -534,7 +544,7 @@ public class FairinoFR20Driver : Driver, IArmDriver
 
     #region Exported Program Functions
 
-    [ExportFunction("Jog Axis", Order = 10)]
+    [ExportFunction("Jog Axis")]
     public void ExportJog(
         [ExportParameter("Frame")] JogRefFrame refFrame,
         [ExportParameter("Axis")] JogAxis axis,
@@ -552,7 +562,7 @@ public class FairinoFR20Driver : Driver, IArmDriver
             _logger.LogError($"Jog failed: {RobotErrorHelper.Describe(err)}");
     }
 
-    [ExportFunction("Move TCP Offset", Order = 20)]
+    [ExportFunction("Move TCP Offset")]
     public void ExportMoveTCPOffset(
         [ExportParameter("X (mm)")] float dx,
         [ExportParameter("Y (mm)")] float dy,
@@ -570,14 +580,14 @@ public class FairinoFR20Driver : Driver, IArmDriver
             _logger.LogError($"MoveTCPOffset failed: {RobotErrorHelper.Describe(err)}");
     }
 
-    [ExportFunction("Stop Motion", Order = 30)]
+    [ExportFunction("Stop Motion")]
     public void ExportStopMotion()
     {
         StopMotion();
         StopJOG();
     }
 
-    [ExportFunction("Reset Errors", Order = 40)]
+    [ExportFunction("Reset Errors")]
     public void ExportResetErrors()
     {
         int err = ResetErrors();
@@ -585,7 +595,7 @@ public class FairinoFR20Driver : Driver, IArmDriver
             _logger.LogError($"ResetErrors failed: {RobotErrorHelper.Describe(err)}");
     }
 
-    [ExportFunction("Enable Robot", Order = 50)]
+    [ExportFunction("Enable Robot")]
     public void ExportEnable()
     {
         int err = PrepareForMotion();
@@ -593,7 +603,7 @@ public class FairinoFR20Driver : Driver, IArmDriver
             _logger.LogError($"Enable failed: {RobotErrorHelper.Describe(err)}");
     }
 
-    [ExportFunction("Disable Robot", Order = 60)]
+    [ExportFunction("Disable Robot")]
     public void ExportDisable()
     {
         if (!EnsureConnected()) return;
@@ -602,7 +612,7 @@ public class FairinoFR20Driver : Driver, IArmDriver
             _logger.LogError($"Disable failed: {RobotErrorHelper.Describe(err)}");
     }
 
-    [ExportFunction("Set Mode", Order = 70)]
+    [ExportFunction("Set Mode")]
     public void ExportSetMode(
         [ExportParameter("Mode")] RobotOperatingMode mode)
     {
@@ -611,7 +621,7 @@ public class FairinoFR20Driver : Driver, IArmDriver
             _logger.LogError($"SetMode failed: {RobotErrorHelper.Describe(err)}");
     }
 
-    [ExportFunction("Program Run", Order = 80)]
+    [ExportFunction("Program Run")]
     public void ExportProgramRun()
     {
         int err = ProgramRun();
@@ -619,7 +629,7 @@ public class FairinoFR20Driver : Driver, IArmDriver
             _logger.LogError($"ProgramRun failed: {RobotErrorHelper.Describe(err)}");
     }
 
-    [ExportFunction("Program Pause", Order = 90)]
+    [ExportFunction("Program Pause")]
     public void ExportProgramPause()
     {
         int err = ProgramPause();
@@ -627,7 +637,7 @@ public class FairinoFR20Driver : Driver, IArmDriver
             _logger.LogError($"ProgramPause failed: {RobotErrorHelper.Describe(err)}");
     }
 
-    [ExportFunction("Program Stop", Order = 100)]
+    [ExportFunction("Program Stop")]
     public void ExportProgramStop()
     {
         int err = ProgramStop();
@@ -675,8 +685,8 @@ public class FairinoFR20Driver : Driver, IArmDriver
     [UnityEngine.ContextMenu("Log State")]
     private void ContextLogState()
     {
-        _logger.Log($"TCP: ({TcpPosition.x:F2}, {TcpPosition.y:F2}, {TcpPosition.z:F2}) RPY: ({TcpRotation.x:F2}, {TcpRotation.y:F2}, {TcpRotation.z:F2})");
-        _logger.Log($"Joints: {JointsDeg[0]:F2}, {JointsDeg[1]:F2}, {JointsDeg[2]:F2}, {JointsDeg[3]:F2}, {JointsDeg[4]:F2}, {JointsDeg[5]:F2}");
+        _logger.Log($"TCP: ({TcpPosition.x:F2}, {TcpPosition.y:F2}, {TcpPosition.z:F2}) RPY: ({TcpEuler.x:F2}, {TcpEuler.y:F2}, {TcpEuler.z:F2})");
+        _logger.Log($"Joints: {Angles[0]:F2}, {Angles[1]:F2}, {Angles[2]:F2}, {Angles[3]:F2}, {Angles[4]:F2}, {Angles[5]:F2}");
         _logger.Log($"Mode={OperatingMode} Motion={MotionState} Enabled={IsEnabled} EStop={IsEmergencyStopped} Error=({MainErrorCode},{SubErrorCode})");
         _logger.Log($"Channels: State={_robot?.StateConnection?.CurrentState} Cmd={_robot?.CommandConnection?.CurrentState} RPC={_robot?.RpcConnection?.CurrentState}");
     }
@@ -746,7 +756,11 @@ public class FairinoFR20Driver : Driver, IArmDriver
             return;
 
         // Joints
-        Array.Copy(state.jt_cur_pos, JointsDeg, 6);
+        for(int i = 0; i < Angles.Length; i++)
+        {
+            if (i < state.jt_cur_pos.Length)
+                Angles[i] = (float)state.jt_cur_pos[i];
+        }
 
         // TCP Pose
         if (state.tl_cur_pos != null)
@@ -756,7 +770,7 @@ public class FairinoFR20Driver : Driver, IArmDriver
                 (float)state.tl_cur_pos[1],
                 (float)state.tl_cur_pos[2]
             );
-            TcpRotation = new Vector3(
+            TcpEuler = new Vector3(
                 (float)state.tl_cur_pos[3],
                 (float)state.tl_cur_pos[4],
                 (float)state.tl_cur_pos[5]
@@ -780,19 +794,27 @@ public class FairinoFR20Driver : Driver, IArmDriver
         IsSafetyStopped = state.safety_stop0_state == 1 || state.safety_stop1_state == 1;
 
         // Fire state update event
-        OnStateUpdated?.Invoke(JointsDeg, TcpPosition, TcpRotation);
+        OnStateUpdated?.Invoke(Angles, TcpPosition, TcpEuler);
 
         // Feed ArmDevice
         if (_armDevice == null)
             _armDevice = FindFirstObjectByType<ArmDevice>();
 
-        if (_armDevice != null)
+        if (_armDevice == null)
         {
-            for (int i = 0; i < JointsDeg.Length; i++)
+            _logger.LogWarning("No ArmDevice found in scene - joint angles will not be applied.");
+        }
+        else if (_armDevice.Joints.Count == 0)
+        {
+            _logger.LogWarning("ArmDevice.Joints is empty - populate the joints array in the Inspector so angles can be applied.");
+        }
+        else
+        {
+            for (int i = 0; i < Angles.Length; i++)
             {
                 if (_armDevice.Joints.Count <= i)
                     break;
-                _armDevice.Joints[i].Angle = (float)JointsDeg[i];
+                _armDevice.Joints[i].Angle = Angles[i];
             }
         }
 

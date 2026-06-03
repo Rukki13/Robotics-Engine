@@ -2,8 +2,9 @@ using UnityEngine;
 
 public interface IArmDriver
 {
-    public Vector3 TcpPosition {get;}
-    public Vector3 TcpRotation {get;}
+    public Vector3 TcpPosition { get; }
+    public Vector3 TcpEuler { get; }
+    public float[] Angles { get; }
 
     public void JogJoints(float[] angularVelocities, float angularAcceleration);
     public void JogCartesian(Vector3 linearVelocity, Vector3 angularVelocity, float accelerationLinear, float accelerationAngular);
@@ -17,8 +18,6 @@ public interface IArmDriver
     public void PlayProgram(string programName);
     public void Pause();
     public void Continue();
-
     public void Stop();
-
     public void Reset();
 }

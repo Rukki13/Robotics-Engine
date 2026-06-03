@@ -2,10 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using TruOS.Features.Hardware.Joints;
-using TruOS.Features.TransformationSpaces;
-using TruOS.Features;
 using UnityEngine;
-using static TruOS.Features.Configurable;
+using TruOS.Shared;
+using static TruOS.Shared.Configurable;
 
 namespace TruOS.Features.Hardware.RoboticArms
 {
@@ -31,25 +30,20 @@ namespace TruOS.Features.Hardware.RoboticArms
         #endregion
 
         #region Unity Lifecycle
-        void Awake()
-        {
-            for (int i = 0; i < 6; i++)
-            {
-                _joints[i].Index = i;
-            }
-        }
-
         void Update()
         {
+            for (int i = 0; i < _joints.Length; i++)
+            {
+                _joints[i].Angle = ArmDriver.Angles[i];
+            }
+
             if (_tcpTransform)
             {
                 _tcpTransform.SetLocalPositionAndRotation(
-                    TcpTransformation.translation,
-                    Quaternion.Euler(TcpTransformation.rotation)
+                    ArmDriver.TcpPosition,
+                    Quaternion.Euler(ArmDriver.TcpEuler)
                 );
             }
-
-            return;
         }
         #endregion
 
@@ -61,56 +55,57 @@ namespace TruOS.Features.Hardware.RoboticArms
 
         [ExportFunction("Linear Move")]
         public void MoveCartesian([ExportParameter("Speed")] float speed, [ExportParameter("Blend")] float blend,
-            [ExportParameter("Pos", realtimeParameterName = nameof(TcpTransformation), detail = true)] Transformation position)
+            [ExportParameter("Pos", realtimeParameterName = "TcpTransformation", detail = true)] Transformation position)
         {
-            PlayerLoopActionManager.main.AddPlayerLoopAction(delegate ()
-            {
-                GameObject s = new()
-                {
-                    name = "Debug point "
-                };
 
-                s.transform.parent = transform;
-                s.transform.SetLocalPositionAndRotation(position.translation, Quaternion.Euler(position.rotation));
-            });
+            // PlayerLoopActionManager.main.AddPlayerLoopAction(delegate ()
+            // {
+            //     GameObject s = new()
+            //     {
+            //         name = "Debug point "
+            //     };
 
-            if (doOnlyDebugTransform)
-            {
-                PlayerLoopActionManager.main.AddPlayerLoopAction(delegate ()
-                {
-                    GameObject s = new()
-                    {
-                        name = "Debug point "
-                    };
-                    s.transform.parent = transform;
-                    s.transform.SetLocalPositionAndRotation(position.translation, Quaternion.Euler(position.rotation));
-                });
-            }
-            else
-            {
-                UnityEngine.Debug.Log("Hellooo!");
-                ArmDriver.MoveCartesian(position.translation, position.rotation, speed, 0.1f, speed, 0.1f);
-            }
+            //     s.transform.parent = transform;
+            //     s.transform.SetLocalPositionAndRotation(position.translation, Quaternion.Euler(position.rotation));
+            // });
+
+            // if (doOnlyDebugTransform)
+            // {
+            //     PlayerLoopActionManager.main.AddPlayerLoopAction(delegate ()
+            //     {
+            //         GameObject s = new()
+            //         {
+            //             name = "Debug point "
+            //         };
+            //         s.transform.parent = transform;
+            //         s.transform.SetLocalPositionAndRotation(position.translation, Quaternion.Euler(position.rotation));
+            //     });
+            // }
+            // else
+            // {
+            //     UnityEngine.Debug.Log("Hellooo!");
+            //     ArmDriver.MoveCartesian(position.translation, position.rotation, speed, 0.1f, speed, 0.1f);
+            // }
         }
 
         [ExportFunction("Banana")]
         public void Banana([ExportParameter("Speed")] float speed, [ExportParameter("Blend")] float blend,
-            [ExportParameter("Pos", realtimeParameterName = nameof(TcpTransformation), detail = true)] Transformation position)
+            [ExportParameter("Pos", realtimeParameterName = "TcpTransformation", detail = true)] Transformation position)
         {
             UnityEngine.Debug.Log("Hello!");
             ArmDriver.MoveCartesian(position.translation, position.rotation, speed, 0.1f, speed, 0.1f);
         }
 
         [ExportFunction("Joint Move")]
-        public void JointMove([ExportParameter("Speed", detail = true, flow = LayoutElement.Flow.Break, defaultValue = 0.1f)] float speed,
-            [ExportParameter("Blend", detail = true, flow = LayoutElement.Flow.Break)] float blend,
-            [ExportParameter("Joints", flow = LayoutElement.Flow.Break, detail = true)] float[] jointAngles)
+        public void JointMove([ExportParameter("Speed", detail = true, defaultValue = 0.1f)] float speed,
+            [ExportParameter("Blend", detail = true)] float blend,
+            [ExportParameter("Joints", detail = true)] float[] jointAngles)
         {
             ArmDriver.MoveJoints(jointAngles, speed, 1);
         }
 
         [ExportFunction("Play Program")]
-        public void PlayProgram([ExportParameter("Name", ExportParameter.DisplayType.Dropdown, flow = LayoutElement.Flow.Inline)] string programName)
+        public void PlayProgram([ExportParameter("Name", ExportParameter.DisplayType.Dropdown)] string programName)
         {
             ArmDriver.PlayProgram(programName);
         }

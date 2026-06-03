@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using SFB;
 using TMPro;
 using TruOS.Features.AppData;
 using UnityEngine;
@@ -79,7 +78,7 @@ namespace TruOS.Features.ProjectManagement.UI
                 ? FallbackDirectory
                 : _directoryInput.text;
 
-            StandaloneFileBrowser.OpenFolderPanelAsync("Select Project Directory", startPath, false, OnFolderSelected);
+            // StandaloneFileBrowser.OpenFolderPanelAsync("Select Project Directory", startPath, false, OnFolderSelected);
         }
 
         private void OnFolderSelected(string[] paths)

@@ -5,7 +5,7 @@ using TMPro;
 using TruOS.Features.AppData;
 using TruOS.Features.AppRouters;
 using TruOS.Features.AppRouters.TruOS;
-using TruOS.Features.Features.Utilities.R3;
+using TruOS.Features.Utilities.R3;
 using TruOS.Features.Utilities.Logging;
 using UnityEngine;
 using UnityEngine.UI;

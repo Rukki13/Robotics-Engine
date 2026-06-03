@@ -170,7 +170,7 @@ namespace TruOS.Features.Hardware.Fairino.UI
 
         #region Private Methods — Driver Event Handlers
 
-        private void HandleStateUpdated(double[] joints, Vector3 tcpPos, Vector3 tcpRot)
+        private void HandleStateUpdated(float[] joints, Vector3 tcpPos, Vector3 tcpRot)
         {
             if (joints == null) return;
 
@@ -450,7 +450,7 @@ namespace TruOS.Features.Hardware.Fairino.UI
         {
             if (_driver == null) return;
             _driver.OnStateUpdated += HandleStateUpdated;
-            HandleStateUpdated(_driver.JointsDeg, _driver.TcpPosition, _driver.TcpRotation);
+            HandleStateUpdated(_driver.Angles, _driver.TcpPosition, _driver.TcpEuler);
             _driver.OnError += HandleError;
             _driver.OnErrorCleared += HandleErrorCleared;
             _driver.OnConnectionStateChanged += HandleConnectionStateChanged;

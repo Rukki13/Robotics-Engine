@@ -9,11 +9,13 @@ using TruOS.Features.Hardware.RoboticArms;
 using TruOS.Features.TransformationSpaces;
 using TruOS.Features;
 using UnityEngine;
+using TruOS.Shared;
+using TruOS.Features.Hardware.Executables;
 
 
 namespace TruOS.Features.Hardware.UniversalRobots
 {
-    public class URDriver : Driver, IArmDriver, IDIODriver
+    public class URDriver : Driver, IArmDriver
     {
         [Configurable]
         public string _urIp;
@@ -29,9 +31,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
         public List<RobotProgram> RobotPrograms => _ur.URPrograms;
 
-        bool[] IDIODriver.Inputs => inputs;
         public UrControl UrControl => _ur;
-        bool[] IDIODriver.Outputs => outputs;
 
         private UrControl _ur;
 
@@ -53,8 +53,10 @@ namespace TruOS.Features.Hardware.UniversalRobots
         [SerializeField] private Transform _tcpTransform;
         public Transform TCPTransform => _tcpTransform;
 
-        public Vector3 TCPPosition { get; private set; }
-        public Vector3 TCPRotation { get; private set; }
+        public Vector3 TcpPosition { get; private set; }
+        public Vector3 TcpEuler { get; private set; }
+
+        public float[] Angles => throw new NotImplementedException();
 
         [SerializeField] private bool _liveMoveTCP;
         private float _liveMoveTCP_Timer;
@@ -143,7 +145,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
         {
             Vector3 pos = _transformationSpace.InverseTransformPoint(_tcpHandleT.position);
             // Vector3 rot = _transformationSpace.InverseTransformDirection(_tcpHandleT.rotation.eulerAngles);
-            Vector3 rot = TCPRotation;
+            Vector3 rot = TcpEuler;
             _ur.MoveL_BaseSpace(pos.x, pos.y, pos.z, rot.x, rot.y, rot.z, 0.1f, 0.1f);
         }
 
@@ -175,7 +177,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
             Vector3 robotPos = _transformationSpace.InverseTransformPoint(position);
 
             _ur.MoveL_BaseSpace(robotPos.x, robotPos.y, robotPos.z,
-                                TCPRotation.x, TCPRotation.y, TCPRotation.z,
+                                TcpEuler.x, TcpEuler.y, TcpEuler.z,
                                 0.1f, 0.1f);
         }
 
@@ -386,20 +388,27 @@ namespace TruOS.Features.Hardware.UniversalRobots
                     Array.Copy(_ur.DigitalInput, inputs, 18);
                 }
 
-                for (int i = 0; i < 6; i++)
+                if (arm == null)
                 {
-                    arm.Joints[i].Angle = (float)_ur.JointState[i] * Mathf.Rad2Deg;
+                    Debug.LogWarning("[UrDriver] _ur is connected but 'arm' reference is null - joint angles will not update. Assign the ArmDevice in the Inspector.");
+                }
+                else
+                {
+                    for (int i = 0; i < 6; i++)
+                    {
+                        arm.Joints[i].Angle = (float)_ur.JointState[i] * Mathf.Rad2Deg;
+                    }
                 }
                 var tcpArray = _ur.TcpPose.Select(val => (float)val).ToArray();
                 //Quaternion rot = URRotationToQuaternion(tcpArray[Mathf.Abs(asdfasdf.x)] * Mathf.Sign(asdfasdf.x), tcpArray[Mathf.Abs(asdfasdf.y)] * Mathf.Sign(asdfasdf.y), tcpArray[Mathf.Abs(asdfasdf.z)] * Mathf.Sign(asdfasdf.z));
 
-                TCPRotation = new Vector3(tcpArray[3], tcpArray[4], tcpArray[5]);
-                var rot = URRotationToQuaternion(TCPRotation.x, TCPRotation.y, TCPRotation.z);
-                TCPPosition = new Vector3(tcpArray[0], tcpArray[1], tcpArray[2]);
+                TcpEuler = new Vector3(tcpArray[3], tcpArray[4], tcpArray[5]);
+                var rot = URRotationToQuaternion(TcpEuler.x, TcpEuler.y, TcpEuler.z);
+                TcpPosition = new Vector3(tcpArray[0], tcpArray[1], tcpArray[2]);
                 if (_tcpTransform)
                 {
-                    _tcpTransform.position = _transformationSpace.TransformPoint(TCPPosition);
-                    Quaternion robotBaseRot = URRotationToQuaternion(TCPRotation.x, TCPRotation.y, TCPRotation.z);
+                    _tcpTransform.position = _transformationSpace.TransformPoint(TcpPosition);
+                    Quaternion robotBaseRot = URRotationToQuaternion(TcpEuler.x, TcpEuler.y, TcpEuler.z);
                     Quaternion unityWorldRot = _transformationSpace.TransformRotation(robotBaseRot);
                     _tcpTransform.rotation = unityWorldRot;
                 }
@@ -407,7 +416,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
                 //Quaternion rotUnity = new Quaternion(rot.x, -rot.y, -rot.z, rot.w);
                 Quaternion rotUnity = new(-rot.y, -rot.z, rot.x, rot.w);
 
-                var urPos = new Vector3(-TCPPosition[2], TCPPosition[0], TCPPosition[1]);
+                var urPos = new Vector3(-TcpPosition[2], TcpPosition[0], TcpPosition[1]);
 
                 var unityRot = Quaternion.Euler(rotUnity.eulerAngles);
                 //new Quaternion(-rot.y, -rot.z, rot.x, rot.w);
@@ -483,7 +492,17 @@ namespace TruOS.Features.Hardware.UniversalRobots
                     }
                 }
             }
+            else
+            {
+                _noConnectionLogTimer += Time.deltaTime;
+                if (_noConnectionLogTimer >= 2f)
+                {
+                    Debug.LogWarning("[UrDriver] _ur is null (no UR connection) - joint angles will stay at 0.");
+                    _noConnectionLogTimer = 0f;
+                }
+            }
         }
+        private float _noConnectionLogTimer;
         private Vector3 _previousHandlePosition;
 
         private Quaternion URRotationToQuaternion(float rx, float ry, float rz)
@@ -600,45 +619,40 @@ namespace TruOS.Features.Hardware.UniversalRobots
 
         void IArmDriver.PlayProgram(string programName)
         {
-            bool finished = false;
-            _ur.RunUrProgram(programName,
-            delegate (bool s, string r)
-            {
-                if (s)
-                {
-                    Debug.Log($"UR program {programName} finished. {r}");
-                }
-                else
-                {
-                    Debug.LogError($"UR program {programName} problem. {r}");
-                }
+            // bool finished = false;
+            // _ur.RunUrProgram(programName,
+            // delegate (bool s, string r)
+            // {
+            //     if (s)
+            //     {
+            //         Debug.Log($"UR program {programName} finished. {r}");
+            //     }
+            //     else
+            //     {
+            //         Debug.LogError($"UR program {programName} problem. {r}");
+            //     }
 
-                finished = true;
-            });
+            //     finished = true;
+            // });
 
-            while (!finished)
-            {
-                if (ProgramController.Paused())
-                {
-                    _ur.PauseProgram(true);
-                    while (ProgramController.Paused())
-                    {
-                        Thread.Sleep(50);
-                    }
-                    _ur.PauseProgram(false);
-                }
-                Thread.Sleep(50);
-            }
+            // while (!finished)
+            // {
+            //     if (ProgramController.Paused())
+            //     {
+            //         _ur.PauseProgram(true);
+            //         while (ProgramController.Paused())
+            //         {
+            //             Thread.Sleep(50);
+            //         }
+            //         _ur.PauseProgram(false);
+            //     }
+            //     Thread.Sleep(50);
+            // }
         }
 
         void IArmDriver.Reset()
         {
             throw new NotImplementedException();
-        }
-
-        void IDIODriver.SetOutput(int index, bool value)
-        {
-            _ur.SetDigitalOut(index, value);
         }
 
         void IArmDriver.Stop()

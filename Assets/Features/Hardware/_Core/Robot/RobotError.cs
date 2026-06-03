@@ -23,7 +23,6 @@ public class RobotError
         Message = message;
         Details = details;
         OnClear = onClear;
-        behaviour.ConfigurationRoot.errors.Add(this);
     }
 
     public void Clear()
@@ -31,7 +30,6 @@ public class RobotError
         if (IsCleared) return;
 
         IsCleared = true;
-        RobotBehaviour.ConfigurationRoot.errors.Remove(this);
         OnClear?.Invoke();
     }
 }

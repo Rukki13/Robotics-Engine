@@ -1,6 +1,6 @@
 using TMPro;
 using TruOS.Features.AppData;
-using TruOS.Features.Features.Utilities.R3;
+using TruOS.Features.Utilities.R3;
 using UnityEngine;
 using UnityEngine.Pool;
 

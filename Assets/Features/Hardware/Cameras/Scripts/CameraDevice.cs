@@ -1,4 +1,5 @@
 using TruOS.Features;
+using TruOS.Shared;
 using UnityEngine;
 
 public class CameraDevice : RobotDevice

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using TruOS.Features.AppData;
 using TruOS.Features.DraggableWidgets;
-using TruOS.Features.Features.Utilities.R3;
+using TruOS.Features.Utilities.R3;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;

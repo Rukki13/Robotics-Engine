@@ -3,8 +3,8 @@ using System.IO;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Threading;
+using TruOS.Features.CommProtocols.XmlRpc;
 using TruOS.Features.Utilities.Connections;
-using TruOS.Features.General;
 using TruOS.Features.Utilities.Logging;
 
 namespace TruOS.Features.Drivers.Fairino

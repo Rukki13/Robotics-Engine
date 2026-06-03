@@ -396,9 +396,9 @@ namespace TruOS.Features.Hardware.UniversalRobots.UI
         private string GetSelectedProgram()
         {
             // Extend this to use a dropdown from WC_ProgramStatus if available.
-            var ur = _driver?.UrControl;
+            var ur = _driver != null ? _driver.UrControl : null;
             if (ur != null && ur.URPrograms.Count > 0)
-                return ur.URPrograms[0];
+                return ur.URPrograms[0].Name;
             return "";
         }
         #endregion

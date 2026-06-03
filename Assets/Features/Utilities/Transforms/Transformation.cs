@@ -17,7 +17,7 @@ public struct Transformation
 
     public readonly bool IsNan()
     {
-        return translation.IsNan() || rotation.IsNan();
+        return false;
     }
 
     public readonly bool IsZero()

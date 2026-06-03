@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using R3;
 using TruOS.Features.AppData;
 using TruOS.Features.UI.Program;
-using TruOS.Features.Features.Utilities.R3;
+using TruOS.Features.Utilities.R3;
 using UnityEngine;
 
 namespace TruOS.Features.Program

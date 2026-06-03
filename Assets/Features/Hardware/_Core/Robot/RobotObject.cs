@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using TruOS.Features;
+using TruOS.Shared;
 using UnityEngine;
+using static TruOS.Shared.Configurable;
 
 public enum OperationState
 {
@@ -21,12 +23,10 @@ public abstract class RobotObject : MonoBehaviour
 
     #region Serialized Fields
     [SerializeField] protected OperationState _operationState;
-    [SerializeField] private Ownership _ownership;
     #endregion
 
     #region Public Properties
     public OperationState OperationState { get { return _operationState; } protected set { _operationState = value; } }
-    public Ownership Ownership { get { _ownership = OwnerShipManager.GetOwnership(this); return _ownership == Ownership.Undefined ? throw new("Ownership not defined!") : _ownership; } }
     #endregion
 
     #region Public Fields
@@ -41,13 +41,13 @@ public abstract class RobotObject : MonoBehaviour
         }
     }
     public string Id = null;
-    [Configurable(permissionLevel = TruOS.Features.Configurable.PermissionLevel.Developer)]
+    [Configurable(permissionLevel = PermissionLevel.Developer)]
     public string OwnerId;
     public bool Controllable = true;
     public bool Configurable = true;
-    [Configurable(permissionLevel = TruOS.Features.Configurable.PermissionLevel.Developer)]
+    [Configurable(permissionLevel = PermissionLevel.Developer)]
     public long LastChange;
-    [Configurable(permissionLevel = TruOS.Features.Configurable.PermissionLevel.Developer)]
+    [Configurable(permissionLevel = PermissionLevel.Developer)]
     public int InitializationOrder;
     public bool IsDirty;
     #endregion
@@ -61,8 +61,6 @@ public abstract class RobotObject : MonoBehaviour
 
     protected virtual void OnDisable()
     {
-        if (RealtimeControllManager.main)
-            RealtimeControllManager.main.RemoveFromRealtimeInfo(this);
     }
 
     protected virtual void OnDestroy()
@@ -88,7 +86,6 @@ public abstract class RobotObject : MonoBehaviour
             Debug.LogError("Could not find a robottransform attached!");
         }
         // _ownership = OwnerShipManager.GetOwnership(this);
-        _ownership = Ownership.Local;
         LastChange = DateTime.Now.Ticks;
 
         FieldInfo[] persistentFields = this.GetType().GetFields().Where(val => val.GetCustomAttribute(typeof(Persistent)) != null).ToArray();
@@ -100,15 +97,7 @@ public abstract class RobotObject : MonoBehaviour
 
     public virtual void SetDirty()
     {
-        lock (EnvironmentManager.main.activeEnvironment.dirtyObjects)
-        {
-            if (!IsDirty)
-            {
-                IsDirty = true;
-                EnvironmentManager.main.activeEnvironment.dirtyObjects.Add(this);
-                try { OnSetDirty(); } catch (Exception e) { Debug.LogException(e); }
-            }
-        }
+
     }
 
     protected virtual void OnSetDirty()

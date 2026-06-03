@@ -5,6 +5,7 @@ using TruOS.Features.TransformationSpaces;
 using TruOS.Features.Utilities.Connections;
 using TruOS.Features;
 using UnityEngine;
+using TruOS.Shared;
 
 namespace TruOS.Features.Hardware.RoboticArms.Fanuc
 {
@@ -32,6 +33,12 @@ namespace TruOS.Features.Hardware.RoboticArms.Fanuc
 
         public ManagedConnection RegServerConnection => _regServer?.Connection;
         public ManagedConnection StateBroadcasterConnection => _stateBroadcaster?.Connection;
+
+        public Vector3 TcpPosition => throw new NotImplementedException();
+
+        public Vector3 TcpEuler => throw new NotImplementedException();
+
+        public float[] Angles => throw new NotImplementedException();
         #endregion
 
         #region Unity Lifecycle
@@ -148,6 +155,10 @@ namespace TruOS.Features.Hardware.RoboticArms.Fanuc
             {
                 for (int i = 0; i < 6 && i < state.JointAngles.Length; i++)
                     Arm.Joints[i].Angle = state.JointAngles[i];
+            }
+            else
+            {
+                Debug.LogWarning("[FanucCRXDriver] State received but 'Arm' reference is null - joint angles will not update. Assign the ArmDevice in the Inspector.");
             }
 
             if (state.FaultCode != 0 || state.EStopActive)

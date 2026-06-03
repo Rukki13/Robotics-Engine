@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace TruOS.Features.DraggableWidgets
 {
@@ -102,7 +103,10 @@ namespace TruOS.Features.DraggableWidgets
             placeholder.localRotation = referenceRT.localRotation;
             var layoutElement = placeholder.GetComponent<LayoutElement>();
             if (layoutElement)
-                layoutElement.size = size;
+            {
+                layoutElement.preferredWidth = size.x;
+                layoutElement.preferredHeight = size.y;
+            }
             return placeholder;
         }
 

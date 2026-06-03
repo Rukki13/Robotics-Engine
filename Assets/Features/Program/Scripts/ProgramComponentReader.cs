@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using TruOS.Features.AppData;
+using TruOS.Shared;
 using UnityEngine;
 
 namespace TruOS.Features.Features.Program
@@ -39,7 +40,6 @@ namespace TruOS.Features.Features.Program
                 // Methods
                 MethodInfo[] methodInfos = componentType.GetMethods(BindingFlags.Public | BindingFlags.Instance)
                     .Where(val => val.GetCustomAttribute<ExportFunction>() != null)
-                    .OrderBy(val => val.GetCustomAttribute<ExportFunction>().Order)
                     .ToArray();
                 ProgramExportedMethod[] methodEntries = null;
                 if (methodInfos.Length != 0)

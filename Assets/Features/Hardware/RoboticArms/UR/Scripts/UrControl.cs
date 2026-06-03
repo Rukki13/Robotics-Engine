@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 using TruOS.Features.Hardware.UniversalRobots.TruExtensions;
 using TruOS.Features.Utilities.Logging;
 using UnityEngine;
+using TruOS.Features.Hardware.Executables;
 
 namespace TruOS.Features.Hardware.UniversalRobots
 {
@@ -695,6 +696,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
                 }
             });
         }
+
         public void WaitForProgramDone()
         {
             RuntimeState = Runtime_State.Undefined;
@@ -711,10 +713,10 @@ namespace TruOS.Features.Hardware.UniversalRobots
             while (sw.ElapsedMilliseconds < 100 && RuntimeState != Runtime_State.Playing)
             {
                 Thread.Sleep(1);
-                if (ProgramController.WaitPause(() => PauseURProgram()))
-                {
-                    throw new Exception("TODO continue movement");
-                }
+                // if (ProgramController.WaitPause(() => PauseURProgram()))
+                // {
+                //     throw new Exception("TODO continue movement");
+                // }
             }
             while (RuntimeState != Runtime_State.Stopped)
             {
@@ -889,7 +891,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
                             URPrograms.Clear();
                             foreach (FileInfo f in files)
                             {
-                                URPrograms.Add(f.Name);
+                                URPrograms.Add(new(f.Name));
                                 MyLogger<UrControl>.StaticLog($"UR Control ({ip}): Found program: {f.Name}");
                             }
 

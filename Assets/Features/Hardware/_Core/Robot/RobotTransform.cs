@@ -1,9 +1,9 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
-using static UnityEngine.Networking.UnityWebRequest;
 using System;
-using TruOS.Features;
+using TruOS.Shared;
+
 [ExecuteInEditMode]
 [DisallowMultipleComponent]
 public class RobotTransform : RobotObject
@@ -91,9 +91,10 @@ public class RobotTransform : RobotObject
             Debug.Log("Reparent new pos \n" + localPosition + "\n" + localToWorldMatrix.GetPosition() + "\n" + pl2w.GetPosition());
         }
 
-        PlayerLoopActionManager.main.AddPlayerLoopAction(delegate ()
+        PlayerLoopActionManager.Instance.AddPlayerLoopAction(delegate ()
         {
-            transform.parent = newParent?.transform;
+            if (newParent)
+                transform.parent = newParent.transform;
             SetDirty();
         });
 
@@ -127,18 +128,6 @@ public class RobotTransform : RobotObject
             }
         }
     }
-
-
-    public void OnHandleChange(RobotTransformHandle handle)
-    {
-        transform.position = handle.transformHandleModel.transform.position;
-        transform.rotation = handle.transformHandleModel.transform.rotation;
-        robotTransform.localPosition = transform.localPosition;
-        robotTransform.localRotation = transform.localRotation;
-        SetDirty();
-    }
-
-
 
     private void GetGlobalTransformation(out Vector3 globalPos, out Quaternion globalRot)
     {

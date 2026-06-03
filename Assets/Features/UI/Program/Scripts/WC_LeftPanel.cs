@@ -3,7 +3,7 @@ using Cysharp.Threading.Tasks;
 using R3;
 using TMPro;
 using TruOS.Features.AppData;
-using TruOS.Features.Features.Utilities.R3;
+using TruOS.Features.Utilities.R3;
 using TruOS.Utilities.UI.Listing;
 using UnityEngine;
 

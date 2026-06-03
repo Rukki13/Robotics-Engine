@@ -1,6 +1,6 @@
 using System.Linq;
 using TMPro;
-using TruOS.Features.Features.Utilities.R3;
+using TruOS.Features.Utilities.R3;
 using TruOS.Features.UI.Utilities.Buttons.PlayButton;
 using UnityEngine;
 using TruOS.Features.AppData;

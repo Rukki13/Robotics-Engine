@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using System;
 using TruOS.Features;
+using TruOS.Shared;
 
 [Serializable]
 public struct BatteryChargeInfo
@@ -45,8 +46,6 @@ public class BatteryDevice : RobotDevice
     {
         return batteryCharge.percentage;
     }
-
-
 
     [ExportFunction("Is Charging")]
     public bool IsCharging()
