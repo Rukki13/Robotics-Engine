@@ -27,6 +27,16 @@ public class PointCloudRenderer : MonoBehaviour
              "shader if left empty.")]
     [SerializeField] private Material _pointMaterial;
 
+    [Header("Scale & Projection")]
+    [Tooltip("Scene units per metre. The cloud is in metres; 1 = real-world metres. The cloud " +
+             "is drawn from this GameObject's position+rotation at this scale, IGNORING any " +
+             "inherited (parent/mesh) scale — so a scaled mount can't shrink it. Use ~1000 for " +
+             "a millimetre scene.")]
+    [SerializeField] private float _cloudScale = 1f;
+
+    [Tooltip("Billboard size of each point, in the same scene units as the cloud.")]
+    [SerializeField] private float _pointSize = 0.035f;
+
     // --- Point storage (local space) ---------------------------------------------------
     // Double-buffered so the producer thread can fill while the main thread renders.
     // _readyBuffer/_readyCount hold the latest committed cloud; _backBuffer is scratch the
@@ -45,6 +55,19 @@ public class PointCloudRenderer : MonoBehaviour
 
     private static readonly int s_positionsId = Shader.PropertyToID("_Positions");
     private static readonly int s_objectToWorldId = Shader.PropertyToID("_ObjectToWorld");
+    private static readonly int s_pointSizeId = Shader.PropertyToID("_PointSize");
+
+    /// <summary>
+    /// Maps the metre-space cloud into world space: this GameObject's world position + rotation,
+    /// scaled by <see cref="_cloudScale"/> only. Deliberately drops the transform's lossy scale so
+    /// a scaled parent/mesh can't shrink the cloud — the cloud renders at real metric scale,
+    /// projected from this GameObject.
+    /// </summary>
+    private Matrix4x4 CloudToWorld()
+    {
+        float s = Mathf.Max(_cloudScale, 1e-6f);
+        return Matrix4x4.TRS(transform.position, transform.rotation, new Vector3(s, s, s));
+    }
 
     // Cached each frame for the render pass (transform reads are main-thread only).
     private Matrix4x4 _local2world;
@@ -101,7 +124,7 @@ public class PointCloudRenderer : MonoBehaviour
     {
         get
         {
-            Matrix4x4 l2w = transform.localToWorldMatrix;
+            Matrix4x4 l2w = CloudToWorld();
             lock (_swapLock)
             {
                 var list = new List<Vector3>(_readyCount);
@@ -154,7 +177,7 @@ public class PointCloudRenderer : MonoBehaviour
 
     private void Update()
     {
-        _local2world = transform.localToWorldMatrix;
+        _local2world = CloudToWorld();
 
         EnsureMaterial();
         UploadIfDirty();
@@ -164,6 +187,7 @@ public class PointCloudRenderer : MonoBehaviour
             _mpb ??= new MaterialPropertyBlock();
             _mpb.SetBuffer(s_positionsId, _positionBuffer);
             _mpb.SetMatrix(s_objectToWorldId, _local2world);
+            _mpb.SetFloat(s_pointSizeId, Mathf.Max(_pointSize, 1e-4f));
 
             var rp = new RenderParams(_pointMaterial)
             {

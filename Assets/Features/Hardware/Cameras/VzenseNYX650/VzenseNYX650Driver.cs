@@ -148,6 +148,9 @@ namespace TruOS.Projects.GY_Tires
         private DateTime _lastBridgeExitTime = DateTime.MinValue;
         private const float BridgeRestartCooldownSec = 1f;
 
+        // Logs the expected shared-memory name once while it can't be found (debug aid).
+        private bool _pcWaitLogged;
+
         #endregion
 
         #region Unity / Driver Lifecycle
@@ -482,9 +485,17 @@ namespace TruOS.Projects.GY_Tires
                 {
                     _mmf = MemoryMappedFile.OpenExisting(_sharedMemoryName);
                     _accessor = _mmf.CreateViewAccessor(0, SharedMemorySize, MemoryMappedFileAccess.Read);
-                    Debug.Log("[VzenseNYX650] Point cloud shared memory connected.");
+                    Debug.Log($"[VzenseNYX650] Point cloud shared memory connected ('{_sharedMemoryName}').");
+                    _pcWaitLogged = false;
                 }
-                catch (FileNotFoundException) { }
+                catch (FileNotFoundException)
+                {
+                    if (!_pcWaitLogged)
+                    {
+                        Debug.LogWarning($"[VzenseNYX650] Waiting for shared memory '{_sharedMemoryName}' — no block with that exact name exists yet. The bridge must create this same name (driver CameraIp='{CameraIp}'). If the bridge log shows a different name/IP, that's the mismatch.");
+                        _pcWaitLogged = true;
+                    }
+                }
                 catch (Exception ex)
                 {
                     Debug.LogError($"[VzenseNYX650] Failed to open point cloud shared memory: {ex.Message}");
@@ -512,6 +523,7 @@ namespace TruOS.Projects.GY_Tires
         {
             bool wasConnected = _accessor != null;
             _lastSeenFrameId = -1;
+            _pcWaitLogged = false;
 
             _accessor?.Dispose();
             _accessor = null;
@@ -539,10 +551,12 @@ namespace TruOS.Projects.GY_Tires
                 return;
             }
 
-            // Application.dataPath = .../trubase_robot/Assets, so parent is the project root
-            // string projectRoot = Path.GetDirectoryName(Application.dataPath);
-            // string fullPath = Path.GetFullPath(Path.Combine(projectRoot, BridgeFullPath));
-            string fullPath = BridgeFullPath;
+            // Resolve BridgeFullPath against the project root so a relative path works no
+            // matter what the Editor's current working directory is. Application.dataPath is
+            // .../<project>/Assets, so its parent is the project root. Path.Combine returns an
+            // absolute BridgeFullPath unchanged, so both relative and absolute values work.
+            string projectRoot = Path.GetDirectoryName(Application.dataPath);
+            string fullPath = Path.GetFullPath(Path.Combine(projectRoot, BridgeFullPath));
             Debug.Log($"[VzenseNYX650] Resolved bridge path: {fullPath}");
             if (!File.Exists(fullPath))
             {

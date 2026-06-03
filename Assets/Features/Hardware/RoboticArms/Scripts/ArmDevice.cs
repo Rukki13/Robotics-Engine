@@ -18,7 +18,7 @@ namespace TruOS.Features.Hardware.RoboticArms
         public IReadOnlyList<JointDevice> Joints => _joints;
 
         [Header("TCP")]
-        [Configurable] private Transform _tcpTransform;
+        [SerializeField] private Transform _tcpTransform;
 
         [RealtimeControll("Linear Jog Velocity", ValueDisplayType.None, delayCutoff = 0.3f)]
         public Transformation TcpVelocity;
@@ -40,7 +40,7 @@ namespace TruOS.Features.Hardware.RoboticArms
             if (_tcpTransform)
             {
                 _tcpTransform.SetLocalPositionAndRotation(
-                    ArmDriver.TcpPosition,
+                    ArmDriver.TcpPosition *0.01f,
                     Quaternion.Euler(ArmDriver.TcpEuler)
                 );
             }
