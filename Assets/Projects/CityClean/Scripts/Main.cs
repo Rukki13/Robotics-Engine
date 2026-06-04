@@ -37,6 +37,11 @@ namespace TruOS.Projects.CityClean
         [Tooltip("Gripper-offset file name inside persistentDataPath. Empty -> newest *gripper_offset*.json.")]
         [SerializeField] private string _gripperFileName;
 
+        [Header("Approach")]
+        [Tooltip("Distance (mm) to back the gripper off the furrow along the (horizontal) look axis " +
+                 "for the approach waypoint, so the arm slides in level. 0 -> no approach point.")]
+        [SerializeField] private float _approachBackoffMm = 100f;
+
         private const int MaxPoints = 500_000;
         private readonly Vector3[] _cloudBuffer = new Vector3[MaxPoints];
 
@@ -124,22 +129,45 @@ namespace TruOS.Projects.CityClean
             }
 
             // Orientation: aim the gripper look axis along the LOOK direction (⟂ the furrow line,
-            // into the carpet), minimal wrist change. NOT grab.direction (that's the line itself).
+            // into the carpet), NOT grab.direction (that's the line itself), but levelled so the
+            // look axis lies parallel to the floor (base XY plane — base +Z is up). The jaws (the
+            // gripper point) still land on the furrow target; any gripper mounting offset from the
+            // TCP is taken out via grip.OffsetM below.
             Matrix4x4 rTcp = _scanPose;                  // default: keep current orientation
             string dirNote = " (no look dir — kept current orientation)";
+            Vector3 insertDir = Vector3.zero;            // horizontal look dir (into carpet); zero if none
             if (grip.HasLookAxis && dto.grab.look is { Length: >= 3 })
             {
                 Vector3 lookCam = new(dto.grab.look[0], dto.grab.look[1], dto.grab.look[2]);
                 Vector3 lookBase = calib.CameraDirToBase(lookCam, _scanPose);
-                rTcp = AimMinimal(_scanPose, grip.LookAxisFlange, lookBase);
-                dirNote = "";
+                Vector3 lookLevel = new(lookBase.x, lookBase.y, 0f);   // drop vertical → ∥ floor
+                if (lookLevel.sqrMagnitude < 1e-6f)
+                    dirNote = " (look dir near-vertical — kept current orientation)";
+                else
+                {
+                    insertDir = lookLevel.normalized;
+                    rTcp = AimMinimal(_scanPose, grip.LookAxisFlange, insertDir);
+                    dirNote = " (look axis ∥ floor)";
+                }
+            }
+
+            // Approach waypoint: same orientation, gripper point backed off the furrow along the
+            // (horizontal) look axis so the arm slides in level instead of dropping onto the carpet.
+            // Run this FIRST as a MoveL, then MoveL straight in to the TARGET below.
+            if (insertDir != Vector3.zero && _approachBackoffMm > 0f)
+            {
+                Vector3 approachBase = targetBase - insertDir * (_approachBackoffMm * 0.001f);
+                Vector3 appMm = (approachBase - rTcp.MultiplyVector(grip.OffsetM)) * 1000f;
+                Vector3 appRpy = HandEyeMath.MatrixToFairinoRpy(rTcp);
+                Debug.Log($"[Main] Gripper -> APPROACH (MoveL) ({appMm.x:0.0}, {appMm.y:0.0}, {appMm.z:0.0}) mm, " +
+                          $"RPY ({appRpy.x:0.0}, {appRpy.y:0.0}, {appRpy.z:0.0})° (−{_approachBackoffMm:0} mm along look axis)");
             }
 
             // Position: command the TCP so the gripper POINT (not the TCP) lands on the target.
             Vector3 tcpMm = (targetBase - rTcp.MultiplyVector(grip.OffsetM)) * 1000f;
             Vector3 rpy = HandEyeMath.MatrixToFairinoRpy(rTcp);
 
-            Debug.Log($"[Main] Gripper -> TCP command ({tcpMm.x:0.0}, {tcpMm.y:0.0}, {tcpMm.z:0.0}) mm, " +
+            Debug.Log($"[Main] Gripper -> TARGET (MoveL) ({tcpMm.x:0.0}, {tcpMm.y:0.0}, {tcpMm.z:0.0}) mm, " +
                       $"RPY ({rpy.x:0.0}, {rpy.y:0.0}, {rpy.z:0.0})°{dirNote}");
         }
 
