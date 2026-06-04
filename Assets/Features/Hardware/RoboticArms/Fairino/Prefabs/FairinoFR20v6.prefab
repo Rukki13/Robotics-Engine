@@ -56,13 +56,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 215976951109851887}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 3.375, y: 0.7, z: -0.737}
+  m_LocalRotation: {x: -0.70710677, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -0.045, y: -2.6519997, z: -1.1410003}
   m_LocalScale: {x: 0.10905, y: 0.10905, z: 0.10905}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 129337758381432621}
-  m_Father: {fileID: 8483223891508526320}
+  m_Children: []
+  m_Father: {fileID: 7916833967371268740}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &709975564802176897
 GameObject:
@@ -130,7 +129,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: af3048cdf66008345ba57c8c9af75a06, type: 2}
+  - {fileID: 2100000, guid: 49bd04dc5e15d3044b41600d6298e0ac, type: 2}
   - {fileID: 2100000, guid: af3048cdf66008345ba57c8c9af75a06, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -222,7 +221,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: af3048cdf66008345ba57c8c9af75a06, type: 2}
-  - {fileID: 2100000, guid: af3048cdf66008345ba57c8c9af75a06, type: 2}
+  - {fileID: 2100000, guid: 49bd04dc5e15d3044b41600d6298e0ac, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -392,6 +391,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3887487512041374895}
+  - {fileID: 1755748417407214534}
   m_Father: {fileID: 8483223891508526320}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
 --- !u!114 &2392540221326701726
@@ -476,7 +476,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: af3048cdf66008345ba57c8c9af75a06, type: 2}
+  - {fileID: 2100000, guid: 49bd04dc5e15d3044b41600d6298e0ac, type: 2}
   - {fileID: 2100000, guid: af3048cdf66008345ba57c8c9af75a06, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
@@ -743,7 +743,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1090340656429609378}
-  - {fileID: 1755748417407214534}
   - {fileID: 4862030761459996086}
   - {fileID: 7916833967371268740}
   m_Father: {fileID: 0}
@@ -812,6 +811,7 @@ MonoBehaviour:
   - {fileID: 8366297299463228991}
   - {fileID: 176585058090909338}
   - {fileID: 3898965221461766440}
+  _tcpTransform: {fileID: 0}
   TcpVelocity:
     translation: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
@@ -1008,7 +1008,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: af3048cdf66008345ba57c8c9af75a06, type: 2}
-  - {fileID: 2100000, guid: af3048cdf66008345ba57c8c9af75a06, type: 2}
+  - {fileID: 2100000, guid: 49bd04dc5e15d3044b41600d6298e0ac, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1159,7 +1159,7 @@ MeshRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: af3048cdf66008345ba57c8c9af75a06, type: 2}
-  - {fileID: 2100000, guid: af3048cdf66008345ba57c8c9af75a06, type: 2}
+  - {fileID: 2100000, guid: 49bd04dc5e15d3044b41600d6298e0ac, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1304,6 +1304,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5743784640885727389}
+  - {fileID: 129337758381432621}
   m_Father: {fileID: 7062187350130120904}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &3898965221461766440
@@ -1402,6 +1403,7 @@ GameObject:
   m_Component:
   - component: {fileID: 129337758381432621}
   - component: {fileID: 4534752486195066769}
+  - component: {fileID: 312371847483582649}
   m_Layer: 0
   m_Name: VZense
   m_TagString: Untagged
@@ -1417,13 +1419,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7379743510087088095}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: 0.9311135, y: 0.000000021739577, z: 0.36472958, w: -0.00000005549869}
+  m_LocalPosition: {x: -0.012803767, y: 0.036044724, z: -0.022862064}
+  m_LocalScale: {x: 0.0019176657, y: 0.0019176662, z: 0.0019176658}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1755748417407214534}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_Father: {fileID: 8889785084460359713}
+  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
 --- !u!114 &4534752486195066769
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1449,9 +1451,24 @@ MonoBehaviour:
   AutoStartBridge: 1
   BridgeFullPath: VzenseBridge/bin/Release/net8.0/VzenseBridge.exe
   CreateWindowForBridge: 0
-  RenderPointCloud: 0
-  _pointCloudRenderer: {fileID: 0}
+  RenderPointCloud: 1
+  _pointCloudRenderer: {fileID: 312371847483582649}
   RenderDebugLog: 0
+--- !u!114 &312371847483582649
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7379743510087088095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eeed5b5744bfb5f469b4209193b51750, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PointCloudRenderer
+  _pointMaterial: {fileID: 2100000, guid: 999f74c1dc793744198b03a3592e78b7, type: 2}
+  _cloudScale: 1
+  _pointSize: 0.0035
 --- !u!1 &7644890661946281483
 GameObject:
   m_ObjectHideFlags: 0

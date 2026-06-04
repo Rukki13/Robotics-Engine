@@ -23,6 +23,28 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
             return m;
         }
 
+        /// <summary>
+        /// Inverse of <see cref="FairinoRpyToMatrix"/>: a rotation matrix -> Fairino fixed-axis XYZ
+        /// RPY in degrees (R = Rz·Ry·Rx). Feed the result straight to a Cartesian move command.
+        /// </summary>
+        public static Vector3 MatrixToFairinoRpy(Matrix4x4 m)
+        {
+            float sy = Mathf.Clamp(-m.m20, -1f, 1f);
+            float ry = Mathf.Asin(sy);
+            float rx, rz;
+            if (Mathf.Abs(sy) < 0.99999f)
+            {
+                rx = Mathf.Atan2(m.m21, m.m22);
+                rz = Mathf.Atan2(m.m10, m.m00);
+            }
+            else // gimbal lock (pitch ~= +/-90 deg)
+            {
+                rx = Mathf.Atan2(-m.m12, m.m11);
+                rz = 0f;
+            }
+            return new Vector3(rx, ry, rz) * Mathf.Rad2Deg;
+        }
+
         /// <summary>Parse a quality band name; unknown/empty -> <see cref="QualityBand.Unknown"/>.</summary>
         public static QualityBand ParseBand(string b) => b switch
         {

@@ -214,6 +214,7 @@ namespace TruOS.Projects.CityClean
     {
         public float[] midpoint;            // [x,y,z] grab point, camera frame, metres
         public float[] direction;           // [x,y,z] unit, along the grab line
+        public float[] look;                // [x,y,z] unit, gripper look/approach dir (⟂ line, into carpet)
         public float yaw_deg;               // line yaw about vertical, [0,180)
         public float length;                // grab-line span, metres
         public float depth;                 // midpoint Z, metres
