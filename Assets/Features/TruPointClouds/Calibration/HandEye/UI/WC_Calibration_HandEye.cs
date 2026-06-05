@@ -181,7 +181,7 @@ namespace TruOS.Features.UI.Calibration.HandEye
             _verifyLabel.text = ml.DetectorOk
                 ? $"Jog TCP to: {ml.TargetPositionBaseMm.x:0.0}, {ml.TargetPositionBaseMm.y:0.0}, {ml.TargetPositionBaseMm.z:0.0} mm\n" +
                   $"Marker axis (base): {ml.MarkerDirectionBase.x:0.00}, {ml.MarkerDirectionBase.y:0.00}, {ml.MarkerDirectionBase.z:0.00}  (≈ vertical if good)\n" +
-                  $"detector rms {ml.DetectorRms * 1000f:0.0} mm, rim {ml.RimPoints}"
+                  $"detector rms {ml.DetectorRms * 1000f:0.0} mm, face {ml.FacePoints}"
                 : $"Locate failed: {ml.DetectReason}";
         }
 

@@ -37,9 +37,15 @@ namespace TruOS.Projects.CityClean
         [Tooltip("Gripper-offset file name inside persistentDataPath. Empty -> newest *gripper_offset*.json.")]
         [SerializeField] private string _gripperFileName;
 
+        [Header("Orientation")]
+        [Tooltip("The fold line has no inherent direction; the gripper's third axis is auto-aimed up " +
+                 "(+base Z). Tick to flip the fold direction 180° if the jaws come in upside-down.")]
+        [SerializeField] private bool _flipFoldDirection;
+
         [Header("Approach")]
-        [Tooltip("Distance (mm) to back the gripper off the furrow along the (horizontal) look axis " +
-                 "for the approach waypoint, so the arm slides in level. 0 -> no approach point.")]
+        [Tooltip("Distance (mm) to back the gripper off the furrow along the look/approach axis " +
+                 "for the approach waypoint, so the arm slides in instead of dropping onto the carpet. " +
+                 "0 -> no approach point.")]
         [SerializeField] private float _approachBackoffMm = 100f;
 
         private const int MaxPoints = 500_000;
@@ -128,18 +134,43 @@ namespace TruOS.Projects.CityClean
                 return;
             }
 
-            // Orientation: aim the gripper look axis along the LOOK direction (⟂ the furrow line,
-            // into the carpet), NOT grab.direction (that's the line itself), but levelled so the
-            // look axis lies parallel to the floor (base XY plane — base +Z is up). The jaws (the
-            // gripper point) still land on the furrow target; any gripper mounting offset from the
-            // TCP is taken out via grip.OffsetM below.
+            // Orientation. With BOTH gripper axes taught (Phase B), fully lock the gripper: its look
+            // axis along the LOOK direction (⟂ the fold, into the carpet) and its right axis along the
+            // fold DIRECTION line — so the jaws align flat to slide under the top carpet. With only the
+            // look axis taught, fall back to levelling that axis parallel to the floor. With neither,
+            // keep the current orientation. Either way the gripper POINT lands on the furrow target;
+            // the gripper mounting offset is taken out via grip.OffsetM below.
             Matrix4x4 rTcp = _scanPose;                  // default: keep current orientation
             string dirNote = " (no look dir — kept current orientation)";
-            Vector3 insertDir = Vector3.zero;            // horizontal look dir (into carpet); zero if none
-            if (grip.HasLookAxis && dto.grab.look is { Length: >= 3 })
+            Vector3 insertDir = Vector3.zero;            // approach dir (into carpet); zero if none
+
+            bool haveLook  = grip.HasLookAxis  && dto.grab.look      is { Length: >= 3 };
+            bool haveRight = grip.HasRightAxis && dto.grab.direction is { Length: >= 3 };
+
+            if (haveLook && haveRight)
             {
-                Vector3 lookCam = new(dto.grab.look[0], dto.grab.look[1], dto.grab.look[2]);
-                Vector3 lookBase = calib.CameraDirToBase(lookCam, _scanPose);
+                Vector3 lookBase = calib.CameraDirToBase(
+                    new(dto.grab.look[0], dto.grab.look[1], dto.grab.look[2]), _scanPose);
+                Vector3 dirBase = calib.CameraDirToBase(
+                    new(dto.grab.direction[0], dto.grab.direction[1], dto.grab.direction[2]), _scanPose);
+
+                if (SolveFullOrientation(grip.LookAxisFlange, grip.RightAxisFlange,
+                                         lookBase, dirBase, _flipFoldDirection, out rTcp))
+                {
+                    insertDir = lookBase.normalized;
+                    dirNote = _flipFoldDirection ? " (look→look, right→fold, flipped)"
+                                                 : " (look→look, right→fold)";
+                }
+                else
+                {
+                    rTcp = _scanPose;
+                    dirNote = " (look ∥ fold line — can't lock orientation, kept current)";
+                }
+            }
+            else if (haveLook)
+            {
+                Vector3 lookBase = calib.CameraDirToBase(
+                    new(dto.grab.look[0], dto.grab.look[1], dto.grab.look[2]), _scanPose);
                 Vector3 lookLevel = new(lookBase.x, lookBase.y, 0f);   // drop vertical → ∥ floor
                 if (lookLevel.sqrMagnitude < 1e-6f)
                     dirNote = " (look dir near-vertical — kept current orientation)";
@@ -147,20 +178,31 @@ namespace TruOS.Projects.CityClean
                 {
                     insertDir = lookLevel.normalized;
                     rTcp = AimMinimal(_scanPose, grip.LookAxisFlange, insertDir);
-                    dirNote = " (look axis ∥ floor)";
+                    dirNote = " (look axis ∥ floor — no right axis taught)";
                 }
             }
 
-            // Approach waypoint: same orientation, gripper point backed off the furrow along the
-            // (horizontal) look axis so the arm slides in level instead of dropping onto the carpet.
-            // Run this FIRST as a MoveL, then MoveL straight in to the TARGET below.
+            // Approach waypoint: same orientation, gripper point backed off the furrow. The back-off
+            // direction is the approach axis FLATTENED into the base floor plane (base +Z up), so the
+            // APPROACH→TARGET move is purely horizontal — the TCP slides in parallel to the floor
+            // instead of dropping along the tilted look axis. Run this FIRST as a MoveL, then MoveL
+            // straight in to the TARGET below (same Z, so the whole slide stays level).
             if (insertDir != Vector3.zero && _approachBackoffMm > 0f)
             {
-                Vector3 approachBase = targetBase - insertDir * (_approachBackoffMm * 0.001f);
-                Vector3 appMm = (approachBase - rTcp.MultiplyVector(grip.OffsetM)) * 1000f;
-                Vector3 appRpy = HandEyeMath.MatrixToFairinoRpy(rTcp);
-                Debug.Log($"[Main] Gripper -> APPROACH (MoveL) ({appMm.x:0.0}, {appMm.y:0.0}, {appMm.z:0.0}) mm, " +
-                          $"RPY ({appRpy.x:0.0}, {appRpy.y:0.0}, {appRpy.z:0.0})° (−{_approachBackoffMm:0} mm along look axis)");
+                Vector3 slideDir = new(insertDir.x, insertDir.y, 0f);   // drop vertical → ∥ floor
+                if (slideDir.sqrMagnitude < 1e-6f)
+                {
+                    Debug.LogWarning("[Main] Approach axis is near-vertical — can't flatten the slide; skipping approach point.");
+                }
+                else
+                {
+                    slideDir = slideDir.normalized;
+                    Vector3 approachBase = targetBase - slideDir * (_approachBackoffMm * 0.001f);
+                    Vector3 appMm = (approachBase - rTcp.MultiplyVector(grip.OffsetM)) * 1000f;
+                    Vector3 appRpy = HandEyeMath.MatrixToFairinoRpy(rTcp);
+                    Debug.Log($"[Main] Gripper -> APPROACH (MoveL) ({appMm.x:0.0}, {appMm.y:0.0}, {appMm.z:0.0}) mm, " +
+                              $"RPY ({appRpy.x:0.0}, {appRpy.y:0.0}, {appRpy.z:0.0})° (−{_approachBackoffMm:0} mm ∥ floor)");
+                }
             }
 
             // Position: command the TCP so the gripper POINT (not the TCP) lands on the target.
@@ -193,10 +235,55 @@ namespace TruOS.Projects.CityClean
                 GripperOffsetResult grip = GripperOffsetIO.Load(path);
                 if (grip == null) Debug.LogWarning($"[Main] '{path}' is not a valid gripper-offset file.");
                 else Debug.Log($"[Main] Gripper offset: {Path.GetFileName(path)} " +
-                               $"(g {grip.OffsetM * 1000f} mm, look axis {(grip.HasLookAxis ? grip.LookAxisFlange.ToString("0.00") : "—")}).");
+                               $"(g {grip.OffsetM * 1000f} mm, look axis {(grip.HasLookAxis ? grip.LookAxisFlange.ToString("0.00") : "—")}, " +
+                               $"right axis {(grip.HasRightAxis ? grip.RightAxisFlange.ToString("0.00") : "—")}).");
                 return grip;
             }
             catch (Exception e) { Debug.LogWarning($"[Main] Failed to load gripper offset: {e.Message}"); return null; }
+        }
+
+        /// <summary>
+        /// Full gripper orientation (base&lt;-flange): map the taught gripper look axis onto
+        /// <paramref name="lookBase"/> and the taught right axis onto <paramref name="dirBase"/> (the
+        /// fold line, made ⟂ to look). The fold line has no inherent sign, so the sign is auto-picked
+        /// to point the gripper's third axis up (+base Z); <paramref name="flip"/> inverts it 180°.
+        /// Returns false (and leaves <paramref name="rot"/> identity) if the inputs are degenerate
+        /// (taught axes collinear, or look ∥ fold line).
+        /// </summary>
+        private static bool SolveFullOrientation(Vector3 lookFlange, Vector3 rightFlange,
+                                                 Vector3 lookBase, Vector3 dirBase, bool flip,
+                                                 out Matrix4x4 rot)
+        {
+            rot = Matrix4x4.identity;
+
+            // Gripper triad in the flange frame (orthonormal; re-orthogonalize for safety).
+            Vector3 gl = lookFlange.normalized;
+            Vector3 gr = rightFlange - Vector3.Dot(rightFlange, gl) * gl;
+            if (gr.sqrMagnitude < 1e-8f) return false;
+            gr = gr.normalized;
+            Vector3 gu = Vector3.Cross(gl, gr);
+
+            // Target triad in the base frame: look axis -> lookBase, right axis -> fold line (⟂ look).
+            Vector3 tl = lookBase.normalized;
+            Vector3 tr = dirBase - Vector3.Dot(dirBase, tl) * tl;
+            if (tr.sqrMagnitude < 1e-8f) return false;
+            tr = tr.normalized;
+            Vector3 tu = Vector3.Cross(tl, tr);
+            if (tu.z < 0f) { tr = -tr; tu = -tu; }   // fold-line sign: third axis up (+base Z)
+            if (flip)      { tr = -tr; tu = -tu; }   // manual override if the jaws come in flipped
+
+            rot = Basis(tl, tr, tu) * Basis(gl, gr, gu).transpose;   // maps gripper triad -> target triad
+            return true;
+        }
+
+        /// <summary>3×3 rotation (as Matrix4x4) with the given orthonormal columns.</summary>
+        private static Matrix4x4 Basis(Vector3 c0, Vector3 c1, Vector3 c2)
+        {
+            Matrix4x4 m = Matrix4x4.identity;
+            m.SetColumn(0, new Vector4(c0.x, c0.y, c0.z, 0f));
+            m.SetColumn(1, new Vector4(c1.x, c1.y, c1.z, 0f));
+            m.SetColumn(2, new Vector4(c2.x, c2.y, c2.z, 0f));
+            return m;
         }
 
         /// <summary>

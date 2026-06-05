@@ -20,7 +20,8 @@ namespace TruOS.Features.TruPointClouds.Calibration.GripperOffset
             {
                 offset_m = Arr(r.OffsetM),
                 reference_point_base_m = Arr(r.ReferencePointBaseM),
-                look_axis_flange = Arr(r.LookAxisFlange),   // reserved; zeros until calibrated
+                look_axis_flange = Arr(r.LookAxisFlange),     // zeros until the look-axis aim is taught
+                right_axis_flange = Arr(r.RightAxisFlange),   // zeros until the right-axis aim is taught
                 residual_mm = r.ResidualMm,
                 n_touches = r.TouchCount,
             };
@@ -40,6 +41,9 @@ namespace TruOS.Features.TruPointClouds.Calibration.GripperOffset
                 LookAxisFlange = ToVec(dto.look_axis_flange),
                 HasLookAxis = dto.look_axis_flange is { Length: >= 3 } &&
                               ToVec(dto.look_axis_flange).sqrMagnitude > 1e-6f,
+                RightAxisFlange = ToVec(dto.right_axis_flange),
+                HasRightAxis = dto.right_axis_flange is { Length: >= 3 } &&
+                               ToVec(dto.right_axis_flange).sqrMagnitude > 1e-6f,
                 ResidualMm = dto.residual_mm,
                 TouchCount = dto.n_touches,
             };
@@ -62,7 +66,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.GripperOffset
 
         private sealed class Dto
         {
-            public float[] offset_m, reference_point_base_m, look_axis_flange;
+            public float[] offset_m, reference_point_base_m, look_axis_flange, right_axis_flange;
             public float residual_mm;
             public int n_touches;
         }

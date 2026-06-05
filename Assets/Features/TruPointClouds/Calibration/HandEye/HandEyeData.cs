@@ -35,7 +35,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
         public Vector3 AxisDirectionCam;
         public float Radius;
         public float DetectorRms;
-        public int RimPoints;
+        public int FacePoints;
         public string DetectReason;
 
         // Filled in after a solve: how far this sample sits from the fitted model.
@@ -97,7 +97,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
         public Vector3 ArmEulerAtDetect;
 
         public float DetectorRms;
-        public int RimPoints;
+        public int FacePoints;
     }
 
     /// <summary>Immutable snapshot handed to the UI after every change.</summary>

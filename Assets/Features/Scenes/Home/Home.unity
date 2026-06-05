@@ -8594,7 +8594,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TruOS.Features.TruPointClouds.Calibration.HandEye.HandEyePhaseACalibrator
   _serverHost: 127.0.0.1
-  _serverPort: 9878
+  _serverPort: 9879
   _armDevice: {fileID: 5630095593958912550}
   _camera: {fileID: 2744781190760276128}
   _armPositionInMillimetres: 1
@@ -15314,7 +15314,9 @@ MonoBehaviour:
   _armDevice: {fileID: 5630095593958912550}
   _calibrationFileName: 
   _armPositionInMillimetres: 1
-  _approachDirBase: {x: 0, y: 0, z: -1}
+  _gripperFileName: 
+  _flipFoldDirection: 1
+  _approachBackoffMm: 100
 --- !u!1 &1828486949
 GameObject:
   m_ObjectHideFlags: 0

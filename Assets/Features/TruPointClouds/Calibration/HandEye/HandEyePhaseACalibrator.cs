@@ -9,7 +9,7 @@ using UnityEngine;
 namespace TruOS.Features.TruPointClouds.Calibration.HandEye
 {
     /// <summary>
-    /// Phase A eye-in-hand calibration: collects captures of one fixed hollow-cylinder
+    /// Phase A eye-in-hand calibration: collects captures of one fixed solid-cylinder
     /// marker from several arm poses and solves the constant camera -> flange transform.
     /// Detection & solve run on a worker thread, while every event is raised on the Unity
     /// main thread.
@@ -20,7 +20,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
 
         [Header("Server")]
         [SerializeField] private string _serverHost = "127.0.0.1";
-        [SerializeField] private int _serverPort = 9878;
+        [SerializeField] private int _serverPort = 9879;
 
         [Header("Devices (auto-found if empty)")]
         [SerializeField] private ArmDevice _armDevice;
@@ -250,7 +250,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
 
         private void WorkerLoop()
         {
-            var client = new HollowCylinderClient(_serverHost, _serverPort);
+            var client = new SolidCylinderClient(_serverHost, _serverPort);
             var samples = new List<HandEyeSample>();
             try
             {
@@ -269,7 +269,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
             finally { client.Dispose(); }
         }
 
-        private void HandleCommand(HollowCylinderClient client, List<HandEyeSample> samples, Command cmd)
+        private void HandleCommand(SolidCylinderClient client, List<HandEyeSample> samples, Command cmd)
         {
             switch (cmd)
             {
@@ -287,7 +287,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
                         AxisDirectionCam = br.Direction,
                         Radius = br.Radius,
                         DetectorRms = br.Rms,
-                        RimPoints = br.RimPoints,
+                        FacePoints = br.FacePoints,
                         DetectReason = $"consensus {br.Inliers}/{br.Attempts}",
                     });
                     // Solve, then snapshot on THIS (worker) thread before posting to the main thread.
@@ -324,7 +324,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
         /// return the consensus (mean of the largest agreeing cluster). Runs on the worker thread,
         /// so it grabs fresh camera frames directly and may sleep between them.
         /// </summary>
-        private static BurstResult RunBurst(HollowCylinderClient client, BurstCaptureCommand cap)
+        private static BurstResult RunBurst(SolidCylinderClient client, BurstCaptureCommand cap)
         {
             var dets = new List<Det>();
             int attempts = 0, idleSpins = 0;
@@ -347,10 +347,10 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
                 var cloud = new byte[byteCount];
                 Buffer.BlockCopy(seg.Array, seg.Offset, cloud, 0, byteCount);
 
-                HcDetectDto d = client.Detect(cloud, byteCount);
+                ScDetectDto d = client.Detect(cloud, byteCount);
                 if (d == null || !d.ok || d.axis_point == null) continue;
 
-                dets.Add(new Det { P = ToVec(d.axis_point), D = ToVec(d.axis_direction), Rms = d.rms, Rim = d.n_rim_points, Radius = d.radius });
+                dets.Add(new Det { P = ToVec(d.axis_point), D = ToVec(d.axis_direction), Rms = d.rms, Face = d.n_face_points, Radius = d.radius });
                 if (LargestCluster(dets, cap.ToleranceM).Count >= cap.TargetReadings) break;   // enough agree
             }
 
@@ -366,8 +366,8 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
                 };
 
             Vector3 p = Vector3.zero, dir = Vector3.zero;
-            float rms = 0f, radius = 0f; int rim = 0;
-            foreach (Det d in cluster) { p += d.P; dir += d.D; rms += d.Rms; radius += d.Radius; rim += d.Rim; }
+            float rms = 0f, radius = 0f; int face = 0;
+            foreach (Det d in cluster) { p += d.P; dir += d.D; rms += d.Rms; radius += d.Radius; face += d.Face; }
             int n = cluster.Count;
             return new BurstResult
             {
@@ -376,7 +376,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
                 Direction = (dir / n).normalized,
                 Rms = rms / n,
                 Radius = radius / n,
-                RimPoints = rim / n,
+                FacePoints = face / n,
                 Inliers = n,
                 Attempts = attempts,
             };
@@ -397,13 +397,13 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
         }
 
         /// <summary>Solve once there are enough samples; maps per-sample residuals back onto them.</summary>
-        private HandEyeResult SolveIfReady(HollowCylinderClient client, List<HandEyeSample> samples)
+        private HandEyeResult SolveIfReady(SolidCylinderClient client, List<HandEyeSample> samples)
         {
             if (samples.Count < 3) return null;
 
-            var dtos = new List<HcSampleDto>(samples.Count);
+            var dtos = new List<ScSampleDto>(samples.Count);
             foreach (HandEyeSample s in samples)
-                dtos.Add(new HcSampleDto
+                dtos.Add(new ScSampleDto
                 {
                     arm_pos_m = Arr(s.ArmPositionM),
                     arm_euler_deg = Arr(s.ArmEulerDeg),
@@ -411,11 +411,11 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
                     axis_direction = Arr(s.AxisDirectionCam),
                 });
 
-            HcSolveDto dto = client.Solve(dtos, _directionWeightM);
+            ScSolveDto dto = client.Solve(dtos, _directionWeightM);
             if (dto == null || !dto.ok) return null;
 
             if (dto.per_sample != null)
-                foreach (HcPerSampleDto ps in dto.per_sample)
+                foreach (ScPerSampleDto ps in dto.per_sample)
                     if (ps.index >= 0 && ps.index < samples.Count)
                     {
                         samples[ps.index].PosErrorMm = ps.pos_err_mm;
@@ -425,7 +425,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
         }
 
         /// <summary>Compose detection + arm pose + calibration into a base-frame target.</summary>
-        private static MarkerLocation BuildLocation(HcDetectDto d, LocateCommand loc)
+        private static MarkerLocation BuildLocation(ScDetectDto d, LocateCommand loc)
         {
             var ml = new MarkerLocation { ArmPositionMmAtDetect = loc.ArmPositionM * 1000f, ArmEulerAtDetect = loc.ArmEulerDeg };
             if (d == null || !d.ok || d.axis_point == null)
@@ -448,7 +448,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
             ml.TargetPositionBaseMm = ml.TargetPositionBaseM * 1000f;
             ml.MarkerDirectionBase = baseFromFlange.MultiplyVector(loc.CameraToFlange.MultiplyVector(ToVec(d.axis_direction))).normalized;
             ml.DetectorRms = d.rms;
-            ml.RimPoints = d.n_rim_points;
+            ml.FacePoints = d.n_face_points;
             return ml;
         }
 
@@ -538,7 +538,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
             return list;
         }
 
-        private static HandEyeResult ToResult(HcSolveDto d)
+        private static HandEyeResult ToResult(ScSolveDto d)
         {
             var m = Matrix4x4.identity;
             if (d.camera_to_flange?.matrix != null)
@@ -595,7 +595,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
             public Matrix4x4 CameraToFlange;
         }
 
-        private struct Det { public Vector3 P, D; public float Rms, Radius; public int Rim; }
+        private struct Det { public Vector3 P, D; public float Rms, Radius; public int Face; }
 
         private sealed class BurstResult
         {
@@ -603,7 +603,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
             public string Reason;
             public Vector3 Point, Direction;
             public float Rms, Radius;
-            public int RimPoints, Inliers, Attempts;
+            public int FacePoints, Inliers, Attempts;
         }
 
         #endregion

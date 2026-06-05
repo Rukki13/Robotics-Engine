@@ -150,9 +150,15 @@ namespace TruOS.Features.UI.Calibration.GripperOffset
             }
 
             if (_axisLabel)
-                _axisLabel.text = r is { HasLookAxis: true }
-                    ? $"look axis ({r.LookAxisFlange.x:0.00}, {r.LookAxisFlange.y:0.00}, {r.LookAxisFlange.z:0.00})"
-                    : "look axis —";
+            {
+                string look = r is { HasLookAxis: true }
+                    ? $"look ({r.LookAxisFlange.x:0.00}, {r.LookAxisFlange.y:0.00}, {r.LookAxisFlange.z:0.00})"
+                    : "look —";
+                string right = r is { HasRightAxis: true }
+                    ? $"right ({r.RightAxisFlange.x:0.00}, {r.RightAxisFlange.y:0.00}, {r.RightAxisFlange.z:0.00})"
+                    : "right —";
+                _axisLabel.text = $"{look}   {right}";
+            }
 
             if (touches != null)
                 _touchLister.Set(count, (item, i) => item.Setup(touches[i], OnRemoveRequested));
@@ -183,10 +189,13 @@ namespace TruOS.Features.UI.Calibration.GripperOffset
                     SetInstruction("Now touch the OTHER END of the tube, then Capture.");
                     break;
                 case GripperTeachStep.Aim:
-                    SetInstruction("Aim the gripper's look axis parallel to the tube, then Capture.");
+                    SetInstruction("Aim the gripper's LOOK axis (approach, into the fold) parallel to the tube, then Capture.");
+                    break;
+                case GripperTeachStep.AimRight:
+                    SetInstruction("Aim the gripper's RIGHT axis (jaw opening) parallel to the same tube, then Capture.");
                     break;
                 case GripperTeachStep.Done:
-                    SetInstruction($"Done — offset + look axis solved (residual {r?.ResidualMm:0.0} mm). Save it.");
+                    SetInstruction($"Done — offset + look + right axes solved (residual {r?.ResidualMm:0.0} mm). Save it.");
                     break;
             }
         }

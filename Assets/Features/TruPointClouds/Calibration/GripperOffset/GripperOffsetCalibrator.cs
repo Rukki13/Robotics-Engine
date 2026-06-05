@@ -60,6 +60,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.GripperOffset
         public bool HasTubeEndA => _haveEndA;
         public bool HasTubeEndB => _haveEndB;
         public bool HasAimPose => _haveAim;
+        public bool HasAimRightPose => _haveAimRight;
 
         #endregion
 
@@ -70,8 +71,8 @@ namespace TruOS.Features.TruPointClouds.Calibration.GripperOffset
         private int _nextId = 1;
 
         // Look-axis teach captures.
-        private bool _haveEndA, _haveEndB, _haveAim;
-        private Vector3 _endAPosM, _endAEuler, _endBPosM, _endBEuler, _aimEuler;
+        private bool _haveEndA, _haveEndB, _haveAim, _haveAimRight;
+        private Vector3 _endAPosM, _endAEuler, _endBPosM, _endBEuler, _aimEuler, _aimRightEuler;
 
         #endregion
 
@@ -82,7 +83,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.GripperOffset
         {
             _touches.Clear();
             _nextId = 1;
-            _haveEndA = _haveEndB = _haveAim = false;
+            _haveEndA = _haveEndB = _haveAim = _haveAimRight = false;
             Step = GripperTeachStep.Touch;
             CurrentResult = null;
             SetState(GripperOffsetState.Collecting);
@@ -91,7 +92,8 @@ namespace TruOS.Features.TruPointClouds.Calibration.GripperOffset
 
         /// <summary>
         /// Single guided capture — does the right thing for the current <see cref="Step"/>: records a
-        /// position touch (until the offset is confident), then the tube's two ends, then the aim pose.
+        /// position touch (until the offset is confident), then the tube's two ends, then the look-axis
+        /// aim pose, then the right-axis aim pose.
         /// </summary>
         public void Capture()
         {
@@ -112,7 +114,11 @@ namespace TruOS.Features.TruPointClouds.Calibration.GripperOffset
                     break;
                 case GripperTeachStep.Aim:
                     CaptureAim();
-                    if (_haveAim) AdvanceStep(GripperTeachStep.Done);
+                    if (_haveAim) AdvanceStep(GripperTeachStep.AimRight);
+                    break;
+                case GripperTeachStep.AimRight:
+                    CaptureAimRight();
+                    if (_haveAimRight) AdvanceStep(GripperTeachStep.Done);
                     break;
             }
         }
@@ -157,7 +163,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.GripperOffset
         public void ClearTouches()
         {
             _touches.Clear();
-            _haveEndA = _haveEndB = _haveAim = false;
+            _haveEndA = _haveEndB = _haveAim = _haveAimRight = false;
             Step = GripperTeachStep.Touch;
             CurrentResult = null;
             SetState(GripperOffsetState.Collecting);
@@ -333,11 +339,21 @@ namespace TruOS.Features.TruPointClouds.Calibration.GripperOffset
             if (ReadPose(out _, out Vector3 e)) { _aimEuler = e; _haveAim = true; AfterAxisCapture(); }
         }
 
-        /// <summary>Discard the look-axis captures.</summary>
+        /// <summary>Record a pose with the gripper's right (jaw-opening) axis aimed parallel to the tube.</summary>
+        public void CaptureAimRight()
+        {
+            if (ReadPose(out _, out Vector3 e)) { _aimRightEuler = e; _haveAimRight = true; AfterAxisCapture(); }
+        }
+
+        /// <summary>Discard the look/right-axis captures.</summary>
         public void ClearAxis()
         {
-            _haveEndA = _haveEndB = _haveAim = false;
-            if (CurrentResult != null) { CurrentResult.HasLookAxis = false; CurrentResult.LookAxisFlange = Vector3.zero; }
+            _haveEndA = _haveEndB = _haveAim = _haveAimRight = false;
+            if (CurrentResult != null)
+            {
+                CurrentResult.HasLookAxis = false;  CurrentResult.LookAxisFlange = Vector3.zero;
+                CurrentResult.HasRightAxis = false; CurrentResult.RightAxisFlange = Vector3.zero;
+            }
             Solved?.Invoke(CurrentResult);
         }
 
@@ -349,7 +365,8 @@ namespace TruOS.Features.TruPointClouds.Calibration.GripperOffset
 
         /// <summary>
         /// Solve the look axis (flange frame) once the offset is known and all three captures exist:
-        /// the tube direction in base (its two ends located via g) back-rotated by the aim pose.
+        /// the tube direction in base (its two ends located via g) back-rotated by the aim pose. If
+        /// the optional right-axis aim pose also exists, solve that too (made ⟂ to the look axis).
         /// </summary>
         private void ApplyAxis()
         {
@@ -360,11 +377,25 @@ namespace TruOS.Features.TruPointClouds.Calibration.GripperOffset
             Vector3 bBase = _endBPosM + HandEyeMath.FairinoRpyToMatrix(_endBEuler).MultiplyVector(g);
             Vector3 tubeDir = bBase - aBase;
             if (tubeDir.sqrMagnitude < 1e-8f) { RaiseError("Tube ends are too close — touch the two ends apart."); return; }
+            Vector3 tubeDirN = tubeDir.normalized;
 
             // look axis in flange = aim orientationᵀ · tube direction in base
-            Vector3 axis = HandEyeMath.FairinoRpyToMatrix(_aimEuler).transpose.MultiplyVector(tubeDir.normalized).normalized;
-            CurrentResult.LookAxisFlange = axis;
+            Vector3 lookAxis = HandEyeMath.FairinoRpyToMatrix(_aimEuler).transpose.MultiplyVector(tubeDirN).normalized;
+            CurrentResult.LookAxisFlange = lookAxis;
             CurrentResult.HasLookAxis = true;
+
+            // right axis in flange = aim-right orientationᵀ · tube direction in base, made ⟂ to look.
+            if (!_haveAimRight) return;
+            Vector3 rightAxis = HandEyeMath.FairinoRpyToMatrix(_aimRightEuler).transpose.MultiplyVector(tubeDirN);
+            rightAxis -= Vector3.Dot(rightAxis, lookAxis) * lookAxis;   // orthogonalize against the look axis
+            if (rightAxis.sqrMagnitude < 1e-6f)
+            {
+                CurrentResult.HasRightAxis = false;
+                RaiseError("Right axis came out parallel to the look axis — aim it across the gripper, not along the look axis.");
+                return;
+            }
+            CurrentResult.RightAxisFlange = rightAxis.normalized;
+            CurrentResult.HasRightAxis = true;
         }
 
         private bool ReadPose(out Vector3 posM, out Vector3 euler)
@@ -410,7 +441,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.GripperOffset
     public enum GripperOffsetState { Idle, Collecting, Ready }
 
     /// <summary>Guided capture steps driven by a single Capture button.</summary>
-    public enum GripperTeachStep { Touch, TubeEndA, TubeEndB, Aim, Done }
+    public enum GripperTeachStep { Touch, TubeEndA, TubeEndB, Aim, AimRight, Done }
 
     /// <summary>One touch: the TCP pose recorded with the gripper point on the fixed reference tip.</summary>
     public class GripperTouch
@@ -434,9 +465,11 @@ namespace TruOS.Features.TruPointClouds.Calibration.GripperOffset
         public float CoverageDeg;            // orientation spread across touches (observability)
         public int TouchCount;
 
-        // Reserved for the "look toward a direction" step (Phase B orientation); unset by the teach.
-        public Vector3 LookAxisFlange = Vector3.zero;
+        // Gripper orientation axes in the flange frame (Phase B orientation step).
+        public Vector3 LookAxisFlange = Vector3.zero;   // approach axis (into the fold)
         public bool HasLookAxis;
+        public Vector3 RightAxisFlange = Vector3.zero;  // jaw-opening axis (⟂ look), locked to the fold line
+        public bool HasRightAxis;
     }
 
     #endregion

@@ -8,13 +8,13 @@ using UnityEngine;
 namespace TruOS.Features.TruPointClouds.Calibration.HandEye
 {
     /// <summary>
-    /// Blocking TCP client for the Python hollow-cylinder server ("HCYL" protocol).
+    /// Blocking TCP client for the Python solid-cylinder server ("SCYL" protocol).
     /// All methods block, so call them from a worker thread (never the Unity main
-    /// thread). See HollowCylinder/server.py for the wire format.
+    /// thread). See SolidCylinder/server.py for the wire format.
     /// </summary>
-    public class HollowCylinderClient : IDisposable
+    public class SolidCylinderClient : IDisposable
     {
-        private const uint Magic = 0x4843594C; // "HCYL"
+        private const uint Magic = 0x5343594C; // "SCYL"
         private const int HeaderSize = 13;     // magic(4)+type(1)+seq(4)+len(4)
 
         private const byte MsgDetectReq = 0x01;
@@ -31,7 +31,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
         private Socket _socket;
         private uint _seq;
 
-        public HollowCylinderClient(string host, int port, int connectTimeoutMs = 4000)
+        public SolidCylinderClient(string host, int port, int connectTimeoutMs = 4000)
         {
             _host = host;
             _port = port;
@@ -73,29 +73,29 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
             return type == MsgPong;
         }
 
-        /// <summary>Run hollow-cylinder detection on a point cloud (camera frame, metres).</summary>
-        public HcDetectDto Detect(byte[] cloudFloat32, int byteLength)
+        /// <summary>Run solid-cylinder detection on a point cloud (camera frame, metres).</summary>
+        public ScDetectDto Detect(byte[] cloudFloat32, int byteLength)
         {
             EnsureConnected();
             uint seq = NextSeq();
             SendMessage(MsgDetectReq, seq, cloudFloat32, byteLength);
             byte[] body = ReadExpected(MsgDetectResp);
-            return JsonConvert.DeserializeObject<HcDetectDto>(Encoding.UTF8.GetString(body));
+            return JsonConvert.DeserializeObject<ScDetectDto>(Encoding.UTF8.GetString(body));
         }
 
         /// <summary>Run the Phase A eye-in-hand solve over the full sample set.</summary>
-        public HcSolveDto Solve(IReadOnlyList<HcSampleDto> samples, float dirWeightM = 0.05f)
+        public ScSolveDto Solve(IReadOnlyList<ScSampleDto> samples, float dirWeightM = 0.05f)
         {
             EnsureConnected();
             uint seq = NextSeq();
-            string json = JsonConvert.SerializeObject(new HcSolveRequest
+            string json = JsonConvert.SerializeObject(new ScSolveRequest
             {
-                samples = new List<HcSampleDto>(samples),
+                samples = new List<ScSampleDto>(samples),
                 dir_weight_m = dirWeightM
             });
             SendMessage(MsgSolveReq, seq, Encoding.UTF8.GetBytes(json));
             byte[] body = ReadExpected(MsgSolveResp);
-            return JsonConvert.DeserializeObject<HcSolveDto>(Encoding.UTF8.GetString(body));
+            return JsonConvert.DeserializeObject<ScSolveDto>(Encoding.UTF8.GetString(body));
         }
 
         // ── framing ──────────────────────────────────────────────────────
@@ -107,7 +107,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
             ReadMessage(out byte type, out _, out byte[] body);
             if (type == MsgError)
             {
-                var err = JsonConvert.DeserializeObject<HcErrorDto>(Encoding.UTF8.GetString(body));
+                var err = JsonConvert.DeserializeObject<ScErrorDto>(Encoding.UTF8.GetString(body));
                 throw new Exception($"Server error {err?.code}: {err?.message}");
             }
             if (type != expected)
@@ -181,7 +181,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
     // ── wire DTOs (snake_case to match the server JSON) ────────────────────
 
     [Serializable]
-    public class HcSampleDto
+    public class ScSampleDto
     {
         public float[] arm_pos_m;       // [x,y,z] metres, base frame
         public float[] arm_euler_deg;   // [rx,ry,rz] fixed-axis degrees
@@ -190,23 +190,21 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
     }
 
     [Serializable]
-    public class HcSolveRequest
+    public class ScSolveRequest
     {
-        public List<HcSampleDto> samples;
+        public List<ScSampleDto> samples;
         public float dir_weight_m;
     }
 
     [Serializable]
-    public class HcDetectDto
+    public class ScDetectDto
     {
         public bool ok;
         public string reason;
-        public float radius;
-        public float inner_radius;
-        public float diameter;
-        public float inner_diameter;
+        public float radius;             // outer radius (m); solid cylinder has no bore
+        public float diameter;           // outer diameter (m)
         public int n_points;
-        public int n_rim_points;
+        public int n_face_points;        // points on the filled top face
         public int n_inliers;
         public float rms;
         public float[] axis_point;       // null when not detected
@@ -215,24 +213,24 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
     }
 
     [Serializable]
-    public class HcSolveDto
+    public class ScSolveDto
     {
         public bool ok;
         public string reason;
         public int n_samples;
-        public HcCamToFlangeDto camera_to_flange;
-        public HcMarkerDto marker;
-        public HcResidualsDto residuals;
+        public ScCamToFlangeDto camera_to_flange;
+        public ScMarkerDto marker;
+        public ScResidualsDto residuals;
         public float coverage;
-        public HcStabilityDto stability;
+        public ScStabilityDto stability;
         public float score;
         public string band;
-        public List<HcPerSampleDto> per_sample;
+        public List<ScPerSampleDto> per_sample;
         public float elapsed_ms;
     }
 
     [Serializable]
-    public class HcCamToFlangeDto
+    public class ScCamToFlangeDto
     {
         public float[][] matrix;         // 4x4 row-major
         public float[] translation_m;
@@ -240,14 +238,14 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
     }
 
     [Serializable]
-    public class HcMarkerDto
+    public class ScMarkerDto
     {
         public float[] point_base_m;
         public float[] direction_base;
     }
 
     [Serializable]
-    public class HcResidualsDto
+    public class ScResidualsDto
     {
         public float pos_rms_mm;
         public float dir_rms_deg;
@@ -256,14 +254,14 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
     }
 
     [Serializable]
-    public class HcStabilityDto
+    public class ScStabilityDto
     {
         public float? loo_rotation_deg;
         public float? loo_translation_mm;
     }
 
     [Serializable]
-    public class HcPerSampleDto
+    public class ScPerSampleDto
     {
         public int index;
         public float pos_err_mm;
@@ -271,7 +269,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
     }
 
     [Serializable]
-    public class HcErrorDto
+    public class ScErrorDto
     {
         public int code;
         public string message;
