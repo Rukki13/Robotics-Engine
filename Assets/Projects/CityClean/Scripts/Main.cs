@@ -48,6 +48,11 @@ namespace TruOS.Projects.CityClean
                  "0 -> no approach point.")]
         [SerializeField] private float _approachBackoffMm = 100f;
 
+        [Tooltip("Insertion depth (mm): drive the gripper point FORWARD along the look/approach axis " +
+                 "past the detected fold point, so it presses into the carpet instead of stopping on " +
+                 "the surface. 0 -> stop exactly on the detected point.")]
+        [SerializeField] private float _depthMm;
+
         private const int MaxPoints = 500_000;
         private readonly Vector3[] _cloudBuffer = new Vector3[MaxPoints];
 
@@ -182,6 +187,12 @@ namespace TruOS.Projects.CityClean
                 }
             }
 
+            // Insertion depth: drive the gripper point FORWARD along the look/approach axis past the
+            // detected fold point, so it presses into the carpet rather than stopping on the surface.
+            // Applied here so BOTH the approach waypoint and the final target use the pushed-in point.
+            if (insertDir != Vector3.zero && _depthMm != 0f)
+                targetBase += insertDir.normalized * (_depthMm * 0.001f);
+
             // Approach waypoint: same orientation, gripper point backed off the furrow. The back-off
             // direction is the approach axis FLATTENED into the base floor plane (base +Z up), so the
             // APPROACH→TARGET move is purely horizontal — the TCP slides in parallel to the floor
@@ -209,8 +220,10 @@ namespace TruOS.Projects.CityClean
             Vector3 tcpMm = (targetBase - rTcp.MultiplyVector(grip.OffsetM)) * 1000f;
             Vector3 rpy = HandEyeMath.MatrixToFairinoRpy(rTcp);
 
+            string depthNote = (insertDir != Vector3.zero && _depthMm != 0f)
+                ? $" (+{_depthMm:0} mm depth along look)" : "";
             Debug.Log($"[Main] Gripper -> TARGET (MoveL) ({tcpMm.x:0.0}, {tcpMm.y:0.0}, {tcpMm.z:0.0}) mm, " +
-                      $"RPY ({rpy.x:0.0}, {rpy.y:0.0}, {rpy.z:0.0})°{dirNote}");
+                      $"RPY ({rpy.x:0.0}, {rpy.y:0.0}, {rpy.z:0.0})°{dirNote}{depthNote}");
         }
 
         private void OnFailed(string msg)
