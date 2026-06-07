@@ -178,6 +178,8 @@ namespace TruOS.Features.Hardware.RoboticArms.Fanuc
             float accelerationLinear, float accelerationAngular)
             => throw new NotImplementedException();
 
+        float[] IArmDriver.GetInverseKinematics(Vector3 position, Vector3 rotation) => null;
+
         void IArmDriver.JogJoints(float[] angularVelocities, float angularAcceleration)
             => throw new NotImplementedException();
 

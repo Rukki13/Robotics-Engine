@@ -591,6 +591,8 @@ namespace TruOS.Features.Hardware.UniversalRobots
             _ur.WaitForProgramDone();
         }
 
+        float[] IArmDriver.GetInverseKinematics(Vector3 position, Vector3 rotation) => null;
+
         void IArmDriver.MoveJoints(float[] angles, float angularVelocity, float angularAcceleration)
         {
             if (!IsConnected)

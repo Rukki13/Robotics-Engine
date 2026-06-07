@@ -73,6 +73,9 @@ namespace TruOS.Projects.GY_Tires
 
         #region Public State
 
+        /// <summary>The renderer this camera pushes its cloud into (null until resolved/enabled).</summary>
+        public PointCloudRenderer PointCloudRenderer => _pointCloudRenderer;
+
         /// <summary>Frame ID of the latest frame written by the bridge.</summary>
         public long LatestFrameId
         {

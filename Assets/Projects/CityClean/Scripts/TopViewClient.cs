@@ -205,6 +205,7 @@ namespace TruOS.Projects.CityClean
     {
         public float[] midpoint;            // [x,y,z] on the top surface, camera frame, metres
         public float[] direction;           // [x,y,z] unit, in the XY plane
+        public float[] look;                // [x,y,z] unit, gripper look/approach dir (⟂ crease, into carpet)
         public float length;                // crease span, metres
     }
 

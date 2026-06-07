@@ -15,6 +15,12 @@ public interface IArmDriver
     public void MoveJoints(float[] angles, float angularVelocity, float angularAcceleration);
     public void MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular);
 
+    /// <summary>
+    /// Joint solution (degrees, 6 axes) for an absolute base-frame pose — position in mm, rotation in
+    /// the driver's RPY (deg) convention. Returns null if the arm can't solve it / doesn't support IK.
+    /// </summary>
+    public float[] GetInverseKinematics(Vector3 position, Vector3 rotation);
+
     public void PlayProgram(string programName);
     public void Pause();
     public void Continue();

@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 using TruOS.Features.Hardware.RoboticArms;
 using TruOS.Features.TruPointClouds.Calibration.HandEye;
@@ -22,10 +25,18 @@ namespace TruOS.Projects.CityClean
     public class Main : MonoBehaviour
     {
         [Header("Scan")]
-        [SerializeField] private Button _scanButton;
+        [SerializeField] private Button _scanSideButton;
+        [SerializeField] private Button _scanTopButton;
         [SerializeField] private CarpetPerceptionService _perception;
         [SerializeField] private VzenseNYX650Driver _camera;
         [SerializeField] private ArmDevice _armDevice;
+
+        [Header("Move")]
+        [Tooltip("Press to drive the arm to the pose(s) saved by the last scan (side: approach then " +
+                 "target; top: the crease target).")]
+        [SerializeField] private Button _moveButton;
+        [Tooltip("Move speed as a Fairino percentage (0-100).")]
+        [SerializeField, Range(1f, 100f)] private float _moveSpeedPercent = 20f;
 
         [Header("Calibration")]
         [Tooltip("Calibration file name inside persistentDataPath. Empty -> newest *handeye_phaseA*.json.")]
@@ -53,15 +64,61 @@ namespace TruOS.Projects.CityClean
                  "the surface. 0 -> stop exactly on the detected point.")]
         [SerializeField] private float _depthMm;
 
+        [Header("Crease (top-view)")]
+        [Tooltip("Look-axis depth (mm): moves the target off the detected crease ALONG THE GRIPPER'S " +
+                 "LOOK AXIS (applied after orientation/tilt, so it follows the gripper, not the raw " +
+                 "detection vector). Positive backs the gripper off the crease along −look; negative " +
+                 "drives it in. 0 -> land on the midpoint.")]
+        [SerializeField] private float _lookOffsetMm = 100f;
+
+        [Tooltip("Distance (mm) to offset the gripper point along its own VERTICAL/UP axis — " +
+                 "perpendicular to the gripper's right+forward plane. Needs both gripper axes taught. " +
+                 "0 -> no shift.")]
+        [SerializeField] private float _upOffsetMm;
+
+        [Tooltip("Angle (deg) to rotate the gripper about its own RIGHT axis (tips the look/forward " +
+                 "axis up or down while the right axis stays on the crease line). Needs both gripper " +
+                 "axes taught. 0 -> no tilt.")]
+        [SerializeField] private float _rightTiltDeg;
+
+        [Header("Overlay")]
+        [Tooltip("Draw the detected line (furrow / crease) + approach (look) direction over the live " +
+                 "point cloud, in the camera's own frame so it lines up with the rendered cloud.")]
+        [SerializeField] private bool _showOverlay = true;
+        [Tooltip("Renderer the camera draws its cloud into. Auto-resolved from the camera when empty.")]
+        [SerializeField] private PointCloudRenderer _pointCloudRenderer;
+        [Tooltip("Length (m) of the drawn approach/look arrow from the detected midpoint.")]
+        [SerializeField] private float _lookArrowLengthMeters = 0.08f;
+        [Tooltip("Overlay line width in metres — auto-scaled by the cloud's render scale.")]
+        [SerializeField] private float _overlayLineWidthMeters = 0.004f;
+        [SerializeField] private Color _lineColor = new(0.1f, 1f, 0.2f);
+        [SerializeField] private Color _lookColor = new(0.1f, 0.8f, 1f);
+
         private const int MaxPoints = 500_000;
         private readonly Vector3[] _cloudBuffer = new Vector3[MaxPoints];
 
         private Matrix4x4 _scanPose;     // base<-flange at the instant the scanned cloud was grabbed
-        private bool _awaitingScan;
+        private bool _awaitingSide;      // side-view (furrow) scan armed
+        private bool _awaitingTop;       // top-view (crease) scan armed
+
+        // TCP waypoints saved by the last scan (position mm + Fairino RPY deg, base frame), executed in
+        // order by the Move button. Side view fills approach→target; top view fills the crease target.
+        private readonly List<(Vector3 posMm, Vector3 rpy, string label)> _pendingMoves = new();
+        private volatile bool _moving;
+
+        // Latest detected geometry in the CAMERA frame (metres) — re-projected through the renderer's
+        // cloud->world matrix every frame so the overlay stays locked to the cloud as it moves.
+        private bool _hasOverlay;
+        private Vector3 _lineA, _lineB;   // detected line endpoints (furrow or crease)
+        private Vector3 _lookA, _lookB;   // approach/look arrow (midpoint -> into carpet)
+        private LineRenderer _detLine, _lookLine;
+        private Material _overlayMaterial;
 
         private void Awake()
         {
-            if (_scanButton) _scanButton.onClick.AddListener(OnScanClicked);
+            if (_scanSideButton) _scanSideButton.onClick.AddListener(OnScanSideClicked);
+            if(_scanTopButton) _scanTopButton.onClick.AddListener(OnScanTopClicked);
+            if (_moveButton) _moveButton.onClick.AddListener(OnMoveClicked);
         }
 
         private void OnEnable()
@@ -69,40 +126,103 @@ namespace TruOS.Projects.CityClean
             ResolveRefs();
             if (_perception != null)
             {
-                _perception.CarpetPointCloudProvider = ProvideCloud;
+                _perception.CarpetPointCloudProvider = ProvideSideCloud;
+                _perception.TopViewPointCloudProvider = ProvideTopCloud;
                 _perception.FurrowDetected += OnFurrow;
+                _perception.CreaseDetected += OnCrease;
                 _perception.DetectionFailed += OnFailed;
             }
         }
 
         private void OnDisable()
         {
-            if (_perception == null) return;
-            _perception.FurrowDetected -= OnFurrow;
-            _perception.DetectionFailed -= OnFailed;
-            if (_perception.CarpetPointCloudProvider == ProvideCloud)
-                _perception.CarpetPointCloudProvider = null;
+            if (_perception != null)
+            {
+                _perception.FurrowDetected -= OnFurrow;
+                _perception.CreaseDetected -= OnCrease;
+                _perception.DetectionFailed -= OnFailed;
+                if (_perception.CarpetPointCloudProvider == ProvideSideCloud)
+                    _perception.CarpetPointCloudProvider = null;
+                if (_perception.TopViewPointCloudProvider == ProvideTopCloud)
+                    _perception.TopViewPointCloudProvider = null;
+            }
+
+            SetOverlayActive(false);
         }
 
-        private void OnScanClicked()
+        private void OnScanTopClicked()
         {
             if (_camera == null || !_camera.IsBridgeConnected)
             {
                 Debug.LogWarning("[Main] Camera not streaming — can't scan.");
                 return;
             }
-            _awaitingScan = true;
-            Debug.Log("[Main] Scan armed — waiting for the next carpet detection…");
+            _awaitingTop = true;
+            _pendingMoves.Clear();   // invalidate any previously saved target
+            Debug.Log("[Main] Top-view scan armed — waiting for the next crease detection…");
+        }
+
+        private void OnScanSideClicked()
+        {
+            if (_camera == null || !_camera.IsBridgeConnected)
+            {
+                Debug.LogWarning("[Main] Camera not streaming — can't scan.");
+                return;
+            }
+            _awaitingSide = true;
+            _pendingMoves.Clear();   // invalidate any previously saved target
+            Debug.Log("[Main] Side-view scan armed — waiting for the next furrow detection…");
         }
 
         /// <summary>
-        /// Invoked on the MAIN thread each poll tick by the perception service. Returns a cloud only
-        /// while a scan is armed, so the service stays idle until the button is pressed. Stamps the
+        /// Drive the arm through the pose(s) saved by the last scan. Runs on a background thread so the
+        /// blocking Fairino move doesn't freeze Unity; a single sequence runs at a time.
+        /// </summary>
+        private void OnMoveClicked()
+        {
+            if (_armDevice == null || _armDevice.ArmDriver == null)
+            {
+                Debug.LogWarning("[Main] No arm driver — can't move.");
+                return;
+            }
+            if (_pendingMoves.Count == 0) { Debug.LogWarning("[Main] No saved target — scan first."); return; }
+            if (_moving) { Debug.LogWarning("[Main] Already moving — ignoring."); return; }
+
+            // Snapshot so a scan mid-move can't mutate the list under the worker.
+            var moves = _pendingMoves.ToArray();
+            ArmDevice armDevice = _armDevice;
+            float speed = _moveSpeedPercent;
+
+            // Run off the main thread: GetInverseKinematics is a blocking RPC, so doing it on the main
+            // thread would stall Unity if the controller/network is slow.
+            _moving = true;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    foreach ((Vector3 posMm, Vector3 rpy, string label) in moves)
+                        armDevice.MoveToPose(posMm, rpy, speed, label);
+                    Debug.Log("[Main] Move sequence complete.");
+                }
+                catch (Exception e) { Debug.LogError($"[Main] Move failed: {e.Message}"); }
+                finally { _moving = false; }
+            }) { IsBackground = true, Name = "CityCleanMove" };
+            thread.Start();
+        }
+
+        /// <summary>Side-view cloud provider — yields a cloud only while a side scan is armed.</summary>
+        private Vector3[] ProvideSideCloud() => _awaitingSide ? GrabCloud() : null;
+
+        /// <summary>Top-view cloud provider — yields a cloud only while a top scan is armed.</summary>
+        private Vector3[] ProvideTopCloud() => _awaitingTop ? GrabCloud() : null;
+
+        /// <summary>
+        /// Invoked on the MAIN thread by the perception service. Grabs the latest cloud and stamps the
         /// flange pose at the grab instant (the arm is parked during detection).
         /// </summary>
-        private Vector3[] ProvideCloud()
+        private Vector3[] GrabCloud()
         {
-            if (!_awaitingScan || _camera == null) return null;
+            if (_camera == null) return null;
 
             int count = _camera.TryGetPointCloudVectors(_cloudBuffer, out _);
             if (count <= 0) return null;
@@ -113,16 +233,141 @@ namespace TruOS.Projects.CityClean
             return cloud;
         }
 
+        private void OnCrease(TopViewDto dto)
+        {
+            if (!_awaitingTop) return;
+            _awaitingTop = false;
+
+            if (dto?.crease?.midpoint == null || dto.crease.midpoint.Length < 3)
+            {
+                _hasOverlay = false;
+                Debug.Log($"[Main] No crease line detected (reason={dto?.reason}).");
+                return;
+            }
+
+            CaptureOverlay(dto.crease.midpoint, dto.crease.direction, dto.crease.look, dto.crease.length);
+
+            HandEyeCalibration calib = LoadCalibration();
+            if (calib == null) return;
+
+            // Where the GRIPPER point must go (Phase A: camera -> base).
+            Vector3 pointCam = new(dto.crease.midpoint[0], dto.crease.midpoint[1], dto.crease.midpoint[2]);
+            Vector3 targetBase = calib.CameraPointToBase(pointCam, _scanPose);
+
+            // Crease look/approach direction in the base frame (into the carpet). Used both to back
+            // the target off the crease (look offset) and to aim the gripper's look axis below.
+            Vector3 lookBase = dto.crease.look is { Length: >= 3 }
+                ? calib.CameraDirToBase(new(dto.crease.look[0], dto.crease.look[1], dto.crease.look[2]), _scanPose).normalized
+                : Vector3.zero;
+
+            // Look depth is applied AFTER the orientation is solved (below), so it rides the gripper's
+            // own look axis rather than the raw detection vector.
+            string offsetNote = "";
+
+            GripperOffsetResult grip = LoadGripperOffset();
+            if (grip == null)
+            {
+                // No gripper frame to orient — fall back to the detection look axis for the depth.
+                if (lookBase != Vector3.zero && _lookOffsetMm != 0f)
+                {
+                    targetBase -= lookBase * (_lookOffsetMm * 0.001f);
+                    offsetNote = $" (−{_lookOffsetMm:0} mm along look)";
+                }
+                Vector3 mm = targetBase * 1000f;
+                Debug.Log($"[Main] (no gripper offset) TCP target ({mm.x:0.0}, {mm.y:0.0}, {mm.z:0.0}) mm{offsetNote}");
+                return;
+            }
+
+            // Orientation: aim the gripper so its LOOK axis points along the crease look vector and
+            // its RIGHT axis runs along the crease line (needs both gripper axes taught + the crease
+            // look & direction). That full lock is what makes the gripper's right/up axes well-defined,
+            // so the right-axis tilt and the gripper-up offset below only apply when it succeeds.
+            Matrix4x4 rTcp = _scanPose;                  // default: keep current orientation
+            string dirNote = " (no look/right axis — kept current orientation)";
+            bool locked = false;
+
+            bool haveLook  = grip.HasLookAxis  && lookBase != Vector3.zero;
+            bool haveRight = grip.HasRightAxis && dto.crease.direction is { Length: >= 3 };
+
+            if (haveLook && haveRight)
+            {
+                Vector3 dirBase = calib.CameraDirToBase(
+                    new(dto.crease.direction[0], dto.crease.direction[1], dto.crease.direction[2]), _scanPose);
+                if (SolveFullOrientation(grip.LookAxisFlange, grip.RightAxisFlange, lookBase, dirBase,
+                                         _flipFoldDirection, out rTcp))
+                {
+                    locked = true;
+                    dirNote = _flipFoldDirection ? " (look→look, right→crease, flipped)"
+                                                 : " (look→look, right→crease)";
+                }
+                else
+                {
+                    rTcp = _scanPose;
+                    dirNote = " (look ∥ crease line — can't lock orientation, kept current)";
+                }
+            }
+            else if (haveLook)
+                dirNote = " (no right axis taught — kept current orientation)";
+
+            // Right-axis tilt: rotate the gripper about its own RIGHT axis (tips the look/forward axis
+            // up or down; the right axis stays on the crease line, so the jaws keep their alignment).
+            string tiltNote = "";
+            if (locked && _rightTiltDeg != 0f)
+            {
+                Vector3 rightBase = rTcp.MultiplyVector(grip.RightAxisFlange).normalized;
+                rTcp = Rodrigues(rightBase, _rightTiltDeg * Mathf.Deg2Rad) * rTcp;
+                tiltNote = $" (tilt {_rightTiltDeg:0}° about right)";
+            }
+
+            // Look depth: shift the target along the gripper's own LOOK axis (after the tilt, so it rides
+            // the gripper), i.e. the crease point pushed along the look axis by _lookOffsetMm. Positive
+            // backs the gripper off the crease along −look. Falls back to the detection look axis if the
+            // orientation didn't lock.
+            if (_lookOffsetMm != 0f)
+            {
+                Vector3 lookAxis = locked ? rTcp.MultiplyVector(grip.LookAxisFlange).normalized : lookBase;
+                if (lookAxis != Vector3.zero)
+                {
+                    targetBase -= lookAxis * (_lookOffsetMm * 0.001f);
+                    offsetNote = $" (−{_lookOffsetMm:0} mm along look)";
+                }
+            }
+
+            // Vertical offset: shift the target along the gripper's own UP axis (⟂ to its right+forward
+            // plane = look × right), after the tilt so it follows the gripper.
+            string upNote = "";
+            if (locked && _upOffsetMm != 0f)
+            {
+                Vector3 rLook  = rTcp.MultiplyVector(grip.LookAxisFlange).normalized;
+                Vector3 rRight = rTcp.MultiplyVector(grip.RightAxisFlange).normalized;
+                Vector3 rUp = Vector3.Cross(rLook, rRight).normalized;
+                targetBase += rUp * (_upOffsetMm * 0.001f);
+                upNote = $" (+{_upOffsetMm:0} mm along gripper up)";
+            }
+
+            // Command the TCP so the gripper POINT (not the TCP) lands on the offset target — the
+            // gripper mounting offset is taken out via grip.OffsetM. Save it for the Move button.
+            Vector3 tcpMm = (targetBase - rTcp.MultiplyVector(grip.OffsetM)) * 1000f;
+            Vector3 rpy = HandEyeMath.MatrixToFairinoRpy(rTcp);
+            _pendingMoves.Clear();
+            _pendingMoves.Add((tcpMm, rpy, "crease"));
+            Debug.Log($"[Main] Saved CREASE target ({tcpMm.x:0.0}, {tcpMm.y:0.0}, {tcpMm.z:0.0}) mm, " +
+                      $"RPY ({rpy.x:0.0}, {rpy.y:0.0}, {rpy.z:0.0})°{dirNote}{offsetNote}{upNote}{tiltNote} — press Move.");
+        }
+
         private void OnFurrow(CarpetFurrowDto dto)
         {
-            if (!_awaitingScan) return;
-            _awaitingScan = false;
+            if (!_awaitingSide) return;
+            _awaitingSide = false;
 
             if (dto?.grab?.midpoint == null || dto.grab.midpoint.Length < 3)
             {
+                _hasOverlay = false;
                 Debug.Log($"[Main] No grab line detected (mode={dto?.mode}, conf={dto?.confidence:0.00}).");
                 return;
             }
+
+            CaptureOverlay(dto.grab.midpoint, dto.grab.direction, dto.grab.look, dto.grab.length);
 
             HandEyeCalibration calib = LoadCalibration();
             if (calib == null) return;
@@ -138,6 +383,9 @@ namespace TruOS.Projects.CityClean
                 Debug.Log($"[Main] (no gripper offset) TCP target ({mm.x:0.0}, {mm.y:0.0}, {mm.z:0.0}) mm");
                 return;
             }
+
+            // Fresh scan — drop the previously saved move(s); this furrow's waypoints replace them.
+            _pendingMoves.Clear();
 
             // Orientation. With BOTH gripper axes taught (Phase B), fully lock the gripper: its look
             // axis along the LOOK direction (⟂ the fold, into the carpet) and its right axis along the
@@ -211,7 +459,8 @@ namespace TruOS.Projects.CityClean
                     Vector3 approachBase = targetBase - slideDir * (_approachBackoffMm * 0.001f);
                     Vector3 appMm = (approachBase - rTcp.MultiplyVector(grip.OffsetM)) * 1000f;
                     Vector3 appRpy = HandEyeMath.MatrixToFairinoRpy(rTcp);
-                    Debug.Log($"[Main] Gripper -> APPROACH (MoveL) ({appMm.x:0.0}, {appMm.y:0.0}, {appMm.z:0.0}) mm, " +
+                    _pendingMoves.Add((appMm, appRpy, "approach"));
+                    Debug.Log($"[Main] Saved APPROACH ({appMm.x:0.0}, {appMm.y:0.0}, {appMm.z:0.0}) mm, " +
                               $"RPY ({appRpy.x:0.0}, {appRpy.y:0.0}, {appRpy.z:0.0})° (−{_approachBackoffMm:0} mm ∥ floor)");
                 }
             }
@@ -222,15 +471,118 @@ namespace TruOS.Projects.CityClean
 
             string depthNote = (insertDir != Vector3.zero && _depthMm != 0f)
                 ? $" (+{_depthMm:0} mm depth along look)" : "";
-            Debug.Log($"[Main] Gripper -> TARGET (MoveL) ({tcpMm.x:0.0}, {tcpMm.y:0.0}, {tcpMm.z:0.0}) mm, " +
-                      $"RPY ({rpy.x:0.0}, {rpy.y:0.0}, {rpy.z:0.0})°{dirNote}{depthNote}");
+            _pendingMoves.Add((tcpMm, rpy, "target"));
+            Debug.Log($"[Main] Saved TARGET ({tcpMm.x:0.0}, {tcpMm.y:0.0}, {tcpMm.z:0.0}) mm, " +
+                      $"RPY ({rpy.x:0.0}, {rpy.y:0.0}, {rpy.z:0.0})°{dirNote}{depthNote} — press Move.");
         }
 
         private void OnFailed(string msg)
         {
-            if (!_awaitingScan) return;
-            _awaitingScan = false;
+            if (!_awaitingSide && !_awaitingTop) return;
+            _awaitingSide = _awaitingTop = false;
+            _hasOverlay = false;
             Debug.LogWarning($"[Main] Detection failed: {msg}");
+        }
+
+        // ── overlay ────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// Stash the detected line + approach (look) direction in the CAMERA frame — the same frame
+        /// the point cloud is rendered in — so <see cref="DrawOverlay"/> can project them through the
+        /// renderer's cloud->world matrix and they land exactly on the cloud. Shared by the side-view
+        /// furrow and the top-view crease (both report midpoint / direction / look / length).
+        /// </summary>
+        private void CaptureOverlay(float[] midpoint, float[] direction, float[] look, float length)
+        {
+            Vector3 mid = new(midpoint[0], midpoint[1], midpoint[2]);
+
+            Vector3 dir = direction is { Length: >= 3 }
+                ? new Vector3(direction[0], direction[1], direction[2]).normalized
+                : Vector3.zero;
+            float half = Mathf.Max(length, 0.02f) * 0.5f;   // give a near-zero span a visible stub
+            _lineA = mid - dir * half;
+            _lineB = mid + dir * half;
+
+            Vector3 lookV = look is { Length: >= 3 }
+                ? new Vector3(look[0], look[1], look[2]).normalized
+                : Vector3.zero;
+            _lookA = mid;
+            _lookB = mid + lookV * _lookArrowLengthMeters;
+
+            _hasOverlay = true;
+        }
+
+        /// <summary>
+        /// Project the stashed camera-frame geometry into world space through the cloud renderer's own
+        /// mapping and push it into the line renderers, so the overlay tracks the cloud frame by frame
+        /// (including any camera-mount movement and the renderer's cloud scale).
+        /// </summary>
+        private void DrawOverlay()
+        {
+            PointCloudRenderer renderer = ResolveRenderer();
+            if (!_showOverlay || !_hasOverlay || renderer == null)
+            {
+                SetOverlayActive(false);
+                return;
+            }
+
+            Matrix4x4 m = renderer.CloudToWorldMatrix;
+            float width = _overlayLineWidthMeters * m.GetColumn(0).magnitude;   // cloud render scale
+
+            EnsureLines();
+            _detLine.widthMultiplier = width;
+            _detLine.SetPosition(0, m.MultiplyPoint3x4(_lineA));
+            _detLine.SetPosition(1, m.MultiplyPoint3x4(_lineB));
+            _lookLine.widthMultiplier = width;
+            _lookLine.SetPosition(0, m.MultiplyPoint3x4(_lookA));
+            _lookLine.SetPosition(1, m.MultiplyPoint3x4(_lookB));
+            SetOverlayActive(true);
+        }
+
+        private void Update() => DrawOverlay();
+
+        private void EnsureLines()
+        {
+            if (_detLine == null) _detLine = MakeLine("CarpetDetectionLine", _lineColor);
+            if (_lookLine == null) _lookLine = MakeLine("CarpetLookDir", _lookColor);
+        }
+
+        private LineRenderer MakeLine(string lineName, Color color)
+        {
+            var go = new GameObject(lineName);
+            go.transform.SetParent(transform, false);
+            var lr = go.AddComponent<LineRenderer>();
+            lr.useWorldSpace = true;            // we feed it world points from CloudToWorldMatrix
+            lr.positionCount = 2;
+            lr.numCapVertices = 4;
+            lr.alignment = LineAlignment.View;
+            lr.shadowCastingMode = ShadowCastingMode.Off;
+            lr.receiveShadows = false;
+            lr.material = OverlayMaterial();
+            lr.startColor = lr.endColor = color;
+            return lr;
+        }
+
+        private Material OverlayMaterial()
+        {
+            if (_overlayMaterial != null) return _overlayMaterial;
+            Shader sh = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color");
+            _overlayMaterial = new Material(sh) { name = "CarpetOverlay (runtime)" };
+            return _overlayMaterial;
+        }
+
+        private void SetOverlayActive(bool on)
+        {
+            if (_detLine != null) _detLine.enabled = on;
+            if (_lookLine != null) _lookLine.enabled = on;
+        }
+
+        private PointCloudRenderer ResolveRenderer()
+        {
+            if (_pointCloudRenderer != null) return _pointCloudRenderer;
+            if (_camera != null)
+                _pointCloudRenderer = _camera.PointCloudRenderer ?? _camera.GetComponent<PointCloudRenderer>();
+            return _pointCloudRenderer;
         }
 
         // ── helpers ────────────────────────────────────────────────────────

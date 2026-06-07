@@ -69,6 +69,13 @@ public class PointCloudRenderer : MonoBehaviour
         return Matrix4x4.TRS(transform.position, transform.rotation, new Vector3(s, s, s));
     }
 
+    /// <summary>
+    /// Public read of <see cref="CloudToWorld"/>: the metre-space-cloud → world-space mapping.
+    /// Overlays project camera-frame geometry through this so they land exactly on the rendered
+    /// cloud (and track it as this GameObject moves / rescales).
+    /// </summary>
+    public Matrix4x4 CloudToWorldMatrix => CloudToWorld();
+
     // Cached each frame for the render pass (transform reads are main-thread only).
     private Matrix4x4 _local2world;
 

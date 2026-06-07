@@ -910,9 +910,63 @@ public class FairinoFR20Driver : Driver, IArmDriver
         throw new NotImplementedException();
     }
 
+    /// <summary>
+    /// Joint solution (deg, 6 axes) for an absolute Cartesian pose. <paramref name="position"/> is in mm
+    /// and <paramref name="rotation"/> is the Fairino RPY (deg) — the same convention
+    /// <see cref="TcpPosition"/> / <see cref="TcpEuler"/> report. The controller solves the IK (type 0 =
+    /// absolute, config -1 = nearest the current joints); returns null on error. No motion is commanded.
+    /// </summary>
+    public float[] GetInverseKinematics(Vector3 position, Vector3 rotation)
+    {
+        if (!EnsureConnected()) return null;
+
+        var desc = new DescPose(position.x, position.y, position.z, rotation.x, rotation.y, rotation.z);
+        var joints = new JointPos(new double[6]);
+        int err = _robot.GetInverseKin(0, desc, -1, ref joints);
+        if (err != 0)
+        {
+            _logger.LogError($"GetInverseKinematics failed: {RobotErrorHelper.Describe(err)}");
+            return null;
+        }
+
+        var result = new float[6];
+        for (int i = 0; i < 6; i++) result[i] = (float)joints.jPos[i];
+        return result;
+    }
+
+    /// <summary>
+    /// Linear move of the TCP to an absolute Cartesian pose. <paramref name="position"/> is in mm and
+    /// <paramref name="rotation"/> is the Fairino RPY (deg). Velocity/acceleration are treated as Fairino
+    /// percentages (0-100); pass &lt;= 0 to use the driver defaults. Blocks until the SDK call returns.
+    /// </summary>
     public void MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
     {
-        throw new NotImplementedException();
+        int err = PrepareForMotion();
+        if (err != 0)
+        {
+            _logger.LogError($"MoveCartesian prepare failed: {RobotErrorHelper.Describe(err)}");
+            return;
+        }
+
+        var desc = new DescPose(position.x, position.y, position.z, rotation.x, rotation.y, rotation.z);
+
+        // MoveL needs the target joint solution; solve IK seeded from the current configuration.
+        var joints = new JointPos(new double[6]);
+        err = _robot.GetInverseKin(0, desc, -1, ref joints);
+        if (err != 0)
+        {
+            _logger.LogError($"MoveCartesian inverse-kin failed: {RobotErrorHelper.Describe(err)}");
+            return;
+        }
+
+        float vel = linearVelocity > 0 ? linearVelocity : _defaultJogVelocity;
+        float acc = accelerationLinear > 0 ? accelerationLinear : _defaultJogAcceleration;
+
+        err = _robot.MoveL(joints, desc, tool: 0, user: 0, vel: vel, acc: acc, ovl: 100f,
+                           blendR: -1f, blendMode: 0, epos: new ExaxisPos(0, 0, 0, 0),
+                           search: 0, offset_flag: 0, offset_pos: new DescPose(0, 0, 0, 0, 0, 0));
+        if (err != 0)
+            _logger.LogError($"MoveCartesian MoveL failed: {RobotErrorHelper.Describe(err)}");
     }
 
     public void PlayProgram(string programName)

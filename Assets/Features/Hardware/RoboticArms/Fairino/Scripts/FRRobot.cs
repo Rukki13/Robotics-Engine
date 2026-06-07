@@ -377,6 +377,41 @@ namespace TruOS.Features.Drivers.Fairino
             }
         }
 
+        /// <summary>
+        /// Inverse kinematics: joint solution for a Cartesian pose. <paramref name="type"/> 0 = pose is
+        /// absolute (base frame); <paramref name="config"/> -1 = solve for the configuration nearest the
+        /// current joints (so a MoveL/MoveJ seed stays close to where the arm is now).
+        /// </summary>
+        public int GetInverseKin(int type, DescPose desc_pos, int config, ref JointPos joint_pos)
+        {
+            if (HasConnectionError()) return (int)RobotError.ERR_SOCKET_COM_FAILED;
+            try
+            {
+                // The controller's GetInverseKin takes 3 params: type (i4), the pose as ONE 6-element
+                // array [x,y,z,rx,ry,rz], and config (i4) — NOT 8 flat/array-wrapped values. Verified
+                // live against the FR controller (fault -502 "requests 3 items" otherwise).
+                double[] pose =
+                {
+                    desc_pos.tran.x, desc_pos.tran.y, desc_pos.tran.z,
+                    desc_pos.rpy.rx, desc_pos.rpy.ry, desc_pos.rpy.rz,
+                };
+
+                object[] result = _rpcClient.CallArray("GetInverseKin", new object[] { type, pose, config });
+                RpcConnection.NotifyHeartbeat();
+                if (Convert.ToInt32(result[0]) == 0)
+                {
+                    if (joint_pos.jPos == null) joint_pos.jPos = new double[6];
+                    for (int i = 0; i < 6; i++)
+                        joint_pos.jPos[i] = Convert.ToDouble(result[i + 1]);
+                }
+                return Convert.ToInt32(result[0]);
+            }
+            catch (Exception ex)
+            {
+                return HandleRpcException(ex);
+            }
+        }
+
         #endregion
 
         #region Movement Commands

@@ -115,6 +115,34 @@ namespace TruOS.Features.Hardware.RoboticArms
         {
             ArmDriver.Reset();
         }
+
+        /// <summary>
+        /// Linear-move the TCP to a base-frame pose (position in mm, RPY in deg). First solves the IK on
+        /// the controller as a reachability gate — if there's no solution the arm is NOT moved — logs the
+        /// joint angles, then commands a MoveL. This is a straight-line Cartesian move from the current
+        /// pose: make sure the direct path is clear. The blocking RPC runs off the main thread (the caller
+        /// threads it).
+        /// </summary>
+        public void MoveToPose(Vector3 positionMm, Vector3 rotationRpy, float speedPercent, string label)
+        {
+            if (ArmDriver == null) { UnityEngine.Debug.LogWarning("[ArmDevice] No arm driver — can't move."); return; }
+
+            // Reachability gate: solve IK first so we never enable servos / start a move toward a pose the
+            // controller can't reach.
+            float[] joints = ArmDriver.GetInverseKinematics(positionMm, rotationRpy);
+            if (joints == null || joints.Length < 6)
+            {
+                UnityEngine.Debug.LogWarning($"[ArmDevice] IK unavailable/failed for {label} — not moving.");
+                return;
+            }
+
+            UnityEngine.Debug.Log(
+                $"[ArmDevice] Moving to {label} @ ({positionMm.x:0.0}, {positionMm.y:0.0}, {positionMm.z:0.0}) mm " +
+                $"-> joints (deg) [{joints[0]:0.00}, {joints[1]:0.00}, {joints[2]:0.00}, " +
+                $"{joints[3]:0.00}, {joints[4]:0.00}, {joints[5]:0.00}] at {speedPercent:0}%.");
+
+            ArmDriver.MoveCartesian(positionMm, rotationRpy, speedPercent, speedPercent, 0f, 0f);
+        }
         #endregion
     }
 
