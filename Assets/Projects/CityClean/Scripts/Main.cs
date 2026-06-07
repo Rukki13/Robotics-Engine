@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
@@ -38,6 +39,15 @@ namespace TruOS.Projects.CityClean
         [Tooltip("Move speed as a Fairino percentage (0-100).")]
         [SerializeField, Range(1f, 100f)] private float _moveSpeedPercent = 20f;
 
+        [Header("Auto sequence")]
+        [Tooltip("Runs the whole pick in one click: top-view scan -> move to crease -> wait -> " +
+                 "side-view scan -> move (approach/target/retreat).")]
+        [SerializeField] private Button _runSequenceButton;
+        [Tooltip("Seconds to settle after reaching the top-view target before the side-view scan.")]
+        [SerializeField] private float _autoSettleSec = 1f;
+        [Tooltip("Max seconds to wait for a detection after arming a scan before aborting the sequence.")]
+        [SerializeField] private float _scanTimeoutSec = 10f;
+
         [Header("Calibration")]
         [Tooltip("Calibration file name inside persistentDataPath. Empty -> newest *handeye_phaseA*.json.")]
         [SerializeField] private string _calibrationFileName;
@@ -63,6 +73,11 @@ namespace TruOS.Projects.CityClean
                  "past the detected fold point, so it presses into the carpet instead of stopping on " +
                  "the surface. 0 -> stop exactly on the detected point.")]
         [SerializeField] private float _depthMm;
+
+        [Tooltip("Retreat (mm) along the robot BASE −Y axis after the target, as a final side-view " +
+                 "waypoint (e.g. pull the grabbed carpet back). Same orientation as the target. " +
+                 "0 -> no retreat point.")]
+        [SerializeField] private float _sideYRetreatMm = 100f;
 
         [Header("Crease (top-view)")]
         [Tooltip("Look-axis depth (mm): moves the target off the detected crease ALONG THE GRIPPER'S " +
@@ -105,6 +120,7 @@ namespace TruOS.Projects.CityClean
         // order by the Move button. Side view fills approach→target; top view fills the crease target.
         private readonly List<(Vector3 posMm, Vector3 rpy, string label)> _pendingMoves = new();
         private volatile bool _moving;
+        private Coroutine _sequence;
 
         // Latest detected geometry in the CAMERA frame (metres) — re-projected through the renderer's
         // cloud->world matrix every frame so the overlay stays locked to the cloud as it moves.
@@ -119,6 +135,7 @@ namespace TruOS.Projects.CityClean
             if (_scanSideButton) _scanSideButton.onClick.AddListener(OnScanSideClicked);
             if(_scanTopButton) _scanTopButton.onClick.AddListener(OnScanTopClicked);
             if (_moveButton) _moveButton.onClick.AddListener(OnMoveClicked);
+            if (_runSequenceButton) _runSequenceButton.onClick.AddListener(OnRunSequenceClicked);
         }
 
         private void OnEnable()
@@ -148,6 +165,10 @@ namespace TruOS.Projects.CityClean
             }
 
             SetOverlayActive(false);
+
+            // Coroutines are auto-stopped on disable; drop the handle and disarm so a re-enable starts clean.
+            _sequence = null;
+            _awaitingSide = _awaitingTop = false;
         }
 
         private void OnScanTopClicked()
@@ -208,6 +229,77 @@ namespace TruOS.Projects.CityClean
                 finally { _moving = false; }
             }) { IsBackground = true, Name = "CityCleanMove" };
             thread.Start();
+        }
+
+        // ── auto sequence ───────────────────────────────────────────────────
+
+        private void OnRunSequenceClicked()
+        {
+            if (_sequence != null) { Debug.LogWarning("[Main] Sequence already running."); return; }
+            if (_camera == null || !_camera.IsBridgeConnected)
+            {
+                Debug.LogWarning("[Main] Camera not streaming — can't run the sequence.");
+                return;
+            }
+            if (_moving) { Debug.LogWarning("[Main] Arm is moving — wait before starting the sequence."); return; }
+            _sequence = StartCoroutine(RunFullSequence());
+        }
+
+        /// <summary>
+        /// Full pick in one click: arm a TOP-view scan, move to the detected crease, settle, then arm a
+        /// SIDE-view scan and move (approach → target → retreat). Each scan waits for its detection (up to
+        /// <see cref="_scanTimeoutSec"/>) and each move waits for the blocking arm motion to finish.
+        /// </summary>
+        private IEnumerator RunFullSequence()
+        {
+            Debug.Log("[Main] === Auto sequence: TOP-view scan ===");
+            yield return ScanThenMove(top: true, "no crease detected");
+            if (_sequence == null) yield break;   // aborted inside ScanThenMove
+
+            Debug.Log($"[Main] Auto: reached crease — settling {_autoSettleSec:0.#}s…");
+            yield return new WaitForSeconds(_autoSettleSec);
+
+            Debug.Log("[Main] === Auto sequence: SIDE-view scan ===");
+            yield return ScanThenMove(top: false, "no furrow detected");
+            if (_sequence == null) yield break;
+
+            Debug.Log("[Main] === Auto sequence complete ===");
+            _sequence = null;
+        }
+
+        /// <summary>
+        /// Arm one scan, wait for its detection (or time out), then drive to the saved pose(s) and wait
+        /// for the move to finish. On any failure it logs, clears <see cref="_sequence"/> (signalling
+        /// abort) and returns.
+        /// </summary>
+        private IEnumerator ScanThenMove(bool top, string noDetectMsg)
+        {
+            _pendingMoves.Clear();
+            if (top) _awaitingTop = true; else _awaitingSide = true;
+
+            float t = 0f;
+            while ((top ? _awaitingTop : _awaitingSide) && t < _scanTimeoutSec)
+            {
+                t += Time.deltaTime;
+                yield return null;
+            }
+
+            if (top ? _awaitingTop : _awaitingSide)        // still armed -> timed out
+            {
+                _awaitingTop = _awaitingSide = false;
+                Debug.LogWarning("[Main] Auto: scan timed out — aborting sequence.");
+                _sequence = null;
+                yield break;
+            }
+            if (_pendingMoves.Count == 0)                  // detection arrived but found nothing
+            {
+                Debug.LogWarning($"[Main] Auto: {noDetectMsg} — aborting sequence.");
+                _sequence = null;
+                yield break;
+            }
+
+            OnMoveClicked();                               // sets _moving=true synchronously, runs on worker
+            while (_moving) yield return null;             // wait for the (blocking) motion to complete
         }
 
         /// <summary>Side-view cloud provider — yields a cloud only while a side scan is armed.</summary>
@@ -474,6 +566,16 @@ namespace TruOS.Projects.CityClean
             _pendingMoves.Add((tcpMm, rpy, "target"));
             Debug.Log($"[Main] Saved TARGET ({tcpMm.x:0.0}, {tcpMm.y:0.0}, {tcpMm.z:0.0}) mm, " +
                       $"RPY ({rpy.x:0.0}, {rpy.y:0.0}, {rpy.z:0.0})°{dirNote}{depthNote} — press Move.");
+
+            // Retreat waypoint: after the target, pull back along the robot BASE −Y axis (same
+            // orientation), e.g. to draw the grabbed carpet out.
+            if (_sideYRetreatMm != 0f)
+            {
+                Vector3 retreatMm = new(tcpMm.x, tcpMm.y - _sideYRetreatMm, tcpMm.z);
+                _pendingMoves.Add((retreatMm, rpy, "retreat"));
+                Debug.Log($"[Main] Saved RETREAT ({retreatMm.x:0.0}, {retreatMm.y:0.0}, {retreatMm.z:0.0}) mm, " +
+                          $"RPY ({rpy.x:0.0}, {rpy.y:0.0}, {rpy.z:0.0})° (−{_sideYRetreatMm:0} mm base Y).");
+            }
         }
 
         private void OnFailed(string msg)
