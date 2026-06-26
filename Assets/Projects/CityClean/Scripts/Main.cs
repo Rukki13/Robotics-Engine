@@ -25,11 +25,20 @@ namespace TruOS.Projects.CityClean
     /// </summary>
     public class Main : MonoBehaviour
     {
+        [Header("Constant Poses")]
+        [SerializeField] private FairinoFR20Driver.Pose _sideScanPose;
+        [SerializeField] private FairinoFR20Driver.Pose _midAirPose;
+        // [SerializeField] private FairinoFR20Driver.Pose _hoverPlacePose;
+        [SerializeField] private FairinoFR20Driver.Pose _placePose;
+        [SerializeField] private FairinoFR20Driver.Pose _exitPlacePose;
+        [SerializeField] private FairinoFR20Driver.Pose _exitGrab;
+
         [Header("Scan")]
         [SerializeField] private Button _scanSideButton;
         [SerializeField] private Button _scanTopButton;
         [SerializeField] private CarpetPerceptionService _perception;
         [SerializeField] private VzenseNYX650Driver _camera;
+        [SerializeField] private FairinoFR20Driver _fairino;
         [SerializeField] private ArmDevice _armDevice;
 
         [Header("Move")]
@@ -37,7 +46,12 @@ namespace TruOS.Projects.CityClean
                  "target; top: the crease target).")]
         [SerializeField] private Button _moveButton;
         [Tooltip("Move speed as a Fairino percentage (0-100).")]
-        [SerializeField, Range(1f, 100f)] private float _moveSpeedPercent = 20f;
+        [SerializeField, Range(1f, 100f)] private float _moveSpeedPercent = 100f;
+
+        [Header("Test")]
+        [Tooltip("Drives the arm to the MidAir pose and then to the side scan/search pose, to test those " +
+                 "two poses in isolation.")]
+        [SerializeField] private Button _testMidairToSideButton;
 
         [Header("Auto sequence")]
         [Tooltip("Runs the whole pick in one click: top-view scan -> move to crease -> wait -> " +
@@ -108,6 +122,8 @@ namespace TruOS.Projects.CityClean
         [SerializeField] private float _overlayLineWidthMeters = 0.004f;
         [SerializeField] private Color _lineColor = new(0.1f, 1f, 0.2f);
         [SerializeField] private Color _lookColor = new(0.1f, 0.8f, 1f);
+        [Tooltip("DIAGNOSTIC: third axis = direction × look, drawn so jaw/approach/third chirality is visible over the cloud.")]
+        [SerializeField] private Color _crossColor = new(1f, 0.5f, 0.1f);
 
         private const int MaxPoints = 500_000;
         private readonly Vector3[] _cloudBuffer = new Vector3[MaxPoints];
@@ -118,24 +134,27 @@ namespace TruOS.Projects.CityClean
 
         // TCP waypoints saved by the last scan (position mm + Fairino RPY deg, base frame), executed in
         // order by the Move button. Side view fills approach→target; top view fills the crease target.
-        private readonly List<(Vector3 posMm, Vector3 rpy, string label)> _pendingMoves = new();
+        private readonly List<(Vector3 posMm, Vector3 rpy, string label, bool moveL)> _pendingMoves = new();
         private volatile bool _moving;
         private Coroutine _sequence;
+        private Coroutine _testMove;
 
         // Latest detected geometry in the CAMERA frame (metres) — re-projected through the renderer's
         // cloud->world matrix every frame so the overlay stays locked to the cloud as it moves.
         private bool _hasOverlay;
         private Vector3 _lineA, _lineB;   // detected line endpoints (furrow or crease)
         private Vector3 _lookA, _lookB;   // approach/look arrow (midpoint -> into carpet)
-        private LineRenderer _detLine, _lookLine;
+        private Vector3 _lookCrossA, _lookCrossB;   // DIAGNOSTIC: direction×look (third axis), camera frame
+        private LineRenderer _detLine, _lookLine, _crossLine;
         private Material _overlayMaterial;
 
         private void Awake()
         {
             if (_scanSideButton) _scanSideButton.onClick.AddListener(OnScanSideClicked);
-            if(_scanTopButton) _scanTopButton.onClick.AddListener(OnScanTopClicked);
+            if (_scanTopButton) _scanTopButton.onClick.AddListener(OnScanTopClicked);
             if (_moveButton) _moveButton.onClick.AddListener(OnMoveClicked);
             if (_runSequenceButton) _runSequenceButton.onClick.AddListener(OnRunSequenceClicked);
+            if (_testMidairToSideButton) _testMidairToSideButton.onClick.AddListener(OnTestMidairToSideClicked);
         }
 
         private void OnEnable()
@@ -166,8 +185,9 @@ namespace TruOS.Projects.CityClean
 
             SetOverlayActive(false);
 
-            // Coroutines are auto-stopped on disable; drop the handle and disarm so a re-enable starts clean.
+            // Coroutines are auto-stopped on disable; drop the handles and disarm so a re-enable starts clean.
             _sequence = null;
+            _testMove = null;
             _awaitingSide = _awaitingTop = false;
         }
 
@@ -210,7 +230,7 @@ namespace TruOS.Projects.CityClean
             if (_moving) { Debug.LogWarning("[Main] Already moving — ignoring."); return; }
 
             // Snapshot so a scan mid-move can't mutate the list under the worker.
-            var moves = _pendingMoves.ToArray();
+            (Vector3 posMm, Vector3 rpy, string label, bool moveL)[] moves = _pendingMoves.ToArray();
             ArmDevice armDevice = _armDevice;
             float speed = _moveSpeedPercent;
 
@@ -221,13 +241,17 @@ namespace TruOS.Projects.CityClean
             {
                 try
                 {
-                    foreach ((Vector3 posMm, Vector3 rpy, string label) in moves)
-                        armDevice.MoveToPose(posMm, rpy, speed, label);
+
+                    foreach ((Vector3 posMm, Vector3 rpy, string label, bool moveL) in moves)
+                    {
+                        armDevice.MoveToPose(posMm, rpy, speed, label, moveL);
+                    }
                     Debug.Log("[Main] Move sequence complete.");
                 }
                 catch (Exception e) { Debug.LogError($"[Main] Move failed: {e.Message}"); }
                 finally { _moving = false; }
-            }) { IsBackground = true, Name = "CityCleanMove" };
+            })
+            { IsBackground = true, Name = "CityCleanMove" };
             thread.Start();
         }
 
@@ -245,26 +269,125 @@ namespace TruOS.Projects.CityClean
             _sequence = StartCoroutine(RunFullSequence());
         }
 
+        // ── test: midair -> side scan/search pose ───────────────────────────
+
         /// <summary>
-        /// Full pick in one click: arm a TOP-view scan, move to the detected crease, settle, then arm a
-        /// SIDE-view scan and move (approach → target → retreat). Each scan waits for its detection (up to
+        /// Test button: drive to the MidAir pose, then to the side scan/search pose. Lets those two poses
+        /// be exercised on their own without running a scan or the full pick sequence.
+        /// </summary>
+        private void OnTestMidairToSideClicked()
+        {
+            if (_armDevice == null || _armDevice.ArmDriver == null)
+            {
+                Debug.LogWarning("[Main] No arm driver — can't move.");
+                return;
+            }
+            if (_sequence != null) { Debug.LogWarning("[Main] Sequence already running."); return; }
+            if (_testMove != null) { Debug.LogWarning("[Main] Test move already running."); return; }
+            if (_moving) { Debug.LogWarning("[Main] Arm is moving — wait."); return; }
+            _testMove = StartCoroutine(TestMidairToSide());
+        }
+
+        private IEnumerator TestMidairToSide()
+        {
+            Debug.Log("[Main] === Test: MidAir -> side scan pose (MoveJ vs MoveL speed compare) ===");
+
+            // Run the SAME start->side path twice — once as a joint move (MoveJ), once as a linear move
+            // (MoveL) — and profile each leg. The joint move is fast; this shows where the linear move
+            // loses speed (peak commanded/actual TCP speed + which joint spins fastest).
+
+            // Leg 1: drive to the start pose (MoveJ), then profile start -> side as a JOINT move.
+            yield return MoveToPoseAsync(_exitGrab.Position, _midAirPose.Rotation, "Start Pose", false);
+            yield return MoveAndProfile(_sideScanPose.Position, _sideScanPose.Rotation, "start->side MoveJ", moveL: false);
+
+            // Leg 2: back to the same start pose (MoveJ), then profile the SAME path as a LINEAR move.
+            yield return MoveToPoseAsync(_exitGrab.Position, _midAirPose.Rotation, "Start Pose", false);
+            yield return MoveAndProfile(_sideScanPose.Position, _sideScanPose.Rotation, "start->side MoveL", moveL: true);
+
+            Debug.Log("[Main] === Test complete — compare the two [Profile] lines above ===");
+            _testMove = null;
+        }
+
+        /// <summary>
+        /// Drive a single move and, while it runs, sample the driver's TCP speed and joint velocities every
+        /// frame, then log a one-line summary: peak/avg actual vs peak commanded TCP speed, and the peak
+        /// per-joint velocity. Running this for a MoveJ and a MoveL over the identical path shows why the
+        /// linear move is slower — typically the commanded TCP speed is capped lower and one joint
+        /// saturates, because MoveL must hold a straight Cartesian line while MoveJ is free to interpolate
+        /// joints directly.
+        /// </summary>
+        private IEnumerator MoveAndProfile(Vector3 position, Vector3 rotation, string label, bool moveL)
+        {
+            _pendingMoves.Clear();
+            _pendingMoves.Add((position, rotation, label, moveL));
+
+            float peakActual = 0f, peakCmd = 0f, sumActual = 0f;
+            int samples = 0;
+            var peakJointVel = new double[6];
+
+            OnMoveClicked();
+            while (_moving)
+            {
+                if (_fairino != null)
+                {
+                    peakActual = Mathf.Max(peakActual, _fairino.TcpSpeed);
+                    peakCmd = Mathf.Max(peakCmd, _fairino.TcpSpeedCommanded);
+                    sumActual += _fairino.TcpSpeed;
+                    samples++;
+                    for (int i = 0; i < 6 && i < _fairino.JointVelocities.Length; i++)
+                        peakJointVel[i] = Math.Max(peakJointVel[i], Math.Abs(_fairino.JointVelocities[i]));
+                }
+                yield return null;
+            }
+
+            float avgActual = samples > 0 ? sumActual / samples : 0f;
+            Debug.Log(
+                $"[Main][Profile] {label}: peak commanded {peakCmd:0} mm/s | peak actual {peakActual:0} mm/s | " +
+                $"avg actual {avgActual:0} mm/s ({samples} samples) | peak joint vel deg/s " +
+                $"[{peakJointVel[0]:0.0}, {peakJointVel[1]:0.0}, {peakJointVel[2]:0.0}, " +
+                $"{peakJointVel[3]:0.0}, {peakJointVel[4]:0.0}, {peakJointVel[5]:0.0}]");
+        }
+
+        [SerializeField] private GameObject _topCam, _sideCam;
+
+        /// <summary>
+        /// Full pick in one click: drive to the start/scan pose, arm a SIDE-view scan from there and move
+        /// (approach → target → retreat), then grab and place. The scan waits for its detection (up to
         /// <see cref="_scanTimeoutSec"/>) and each move waits for the blocking arm motion to finish.
         /// </summary>
         private IEnumerator RunFullSequence()
         {
-            Debug.Log("[Main] === Auto sequence: TOP-view scan ===");
-            yield return ScanThenMove(top: true, "no crease detected");
+            Debug.Log("[Main] === Auto sequence: SIDE-view scan ===");
+            _sideCam.SetActive(true);
+            _topCam.SetActive(false);
+
+            // Drive to the start pose and side-scan from there (no top-view crease step).
+            yield return MoveToPoseAsync(_sideScanPose.Position, _sideScanPose.Rotation, "Go to scan Pose", true);
+
+            yield return ScanThenMove(top: false, "no furrow detected");
             if (_sequence == null) yield break;   // aborted inside ScanThenMove
 
-            Debug.Log($"[Main] Auto: reached crease — settling {_autoSettleSec:0.#}s…");
-            yield return new WaitForSeconds(_autoSettleSec);
-
-            Debug.Log("[Main] === Auto sequence: SIDE-view scan ===");
-            yield return ScanThenMove(top: false, "no furrow detected");
-            if (_sequence == null) yield break;
+            _fairino.SetControlBoxDigitalOutput(1, true);
+            yield return MoveToPoseAsync(_exitGrab.Position, _exitGrab.Rotation, "Exit from grab", true);
+            yield return MoveToPoseAsync(_midAirPose.Position, _midAirPose.Rotation, "Midair Pose", false);
+            yield return MoveToPoseAsync(_exitPlacePose.Position, _exitPlacePose.Rotation, "Exit Place Pose", false);
+            yield return MoveToPoseAsync(_placePose.Position, _placePose.Rotation, "Place Carpet", false);
+            _fairino.SetControlBoxDigitalOutput(1, false);
+            yield return MoveToPoseAsync(_exitPlacePose.Position, _exitPlacePose.Rotation, "Exit Place Pose", false);
+            yield return MoveToPoseAsync(_midAirPose.Position, _midAirPose.Rotation, "MidAir Pose", false);
+            yield return MoveToPoseAsync(_sideScanPose.Position, _sideScanPose.Rotation, "Go to scan Pose", false);
 
             Debug.Log("[Main] === Auto sequence complete ===");
             _sequence = null;
+        }
+
+        private IEnumerator MoveToPoseAsync(Vector3 position, Vector3 rotation, string posemain, bool moveL)
+        {
+            _pendingMoves.Clear();
+            _pendingMoves.Add((position, rotation, posemain, moveL));
+            OnMoveClicked();
+            while (_moving)
+                yield return null;
         }
 
         /// <summary>
@@ -284,22 +407,22 @@ namespace TruOS.Projects.CityClean
                 yield return null;
             }
 
-            if (top ? _awaitingTop : _awaitingSide)        // still armed -> timed out
+            if (top ? _awaitingTop : _awaitingSide)
             {
                 _awaitingTop = _awaitingSide = false;
                 Debug.LogWarning("[Main] Auto: scan timed out — aborting sequence.");
                 _sequence = null;
                 yield break;
             }
-            if (_pendingMoves.Count == 0)                  // detection arrived but found nothing
+            if (_pendingMoves.Count == 0)
             {
                 Debug.LogWarning($"[Main] Auto: {noDetectMsg} — aborting sequence.");
                 _sequence = null;
                 yield break;
             }
 
-            OnMoveClicked();                               // sets _moving=true synchronously, runs on worker
-            while (_moving) yield return null;             // wait for the (blocking) motion to complete
+            OnMoveClicked();
+            while (_moving) yield return null;
         }
 
         /// <summary>Side-view cloud provider — yields a cloud only while a side scan is armed.</summary>
@@ -378,7 +501,7 @@ namespace TruOS.Projects.CityClean
             string dirNote = " (no look/right axis — kept current orientation)";
             bool locked = false;
 
-            bool haveLook  = grip.HasLookAxis  && lookBase != Vector3.zero;
+            bool haveLook = grip.HasLookAxis && lookBase != Vector3.zero;
             bool haveRight = grip.HasRightAxis && dto.crease.direction is { Length: >= 3 };
 
             if (haveLook && haveRight)
@@ -430,7 +553,7 @@ namespace TruOS.Projects.CityClean
             string upNote = "";
             if (locked && _upOffsetMm != 0f)
             {
-                Vector3 rLook  = rTcp.MultiplyVector(grip.LookAxisFlange).normalized;
+                Vector3 rLook = rTcp.MultiplyVector(grip.LookAxisFlange).normalized;
                 Vector3 rRight = rTcp.MultiplyVector(grip.RightAxisFlange).normalized;
                 Vector3 rUp = Vector3.Cross(rLook, rRight).normalized;
                 targetBase += rUp * (_upOffsetMm * 0.001f);
@@ -439,13 +562,27 @@ namespace TruOS.Projects.CityClean
 
             // Command the TCP so the gripper POINT (not the TCP) lands on the offset target — the
             // gripper mounting offset is taken out via grip.OffsetM. Save it for the Move button.
-            Vector3 tcpMm = (targetBase - rTcp.MultiplyVector(grip.OffsetM)) * 1000f;
-            Vector3 rpy = HandEyeMath.MatrixToFairinoRpy(rTcp);
+            _latestCreasePos = (targetBase - rTcp.MultiplyVector(grip.OffsetM)) * 1000f;
+            _latestCreaseRot = HandEyeMath.MatrixToFairinoRpy(rTcp);
             _pendingMoves.Clear();
-            _pendingMoves.Add((tcpMm, rpy, "crease"));
-            Debug.Log($"[Main] Saved CREASE target ({tcpMm.x:0.0}, {tcpMm.y:0.0}, {tcpMm.z:0.0}) mm, " +
-                      $"RPY ({rpy.x:0.0}, {rpy.y:0.0}, {rpy.z:0.0})°{dirNote}{offsetNote}{upNote}{tiltNote} — press Move.");
+            _pendingMoves.Add((_latestCreasePos, _latestCreaseRot, "crease", true));
+            Debug.Log(
+                $"[Main] Saved CREASE target ({_latestCreasePos.x:0.0}, {_latestCreasePos.y:0.0}, {_latestCreasePos.z:0.0}) mm, " +
+                $"RPY ({_latestCreaseRot.x:0.0}, {_latestCreaseRot.y:0.0}, {_latestCreaseRot.z:0.0})°{dirNote}{offsetNote}{upNote}{tiltNote} — press Move."
+            );
         }
+
+        public void EnableGripper()
+        {
+            _fairino.SetControlBoxDigitalOutput(0, true);
+        }
+
+        public void DisableGripper()
+        {
+            _fairino.SetControlBoxDigitalOutput(0, false);
+        }
+
+        private Vector3 _latestCreasePos, _latestCreaseRot;
 
         private void OnFurrow(CarpetFurrowDto dto)
         {
@@ -489,7 +626,7 @@ namespace TruOS.Projects.CityClean
             string dirNote = " (no look dir — kept current orientation)";
             Vector3 insertDir = Vector3.zero;            // approach dir (into carpet); zero if none
 
-            bool haveLook  = grip.HasLookAxis  && dto.grab.look      is { Length: >= 3 };
+            bool haveLook = grip.HasLookAxis && dto.grab.look is { Length: >= 3 };
             bool haveRight = grip.HasRightAxis && dto.grab.direction is { Length: >= 3 };
 
             if (haveLook && haveRight)
@@ -505,6 +642,11 @@ namespace TruOS.Projects.CityClean
                     insertDir = lookBase.normalized;
                     dirNote = _flipFoldDirection ? " (look→look, right→fold, flipped)"
                                                  : " (look→look, right→fold)";
+                    LogOrientationDiagnostics("FURROW",
+                        new(dto.grab.look[0], dto.grab.look[1], dto.grab.look[2]),
+                        new(dto.grab.direction[0], dto.grab.direction[1], dto.grab.direction[2]),
+                        lookBase, dirBase,
+                        grip.LookAxisFlange, grip.RightAxisFlange, _flipFoldDirection, rTcp);
                 }
                 else
                 {
@@ -551,7 +693,7 @@ namespace TruOS.Projects.CityClean
                     Vector3 approachBase = targetBase - slideDir * (_approachBackoffMm * 0.001f);
                     Vector3 appMm = (approachBase - rTcp.MultiplyVector(grip.OffsetM)) * 1000f;
                     Vector3 appRpy = HandEyeMath.MatrixToFairinoRpy(rTcp);
-                    _pendingMoves.Add((appMm, appRpy, "approach"));
+                    _pendingMoves.Add((appMm, appRpy, "approach", true));
                     Debug.Log($"[Main] Saved APPROACH ({appMm.x:0.0}, {appMm.y:0.0}, {appMm.z:0.0}) mm, " +
                               $"RPY ({appRpy.x:0.0}, {appRpy.y:0.0}, {appRpy.z:0.0})° (−{_approachBackoffMm:0} mm ∥ floor)");
                 }
@@ -559,24 +701,28 @@ namespace TruOS.Projects.CityClean
 
             // Position: command the TCP so the gripper POINT (not the TCP) lands on the target.
             Vector3 tcpMm = (targetBase - rTcp.MultiplyVector(grip.OffsetM)) * 1000f;
-            Vector3 rpy = HandEyeMath.MatrixToFairinoRpy(rTcp);
+            _latestFurrowRot = HandEyeMath.MatrixToFairinoRpy(rTcp);
 
             string depthNote = (insertDir != Vector3.zero && _depthMm != 0f)
                 ? $" (+{_depthMm:0} mm depth along look)" : "";
-            _pendingMoves.Add((tcpMm, rpy, "target"));
+            _pendingMoves.Add((tcpMm, _latestFurrowRot, "target", true));
             Debug.Log($"[Main] Saved TARGET ({tcpMm.x:0.0}, {tcpMm.y:0.0}, {tcpMm.z:0.0}) mm, " +
-                      $"RPY ({rpy.x:0.0}, {rpy.y:0.0}, {rpy.z:0.0})°{dirNote}{depthNote} — press Move.");
+                      $"RPY ({_latestFurrowRot.x:0.0}, {_latestFurrowRot.y:0.0}, {_latestFurrowRot})°{dirNote}{depthNote} — press Move.");
 
             // Retreat waypoint: after the target, pull back along the robot BASE −Y axis (same
             // orientation), e.g. to draw the grabbed carpet out.
             if (_sideYRetreatMm != 0f)
             {
-                Vector3 retreatMm = new(tcpMm.x, tcpMm.y - _sideYRetreatMm, tcpMm.z);
-                _pendingMoves.Add((retreatMm, rpy, "retreat"));
-                Debug.Log($"[Main] Saved RETREAT ({retreatMm.x:0.0}, {retreatMm.y:0.0}, {retreatMm.z:0.0}) mm, " +
-                          $"RPY ({rpy.x:0.0}, {rpy.y:0.0}, {rpy.z:0.0})° (−{_sideYRetreatMm:0} mm base Y).");
+                _latestFurrowRetreatPos = new(tcpMm.x, tcpMm.y - _sideYRetreatMm, tcpMm.z);
+                _pendingMoves.Add((_latestFurrowRetreatPos, _latestFurrowRot, "retreat", true));
+                Debug.Log(
+                    $"[Main] Saved RETREAT ({_latestFurrowRetreatPos.x:0.0}, {_latestFurrowRetreatPos.y:0.0}, {_latestFurrowRetreatPos.z:0.0}) mm, " +
+                    $"RPY ({_latestFurrowRot.x:0.0}, {_latestFurrowRot.y:0.0}, {_latestFurrowRot.z:0.0})° (−{_sideYRetreatMm:0} mm base Y)."
+                );
             }
         }
+
+        private Vector3 _latestFurrowRetreatPos, _latestFurrowRot;
 
         private void OnFailed(string msg)
         {
@@ -611,6 +757,13 @@ namespace TruOS.Projects.CityClean
             _lookA = mid;
             _lookB = mid + lookV * _lookArrowLengthMeters;
 
+            // DIAGNOSTIC third axis: direction × look in the camera/detection frame. With direction along
+            // the jaw line and look into the carpet, this should point roughly ALONG the carpet surface,
+            // ⟂ to both. Eyeballing it over the cloud reveals any chirality/perpendicularity problem.
+            Vector3 crossV = Vector3.Cross(dir, lookV);
+            _lookCrossA = mid;
+            _lookCrossB = mid + (crossV.sqrMagnitude > 1e-8f ? crossV.normalized : Vector3.zero) * _lookArrowLengthMeters;
+
             _hasOverlay = true;
         }
 
@@ -638,6 +791,9 @@ namespace TruOS.Projects.CityClean
             _lookLine.widthMultiplier = width;
             _lookLine.SetPosition(0, m.MultiplyPoint3x4(_lookA));
             _lookLine.SetPosition(1, m.MultiplyPoint3x4(_lookB));
+            _crossLine.widthMultiplier = width;
+            _crossLine.SetPosition(0, m.MultiplyPoint3x4(_lookCrossA));
+            _crossLine.SetPosition(1, m.MultiplyPoint3x4(_lookCrossB));
             SetOverlayActive(true);
         }
 
@@ -647,6 +803,7 @@ namespace TruOS.Projects.CityClean
         {
             if (_detLine == null) _detLine = MakeLine("CarpetDetectionLine", _lineColor);
             if (_lookLine == null) _lookLine = MakeLine("CarpetLookDir", _lookColor);
+            if (_crossLine == null) _crossLine = MakeLine("CarpetCrossAxis", _crossColor);
         }
 
         private LineRenderer MakeLine(string lineName, Color color)
@@ -677,6 +834,7 @@ namespace TruOS.Projects.CityClean
         {
             if (_detLine != null) _detLine.enabled = on;
             if (_lookLine != null) _lookLine.enabled = on;
+            if (_crossLine != null) _crossLine.enabled = on;
         }
 
         private PointCloudRenderer ResolveRenderer()
@@ -686,8 +844,6 @@ namespace TruOS.Projects.CityClean
                 _pointCloudRenderer = _camera.PointCloudRenderer ?? _camera.GetComponent<PointCloudRenderer>();
             return _pointCloudRenderer;
         }
-
-        // ── helpers ────────────────────────────────────────────────────────
 
         private GripperOffsetResult LoadGripperOffset()
         {
@@ -737,11 +893,63 @@ namespace TruOS.Projects.CityClean
             tr = tr.normalized;
             Vector3 tu = Vector3.Cross(tl, tr);
             if (tu.z < 0f) { tr = -tr; tu = -tu; }   // fold-line sign: third axis up (+base Z)
-            if (flip)      { tr = -tr; tu = -tu; }   // manual override if the jaws come in flipped
+            if (flip) { tr = -tr; tu = -tu; }   // manual override if the jaws come in flipped
 
             rot = Basis(tl, tr, tu) * Basis(gl, gr, gu).transpose;   // maps gripper triad -> target triad
             return true;
         }
+
+        // ── TEMPORARY orientation diagnostics (read-only; delete once the orientation bug is closed) ──
+        // Mirrors SolveFullOrientation's triad construction EXACTLY and logs every intermediate, so we can
+        // see WHERE the gripper orientation diverges: raw vs converted vectors, both triads with their
+        // orthonormality + handedness (det should be +1, NOT −1), the final rotation as quaternion/columns/
+        // det, the Fairino RPY it decomposes to (incl. gimbal-lock proximity), and a Quaternion.LookRotation
+        // reference build for chirality cross-check.
+        private static void LogOrientationDiagnostics(
+            string tag, Vector3 lookCamRaw, Vector3 dirCamRaw, Vector3 lookBase, Vector3 dirBase,
+            Vector3 lookFlange, Vector3 rightFlange, bool flip, Matrix4x4 rTcp)
+        {
+            // Gripper (flange) triad — identical construction to SolveFullOrientation.
+            Vector3 gl = lookFlange.normalized;
+            Vector3 gr = (rightFlange - Vector3.Dot(rightFlange, gl) * gl).normalized;
+            Vector3 gu = Vector3.Cross(gl, gr);
+
+            // Target (base) triad — pre-flip then final, identical construction to SolveFullOrientation.
+            Vector3 tl = lookBase.normalized;
+            Vector3 tr0 = (dirBase - Vector3.Dot(dirBase, tl) * tl).normalized;
+            Vector3 tu0 = Vector3.Cross(tl, tr0);
+            Vector3 tr = tr0, tu = tu0;
+            bool zFlip = tu.z < 0f;
+            if (zFlip) { tr = -tr; tu = -tu; }
+            if (flip) { tr = -tr; tu = -tu; }
+
+            Quaternion q = rTcp.rotation;
+            Vector3 c0 = rTcp.GetColumn(0), c1 = rTcp.GetColumn(1), c2 = rTcp.GetColumn(2);
+            Vector3 rpy = HandEyeMath.MatrixToFairinoRpy(rTcp);
+            float sy = Mathf.Clamp(-rTcp.m20, -1f, 1f);
+            bool gimbal = Mathf.Abs(sy) >= 0.99999f;
+
+            // Reference: Unity's LEFT-HANDED LookRotation (approach=forward, base +Z=up). A mismatch vs
+            // rTcp is EXPECTED — LookRotation imposes Unity's left-handed basis — so use only as a
+            // chirality cross-check, never as the intended robot rotation.
+            Quaternion qLook = Quaternion.LookRotation(tl, Vector3.forward);
+
+            Debug.Log(
+                $"[OrientDiag:{tag}] === orientation trace ===\n" +
+                $"raw  look(cam)={F(lookCamRaw)} dir(cam)={F(dirCamRaw)}  look·dir={Vector3.Dot(lookCamRaw.normalized, dirCamRaw.normalized):0.000}\n" +
+                $"conv look(base)={F(lookBase)} dir(base)={F(dirBase)}  look·dir={Vector3.Dot(lookBase.normalized, dirBase.normalized):0.000}\n" +
+                $"GRIPPER triad  gl={F(gl)} gr={F(gr)} gu={F(gu)}  det={Det(gl, gr, gu):0.000} (expect +1)\n" +
+                $"  ortho gl·gr={Vector3.Dot(gl, gr):0.000} gl·gu={Vector3.Dot(gl, gu):0.000} gr·gu={Vector3.Dot(gr, gu):0.000}  |gl|={gl.magnitude:0.000} |gr|={gr.magnitude:0.000} |gu|={gu.magnitude:0.000}\n" +
+                $"TARGET pre-flip tl={F(tl)} tr={F(tr0)} tu={F(tu0)}  det={Det(tl, tr0, tu0):0.000}   zFlip(tu.z<0)={zFlip} manualFlip={flip}\n" +
+                $"TARGET final    tl={F(tl)} tr={F(tr)} tu={F(tu)}  det={Det(tl, tr, tu):0.000} (expect +1)\n" +
+                $"  ortho tl·tr={Vector3.Dot(tl, tr):0.000} tl·tu={Vector3.Dot(tl, tu):0.000} tr·tu={Vector3.Dot(tr, tu):0.000}\n" +
+                $"rTcp quat=({q.x:0.000},{q.y:0.000},{q.z:0.000},{q.w:0.000})  cols c0={F(c0)} c1={F(c1)} c2={F(c2)}  det={Det(c0, c1, c2):0.000} (expect +1)\n" +
+                $"Fairino RPY=({rpy.x:0.0},{rpy.y:0.0},{rpy.z:0.0})°  sy={sy:0.000} gimbalLock={gimbal}\n" +
+                $"ref LookRotation(approach,+Z)=({qLook.x:0.000},{qLook.y:0.000},{qLook.z:0.000},{qLook.w:0.000}) [left-handed — chirality cross-check only]");
+        }
+
+        private static float Det(Vector3 a, Vector3 b, Vector3 c) => Vector3.Dot(Vector3.Cross(a, b), c);
+        private static string F(Vector3 v) => $"({v.x:0.000},{v.y:0.000},{v.z:0.000})";
 
         /// <summary>3×3 rotation (as Matrix4x4) with the given orthonormal columns.</summary>
         private static Matrix4x4 Basis(Vector3 c0, Vector3 c1, Vector3 c2)
@@ -784,8 +992,8 @@ namespace TruOS.Projects.CityClean
             float c = Mathf.Cos(angle), s = Mathf.Sin(angle), t = 1f - c;
             float x = k.x, y = k.y, z = k.z;
             Matrix4x4 m = Matrix4x4.identity;
-            m.m00 = c + x * x * t;     m.m01 = x * y * t - z * s; m.m02 = x * z * t + y * s;
-            m.m10 = y * x * t + z * s; m.m11 = c + y * y * t;     m.m12 = y * z * t - x * s;
+            m.m00 = c + x * x * t; m.m01 = x * y * t - z * s; m.m02 = x * z * t + y * s;
+            m.m10 = y * x * t + z * s; m.m11 = c + y * y * t; m.m12 = y * z * t - x * s;
             m.m20 = z * x * t - y * s; m.m21 = z * y * t + x * s; m.m22 = c + z * z * t;
             return m;
         }

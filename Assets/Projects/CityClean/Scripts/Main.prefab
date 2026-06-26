@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5012584165954084746
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6903042891106622026}
+  - component: {fileID: 5066551161253796512}
+  m_Layer: 0
+  m_Name: Main
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6903042891106622026
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5012584165954084746}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5066551161253796512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5012584165954084746}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd95a2f5af4b9ac4a94553d440eee6c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TruOS.Projects.CityClean.Main
+  _sideScanPose:
+    Position: {x: -638.751, y: -723.367, z: 227.548}
+    Rotation: {x: -94.272, y: -0.058, z: 152.408}
+    Angles: []
+  _midAirPose:
+    Position: {x: -985.117, y: -31.929, z: 1208.588}
+    Rotation: {x: -97.21, y: -0.149, z: 103.067}
+    Angles: []
+  _placePose:
+    Position: {x: -1614.045, y: 30, z: -97.757}
+    Rotation: {x: 172.926, y: 1.432, z: 73.21}
+    Angles: []
+  _exitPlacePose:
+    Position: {x: -1386.036, y: -56.719, z: 491.86}
+    Rotation: {x: -178.592, y: 0.446, z: 99.532}
+    Angles: []
+  _exitGrab:
+    Position: {x: -777.513, y: -878.667, z: 1341.219}
+    Rotation: {x: -68.561, y: -3.634, z: 153.909}
+    Angles: []
+  _scanSideButton: {fileID: 0}
+  _scanTopButton: {fileID: 0}
+  _perception: {fileID: 0}
+  _camera: {fileID: 0}
+  _fairino: {fileID: 0}
+  _armDevice: {fileID: 0}
+  _moveButton: {fileID: 0}
+  _moveSpeedPercent: 100
+  _runSequenceButton: {fileID: 0}
+  _autoSettleSec: 1
+  _scanTimeoutSec: 10
+  _calibrationFileName: 
+  _armPositionInMillimetres: 1
+  _gripperFileName: 
+  _flipFoldDirection: 1
+  _approachBackoffMm: 100
+  _depthMm: 0
+  _sideYRetreatMm: 100
+  _lookOffsetMm: 250
+  _upOffsetMm: 270
+  _rightTiltDeg: 0
+  _showOverlay: 1
+  _pointCloudRenderer: {fileID: 0}
+  _lookArrowLengthMeters: 0.08
+  _overlayLineWidthMeters: 0.004
+  _lineColor: {r: 0.1, g: 1, b: 0.2, a: 1}
+  _lookColor: {r: 0.1, g: 0.8, b: 1, a: 1}
+  _crossColor: {r: 1, g: 0.5, b: 0.1, a: 1}
+  _topCam: {fileID: 0}
+  _sideCam: {fileID: 0}

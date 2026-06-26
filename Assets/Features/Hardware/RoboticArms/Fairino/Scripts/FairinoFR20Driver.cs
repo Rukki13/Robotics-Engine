@@ -121,6 +121,49 @@ public class FairinoFR20Driver : Driver, IArmDriver
     [Configurable]
     public float _defaultJogAcceleration = 100f;
 
+    [Header("Linear Move (MoveL) tuning")]
+    [UnityEngine.Tooltip("Fairino's per-command MoveL acc% is DOCUMENTED AS NON-FUNCTIONAL ('not currently " +
+        "available') — MoveL ignores it and uses a low controller-default acceleration, giving a slow " +
+        "triangular profile that never reaches the requested vel. velAccParamMode=1 passes ABSOLUTE vel " +
+        "(mm/s) and acc (mm/s²) to override this. If the controller returns error 183, this firmware does " +
+        "not support absolute mode — turn this OFF and instead raise global acceleration on the pendant.")]
+    [Configurable]
+    public bool _moveLAbsoluteMode = true;
+    [UnityEngine.Tooltip("ABSOLUTE-mode target linear speed (mm/s), scaled by the requested speed %. Note the " +
+        "pendant global-speed slider scales this again on the controller.")]
+    [Configurable]
+    public float _moveLVelMmPerSec = 300f;
+    [UnityEngine.Tooltip("ABSOLUTE-mode linear acceleration (mm/s²). THIS is the real lever for the slow " +
+        "ramp — raise it if the move still accelerates too gently.")]
+    [Configurable]
+    public float _moveLAccMmPerSec2 = 500f;
+    [UnityEngine.Tooltip("Fallback percentage cap used ONLY when absolute mode is OFF. At 100% the TCP runs " +
+        "~960 mm/s, but acceleration stays on the slow controller default.")]
+    [UnityEngine.Range(1f, 100f)]
+    [Configurable]
+    public float _moveLMaxVelPercent = 60f;
+
+    [Header("Global Motion (applied on PrepareForMotion)")]
+    [UnityEngine.Tooltip("Global speed override (SetSpeed) — the same slider as the WebApp/pendant top bar. " +
+        "Scales ALL motion. Applied on PrepareForMotion so the app no longer depends on the pendant value. " +
+        "Midrange default; raise toward 100 once you're happy with the motion.")]
+    [UnityEngine.Range(1f, 100f)]
+    [Configurable]
+    public int _globalSpeedPercent = 60;
+    [UnityEngine.Tooltip("Global acceleration scale (SetOaccScale) — the global accel lever the per-command " +
+        "MoveL/MoveJ acc cannot reach. Applied on PrepareForMotion. Raise toward 100 if moves still ramp " +
+        "too gently.")]
+    [UnityEngine.Range(1f, 100f)]
+    [Configurable]
+    public float _globalAccScalePercent = 60f;
+
+    [Header("Diagnostics")]
+    [UnityEngine.Tooltip("Per-joint max velocity (deg/s) used only to report which joint is closest to " +
+        "saturation in the [Speed] log. VERIFY these against the FR20 datasheet for your unit — defaults " +
+        "are nominal and do not affect motion, only the diagnostic readout.")]
+    [Configurable]
+    public float[] _jointVelLimits = { 120f, 120f, 120f, 180f, 180f, 180f };
+
     [Header("Logging")]
     [SerializeField] private MyLogger<FairinoFR20Driver> _logger;
 
@@ -148,6 +191,12 @@ public class FairinoFR20Driver : Driver, IArmDriver
 
     /// <summary>Current joint velocities in deg/s (6 joints).</summary>
     public double[] JointVelocities { get; private set; } = new double[6];
+
+    /// <summary>Resultant ACTUAL TCP linear speed (mm/s) the controller reports while moving.</summary>
+    public float TcpSpeed { get; private set; }
+
+    /// <summary>Resultant COMMANDED TCP linear speed (mm/s) — the target the controller is driving toward.</summary>
+    public float TcpSpeedCommanded { get; private set; }
 
     /// <summary>Robot mode: Auto or Manual.</summary>
     public RobotOperatingMode OperatingMode { get; private set; }
@@ -430,6 +479,21 @@ public class FairinoFR20Driver : Driver, IArmDriver
             _logger.LogError($"RobotEnable failed: {RobotErrorHelper.Describe(err)}");
             return err;
         }
+
+        // Apply the global speed override and acceleration scale so motion no longer depends on whatever the
+        // pendant slider was left at. Non-fatal: if either fails we warn and still allow motion to proceed.
+        int speedPct = Mathf.Clamp(_globalSpeedPercent, 1, 100);
+        float accScale = Mathf.Clamp(_globalAccScalePercent, 1f, 100f);
+
+        err = _robot.SetSpeed(speedPct);
+        if (err != 0)
+            _logger.LogWarning($"SetSpeed({speedPct}) failed: {RobotErrorHelper.Describe(err)}");
+
+        err = _robot.SetOaccScale(accScale);
+        if (err != 0)
+            _logger.LogWarning($"SetOaccScale({accScale:0}) failed: {RobotErrorHelper.Describe(err)}");
+
+        _logger.Log($"PrepareForMotion: global speed {speedPct}%, accel scale {accScale:0}%.");
 
         return 0;
     }
@@ -748,6 +812,28 @@ public class FairinoFR20Driver : Driver, IArmDriver
         };
     }
 
+    /// <summary>
+    /// Enable (on=true) or disable (on=false) a control-box digital output (DO0..DO15).
+    /// Returns the SDK error code (0 = ok), or -1 if not connected.
+    /// </summary>
+    public int SetControlBoxDigitalOutput(int number, bool on)
+    {
+        if (!EnsureConnected()) return -1;
+
+        int err = _robot.SetDO(number, (byte)(on ? 1 : 0));
+        if (err != 0)
+            _logger.LogError($"SetControlBoxDigitalOutput({number}, {on}) failed: {RobotErrorHelper.Describe(err)}");
+        return err;
+    }
+
+    [ExportFunction("Set ControlBox DO")]
+    public void ExportSetControlBoxDO(
+        [ExportParameter("DO number")] int number,
+        [ExportParameter("On")] bool on)
+    {
+        SetControlBoxDigitalOutput(number, on);
+    }
+
     private void PollState()
     {
         ROBOT_STATE_PKG state = _robot.GetRobotStatePkg();
@@ -756,7 +842,7 @@ public class FairinoFR20Driver : Driver, IArmDriver
             return;
 
         // Joints
-        for(int i = 0; i < Angles.Length; i++)
+        for (int i = 0; i < Angles.Length; i++)
         {
             if (i < state.jt_cur_pos.Length)
                 Angles[i] = (float)state.jt_cur_pos[i];
@@ -780,6 +866,31 @@ public class FairinoFR20Driver : Driver, IArmDriver
         // Torques & velocities
         if (state.jt_cur_tor != null) Array.Copy(state.jt_cur_tor, JointTorques, 6);
         if (state.actual_qd != null) Array.Copy(state.actual_qd, JointVelocities, 6);
+
+        // TCP speed (resultant/composite, mm/s): actual vs commanded. Element 0 is the synthesized
+        // linear speed. Logged below while the arm is moving so the real speed can be debugged.
+        if (state.actual_TCP_CmpSpeed is { Length: >= 1 }) TcpSpeed = (float)state.actual_TCP_CmpSpeed[0];
+        if (state.target_TCP_CmpSpeed is { Length: >= 1 }) TcpSpeedCommanded = (float)state.target_TCP_CmpSpeed[0];
+        if (state.motion_done == 0)   // moving
+        {
+            // Identify which joint is closest to its velocity limit. If the actual TCP speed is being held
+            // below the commanded target, the saturating joint is usually why — the controller scales the
+            // whole path down to keep that joint feasible.
+            int hot = -1;
+            float hotFrac = 0f;
+            for (int i = 0; i < 6 && i < _jointVelLimits.Length; i++)
+            {
+                float limit = _jointVelLimits[i];
+                if (limit <= 0f) continue;
+                float frac = (float)Math.Abs(JointVelocities[i]) / limit;
+                if (frac > hotFrac) { hotFrac = frac; hot = i; }
+            }
+
+            _logger.Log($"[Speed] TCP actual {TcpSpeed:0.0} mm/s / commanded {TcpSpeedCommanded:0.0} mm/s " +
+                        $"(joint vel deg/s [{JointVelocities[0]:0.0}, {JointVelocities[1]:0.0}, {JointVelocities[2]:0.0}, " +
+                        $"{JointVelocities[3]:0.0}, {JointVelocities[4]:0.0}, {JointVelocities[5]:0.0}])" +
+                        (hot >= 0 ? $" | hottest joint J{hot + 1} @ {hotFrac * 100f:0}% of limit" : ""));
+        }
 
         // Status fields
         OperatingMode = (RobotOperatingMode)state.robot_mode;
@@ -905,9 +1016,34 @@ public class FairinoFR20Driver : Driver, IArmDriver
         throw new NotImplementedException();
     }
 
+    [System.Serializable]
+    public struct Pose
+    {
+        public Vector3 Position;
+        public Vector3 Rotation;
+        public float[] Angles;
+    }
+
+    public void MoveToPose(Pose pose, float angularVelocity, float angularAcceleration)
+    {
+        var joints = new JointPos(new double[6]);
+        for (int i = 0; i < pose.Angles.Length; i++) joints.jPos[i] = pose.Angles[i];
+
+        var desc = new DescPose(pose.Position.x, pose.Position.y, pose.Position.z, pose.Rotation.x, pose.Rotation.y, pose.Rotation.z);
+
+        float vel = angularVelocity > 0 ? angularVelocity : _defaultJogVelocity;
+        float acc = angularAcceleration > 0 ? angularAcceleration : _defaultJogAcceleration;
+
+        var err = _robot.MoveL(joints, desc, tool: 0, user: 0, vel: vel, acc: acc, ovl: 100f,
+                           blendR: -1f, blendMode: 0, epos: new ExaxisPos(0, 0, 0, 0),
+                           search: 0, offset_flag: 0, offset_pos: new DescPose(0, 0, 0, 0, 0, 0));
+        if (err != 0)
+            _logger.LogError($"MoveCartesian MoveL failed: {RobotErrorHelper.Describe(err)}");
+    }
+
     public void MoveJoints(float[] angles, float angularVelocity, float angularAcceleration)
     {
-        throw new NotImplementedException();
+        throw new("Not Implemented");
     }
 
     /// <summary>
@@ -936,10 +1072,12 @@ public class FairinoFR20Driver : Driver, IArmDriver
 
     /// <summary>
     /// Linear move of the TCP to an absolute Cartesian pose. <paramref name="position"/> is in mm and
-    /// <paramref name="rotation"/> is the Fairino RPY (deg). Velocity/acceleration are treated as Fairino
-    /// percentages (0-100); pass &lt;= 0 to use the driver defaults. Blocks until the SDK call returns.
+    /// <paramref name="rotation"/> is the Fairino RPY (deg). <paramref name="linearVelocity"/> is a 0-100
+    /// speed percentage: MoveJ maps it to the joint-speed percentage; MoveL uses it as the linear-speed
+    /// percentage, clamped to <see cref="_moveLMaxVelPercent"/> for safe testing. Blocks until the SDK
+    /// call returns.
     /// </summary>
-    public void MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
+    public void MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular, bool moveL)
     {
         int err = PrepareForMotion();
         if (err != 0)
@@ -962,11 +1100,76 @@ public class FairinoFR20Driver : Driver, IArmDriver
         float vel = linearVelocity > 0 ? linearVelocity : _defaultJogVelocity;
         float acc = accelerationLinear > 0 ? accelerationLinear : _defaultJogAcceleration;
 
-        err = _robot.MoveL(joints, desc, tool: 0, user: 0, vel: vel, acc: acc, ovl: 100f,
-                           blendR: -1f, blendMode: 0, epos: new ExaxisPos(0, 0, 0, 0),
-                           search: 0, offset_flag: 0, offset_pos: new DescPose(0, 0, 0, 0, 0, 0));
+        // MoveJ vel/acc are percentages and work fine. MoveL's acc% is non-functional on Fairino (documented
+        // "not currently available"), so a percentage-mode MoveL ignores acc and crawls up a slow triangular
+        // profile. _moveLAbsoluteMode uses velAccParamMode=1 to pass ABSOLUTE vel/acc and actually control the
+        // ramp; if the controller rejects it with error 183 the firmware lacks the feature (fall back to
+        // percentage mode + a higher global acceleration set on the pendant).
+        const float ovl = 100f;
+
+        if (moveL)
+        {
+            // Diagnostic: linear travel vs orientation change for this MoveL (rule out rotation-bound moves).
+            float linDist = Vector3.Distance(TcpPosition, position);
+            Vector3 angDelta = new(
+                Mathf.Abs(Mathf.DeltaAngle(TcpEuler.x, rotation.x)),
+                Mathf.Abs(Mathf.DeltaAngle(TcpEuler.y, rotation.y)),
+                Mathf.Abs(Mathf.DeltaAngle(TcpEuler.z, rotation.z)));
+            float maxAng = Mathf.Max(angDelta.x, Mathf.Max(angDelta.y, angDelta.z));
+            string geom = $"geometry: linear {linDist:0} mm, orientation Δ deg [{angDelta.x:0.0}, " +
+                          $"{angDelta.y:0.0}, {angDelta.z:0.0}] (max {maxAng:0.0}°)";
+
+            if (_moveLAbsoluteMode)
+            {
+                // velAccParamMode=1: vel/acc are ABSOLUTE (mm/s, mm/s²). This is the only way to override the
+                // non-functional acc% — the real fix for the slow triangular ramp. oacc mirrors acc so decel
+                // matches accel. If the controller rejects this with error 183 the firmware lacks the feature.
+                float cmdVel = _moveLVelMmPerSec * Mathf.Clamp(vel, 0f, 100f) / 100f;
+                float cmdAcc = _moveLAccMmPerSec2;
+
+                _logger.Log($"[Speed] MoveL ABSOLUTE vel={cmdVel:0} mm/s acc={cmdAcc:0} mm/s² ovl={ovl:0}% " +
+                            $"velAccParamMode=1 | {geom}.");
+
+                err = _robot.MoveL(joints, desc, tool: 0, user: 0, vel: cmdVel, acc: cmdAcc, ovl: ovl,
+                                   blendR: -1f, blendMode: 0, epos: new ExaxisPos(0, 0, 0, 0),
+                                   search: 0, offset_flag: 0, offset_pos: new DescPose(0, 0, 0, 0, 0, 0),
+                                   oacc: cmdAcc, velAccParamMode: 1);
+
+                if (err == 183)
+                    _logger.LogError("MoveL error 183 in absolute mode — this firmware likely does not support " +
+                                     "velAccParamMode=1. Set _moveLAbsoluteMode=false and raise acceleration on " +
+                                     "the pendant instead.");
+            }
+            else
+            {
+                // Fallback: percentage mode. vel% works (caps cruise) but acc% is non-functional, so the
+                // ramp stays on the slow controller default.
+                float cmdVel = Mathf.Clamp(vel, 0f, _moveLMaxVelPercent);
+                float cmdAcc = Mathf.Clamp(acc, 0f, 100f);
+
+                _logger.Log($"[Speed] MoveL commanding vel={cmdVel:0.#}% acc={cmdAcc:0.#}% ovl={ovl:0.#}% " +
+                            $"(requested {vel:0.#}%, capped at {_moveLMaxVelPercent:0}%) | {geom}.");
+
+                err = _robot.MoveL(joints, desc, tool: 0, user: 0, vel: cmdVel, acc: cmdAcc, ovl: ovl,
+                                   blendR: -1f, blendMode: 0, epos: new ExaxisPos(0, 0, 0, 0),
+                                   search: 0, offset_flag: 0, offset_pos: new DescPose(0, 0, 0, 0, 0, 0));
+            }
+        }
+        else
+        {
+            // MoveJ: vel/acc are percentages (0-100). Unchanged — this branch already moves at a good speed.
+            float cmdVel = Mathf.Clamp(vel * 1.6f, 0f, 100f);
+            float cmdAcc = Mathf.Clamp(acc * 1.8f, 0f, 100f);
+
+            _logger.Log($"[Speed] MoveJ commanding vel={cmdVel:0.#}% acc={cmdAcc:0.#}% ovl={ovl:0.#}%.");
+
+            err = _robot.MoveJ(joints, desc, tool: 0, user: 0, vel: cmdVel, acc: cmdAcc, ovl: ovl,
+                               epos: new ExaxisPos(0, 0, 0, 0), blendT: -1f, offset_flag: 0,
+                               offset_pos: new DescPose(0, 0, 0, 0, 0, 0));
+        }
+
         if (err != 0)
-            _logger.LogError($"MoveCartesian MoveL failed: {RobotErrorHelper.Describe(err)}");
+            _logger.LogError($"MoveCartesian {(moveL ? "MoveL" : "MoveJ")} failed: {RobotErrorHelper.Describe(err)}");
     }
 
     public void PlayProgram(string programName)

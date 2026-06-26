@@ -175,7 +175,7 @@ namespace TruOS.Features.Hardware.RoboticArms.Fanuc
 
         void IArmDriver.MoveCartesian(Vector3 position, Vector3 rotation,
             float linearVelocity, float angularVelocity,
-            float accelerationLinear, float accelerationAngular)
+            float accelerationLinear, float accelerationAngular, bool moveL)
             => throw new NotImplementedException();
 
         float[] IArmDriver.GetInverseKinematics(Vector3 position, Vector3 rotation) => null;

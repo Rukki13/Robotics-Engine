@@ -31,6 +31,15 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
         private Socket _socket;
         private uint _seq;
 
+        // The server emits null for numeric geometry fields when detection/solve
+        // fails (e.g. reason="no_face"). Ignoring null tokens leaves the matching
+        // value-type fields at their default (0) instead of throwing on the
+        // null -> System.Single conversion; callers gate on `ok`/`axis_point`.
+        private static readonly JsonSerializerSettings JsonSettings = new JsonSerializerSettings
+        {
+            NullValueHandling = NullValueHandling.Ignore
+        };
+
         public SolidCylinderClient(string host, int port, int connectTimeoutMs = 4000)
         {
             _host = host;
@@ -80,7 +89,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
             uint seq = NextSeq();
             SendMessage(MsgDetectReq, seq, cloudFloat32, byteLength);
             byte[] body = ReadExpected(MsgDetectResp);
-            return JsonConvert.DeserializeObject<ScDetectDto>(Encoding.UTF8.GetString(body));
+            return JsonConvert.DeserializeObject<ScDetectDto>(Encoding.UTF8.GetString(body), JsonSettings);
         }
 
         /// <summary>Run the Phase A eye-in-hand solve over the full sample set.</summary>
@@ -95,7 +104,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
             });
             SendMessage(MsgSolveReq, seq, Encoding.UTF8.GetBytes(json));
             byte[] body = ReadExpected(MsgSolveResp);
-            return JsonConvert.DeserializeObject<ScSolveDto>(Encoding.UTF8.GetString(body));
+            return JsonConvert.DeserializeObject<ScSolveDto>(Encoding.UTF8.GetString(body), JsonSettings);
         }
 
         // ── framing ──────────────────────────────────────────────────────

@@ -594,7 +594,7 @@ namespace TruOS.Projects.GY_Tires
                 if (!CreateWindowForBridge && _bridgeProcess != null)
                 {
                     _bridgeProcess.OutputDataReceived += (_, e) =>
-                    { if (e.Data != null) Debug.Log($"[VzenseBridge] {e.Data}"); };
+                    // { if (e.Data != null) Debug.Log($"[VzenseBridge] {e.Data}"); };
                     _bridgeProcess.ErrorDataReceived += (_, e) =>
                     { if (e.Data != null) Debug.LogWarning($"[VzenseBridge] {e.Data}"); };
                     _bridgeProcess.BeginOutputReadLine();

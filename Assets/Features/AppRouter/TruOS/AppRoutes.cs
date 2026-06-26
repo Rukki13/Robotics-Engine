@@ -5,6 +5,13 @@ namespace TruOS.Features.AppRouters.TruOS
     [RouteProvider]
     public static class AppRoutes
     {
+        // Auth
+        public static readonly Route Auth = new("auth");
+        public static readonly Route SignIn = new("signin", Auth);
+        public static readonly Route Register = new("register", Auth);
+        public static readonly Route ProfileSetup = new("profile", Auth);
+        public static readonly Route ChangePassword = new("password", Auth);
+
         // Project Browser
         public static readonly Route ProjectBrowser = new("projects");
         // Home

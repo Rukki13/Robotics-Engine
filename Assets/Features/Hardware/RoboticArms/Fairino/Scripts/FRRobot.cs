@@ -284,6 +284,67 @@ namespace TruOS.Features.Drivers.Fairino
             }
         }
 
+        /// <summary>
+        /// Set the global speed override (velocity ratio). <paramref name="vel"/> is a percentage [0-100]
+        /// that scales ALL robot motion — the same value as the WebApp/teach-pendant speed slider.
+        /// </summary>
+        public int SetSpeed(int vel)
+        {
+            if (HasConnectionError()) return (int)RobotError.ERR_SOCKET_COM_FAILED;
+            try
+            {
+                int rtn = _rpcClient.CallInt("SetSpeed", vel);
+                RpcConnection.NotifyHeartbeat();
+                log?.LogInfo($"SetSpeed({vel}) : {rtn}");
+                return rtn;
+            }
+            catch (Exception ex)
+            {
+                return HandleRpcException(ex);
+            }
+        }
+
+        /// <summary>
+        /// Set the global acceleration scale. <paramref name="acc"/> is a percentage of the robot's
+        /// acceleration. This is the global lever the per-command MoveL/MoveJ acc parameter cannot reach.
+        /// </summary>
+        public int SetOaccScale(double acc)
+        {
+            if (HasConnectionError()) return (int)RobotError.ERR_SOCKET_COM_FAILED;
+            try
+            {
+                int rtn = _rpcClient.CallInt("SetOaccScale", acc);
+                RpcConnection.NotifyHeartbeat();
+                log?.LogInfo($"SetOaccScale({acc}) : {rtn}");
+                return rtn;
+            }
+            catch (Exception ex)
+            {
+                return HandleRpcException(ex);
+            }
+        }
+
+        /// <summary>
+        /// Set a control-box digital output. <paramref name="id"/> = DO number (0-based),
+        /// <paramref name="status"/> 0=off/1=on, <paramref name="smooth"/> 0=off,
+        /// <paramref name="block"/> 0=blocking/1=non-blocking.
+        /// </summary>
+        public int SetDO(int id, byte status, byte smooth = 0, byte block = 0)
+        {
+            if (HasConnectionError()) return (int)RobotError.ERR_SOCKET_COM_FAILED;
+            try
+            {
+                int rtn = _rpcClient.CallInt("SetDO", id, (int)status, (int)smooth, (int)block);
+                RpcConnection.NotifyHeartbeat();
+                log?.LogInfo($"SetDO({id},{status},{smooth},{block}) : {rtn}");
+                return rtn;
+            }
+            catch (Exception ex)
+            {
+                return HandleRpcException(ex);
+            }
+        }
+
         public int GetSafetyCode()
         {
             if (robot_state_pkg.safety_stop0_state == 1 || robot_state_pkg.safety_stop1_state == 1)

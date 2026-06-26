@@ -327,7 +327,7 @@ namespace TruOS.Features.Hardware.UniversalRobots.UI
 
             float linearSpeed = 0.2f;
             float angularSpeed = 30f * Mathf.Deg2Rad;
-            (_driver as IArmDriver).MoveCartesian(unityPos, unityRot, linearSpeed, angularSpeed, linearSpeed, angularSpeed);
+            (_driver as IArmDriver).MoveCartesian(unityPos, unityRot, linearSpeed, angularSpeed, linearSpeed, angularSpeed, true);
         }
 
         private void HandleJogStopRequest()

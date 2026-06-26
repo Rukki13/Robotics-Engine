@@ -55,7 +55,7 @@ namespace TruOS.Features.Hardware.RoboticArms
 
         [ExportFunction("Linear Move")]
         public void MoveCartesian([ExportParameter("Speed")] float speed, [ExportParameter("Blend")] float blend,
-            [ExportParameter("Pos", realtimeParameterName = "TcpTransformation", detail = true)] Transformation position)
+            [ExportParameter("Pos", realtimeParameterName = "TcpTransformation", detail = true)] Transformation position, bool moveL)
         {
 
             // PlayerLoopActionManager.main.AddPlayerLoopAction(delegate ()
@@ -93,7 +93,7 @@ namespace TruOS.Features.Hardware.RoboticArms
             [ExportParameter("Pos", realtimeParameterName = "TcpTransformation", detail = true)] Transformation position)
         {
             UnityEngine.Debug.Log("Hello!");
-            ArmDriver.MoveCartesian(position.translation, position.rotation, speed, 0.1f, speed, 0.1f);
+            ArmDriver.MoveCartesian(position.translation, position.rotation, speed, 0.1f, speed, 0.1f, false);
         }
 
         [ExportFunction("Joint Move")]
@@ -123,7 +123,7 @@ namespace TruOS.Features.Hardware.RoboticArms
         /// pose: make sure the direct path is clear. The blocking RPC runs off the main thread (the caller
         /// threads it).
         /// </summary>
-        public void MoveToPose(Vector3 positionMm, Vector3 rotationRpy, float speedPercent, string label)
+        public void MoveToPose(Vector3 positionMm, Vector3 rotationRpy, float speedPercent, string label, bool moveL)
         {
             if (ArmDriver == null) { UnityEngine.Debug.LogWarning("[ArmDevice] No arm driver — can't move."); return; }
 
@@ -141,7 +141,7 @@ namespace TruOS.Features.Hardware.RoboticArms
                 $"-> joints (deg) [{joints[0]:0.00}, {joints[1]:0.00}, {joints[2]:0.00}, " +
                 $"{joints[3]:0.00}, {joints[4]:0.00}, {joints[5]:0.00}] at {speedPercent:0}%.");
 
-            ArmDriver.MoveCartesian(positionMm, rotationRpy, speedPercent, speedPercent, 0f, 0f);
+            ArmDriver.MoveCartesian(positionMm, rotationRpy, speedPercent, speedPercent, 0f, 0f, moveL);
         }
         #endregion
     }

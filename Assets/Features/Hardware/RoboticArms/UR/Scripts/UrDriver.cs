@@ -568,7 +568,7 @@ namespace TruOS.Features.Hardware.UniversalRobots
             throw new NotImplementedException();
         }
 
-        void IArmDriver.MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular)
+        void IArmDriver.MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular, bool moveL)
         {
             if (!IsConnected)
                 return;

@@ -13,7 +13,7 @@ public interface IArmDriver
     public void JogCartesianTarget(Vector3 targetPosition, Vector3 targetRotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular);
 
     public void MoveJoints(float[] angles, float angularVelocity, float angularAcceleration);
-    public void MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular);
+    public void MoveCartesian(Vector3 position, Vector3 rotation, float linearVelocity, float angularVelocity, float accelerationLinear, float accelerationAngular, bool moveL);
 
     /// <summary>
     /// Joint solution (degrees, 6 axes) for an absolute base-frame pose — position in mm, rotation in

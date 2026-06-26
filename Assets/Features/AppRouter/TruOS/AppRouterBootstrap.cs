@@ -1,3 +1,4 @@
+using TruOS.Features.Auth;
 using TruOS.Features.Utilities.Logging;
 using UnityEngine;
 
@@ -16,12 +17,14 @@ namespace TruOS.Features.AppRouters.TruOS
 
         private void OnAppRouterReady()
         {
-            Route route = AppRoutes.Map;
+            Route route = AuthGate.ResolveStartRoute();
 #if UNITY_EDITOR
-            route = _startRoute.Resolve();
+            // Optional dev override: if _startRoute is set in the scene, honor it.
+            Route dev = _startRoute.Resolve();
+            if (dev != null) route = dev;
 #endif
             AppRouter.Push(route).Execute();
-            _logger.Log("Navigated to ProjectBrowser on startup.");
+            _logger.Log($"Navigated to start route '{route.FullPath}'.");
         }
     }
 }
