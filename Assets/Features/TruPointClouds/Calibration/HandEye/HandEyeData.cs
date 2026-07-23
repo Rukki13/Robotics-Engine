@@ -74,7 +74,13 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
         public float LooRotationDeg;
         public float LooTranslationMm;
 
-        // Single headline number.
+        // Single headline number, computed by the Python solver (SolidCylinder/calibration.py,
+        // _quality_score), NOT here. It is a weighted blend, not a direct read of the RMSEs:
+        //   score = 100 * (0.45*residual + 0.25*coverage + 0.30*stability)
+        // where residual = 0.6*pos + 0.4*dir, with pos scoring 1mm->1, 15mm->0 and dir 0.3deg->1,
+        // 5deg->0; coverage is the 0..1 rotational diversity; stability is leave-one-out drift
+        // (0.5 until enough samples). The score is then capped to 40/55 for weak coverage
+        // (<0.2 / <0.4) and to 60 for <6 samples. Bands: >=85 Excellent, >=70 Good, >=45 Fair, else Poor.
         public float Score;                  // 0..100
         public QualityBand Band;
     }

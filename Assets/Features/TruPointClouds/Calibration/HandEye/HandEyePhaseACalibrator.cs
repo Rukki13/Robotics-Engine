@@ -564,7 +564,7 @@ namespace TruOS.Features.TruPointClouds.Calibration.HandEye
                 HasStability = d.stability?.loo_rotation_deg != null,
                 LooRotationDeg = d.stability?.loo_rotation_deg ?? -1f,
                 LooTranslationMm = d.stability?.loo_translation_mm ?? -1f,
-                Score = d.score,
+                Score = d.score,   // solver-side 0..100; formula documented on HandEyeResult.Score
                 Band = HandEyeMath.ParseBand(d.band),
             };
         }

@@ -5311,6 +5311,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 707639808}
   m_CullTransparentMesh: 1
+--- !u!4 &713251880 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8248262525840553951, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+  m_PrefabInstance: {fileID: 5270802808992556356}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &745662588
 GameObject:
   m_ObjectHideFlags: 0
@@ -6315,6 +6320,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 713251880}
   - {fileID: 456418078}
   - {fileID: 1042067973}
   - {fileID: 1784918558}
@@ -6494,17 +6500,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 70.32657}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &898742281 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1731540723576690543, guid: 66ed8e1991f2d3e44bf4032de18e510a, type: 3}
-  m_PrefabInstance: {fileID: 4933257624747596208}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b86981ea341c369439d531ca3bfb6b0f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FairinoFR20Driver
 --- !u!1 &905155148
 GameObject:
   m_ObjectHideFlags: 0
@@ -7609,7 +7604,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TruOS.Features.TruPointClouds.Calibration.HandEye.HandEyePhaseACalibrator
   _serverHost: 127.0.0.1
   _serverPort: 9879
-  _armDevice: {fileID: 5630095593958912550}
+  _armDevice: {fileID: 0}
   _camera: {fileID: 2744781190760276128}
   _armPositionInMillimetres: 1
   _recommendedCaptures: 12
@@ -13041,7 +13036,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3681c2b26852d6346b3e5a9b3be68cff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TruOS.Features.TruPointClouds.Calibration.GripperOffset.GripperOffsetCalibrator
-  _armDevice: {fileID: 5630095593958912550}
+  _armDevice: {fileID: 0}
   _armPositionInMillimetres: 1
   _recommendedTouches: 5
   _minCoverageDeg: 20
@@ -14242,8 +14237,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 49c6c94aade80254fbbb3a8b4132db3a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TruOS.Shared.Features.Hardware.Fairino.FairinoDriverBootstrap
-  _driver: {fileID: 898742281}
+  m_EditorClassIdentifier: Assembly-CSharp::TruOS.Features.Features.Hardware.Fairino.FairinoDriverBootstrap
+  _driver: {fileID: 4933257624747596209}
 --- !u!1 &1946879304
 GameObject:
   m_ObjectHideFlags: 0
@@ -15755,14 +15750,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1784918558}
     m_Modifications:
-    - target: {fileID: 1731540723576690543, guid: 66ed8e1991f2d3e44bf4032de18e510a, type: 3}
-      propertyPath: _globalSpeedPercent
-      value: 100
-      objectReference: {fileID: 0}
-    - target: {fileID: 1731540723576690543, guid: 66ed8e1991f2d3e44bf4032de18e510a, type: 3}
-      propertyPath: _moveLMaxVelPercent
-      value: 100
-      objectReference: {fileID: 0}
     - target: {fileID: 2322281552054493125, guid: 66ed8e1991f2d3e44bf4032de18e510a, type: 3}
       propertyPath: m_Name
       value: FairinoFR20v6
@@ -15812,6 +15799,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 66ed8e1991f2d3e44bf4032de18e510a, type: 3}
+--- !u!114 &4933257624747596209 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1731540723576690543, guid: 66ed8e1991f2d3e44bf4032de18e510a, type: 3}
+  m_PrefabInstance: {fileID: 4933257624747596208}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b86981ea341c369439d531ca3bfb6b0f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FairinoFR20Driver
 --- !u!1001 &5013642945919648245
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15824,6 +15822,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Main
       objectReference: {fileID: 0}
+    - target: {fileID: 5012584165954084746, guid: 9cb4e213b7f42b047bfd6cdab35a21ce, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5066551161253796512, guid: 9cb4e213b7f42b047bfd6cdab35a21ce, type: 3}
       propertyPath: _camera
       value: 
@@ -15835,7 +15837,7 @@ PrefabInstance:
     - target: {fileID: 5066551161253796512, guid: 9cb4e213b7f42b047bfd6cdab35a21ce, type: 3}
       propertyPath: _fairino
       value: 
-      objectReference: {fileID: 898742281}
+      objectReference: {fileID: 0}
     - target: {fileID: 5066551161253796512, guid: 9cb4e213b7f42b047bfd6cdab35a21ce, type: 3}
       propertyPath: _sideCam
       value: 
@@ -15843,7 +15845,7 @@ PrefabInstance:
     - target: {fileID: 5066551161253796512, guid: 9cb4e213b7f42b047bfd6cdab35a21ce, type: 3}
       propertyPath: _armDevice
       value: 
-      objectReference: {fileID: 5630095593958912550}
+      objectReference: {fileID: 0}
     - target: {fileID: 5066551161253796512, guid: 9cb4e213b7f42b047bfd6cdab35a21ce, type: 3}
       propertyPath: _moveButton
       value: 
@@ -15983,6 +15985,83 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1135803172319037315, guid: 5b3af1bd8971263448c6bca313cb9422, type: 3}
   m_PrefabInstance: {fileID: 5190836039132290562}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &5270802808992556356
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 881104922}
+    m_Modifications:
+    - target: {fileID: 2380732495554772235, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+      propertyPath: _stopButton
+      value: 
+      objectReference: {fileID: 671501646}
+    - target: {fileID: 2380732495554772235, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+      propertyPath: _dryRunButton
+      value: 
+      objectReference: {fileID: 1154753798}
+    - target: {fileID: 2380732495554772235, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+      propertyPath: _searchButton
+      value: 
+      objectReference: {fileID: 2030983766}
+    - target: {fileID: 2380732495554772235, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+      propertyPath: _executeButton
+      value: 
+      objectReference: {fileID: 1594003410}
+    - target: {fileID: 2380732495554772235, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+      propertyPath: _retreatButton
+      value: 
+      objectReference: {fileID: 155006706}
+    - target: {fileID: 8248262525840553951, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8248262525840553951, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8248262525840553951, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8248262525840553951, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8248262525840553951, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8248262525840553951, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8248262525840553951, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8248262525840553951, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8248262525840553951, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8248262525840553951, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9125330215324601996, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
+      propertyPath: m_Name
+      value: KnippingPickUp
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dcee2cb908927544f857fa6aa5c1fffc, type: 3}
 --- !u!1001 &5469670424706121749
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16040,17 +16119,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ea69b055171b1a4418166506717b1cd5, type: 3}
---- !u!114 &5630095593958912550 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 597948077021570078, guid: 66ed8e1991f2d3e44bf4032de18e510a, type: 3}
-  m_PrefabInstance: {fileID: 4933257624747596208}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9518821d933bc274b8b270c17736e2c0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ArmDevice
 --- !u!1001 &6444243900956297124
 PrefabInstance:
   m_ObjectHideFlags: 0
